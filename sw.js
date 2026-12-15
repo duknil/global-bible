@@ -14,9 +14,12 @@
  * 33판(설치 앱에서도 뜨는 종료 창 · 세 칸 색상 창 · 원본 BDB 내려받기 · 매니페스트 orientation 제거)에서
  * v3 → v4 로 올렸습니다 — 이미 앱을 설치해 둔 기기도 새 껍데기를 확실히 받도록
  * (옛 캐시는 activate 에서 지웁니다).
+ *
+ * 34판(뒤로 가기 — 손가락 활성화가 살아 있을 때만 이정표를 세워 안드로이드 크롬이 건너뛰지
+ * 못하게 · 뒤로 가기에서 앱의 모든 창을 먼저 닫기)에서 v4 → v5 로 올렸습니다.
  */
 
-const CACHE = 'global-bible-pwa-v4';
+const CACHE = 'global-bible-pwa-v5';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 const PRECACHE = [
