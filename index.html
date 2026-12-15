@@ -3080,32 +3080,314 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  if(!synth)setStatus('현재 브라우저에서 음성 듣기를 지원하지 않습니다.');
 })();
 </script>
-<script id="android-back-dialog-guard">
-/* Back-navigation guard v5: custom confirmation for popstate, native unload fallback */
+<script id="book32-back-exit-js">
+/* ── 32판 — 폰의 뒤로 가기: 열린 창을 먼저 닫고, 마지막에 '종료하시겠습니까?' ──────────
+   사용자(2026-12-15): "앱 끄는 것도 수정이 필요해. 폰에서 뒤로 가기를 누르면
+                        종료하시겠습니까? 라는 창이 뜨고 확인을 누르면 꺼지도록 수정해 줘."
+
+   뒤로 가기를 받는 길이 둘입니다.
+     A. 홈 화면 앱(standalone) + CloseWatcher(Chrome 120+/126+) —
+        이정표를 쌓지 않고 '닫기 요청'으로 받습니다. 그래야 [확인] 의 window.close() 가
+        먹습니다(창을 스크립트로 닫으려면 기록이 한 개뿐이어야 합니다 — MDN).
+        앱의 창이 열려 있으면 폰의 뒤로 가기는 크롬이 그 창에 먼저 보냅니다.
+     B. 브라우저 탭이거나 CloseWatcher 가 없으면 — 이정표(history 항목)를 하나만 두고
+        popstate 로 받습니다. 넣기 전에 상태를 보고, 넣은 뒤 항목이 늘었는지(history.length)
+        확인하며, 손가락이 닿기 전이라 쌓이지 않았으면 상태를 되돌리고 첫 손가락에서 다시 넣습니다.
+   두 길의 뜻은 같습니다 — 1) 확인 창이 떠 있으면 취소 2) 앱의 창이 열려 있으면 그 창을 닫기
+   3) 다른 탭이면 읽기 화면 4) 읽기 화면이면 종료 확인 창. */
 (function(){
- if(window.__bibleExitConfirmV5Installed)return;
- window.__bibleExitConfirmV5Installed=true;
- const KEY='__globalBibleExitGuardV5'; let busy=false,confirmed=false,layer=null,guardCount=0;
- function pushGuard(){if(confirmed)return;try{history.pushState({...(history.state||{}),[KEY]:true},'',location.href);guardCount++;}catch(e){}}
- function dialog(){const a=[...document.querySelectorAll('dialog[open]')];return a.at(-1)||null;}
- function tab(){for(const id of ['read','search','saved','settings']){const e=document.getElementById(id);if(e&&!e.classList.contains('hidden'))return id;}return 'read';}
- function backToRead(){if(typeof window.showTab==='function'){window.showTab('read');return;}document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('active',e.dataset.tab==='read'));['read','search','saved','settings'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.toggle('hidden',id!=='read');});}
- function build(){if(layer)return layer;const css=document.createElement('style');css.textContent='#bibleExitConfirmV5{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.58);box-sizing:border-box}#bibleExitConfirmV5 .box{width:min(340px,100%);background:#fff;color:#222;border-radius:14px;padding:22px;box-shadow:0 8px 30px #0005;font-family:Arial,sans-serif}#bibleExitConfirmV5 .ttl{font-size:18px;font-weight:700;margin:0 0 12px}#bibleExitConfirmV5 .msg{font-size:15px;line-height:1.5;margin:0 0 22px}#bibleExitConfirmV5 .btns{display:flex;justify-content:flex-end;gap:10px}#bibleExitConfirmV5 button{border:0;border-radius:8px;padding:11px 18px;font-size:15px;font-weight:600}#bibleExitConfirmV5 .cancel{background:#eee;color:#222}#bibleExitConfirmV5 .ok{background:#2463eb;color:white}';document.head.appendChild(css);
- layer=document.createElement('div');layer.id='bibleExitConfirmV5';layer.setAttribute('role','alertdialog');layer.setAttribute('aria-modal','true');layer.innerHTML='<div class="box"><p class="ttl">앱 종료</p><p class="msg">앱을 종료하시겠습니까?</p><div class="btns"><button class="cancel">취소</button><button class="ok">확인</button></div></div>';document.body.appendChild(layer);
- layer.querySelector('.cancel').onclick=()=>{layer.style.display='none';pushGuard();};
- layer.querySelector('.ok').onclick=()=>{layer.style.display='none';confirmed=true;try{history.go(-Math.max(1,guardCount));}catch(e){}};
- return layer;}
- function ask(){const l=build();l.style.display='flex';setTimeout(()=>l.querySelector('.cancel').focus(),0);}
- function back(){if(confirmed||busy)return;busy=true;try{const d=dialog();if(d){try{d.close();}catch(e){d.removeAttribute('open');}}else if(tab()!=='read'){backToRead();}else ask();}finally{if(!confirmed)pushGuard();busy=false;}}
- pushGuard();
- window.addEventListener('popstate',back,true);
- window.addEventListener('pageshow',()=>{if(!confirmed)pushGuard();},true);
- // If the browser leaves without dispatching popstate, request its native leave confirmation.
- window.addEventListener('beforeunload',e=>{if(confirmed)return; e.preventDefault();e.returnValue='앱을 종료하시겠습니까?';return e.returnValue;});
- document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target.closest('.tab[data-tab]'):null;if(t)pushGuard();},true);
- if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){const orig=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){pushGuard();return orig.apply(this,arguments);};}
- document.addEventListener('cancel',e=>{if(!(e.target instanceof HTMLDialogElement))return;e.preventDefault();try{e.target.close();}catch(_){e.target.removeAttribute('open');}pushGuard();},true);
- document.addEventListener('keydown',e=>{if(e.key!=='Escape'&&e.key!=='BrowserBack')return;e.preventDefault();e.stopImmediatePropagation();back();},true);
+ 'use strict';
+ if(window.__b32ExitGuard)return;
+ window.__b32ExitGuard=1;
+
+ var KEY='__bibleGuard32';            /* 이정표 표시 — 31판까지의 이름과 겹치지 않게 */
+ var ID='b32ExitDialog';
+ var armed=false, confirmed=false, dlg=null, stack=0, order=0, watcher=null;
+
+ function isObj(v){return !!v&&typeof v==='object';}
+ function hstate(){try{return history.state;}catch(e){return null;}}
+ function hasGuard(){var s=hstate();return isObj(s)&&s[KEY]===true;}
+ function hlen(){try{return history.length||0;}catch(e){return 0;}}
+
+ /* 첫 화면 기록이 지금 document 하나뿐인가 — window.close() 가 먹는 조건 */
+ function onlyOneDoc(){return hlen()<=1;}
+
+ /* ── 어느 길로 받을까 ────────────────────────────────────────────────────────── */
+ function isStandalone(){
+  try{
+   if(navigator.standalone===true)return true;
+   if(window.matchMedia){
+    if(window.matchMedia('(display-mode: standalone)').matches)return true;
+    if(window.matchMedia('(display-mode: fullscreen)').matches)return true;
+    if(window.matchMedia('(display-mode: minimal-ui)').matches)return true;
+   }
+  }catch(e){}
+  return false;
+ }
+ var forced='';
+ try{ forced=String(window.__b32ForceStrategy||'').toLowerCase(); }catch(e){}
+ var MODE='history';
+ if(forced==='closewatcher')MODE='closewatcher';
+ else if(forced==='history')MODE='history';
+ else MODE=(isStandalone()&&typeof window.CloseWatcher==='function')?'closewatcher':'history';
+ if(MODE==='closewatcher'&&typeof window.CloseWatcher!=='function')MODE='history';
+
+ /* ── B. 이정표 하나만 ────────────────────────────────────────────────────────── */
+ var traversed=false;                              /* 방금 뒤로 가기(popstate)를 지나왔나 */
+ function arm(){
+  if(MODE!=='history'||confirmed)return false;
+  if(hasGuard()){armed=true;return true;}          /* 이미 서 있으면 다시 쌓지 않습니다 */
+  var prev=hstate(), st={}, before=hlen(), afterTraversal=traversed;
+  if(isObj(prev)){for(var k in prev){if(Object.prototype.hasOwnProperty.call(prev,k)&&k!==KEY)st[k]=prev[k];}}
+  st[KEY]=true;
+  try{ history.pushState(st,'',location.href); }catch(e){ armed=false; return false; }
+  /* 뒤로 가기를 지나온 직후에는 넣은 자리가 곧 우리 자리입니다 —
+     (브라우저가 앞쪽 항목을 지우고 넣는지, 뒤에 덧붙이는지는 크롬 판마다 다르고
+      그때 history.length 가 늘기도 하고 그대로이기도 합니다.) */
+  if(afterTraversal){ stack=1; armed=true; return true; }
+  if(hlen()>before){ stack=1; armed=true; return true; }   /* 실제로 항목이 늘었음 */
+  /* 손가락이 닿기 전이라 브라우저가 항목을 쌓지 않고 상태만 바꿔 버린 경우 —
+     상태를 원래대로 돌려 두고, 첫 손가락(pointerdown·touchstart·keydown)에서 다시 넣습니다. */
+  try{ history.replaceState(prev===undefined?null:prev,'',location.href); }catch(e){}
+  armed=false;
+  return false;
+ }
+ function firstGesture(){
+  if(MODE!=='history'||confirmed||armed)return;
+  if(arm()&&armed){
+   document.removeEventListener('pointerdown',firstGesture,true);
+   document.removeEventListener('touchstart',firstGesture,true);
+   document.removeEventListener('keydown',firstGesture,true);
+  }
+ }
+ document.addEventListener('pointerdown',firstGesture,true);
+ document.addEventListener('touchstart',firstGesture,true);
+ document.addEventListener('keydown',firstGesture,true);
+
+ /* ── 종료 확인 창 ──────────────────────────────────────────────────────────── */
+ function build(){
+  if(dlg&&dlg.isConnected)return dlg;
+  dlg=document.createElement('dialog');
+  dlg.id=ID;
+  dlg.className='b32-exit-dialog';
+  dlg.setAttribute('role','alertdialog');
+  dlg.setAttribute('aria-modal','true');
+  dlg.setAttribute('aria-labelledby','b32ExitTitle');
+  dlg.setAttribute('aria-describedby','b32ExitText');
+  dlg.innerHTML=[
+   '<h3 class="b32-exit-title" id="b32ExitTitle">종료하시겠습니까?</h3>',
+   '<p class="b32-exit-text" id="b32ExitText">확인을 누르면 앱이 꺼집니다.</p>',
+   '<div class="b32-exit-actions">',
+    '<button type="button" class="b32-exit-btn b32-exit-cancel" id="b32ExitCancel">취소</button>',
+    '<button type="button" class="b32-exit-btn b32-exit-ok" id="b32ExitOk">확인</button>',
+   '</div>'
+  ].join('');
+  document.body.appendChild(dlg);
+
+  dlg.querySelector('#b32ExitCancel').addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();cancelExit();
+  });
+  dlg.querySelector('#b32ExitOk').addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();exitNow();
+  });
+  /* 폰의 뒤로 가기·컴퓨터 Esc — 창이 떠 있으면 '취소'와 같습니다 */
+  dlg.addEventListener('cancel',function(e){
+   try{e.preventDefault();}catch(_){}
+   if(confirmed){closeExit();return;}
+   cancelExit();
+  });
+  return dlg;
+ }
+ function isExitOpen(){return !!(dlg&&dlg.open);}
+ function showExit(){
+  var d=build();
+  if(d.open)return;
+  try{ d.showModal(); }
+  catch(e){ d.setAttribute('open',''); }
+  /* 창 자체에 초점을 둡니다 — [취소]에 초점을 두면 누르지도 않은 단추에 테두리가 그려집니다.
+     (키보드에서는 Tab 으로 [취소] → [확인] 순서로 갑니다.) */
+  try{ dlg.focus({preventScroll:true}); }
+  catch(e){ try{dlg.focus();}catch(_){} }
+ }
+ function closeExit(){
+  if(!dlg||!dlg.open)return;
+  try{ if(typeof dlg.close==='function')dlg.close(); else dlg.removeAttribute('open'); }
+  catch(e){ try{dlg.removeAttribute('open');}catch(_){} }
+ }
+ function cancelExit(){                    /* 취소 — 창을 닫고 앱에 머뭅니다 */
+  closeExit();
+  arm();
+ }
+
+ /* [확인] 뒤에 앱이 닫히지 않았을 때만 잠깐 띄우는 안내 */
+ function hint(text){
+  var t=document.getElementById('b32ExitHint');
+  if(!t){
+   t=document.createElement('div');
+   t.id='b32ExitHint';t.className='b32-exit-hint';t.setAttribute('role','status');
+   document.body.appendChild(t);
+  }
+  t.textContent=text;
+  requestAnimationFrame(function(){t.classList.add('show');});
+  setTimeout(function(){t.classList.remove('show');},4000);
+ }
+
+ /* ── [확인] — 앱을 끕니다 ─────────────────────────────────────────────────────── */
+ function exitNow(){
+  if(confirmed){closeExit();return;}
+  confirmed=true;
+  closeExit();
+  if(MODE==='closewatcher'){
+   /* 감시를 먼저 놓아야 앱이 닫힙니다(닫기 요청이 남아 있으면 크롬이 되돌립니다) */
+   if(watcher){try{watcher.destroy();}catch(e){} watcher=null;}
+   try{ window.close(); }catch(e){}
+   setTimeout(function(){
+    if(document.visibilityState==='hidden')return;
+    hint('앱이 닫히지 않았습니다. 폰의 뒤로 가기를 한 번 더 누르면 꺼집니다.');
+   },420);
+   return;
+  }
+  /* B — 이정표를 지나 실제로 뒤로 나갑니다 */
+  try{ window.close(); }catch(e){}
+  var tries=0;
+  function step(){
+   if(document.visibilityState==='hidden')return;      /* 이미 떠났습니다 */
+   if(tries>=6)return;
+   tries++;
+   try{ history.back(); }catch(e){return;}
+   setTimeout(step,150);
+  }
+  setTimeout(step,40);
+  setTimeout(function(){
+   if(document.visibilityState==='hidden')return;
+   hint('앱이 닫히지 않았습니다. 폰의 뒤로 가기를 한 번 더 누르면 꺼집니다.');
+  },1100);
+ }
+
+ /* ── 앱의 다른 창 닫기 ───────────────────────────────────────────────────────── */
+ /* 창을 연 순서를 기억해 '맨 위 창'을 고릅니다(문서 순서와 다를 수 있음). */
+ try{
+  if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){
+   var origShow=HTMLDialogElement.prototype.showModal;
+   HTMLDialogElement.prototype.showModal=function(){
+    try{this.__b32Order=++order;}catch(e){}
+    return origShow.apply(this,arguments);
+   };
+  }
+ }catch(e){}
+
+ function openDialogs(){
+  var out=[];
+  try{
+   var list=document.querySelectorAll('dialog[open]');
+   for(var i=0;i<list.length;i++){ if(list[i].id!==ID)out.push(list[i]); }
+  }catch(e){}
+  return out;
+ }
+ function topDialog(){
+  var list=openDialogs();
+  if(!list.length)return null;
+  var top=list[list.length-1], best=-1;
+  for(var i=0;i<list.length;i++){
+   var o=list[i].__b32Order||0;
+   if(o>=best){best=o;top=list[i];}
+  }
+  /* 초점이 들어 있는 창이 있으면 그 창이 맨 위입니다 */
+  try{
+   var a=document.activeElement;
+   if(a&&a.closest){
+    var host=a.closest('dialog[open]');
+    if(host&&host.id!==ID&&list.indexOf(host)>=0)return host;
+   }
+  }catch(e){}
+  return top;
+ }
+ function closeTopDialog(){
+  var d=topDialog();
+  if(!d)return false;
+  /* 앱의 '취소(Esc)' 처리를 먼저 불러 줍니다 — 장 선택 창이면 고른 책·장 표시를 되돌립니다. */
+  try{ d.dispatchEvent(new Event('cancel',{cancelable:true,bubbles:false})); }catch(e){}
+  try{
+   if(d.open){ if(typeof d.close==='function')d.close(); else d.removeAttribute('open'); }
+  }catch(e){ try{d.removeAttribute('open');}catch(_){} }
+  return true;
+ }
+
+ /* ── 다른 탭이면 읽기 화면으로 ───────────────────────────────────────────────── */
+ function currentTab(){
+  var ids=['read','search','saved','settings'];
+  for(var i=0;i<ids.length;i++){
+   var el=document.getElementById(ids[i]);
+   if(el&&!el.classList.contains('hidden'))return ids[i];
+  }
+  return 'read';
+ }
+ function backToRead(){
+  if(currentTab()==='read')return false;
+  try{ if(typeof window.showTab==='function'){window.showTab('read');return true;} }catch(e){}
+  try{
+   var b=document.querySelector('.tab[data-tab="read"]');
+   if(b){b.click();return true;}
+  }catch(e){}
+  return false;
+ }
+
+ /* 뒤로 가기 한 번의 뜻 — 두 길이 함께 씁니다 */
+ function goBackStep(){
+  if(confirmed)return;
+  if(isExitOpen()){ cancelExit(); return; }        /* 창이 떠 있으면 = 취소 */
+  if(closeTopDialog()){ arm(); return; }           /* 앱의 창을 먼저 닫기 */
+  if(backToRead()){ arm(); return; }               /* 다른 탭 → 읽기 화면 */
+  showExit();
+  arm();                                           /* 다음 뒤로 가기도 받도록 */
+ }
+
+ /* ── B. popstate 로 받기 ─────────────────────────────────────────────────────── */
+ function onPop(){
+  if(MODE!=='history'||confirmed)return;
+  armed=false;
+  stack=0;                                         /* 방금 이정표 하나를 지나왔습니다 */
+  traversed=true;
+  try{ goBackStep(); } finally { traversed=false; }
+ }
+ window.addEventListener('popstate',onPop,true);
+ window.addEventListener('pageshow',function(){
+  if(MODE!=='history'||confirmed)return;
+  if(!armed||!hasGuard())arm();
+ },true);
+
+ /* ── A. 닫기 요청(CloseWatcher)으로 받기 ─────────────────────────────────────── */
+ function watchBack(){
+  if(MODE!=='closewatcher'||watcher||confirmed)return;
+  if(typeof window.CloseWatcher!=='function'){MODE='history';arm();return;}
+  try{ watcher=new CloseWatcher(); }
+  catch(e){ watcher=null; MODE='history'; arm(); return; }
+  /* cancel 을 막으면 앱이 닫히지 않고 우리가 이어받습니다 */
+  watcher.addEventListener('cancel',function(e){
+   if(confirmed)return;
+   try{ e.preventDefault(); }catch(_){}
+   goBackStep();
+  });
+  watcher.addEventListener('close',function(){
+   watcher=null;
+   if(!confirmed)setTimeout(watchBack,0);        /* 막지 못하고 닫혔으면 다시 세웁니다 */
+  });
+ }
+ watchBack();
+ arm();                                           /* B 길이면 열자마자 한 번 */
+
+ window.__b32ExitGuardState={
+  mode:function(){return MODE;},
+  armed:function(){return armed;},
+  guarded:hasGuard,
+  stack:function(){return stack;},
+  onlyOneDoc:onlyOneDoc,
+  isOpen:isExitOpen,
+  message:function(){return dlg?((dlg.querySelector('#b32ExitTitle')||{}).textContent||''):'';},
+  show:showExit,
+  cancel:cancelExit,
+  confirm:exitNow
+ };
 })();
 </script>
 
@@ -9982,27 +10264,21 @@ dialog.b28-frozen[open] [data-b28-body]{
  window.__b30CompareTabState={modeOn:modeOn,sync:syncButton,hasCompare:hasCompare};
 })();
 </script>
-<style id="book31-color-picker">
-/* ── 31판 — 색상 창: 색을 '넓은 면'으로 보여 주고, 색코드를 직접 쳐 넣습니다 ─────────────
-   사용자: "근데 색상을 지정하기가 어려워. 바탕색이나 글자색 색상 창 열었을 때 색을 볼 수
-            있는 게 선으로 되어 있는데 넓게 면으로 해서 색을 잘 확인할 수 있게 해주고,
-            세코드를 직접 쳐 넣을 수 있도록 해 줘."
+<style id="book32-color-picker">
+/* ── 32판 — 색상 창: 한 줄짜리 색 견본 + 색코드, 저장된 색은 길게 눌러 지우기 ─────────
+   사용자(2026-12-15): "색상 창 닫기 버튼이 안되네" · 큰 색면을 빼고 한 줄로 간단하게.
 
-   왜 '선'이었나 — 28판이 모든 창에 붙인 세로 flex(크기 고정)가 창 안 내용을 압축해,
-   높이 54px 이던 색 미리보기가 2px 로 줄어 있었습니다(390px 폭에서 330×2px 로 잼).
+   · 큰 112px 색면과 그 안의 견본 글씨를 없앴습니다. 대신 [색 견본 44×38] [색코드] [넣기] 한 줄.
+     색코드 칸은 높이 38px·글자 14.5px 로 줄였습니다.
+   · 창 전체 높이가 638px → 약 380px 로 줄어, 색코드를 치려고 키보드가 올라와도 닫기 단추가
+     키보드에 가리지 않습니다. (그래도 가릴 만큼 좁으면 자바스크립트가 보이는 화면 안으로 옮깁니다.)
+   · 저장된 색 12칸은 0.48초 길게 누르면 지워집니다(누르는 동안 살짝 줄어드는 표시). */
 
-   그래서 31판은
-     · 창 위쪽에 폭을 꽉 채운 112px 색면을 두고 — flex:0 0 auto + 높이 !important 로
-       다시는 줄어들지 않게 못 박았습니다.
-     · 그 아래에 색코드 입력칸(#RRGGBB·RRGGBB·#RGB·RGB)과 [넣기] 단추를 두었습니다.
-     · 저장된 색 12칸의 견본도 칸 폭 전체 × 38px 로 넓혔습니다.
-   창의 고정·뒤 본문 잠금은 28판 그대로이고, 내용(.b31-body)만 창 안에서 스크롤합니다. */
-
-dialog.b31-color-dialog{
+dialog.b32-color-dialog{
   box-sizing:border-box!important;
   width:min(440px,calc(100vw - 20px))!important;
   max-width:calc(100vw - 20px)!important;
-  max-height:calc(100dvh - 20px)!important;
+  max-height:calc(100dvh - 16px)!important;
   margin:auto!important;
   padding:0!important;
   border:0!important;
@@ -10010,136 +10286,109 @@ dialog.b31-color-dialog{
   background:#fff!important;
   color:#20312d!important;
   box-shadow:0 16px 50px #0004!important;
-  display:flex!important;
   flex-direction:column!important;
   overflow:hidden!important;
 }
-dialog.b31-color-dialog::backdrop{background:#14251f99}
+/* ★ 31판까지의 '닫기 버튼이 안 되네' 의 원인 —
+      display:flex!important 를 [open] 없이 적어 두면, close() 로 open 이 빠져도
+      브라우저 기본 규칙(dialog:not([open]){display:none})을 이겨 창이 화면에 그대로 남습니다.
+      (닫히긴 하는데 사라지지 않아 단추가 안 먹는 것처럼 보였습니다.) */
+dialog.b32-color-dialog[open]{display:flex!important}
+dialog.b32-color-dialog:not([open]){display:none!important}
+dialog.b32-color-dialog::backdrop{background:#14251f99}
 
-/* 머리 — 늘 제자리, 줄지 않음 */
-dialog.b31-color-dialog .b31-head{flex:0 0 auto!important;padding:15px 16px 7px!important}
-dialog.b31-color-dialog .b31-head h3{margin:0 0 4px!important;font-size:17px!important;line-height:1.3!important}
-dialog.b31-color-dialog .b31-head p{margin:0!important;font-size:12px!important;line-height:1.45!important;color:#6f7d78!important}
+/* 머리 — 늘 제자리 */
+dialog.b32-color-dialog .b32c-head{flex:0 0 auto!important;padding:14px 16px 4px!important}
+dialog.b32-color-dialog .b32c-head h3{margin:0 0 3px!important;font-size:17px!important;line-height:1.3!important}
+dialog.b32-color-dialog .b32c-head p{margin:0!important;font-size:11.5px!important;line-height:1.45!important;color:#6f7d78!important}
 
-/* 내용 — 창 안에서만 스크롤(28판 규칙과 같은 값. data-b28-body 로도 잡힙니다) */
-dialog.b31-color-dialog .b31-body{
+/* 내용 — 창 안에서만 스크롤 */
+dialog.b32-color-dialog .b32c-body{
   flex:1 1 auto!important;
   min-height:0!important;
   height:auto!important;
   max-height:none!important;
   box-sizing:border-box!important;
-  padding:3px 16px 6px!important;
+  padding:2px 16px 4px!important;
   overflow-y:auto!important;
   overflow-x:hidden!important;
   overscroll-behavior:contain!important;
-  overscroll-behavior-y:contain!important;
   touch-action:pan-y!important;
   -webkit-overflow-scrolling:touch!important;
 }
 
-/* ── ① 넓은 색면 — 이 판의 핵심. 어떤 경우에도 줄지 않습니다 ──────────────────────── */
-dialog.b31-color-dialog .b31-preview{
-  flex:0 0 auto!important;
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:7px!important;
-  width:100%!important;
-  height:112px!important;
-  min-height:112px!important;
-  max-height:112px!important;
-  margin:5px 0 12px!important;
-  padding:10px!important;
-  border:1px solid rgba(0,0,0,.22)!important;
-  border-radius:12px!important;
-  overflow:hidden!important;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important;
-  transition:background-color .12s linear;
-}
-dialog.b31-color-dialog .b31-preview-tag{
-  display:inline-block!important;
-  padding:4px 10px!important;
-  border:1px solid rgba(0,0,0,.12)!important;
-  border-radius:999px!important;
-  font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
-  letter-spacing:.6px!important;
-  background:rgba(255,255,255,.86)!important;
-  color:#1b2a24!important;
-}
-dialog.b31-color-dialog .b31-preview-sample{
-  display:block!important;
-  max-width:100%!important;
-  font-size:14.5px!important;
-  font-weight:700!important;
-  line-height:1.32!important;
-  text-align:center!important;
-  color:#1b2a24!important;
-}
-
-/* ── ② 색코드 직접 입력 ────────────────────────────────────────────────────────── */
-dialog.b31-color-dialog .b31-hex-row{
+/* ── 한 줄: [색 견본] [색코드] [넣기] ─────────────────────────────────────────── */
+dialog.b32-color-dialog .b32c-row{
   display:grid!important;
-  grid-template-columns:auto minmax(0,1fr) auto!important;
+  grid-template-columns:44px minmax(0,1fr) auto!important;
   align-items:center!important;
   gap:8px!important;
-  margin:0!important;
+  margin:6px 0 7px!important;
 }
-dialog.b31-color-dialog .b31-hex-label{font-size:13px!important;font-weight:700!important;color:#3d5148!important}
-dialog.b31-color-dialog .b31-hex-input{
+dialog.b32-color-dialog .b32c-swatch{
+  display:block!important;
+  width:44px!important;
+  height:38px!important;
+  min-height:38px!important;
+  border-radius:9px!important;
+  border:1px solid rgba(0,0,0,.24)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.42)!important;
+  background-color:#ffffff;
+  transition:background-color .1s linear;
+}
+dialog.b32-color-dialog .b32c-hex{
   box-sizing:border-box!important;
   width:100%!important;
   min-width:0!important;
-  height:42px!important;
+  height:38px!important;
   margin:0!important;
-  padding:0 11px!important;
+  padding:0 10px!important;
   border:1px solid #b9c6bd!important;
-  border-radius:10px!important;
+  border-radius:9px!important;
   background:#fbfdfb!important;
   color:#1b2a24!important;
-  font:700 16px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
-  letter-spacing:1px!important;
+  font:700 14.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+  letter-spacing:.7px!important;
   text-align:left!important;
 }
-dialog.b31-color-dialog .b31-hex-input::placeholder{color:#a7b3ac!important;font-weight:700!important;letter-spacing:1px!important}
-dialog.b31-color-dialog .b31-hex-input:focus{outline:3px solid #6c9a87!important;outline-offset:1px!important;border-color:#6c9a87!important}
-dialog.b31-color-dialog .b31-hex-input.b31-warn{border-color:#d79a2b!important;background:#fffaf0!important}
-dialog.b31-color-dialog .b31-hex-input.b31-bad{border-color:#c96a5a!important;background:#fff6f4!important}
-dialog.b31-color-dialog .b31-hex-apply{
-  height:42px!important;
-  min-width:64px!important;
-  padding:0 13px!important;
+dialog.b32-color-dialog .b32c-hex::placeholder{color:#a7b3ac!important;letter-spacing:.7px!important}
+dialog.b32-color-dialog .b32c-hex:focus{outline:3px solid #6c9a87!important;outline-offset:1px!important;border-color:#6c9a87!important}
+dialog.b32-color-dialog .b32c-hex.b31-warn{border-color:#d79a2b!important;background:#fffaf0!important}
+dialog.b32-color-dialog .b32c-hex.b31-bad{border-color:#c96a5a!important;background:#fff6f4!important}
+dialog.b32-color-dialog .b32c-apply{
+  height:38px!important;
+  min-width:52px!important;
+  padding:0 11px!important;
   border:0!important;
-  border-radius:10px!important;
+  border-radius:9px!important;
   background:#173d35!important;
   color:#fff!important;
-  font-size:13.5px!important;
+  font-size:12.5px!important;
   font-weight:800!important;
   letter-spacing:-.2px!important;
 }
-dialog.b31-color-dialog .b31-hex-apply:active{background:#0f2a25!important}
-dialog.b31-color-dialog .b31-hex-msg{
+dialog.b32-color-dialog .b32c-apply:active{background:#0f2a25!important}
+dialog.b32-color-dialog .b32c-msg{
   display:block!important;
-  min-height:17px!important;
-  margin:6px 0 9px!important;
-  font-size:12px!important;
+  min-height:16px!important;
+  margin:0 0 7px!important;
+  font-size:11.5px!important;
   line-height:1.4!important;
   color:#6f7d78!important;
   word-break:keep-all!important;
 }
-dialog.b31-color-dialog .b31-hex-msg.b31-ok{color:#2c6a52!important}
-dialog.b31-color-dialog .b31-hex-msg.b31-warn{color:#9a6a12!important}
-dialog.b31-color-dialog .b31-hex-msg.b31-bad{color:#a8433a!important}
+dialog.b32-color-dialog .b32c-msg.b31-ok{color:#2c6a52!important}
+dialog.b32-color-dialog .b32c-msg.b31-warn{color:#9a6a12!important}
+dialog.b32-color-dialog .b32c-msg.b31-bad{color:#a8433a!important}
 
-/* ── ④ 저장된 색 — 견본을 칸 폭 전체로 넓게 ──────────────────────────────────────── */
-dialog.b31-color-dialog .b31-grid{
+/* ── 저장된 색 12칸 ────────────────────────────────────────────────────────── */
+dialog.b32-color-dialog .b32c-grid{
   display:grid!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  gap:8px!important;
-  margin:0 0 10px!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:5px!important;
+  margin:0 0 5px!important;
 }
-dialog.b31-color-dialog .b31-slot{
+dialog.b32-color-dialog .b31-slot{
   min-width:0!important;
   box-sizing:border-box!important;
   padding:4px!important;
@@ -10149,101 +10398,109 @@ dialog.b31-color-dialog .b31-slot{
   display:flex!important;
   flex-direction:column!important;
   align-items:stretch!important;
-  gap:4px!important;
+  gap:2px!important;
   color:#52635b!important;
-  font-size:10px!important;
+  font-size:8.5px!important;
   line-height:1.2!important;
+  touch-action:manipulation!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  transition:transform .12s ease-out,opacity .12s linear;
 }
-dialog.b31-color-dialog .b31-slot .b31-sw{
+dialog.b32-color-dialog .b31-slot .b31-sw{
   display:block!important;
   width:100%!important;
-  height:38px!important;
+  height:28px!important;
   border:1px solid rgba(0,0,0,.2)!important;
   border-radius:7px!important;
 }
-dialog.b31-color-dialog .b31-slot .b31-sw-name{
+dialog.b32-color-dialog .b31-slot .b31-sw-name{
   display:block!important;
   text-align:center!important;
-  letter-spacing:.2px!important;
+  letter-spacing:.1px!important;
   font-variant-numeric:tabular-nums!important;
   white-space:nowrap!important;
   overflow:hidden!important;
   text-overflow:ellipsis!important;
 }
-dialog.b31-color-dialog .b31-slot.empty .b31-sw{
+dialog.b32-color-dialog .b31-slot.empty .b31-sw{
   background:repeating-linear-gradient(135deg,#fff 0 5px,#e9eeea 5px 10px)!important;
   border:1px dashed #b8c2bb!important;
 }
-dialog.b31-color-dialog .b31-slot.active{border:2px solid #356b55!important;background:#eef4f0!important;padding:3px!important;color:#2f5b48!important;font-weight:800!important}
-dialog.b31-color-dialog .b31-slot:active{transform:scale(.98)}
-dialog.b31-color-dialog .b31-slot:focus-visible,
-dialog.b31-color-dialog .b31-hex-apply:focus-visible,
-dialog.b31-color-dialog .b31-close:focus-visible{outline:3px solid #6c9a87!important;outline-offset:2px!important}
+dialog.b32-color-dialog .b31-slot.active{border:2px solid #356b55!important;background:#eef4f0!important;padding:3px!important;color:#2f5b48!important;font-weight:800!important}
+dialog.b32-color-dialog .b31-slot:active{transform:scale(.98)}
+dialog.b32-color-dialog .b31-slot.b32-deleting{transform:scale(.9)!important;opacity:.45!important;border-color:#c96a5a!important;background:#fff3f1!important}
+dialog.b32-color-dialog .b31-slot:focus-visible,
+dialog.b32-color-dialog .b32c-apply:focus-visible,
+dialog.b32-color-dialog .b32c-close:focus-visible{outline:3px solid #6c9a87!important;outline-offset:2px!important}
 
-/* ── 슬라이더(직접 색 고르기) — 접어 두었다가 펼칩니다 ─────────────────────────────── */
-dialog.b31-color-dialog .b31-more{border-top:1px solid #e6ebe7!important;padding-top:2px!important;margin:0 0 4px!important}
-dialog.b31-color-dialog .b31-more summary{
+dialog.b32-color-dialog .b32c-hint{
+  display:block!important;
+  margin:0 0 6px!important;
+  font-size:10.5px!important;
+  line-height:1.35!important;
+  color:#8a968f!important;
+  text-align:right!important;
+}
+
+/* ── 직접 색 고르기(접어 둠) ───────────────────────────────────────────────── */
+dialog.b32-color-dialog .b32c-more{border-top:1px solid #e6ebe7!important;padding-top:1px!important;margin:0 0 2px!important}
+dialog.b32-color-dialog .b32c-more summary{
   cursor:pointer!important;
   list-style:none!important;
-  padding:8px 0!important;
-  font-size:13px!important;
+  padding:7px 0!important;
+  font-size:12.5px!important;
   font-weight:700!important;
   color:#3d5148!important;
 }
-dialog.b31-color-dialog .b31-more summary::-webkit-details-marker{display:none!important}
-dialog.b31-color-dialog .b31-more summary::before{content:"▸ ";color:#6c9a87!important}
-dialog.b31-color-dialog .b31-more[open] summary::before{content:"▾ "}
-dialog.b31-color-dialog .b31-ctl{
+dialog.b32-color-dialog .b32c-more summary::-webkit-details-marker{display:none!important}
+dialog.b32-color-dialog .b32c-more summary::before{content:"▸ ";color:#6c9a87!important}
+dialog.b32-color-dialog .b32c-more[open] summary::before{content:"▾ "}
+dialog.b32-color-dialog .b31-ctl{
   display:grid!important;
   grid-template-columns:44px minmax(0,1fr) 44px!important;
   align-items:center!important;
   gap:8px!important;
-  margin:9px 0!important;
-  font-size:12.5px!important;
+  margin:8px 0!important;
+  font-size:12px!important;
   color:#3d5148!important;
 }
-dialog.b31-color-dialog .b31-ctl input[type=range]{
+dialog.b32-color-dialog .b31-ctl input[type=range]{
   -webkit-appearance:none!important;
   appearance:none!important;
   width:100%!important;
   min-width:0!important;
-  height:16px!important;
+  height:14px!important;
   margin:0!important;
   padding:0!important;
   border:1px solid rgba(0,0,0,.18)!important;
   border-radius:999px!important;
 }
-dialog.b31-color-dialog .b31-ctl input[type=range].b31-hue{
+dialog.b32-color-dialog .b31-ctl input[type=range].b31-hue{
   background:linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)!important;
 }
-dialog.b31-color-dialog .b31-ctl input[type=range]::-webkit-slider-thumb{
+dialog.b32-color-dialog .b31-ctl input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none!important;
-  width:22px!important;
-  height:22px!important;
+  width:20px!important;
+  height:20px!important;
   border-radius:50%!important;
   background:#fff!important;
   border:2px solid #356b55!important;
   box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
 }
-dialog.b31-color-dialog .b31-ctl output{
-  text-align:right!important;
-  font-size:12px!important;
-  font-variant-numeric:tabular-nums!important;
-  font-weight:700!important;
-  color:#3d5148!important;
-}
+dialog.b32-color-dialog .b31-ctl output{text-align:right!important;font-size:11.5px!important;font-variant-numeric:tabular-nums!important;font-weight:700!important;color:#3d5148!important}
 
-/* ── 아래 단추 — 늘 제자리 ──────────────────────────────────────────────────────── */
-dialog.b31-color-dialog .b31-actions{
+/* ── 아래 단추 — 늘 제자리 ──────────────────────────────────────────────────── */
+dialog.b32-color-dialog .b32c-actions{
   flex:0 0 auto!important;
   display:flex!important;
   justify-content:flex-end!important;
   gap:8px!important;
-  padding:10px 16px 14px!important;
+  padding:9px 16px 12px!important;
   border-top:1px solid #eef1ee!important;
   background:#fff!important;
 }
-dialog.b31-color-dialog .b31-close{
+dialog.b32-color-dialog .b32c-close{
   min-width:96px!important;
   height:44px!important;
   padding:0 16px!important;
@@ -10253,39 +10510,39 @@ dialog.b31-color-dialog .b31-close{
   color:#fff!important;
   font-size:14.5px!important;
   font-weight:800!important;
+  touch-action:manipulation!important;
 }
-dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
+dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
 
 @media(max-width:380px){
-  dialog.b31-color-dialog .b31-head{padding:13px 13px 6px!important}
-  dialog.b31-color-dialog .b31-body{padding:2px 13px 4px!important}
-  dialog.b31-color-dialog .b31-preview{height:104px!important;min-height:104px!important;max-height:104px!important}
-  dialog.b31-color-dialog .b31-preview-sample{font-size:13.5px!important}
-  dialog.b31-color-dialog .b31-grid{gap:6px!important}
-  dialog.b31-color-dialog .b31-slot .b31-sw{height:34px!important}
-  dialog.b31-color-dialog .b31-hex-apply{min-width:56px!important;padding:0 10px!important;font-size:13px!important}
-  dialog.b31-color-dialog .b31-actions{padding:8px 13px 12px!important}
+  dialog.b32-color-dialog .b32c-head{padding:12px 13px 3px!important}
+  dialog.b32-color-dialog .b32c-body{padding:2px 13px 3px!important}
+  dialog.b32-color-dialog .b32c-row{grid-template-columns:40px minmax(0,1fr) auto!important;gap:7px!important}
+  dialog.b32-color-dialog .b32c-swatch{width:40px!important;height:36px!important;min-height:36px!important}
+  dialog.b32-color-dialog .b32c-hex{height:36px!important;font-size:14px!important}
+  dialog.b32-color-dialog .b32c-apply{height:36px!important;min-width:48px!important;font-size:12px!important}
+  dialog.b32-color-dialog .b32c-grid{gap:4px!important}
+  dialog.b32-color-dialog .b31-slot .b31-sw{height:26px!important}
+  dialog.b32-color-dialog .b32c-actions{padding:8px 13px 11px!important}
 }
 </style>
-<script id="book31-color-picker-js">
-/* ── 31판 — 색상 창 다시 만들기 ──────────────────────────────────────────────────────
-   사용자: "색상을 지정하기가 어려워. … 색을 볼 수 있는 게 선으로 되어 있는데 넓게 면으로
-            해서 색을 잘 확인할 수 있게 해주고, 세코드를 직접 쳐 넣을 수 있도록 해 줘."
+<script id="book32-color-picker-js">
+/* ── 32판 — 색상 창 ─────────────────────────────────────────────────────────────
+   사용자(2026-12-15): "색상 창 닫기 버튼이 안되네" · 큰 색면 빼고 한 줄로 · 저장된 색 길게 눌러 지우기
 
-   ① 색면 미리보기 — 112px 높이의 넓은 면. 28판의 세로 flex 압축에 다시 줄지 않게 CSS 로 못 박음.
-   ② 색코드 입력 — #RRGGBB · RRGGBB · #RGB · RGB (대소문자 무관).
-        (창을 열 때 색코드 칸에 초점이 가지 않게 했습니다 — 휴대폰 키보드가 곧바로 올라오면
-         정작 색을 볼 자리를 가리기 때문입니다. 칸을 누르면 그때 키보드가 올라옵니다.)
-        · 여섯 자리가 되면 곧바로 설정에 들어가 본문에 반영됩니다.
-        · 세 자리는 미리보기만; [넣기]·Enter·칸을 나갈 때 들어갑니다.
-        · 모자라거나 잘못되면 조용히 안내하고, 잘못된 채로 나가면 지금 색으로 되돌립니다.
-   ③ 저장된 색·슬라이더로 고르면 색코드 칸이 곧바로 따라 바뀝니다(반대 방향도 즉시).
-   ④ 저장된 색 12칸은 견본을 칸 폭 전체로 넓혔습니다.
-   ⑤ 창 고정·뒤 본문 잠금은 28판 그대로 — 내용(.b31-body)만 창 안에서 스크롤합니다. */
+   ① 한 줄 — [색 견본 44×38] [색코드 38px] [넣기]. 큰 색면과 견본 글씨는 없앴습니다.
+   ② 닫기 — 단추가 click 만 받으면, 키보드가 올라와 있는 동안의 첫 탭이 키보드만 내리고
+      단추에는 닿지 않습니다. 그래서 pointerdown 에서 곧바로 닫습니다(click 은 키보드용으로 남김).
+      또 창을 약 380px 로 줄이고, 보이는 화면(visualViewport)이 줄면 그 안으로 다시 놓습니다.
+   ③ 저장된 색 — 0.48초 길게 누르면 지웁니다. 앱의 색 목록(globalBibleSavedColorPaletteV1)에서
+      빼고 저장하며, 앱이 열 때 검정·흰색을 다시 넣으므로 지운 색은 따로 적어 두어 다시 그리지 않습니다.
+      길게 눌러 지운 뒤 손을 뗀 그 탭은 색 고르기로 이어지지 않습니다.
+   ④ 견본·슬라이더·색코드는 서로 바로 따라 움직입니다(30·31판과 같은 결). */
 (function(){
  'use strict';
- if(window.__b31ColorPicker)return;
- window.__b31ColorPicker=1;
+ if(window.__b32ColorPicker)return;
+ window.__b32ColorPicker=1;
+ window.__b31ColorPicker=1;              /* 이전 판 검증이 보는 이름도 그대로 */
 
  function $(id){return document.getElementById(id);}
 
@@ -10313,64 +10570,62 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
    return n.toString(16).padStart(2,'0');
   }).join('');
  }
- /* 색 위에 얹을 글씨 — 흰 글씨와 검은 글씨 중 '더 잘 읽히는 쪽'을 골라 얹습니다.
-    (단순 밝기 기준으로 고르면 #33bb33 같은 중간 톤에서 흰 글씨가 흐려집니다.) */
- function lumOf(hex){
-  var c=rgbOf(hex);
-  function ch(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}
-  return 0.2126*ch(c.r)+0.7152*ch(c.g)+0.0722*ch(c.b);
- }
- function inkOn(hex){
-  var L=lumOf(hex);
-  var whiteContrast=1.05/(L+0.05), darkContrast=(L+0.05)/0.05;
-  return darkContrast>=whiteContrast
-   ?{ink:'#1b2a24',chip:'rgba(255,255,255,.86)',chipBorder:'rgba(0,0,0,.10)'}
-   :{ink:'#ffffff',chip:'rgba(0,0,0,.34)',chipBorder:'rgba(255,255,255,.28)'};
- }
+
+ /* ── 지운 색 기억 ───────────────────────────────────────────────────────────── */
+ var REMOVED_KEY='globalBibleColorPaletteRemovedV1';
+ var removed=[];
+ try{
+  var raw=JSON.parse(localStorage.getItem(REMOVED_KEY)||'[]');
+  if(Array.isArray(raw))removed=raw.map(function(v){return String(v||'').toLowerCase();}).filter(function(v){return /^#[0-9a-f]{6}$/.test(v);});
+ }catch(e){removed=[];}
+ function saveRemoved(){try{localStorage.setItem(REMOVED_KEY,JSON.stringify(removed));}catch(e){}}
+ function markRemoved(c){if(removed.indexOf(c)<0){removed.push(c);saveRemoved();}}
+ function unmarkRemoved(c){var i=removed.indexOf(c);if(i>=0){removed.splice(i,1);saveRemoved();}}
 
  /* ── 상태 ─────────────────────────────────────────────────────────────────── */
  var dlg=null, currentInput=null, cur='#ffffff', lastValid='#ffffff';
 
+ /* ── 창 만들기 ─────────────────────────────────────────────────────────────── */
  function build(){
   if(dlg&&dlg.isConnected)return dlg;
   dlg=document.createElement('dialog');
   dlg.id='savedColorDialog';
-  dlg.className='saved-color-dialog b31-color-dialog';
+  dlg.className='saved-color-dialog b32-color-dialog';
   dlg.setAttribute('aria-label','색상 선택');
   dlg.innerHTML=[
-   '<div class="b31-head"><h3>색상 선택</h3><p class="b31-sub">넓은 면에서 색을 확인하고, 색코드를 직접 쳐 넣을 수 있습니다.</p></div>',
-   '<div class="b31-body" data-b28-body="1">',
-     '<div class="b31-preview" id="b31Preview" aria-hidden="true">',
-       '<span class="b31-preview-tag" id="b31PreviewTag">#FFFFFF</span>',
-       '<span class="b31-preview-sample" id="b31PreviewSample">태초에 하나님이 천지를 창조하시니라</span>',
+   '<div class="b32c-head"><h3>색상 선택</h3><p class="b32c-sub">색 견본에서 지금 색을 보고, 색코드를 직접 쳐 넣을 수 있습니다.</p></div>',
+   '<div class="b32c-body" data-b28-body="1">',
+     '<div class="b32c-row">',
+       '<span class="b32c-swatch" id="b32ColorPreview" role="img" aria-label="지금 색"></span>',
+       '<input class="b32c-hex" id="b31HexInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="9" placeholder="#3B3226" aria-describedby="b31HexMsg">',
+       '<button type="button" class="b32c-apply" id="b31HexApply">넣기</button>',
      '</div>',
-     '<div class="b31-hex-row">',
-       '<label class="b31-hex-label" for="b31HexInput">색코드</label>',
-       '<input class="b31-hex-input" id="b31HexInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="9" placeholder="#3B3226" aria-describedby="b31HexMsg">',
-       '<button type="button" class="b31-hex-apply" id="b31HexApply">넣기</button>',
-     '</div>',
-     '<p class="b31-hex-msg" id="b31HexMsg" role="status" aria-live="polite">여섯 자리 색코드를 넣거나, 아래 저장된 색을 고르세요.</p>',
-     '<div class="b31-grid" id="b31Grid"></div>',
-     '<details class="b31-more" id="b31More">',
+     '<p class="b32c-msg" id="b31HexMsg" role="status" aria-live="polite">여섯 자리 색코드를 넣거나, 아래 저장된 색을 고르세요.</p>',
+     '<div class="b32c-grid" id="b31Grid"></div>',
+     '<span class="b32c-hint" id="b32ColorHint">저장된 색을 길게 누르면 지워집니다</span>',
+     '<details class="b32c-more" id="b31More">',
        '<summary>직접 색 고르기 (색조·채도·명도)</summary>',
        '<label class="b31-ctl"><span>색조</span><input id="b31Hue" class="b31-hue" type="range" min="0" max="360" step="1" value="0"><output id="b31HueV">0°</output></label>',
        '<label class="b31-ctl"><span>채도</span><input id="b31Sat" class="b31-grad" type="range" min="0" max="100" step="1" value="0"><output id="b31SatV">0%</output></label>',
        '<label class="b31-ctl"><span>명도</span><input id="b31Val" class="b31-grad" type="range" min="0" max="100" step="1" value="100"><output id="b31ValV">100%</output></label>',
      '</details>',
    '</div>',
-   '<div class="b31-actions"><button type="button" class="b31-close" id="savedColorClose" autofocus>닫기</button></div>'
+   '<div class="b32c-actions"><button type="button" class="b32c-close" id="savedColorClose">닫기</button></div>'
   ].join('');
-  document.body.append(dlg);
+  document.body.appendChild(dlg);
 
-  dlg.querySelector('#savedColorClose').addEventListener('click',function(){closeDialog();});
+  /* 닫기 — 첫 탭에서 닫히도록 pointerdown 에서 바로 (click 은 키보드·보조기기용) */
+  var closeBtn=dlg.querySelector('#savedColorClose');
+  function doClose(e){ if(e){try{e.preventDefault();e.stopPropagation();}catch(_){}} closeDialog(); }
+  closeBtn.addEventListener('pointerdown',doClose);
+  closeBtn.addEventListener('click',doClose);
+  closeBtn.addEventListener('touchend',doClose);
   dlg.addEventListener('click',function(e){if(e.target===dlg)closeDialog();});
 
   var hexEl=$('b31HexInput');
-  hexEl.addEventListener('focus',function(){try{hexEl.select();}catch(e){}});
+  hexEl.addEventListener('focus',function(){try{hexEl.select();}catch(e){} fitToView();});
   hexEl.addEventListener('input',function(){onType();});
-  hexEl.addEventListener('keydown',function(e){
-   if(e.key==='Enter'){e.preventDefault();commit(true);}
-  });
+  hexEl.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();commit(true);} });
   hexEl.addEventListener('blur',function(){commit(false);});
   $('b31HexApply').addEventListener('click',function(){commit(true);});
 
@@ -10379,7 +10634,27 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
    el.addEventListener('input',function(){onSlider(false);});
    el.addEventListener('change',function(){onSlider(true);});
   });
+
+  /* 키보드가 올라와 보이는 화면이 줄면 창을 그 안으로 */
+  try{
+   if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',fitToView);
+    window.visualViewport.addEventListener('scroll',fitToView);
+   }
+  }catch(e){}
+  window.addEventListener('resize',fitToView);
   return dlg;
+ }
+
+ /* 보이는 화면 안으로 창 놓기 — 키보드가 올라와도 닫기 단추가 가리지 않게 */
+ function fitToView(){
+  if(!dlg||!dlg.open)return;
+  var vv=window.visualViewport;
+  var vh=vv?vv.height:window.innerHeight;
+  var top=vv?vv.offsetTop:0;
+  if(!vh)return;
+  dlg.style.setProperty('max-height',Math.max(240,vh-16)+'px','important');
+  dlg.style.setProperty('top',(top+vh/2)+'px','important');
  }
 
  /* ── 그리기 ───────────────────────────────────────────────────────────────── */
@@ -10387,21 +10662,15 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
   var m=$('b31HexMsg');
   if(!m)return;
   m.textContent=text;
-  m.className='b31-hex-msg'+(kind?' b31-'+kind:'');
+  m.className='b32c-msg'+(kind?' b31-'+kind:'');
  }
  function paint(color){
-  var p=$('b31Preview');
+  var p=$('b32ColorPreview');
   if(!p)return;
-  /* 스타일시트에 !important 로 적어 둔 기본 글씨색을 이기려면 inline 도 important 로 넣어야 합니다. */
   p.style.setProperty('background-color',color,'important');
-  var t=inkOn(color),tag=$('b31PreviewTag'),sm=$('b31PreviewSample');
-  if(tag){
-   tag.textContent=color.toUpperCase();
-   tag.style.setProperty('background',t.chip,'important');
-   tag.style.setProperty('color',t.ink,'important');
-   tag.style.setProperty('border-color',t.chipBorder,'important');
-  }
-  if(sm)sm.style.setProperty('color',t.ink,'important');
+  var c=rgbOf(color),lum=(0.299*c.r+0.587*c.g+0.114*c.b)/255;
+  p.style.setProperty('border-color',lum>0.92?'#c9d3cc':'rgba(0,0,0,.24)','important');
+  p.setAttribute('aria-label','지금 색 '+String(color).toUpperCase());
  }
  function paintGradients(h){
   var s=$('b31Sat'),v=$('b31Val'),full=hsvHex(h,100,100);
@@ -10418,12 +10687,18 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
   if($('b31ValV'))$('b31ValV').textContent=v.v+'%';
   paintGradients(v.h);
  }
+ function paletteList(){
+  var list=[];
+  try{ if(typeof savedColorHistory!=='undefined'&&Array.isArray(savedColorHistory))list=savedColorHistory.slice(); }catch(e){}
+  list=list.map(function(v){return String(v||'').toLowerCase();})
+           .filter(function(v){return /^#[0-9a-f]{6}$/.test(v)&&removed.indexOf(v)<0;});
+  if(!list.length)list=['#000000','#ffffff'].filter(function(v){return removed.indexOf(v)<0;});
+  return list.slice(0,12);
+ }
  function renderGrid(){
   var grid=$('b31Grid');
   if(!grid)return;
-  var list=[];
-  try{ if(typeof savedColorHistory!=='undefined'&&Array.isArray(savedColorHistory))list=savedColorHistory.slice(0,12); }catch(e){}
-  if(!list.length)list=['#000000','#ffffff'];
+  var list=paletteList();
   grid.replaceChildren();
   for(var i=0;i<12;i++){
    var color=list[i]||'';
@@ -10437,7 +10712,7 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
    var nm=document.createElement('span');nm.className='b31-sw-name';
    nm.textContent=color?color.toUpperCase():'—';
    b.append(sw,nm);
-   if(color)(function(c){b.addEventListener('click',function(){pickSaved(c);});})(color);
+   if(color)bindSlot(b,color);
    grid.append(b);
   }
  }
@@ -10449,6 +10724,73 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
    b.classList.toggle('active',!!c&&c===cur);
    if(c)b.setAttribute('aria-label','저장된 색 '+c.toUpperCase()+(c===cur?' (지금 색)':''));
   });
+ }
+
+ /* ── 저장된 색 — 누르면 고르기, 길게(0.48초) 누르면 지우기 ─────────────────────── */
+ var LONG_PRESS=480;
+ var suppressUntil=0;                 /* 길게 눌러 지운 직후의 탭은 고르기로 이어지지 않습니다 */
+ function suppressing(){return Date.now()<suppressUntil;}
+ /* 지운 칸 자리로 다른 색이 올라오므로, 그 자리에 떨어지는 click 을 문서에서 먼저 막습니다. */
+ document.addEventListener('click',function(e){
+  if(!suppressing())return;
+  var t=e.target;
+  if(t&&t.closest&&t.closest('#b31Grid')){e.preventDefault();e.stopPropagation();}
+ },true);
+ function bindSlot(btn,color){
+  var timer=null, fired=false, sx=0, sy=0;
+  function stop(){ if(timer){clearTimeout(timer);timer=null;} }
+  function startTimer(){
+   stop();
+   timer=setTimeout(function(){
+    timer=null;fired=true;
+    try{ btn.classList.add('b32-deleting'); }catch(e){}
+    try{ if(navigator.vibrate)navigator.vibrate(12); }catch(e){}
+    setTimeout(function(){ deleteColor(color); },130);
+   },LONG_PRESS);
+  }
+  btn.addEventListener('pointerdown',function(e){
+   if(e&&e.button!==undefined&&e.button!==0)return;
+   fired=false;sx=e?e.clientX:0;sy=e?e.clientY:0;
+   startTimer();
+  });
+  btn.addEventListener('pointermove',function(e){
+   if(fired)return;
+   if(Math.abs((e.clientX||0)-sx)>10||Math.abs((e.clientY||0)-sy)>10)stop();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(t){
+   btn.addEventListener(t,function(e){
+    stop();
+    if(fired){                       /* 길게 눌러 지운 뒤의 탭은 고르기로 이어지지 않습니다 */
+     try{e.preventDefault();e.stopPropagation();}catch(_){}
+     setTimeout(function(){fired=false;},400);
+    }
+   });
+  });
+  btn.addEventListener('click',function(e){
+   if(fired||suppressing()){try{e.preventDefault();e.stopPropagation();}catch(_){}return;}
+   pickSaved(color);
+  });
+  /* 마우스 오래 누르기(테스트·컴퓨터)도 같게 */
+  btn.addEventListener('contextmenu',function(e){ if(fired){e.preventDefault();} });
+ }
+ function deleteColor(color){
+  var done=false;
+  try{
+   if(typeof savedColorHistory!=='undefined'&&Array.isArray(savedColorHistory)){
+    for(var i=savedColorHistory.length-1;i>=0;i--){
+     if(String(savedColorHistory[i]).toLowerCase()===color){savedColorHistory.splice(i,1);done=true;}
+    }
+   }
+   if(typeof persistColorHistory==='function')persistColorHistory();
+  }catch(e){}
+  markRemoved(color);
+  suppressUntil=Date.now()+800;
+  renderGrid();
+  setMsg(color.toUpperCase()+(done?' 색을 지웠습니다.':' 색을 지웠습니다.'),'ok');
+  try{
+   /* 앱의 다른 색 목록(설정 창의 12칸)도 같은 목록을 쓰므로 함께 새로 그립니다. */
+   if(typeof renderSavedColorSlots==='function')renderSavedColorSlots();
+  }catch(e){}
  }
 
  /* ── 설정에 넣기 — 앱의 기존 저장 경로 그대로 ──────────────────────────────── */
@@ -10477,6 +10819,7 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
   }
   if(ok){
    try{ if(typeof rememberColor==='function')rememberColor(color); }catch(e){}
+   unmarkRemoved(color);
    renderGrid();
   }
   return ok;
@@ -10492,7 +10835,7 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
    hexEl.classList.add('b31-warn');
    setMsg(n===0?'색코드 여섯 자리를 넣어 주세요. 예: 3B3226'
         :('아직 '+n+'자리예요 — 여섯 자리 색코드입니다. 예: 3B3226'),'warn');
-   return;                                        /* 아직 넣지 않고 미리보기 그대로 */
+   return;
   }
   cur=c;lastValid=c;
   paint(c);syncSliders(c);markGrid();
@@ -10509,7 +10852,7 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
   var c=normHex(hexEl.value);
   hexEl.classList.remove('b31-warn','b31-bad');
   if(!c){
-   hexEl.value=lastValid;                        /* 잘못된 채로 나가면 지금 색으로 되돌립니다 */
+   hexEl.value=lastValid;
    cur=lastValid;paint(cur);syncSliders(cur);markGrid();
    setMsg('색코드를 알아보지 못해 지금 색('+lastValid.toUpperCase()+')으로 두었습니다.','bad');
    return false;
@@ -10536,18 +10879,19 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
   markGrid();
   if(release){
    var ok=applyColor(color);
-   setMsg(ok?'이 색으로 바꿨어요.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
+   setMsg(ok?'이 색으로 바뀌었습니다.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
   }else{
    setMsg('손을 떼면 이 색으로 바뀝니다.','ok');
   }
  }
  function pickSaved(color){
+  if(suppressing())return;
   cur=color;lastValid=color;
   var hexEl=$('b31HexInput');
   if(hexEl){hexEl.value=color;hexEl.classList.remove('b31-warn','b31-bad');}
   paint(color);syncSliders(color);markGrid();
   var ok=applyColor(color);
-  setMsg(ok?'이 색으로 바꿨어요.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
+  setMsg(ok?'이 색으로 바뀌었습니다.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
  }
 
  /* ── 열기 / 닫기 ───────────────────────────────────────────────────────────── */
@@ -10580,14 +10924,18 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
   if(hexEl){hexEl.value=cur;hexEl.classList.remove('b31-warn','b31-bad');}
   paint(cur);syncSliders(cur);renderGrid();
 
-  var label=settingLabel(input),sub=dlg.querySelector('.b31-sub');
-  if(sub)sub.textContent=(label?label+' · ':'')+'넓은 면에서 색을 확인하고, 색코드를 직접 쳐 넣을 수 있습니다.';
+  var label=settingLabel(input),sub=dlg.querySelector('.b32c-sub');
+  if(sub)sub.textContent=(label?label+' · ':'')+'색 견본으로 지금 색을 보고, 색코드를 직접 쳐 넣을 수 있습니다.';
   setMsg('지금 색은 '+cur.toUpperCase()+' 입니다. 색코드를 쳐 넣거나 저장된 색을 고르세요.','');
 
   if(!dlg.open){
    try{ dlg.showModal(); }
    catch(e){ dlg.setAttribute('open',''); }
   }
+  dlg.setAttribute('tabindex','-1');
+  try{ dlg.focus({preventScroll:true}); }catch(e){ try{dlg.focus();}catch(_){} }
+  fitToView();
+  setTimeout(fitToView,150);
  }
 
  /* ── 설정의 색 단추 → 이 창 ─────────────────────────────────────────────────
@@ -10610,15 +10958,496 @@ dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
   open(input);
  },true);
 
- /* 예전 이름 그대로도 이 창을 열게 해 둡니다. */
  try{ window.openSavedColorPicker=open; }catch(e){}
- /* 앱이 색 단추를 다시 그려도 그대로 동작합니다(위 capture 처리가 문서 전체에 붙어 있음). */
 
  window.__b31ColorPickerState={
   isOpen:function(){return !!(dlg&&dlg.open);},
   current:function(){return cur;},
-  previewHeight:function(){var p=$('b31Preview');return p?Math.round(p.getBoundingClientRect().height):0;},
+  previewHeight:function(){var p=$('b32ColorPreview');return p?Math.round(p.getBoundingClientRect().height):0;},
   open:open
+ };
+ window.__b32ColorPickerState={
+  isOpen:function(){return !!(dlg&&dlg.open);},
+  current:function(){return cur;},
+  swatch:function(){var p=$('b32ColorPreview');if(!p)return null;var r=p.getBoundingClientRect();
+    return {w:Math.round(r.width),h:Math.round(r.height),bg:getComputedStyle(p).backgroundColor};},
+  palette:paletteList,
+  removeColor:deleteColor,
+  open:open
+ };
+})();
+</script>
+<style id="book32-exit-confirm">
+/* ── 32판 — 뒤로 가기 종료 확인 창 ──────────────────────────────────────────────
+   앱의 다른 창과 같은 결로: 흰 종이 바탕 · 둥근 모서리 · #10322B(진한 숲색) 제목 ·
+   [취소] 는 연한 세이지, [확인] 은 #3E7C66(앱의 완료 단추 색).
+   폭은 340px 까지, 좁은 화면에서는 좌우 48px(360px 이하 40px)를 남기고 가운데. */
+dialog.b32-exit-dialog{
+  box-sizing:border-box!important;
+  width:min(340px,calc(100vw - 48px))!important;
+  max-width:calc(100vw - 48px)!important;
+  margin:auto!important;
+  padding:22px 18px 16px!important;
+  border:0!important;
+  border-radius:16px!important;
+  background:#FFFFFF!important;
+  color:#20312d!important;
+  text-align:center!important;
+  box-shadow:0 18px 46px rgba(16,50,43,.34)!important;
+  overflow:visible!important;
+}
+dialog.b32-exit-dialog:not([open]){display:none!important}
+dialog.b32-exit-dialog::backdrop{background:rgba(16,50,43,.55)}
+dialog.b32-exit-dialog:focus{outline:none!important}
+
+dialog.b32-exit-dialog .b32-exit-title{
+  margin:0 0 6px!important;
+  padding:0!important;
+  font-size:18px!important;
+  line-height:1.34!important;
+  font-weight:800!important;
+  letter-spacing:-.4px!important;
+  color:#10322B!important;
+  word-break:keep-all!important;
+}
+dialog.b32-exit-dialog .b32-exit-text{
+  margin:0!important;
+  padding:0 4px!important;
+  font-size:13px!important;
+  line-height:1.5!important;
+  color:#6f7d78!important;
+  word-break:keep-all!important;
+}
+dialog.b32-exit-dialog .b32-exit-actions{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:8px!important;
+  margin-top:18px!important;
+}
+dialog.b32-exit-dialog .b32-exit-btn{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  height:46px!important;
+  margin:0!important;
+  padding:0 10px!important;
+  border-radius:11px!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  letter-spacing:-.3px!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+}
+dialog.b32-exit-dialog .b32-exit-cancel{
+  border:1px solid #dbe4dd!important;
+  background:#F1F5F1!important;
+  color:#2F4A41!important;
+}
+dialog.b32-exit-dialog .b32-exit-cancel:active{background:#E4EBE4!important}
+dialog.b32-exit-dialog .b32-exit-ok{
+  border:1px solid #3E7C66!important;
+  background:#3E7C66!important;
+  color:#FFFFFF!important;
+}
+dialog.b32-exit-dialog .b32-exit-ok:active{background:#356B58!important;border-color:#356B58!important}
+dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!important;outline-offset:0!important}
+
+/* [확인] 뒤에도 앱이 남아 있을 때만 잠깐 뜨는 안내 */
+#b32ExitHint{
+  position:fixed!important;
+  left:50%!important;
+  bottom:26px!important;
+  z-index:2147483600!important;
+  transform:translate(-50%,10px)!important;
+  width:calc(100vw - 64px)!important;
+  max-width:340px!important;
+  box-sizing:border-box!important;
+  padding:11px 16px!important;
+  border-radius:12px!important;
+  background:rgba(16,50,43,.94)!important;
+  color:#F4F7F2!important;
+  font-size:13px!important;
+  line-height:1.45!important;
+  font-weight:600!important;
+  text-align:center!important;
+  word-break:keep-all!important;
+  box-shadow:0 10px 28px rgba(16,50,43,.32)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  transition:opacity .18s linear,transform .18s ease-out!important;
+}
+#b32ExitHint.show{opacity:1!important;transform:translate(-50%,0)!important}
+
+@media(max-width:380px){
+  dialog.b32-exit-dialog{width:min(320px,calc(100vw - 40px))!important;max-width:calc(100vw - 40px)!important;padding:20px 14px 14px!important}
+  dialog.b32-exit-dialog .b32-exit-title{font-size:17px!important}
+  dialog.b32-exit-dialog .b32-exit-btn{height:44px!important;font-size:14.5px!important}
+  dialog.b32-exit-dialog .b32-exit-actions{margin-top:16px!important}
+}
+</style>
+<style id="book32-translation-grid">
+/* ── 32판 — 번역 선택 창: 두 열 격자 · '맨위로' 하나만 · 길게 눌러 끌어 옮기기 ──────────
+   사용자(2026-12-15): 위/아래 화살표를 없애고 '맨위로'만, 두 열로, 제목을 길게 눌러 직접 이동.
+
+   · #translationChoices 를 두 열 격자로 두고, 한 칸(.b32-tcell) 안에 [번역 이름][맨위로].
+     이름은 두 줄까지 자연스럽게 접히고, 390·360px 어느 쪽에서도 가로로 넘치지 않습니다.
+   · 끌고 있는 칸(.b32-dragging)은 테두리·그림자로 들려 보이고, 그동안 그 칸의 touch-action 은 none. */
+
+#translationDialog #translationChoices{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-content:start!important;
+  gap:8px!important;
+  padding:2px 0 4px!important;
+  margin:2px 0 0!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+}
+#translationChoices .b32-tcell{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:5px!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding:4px!important;
+  border:1px solid #dbe4dd!important;
+  border-radius:11px!important;
+  background:#F7FAF7!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+  transition:border-color .12s linear,background-color .12s linear,box-shadow .12s linear;
+}
+#translationChoices .b32-tcell[hidden]{display:none!important}
+#translationChoices .b32-tcell .translation-choice{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:36px!important;
+  margin:0!important;
+  padding:6px 5px!important;
+  border:0!important;
+  border-radius:8px!important;
+  background:#FFFFFF!important;
+  color:#2F4A41!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  white-space:normal!important;
+  word-break:keep-all!important;
+  overflow-wrap:anywhere!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  box-shadow:inset 0 0 0 1px #e3ebe4;
+}
+#translationChoices .b32-tcell .translation-choice.active{
+  background:#3E7C66!important;
+  color:#FFFFFF!important;
+  box-shadow:inset 0 0 0 1px #3E7C66!important;
+  font-weight:800!important;
+}
+#translationChoices .b32-tcell .translation-choice:active{background:#EAF2EB!important}
+#translationChoices .b32-tcell .translation-choice.active:active{background:#367059!important}
+
+#translationChoices .b32-top{
+  flex:0 0 auto!important;
+  height:30px!important;
+  min-width:0!important;
+  padding:0 7px!important;
+  border:1px solid #d7e2d9!important;
+  border-radius:8px!important;
+  background:#F1F5F1!important;
+  color:#3d5148!important;
+  font-size:10.5px!important;
+  font-weight:800!important;
+  letter-spacing:-.3px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  touch-action:manipulation!important;
+}
+#translationChoices .b32-top:active{background:#E4EBE4!important}
+#translationChoices .b32-top:disabled{opacity:.4!important}
+#translationChoices .b32-top:focus-visible{outline:3px solid #9dbfae!important;outline-offset:1px!important}
+
+/* 끌고 있는 칸 */
+#translationChoices .b32-tcell.b32-dragging{
+  border-color:#3E7C66!important;
+  background:#E9F2EB!important;
+  box-shadow:0 10px 22px rgba(16,50,43,.24)!important;
+  transform:scale(1.035);
+  z-index:5;
+  position:relative;
+  touch-action:none!important;
+}
+/* 들고 있는 칸은 '지금 고른 번역'의 초록 채움과 헷갈리지 않게 테두리로만 표시합니다 */
+#translationChoices .b32-tcell.b32-dragging .translation-choice{
+  background:#FFFFFF!important;color:#204B39!important;box-shadow:inset 0 0 0 2px #3E7C66!important;
+}
+#translationChoices .b32-tcell.b32-dragging .translation-choice.active{
+  background:#3E7C66!important;color:#FFFFFF!important;
+}
+#translationChoices .b32-tcell.b32-drop{
+  border-color:#8fb6a1!important;
+  background:#F0F7F1!important;
+}
+#translationDialog .b32-tnote{
+  margin:0 0 2px!important;
+  font-size:11px!important;
+  line-height:1.4!important;
+  color:#8a968f!important;
+  word-break:keep-all!important;
+}
+
+@media(max-width:380px){
+  #translationDialog #translationChoices{gap:7px!important}
+  #translationChoices .b32-tcell .translation-choice{font-size:12.5px!important;padding:6px 4px!important;min-height:34px!important}
+  #translationChoices .b32-top{height:28px!important;padding:0 6px!important;font-size:10px!important}
+}
+</style>
+<script id="book32-translation-drag-js">
+/* ── 32판 — 번역 선택 창 다시 그리기 ────────────────────────────────────────────
+   사용자(2026-12-15): "번역본 제목을 길게 눌러서 위치를 직접 이동"
+
+   ① 앱이 그리던 목록(이름 + 맨 위로·↑·↓)을 우리 목록(두 열 격자: 이름 + 맨위로)으로 바꿉니다.
+      앱이 쓰는 저장 키(globalBibleTranslationOrderV1)와 저장 함수(saveTranslationOrder)를 그대로 씁니다.
+   ② 짧게 누르면 그 번역을 고르고(앱과 같은 동작), '맨위로'를 누르면 맨 앞으로.
+   ③ 0.34초 길게 누르면 그 칸이 들리며 끌기 모드가 됩니다. 손가락을 옮기면 두 열 격자 안에서
+      자리를 바로 바꾸고, 손을 떼면 그 순서를 저장합니다. 길게 눌러 끈 뒤의 탭은 고르기로 이어지지 않습니다.
+      (끌지 않고 그냥 길게만 눌렀다 떼면 아무 일도 하지 않습니다 — 고르지도, 옮기지도 않습니다.) */
+(function(){
+ 'use strict';
+ if(window.__b32TranslationGrid)return;
+ window.__b32TranslationGrid=1;
+
+ var ORDER_KEY='globalBibleTranslationOrderV1';
+ var LP=340;                        /* 길게 누르기 0.34초 */
+
+ function sel(){return document.getElementById('translation');}
+ function area(){return document.getElementById('translationChoices');}
+ function dlgEl(){return document.getElementById('translationDialog');}
+ function order(){
+  try{
+   var v=JSON.parse(localStorage.getItem(ORDER_KEY)||'[]');
+   return Array.isArray(v)?v:[];
+  }catch(e){return [];}
+ }
+
+ function pick(value){
+  var s=sel();
+  if(!s)return;
+  s.value=value;
+  s.dispatchEvent(new Event('change'));
+  if(typeof updateTranslationPicker==='function')updateTranslationPicker();
+  var d=dlgEl();
+  if(d&&d.open){try{d.close();}catch(e){d.removeAttribute('open');}}
+  var f=document.getElementById('translationFilter');
+  if(f){f.value='';filterTranslations('');}
+ }
+
+ function moveToTop(value){
+  var cells=[].slice.call(area().querySelectorAll('.b32-tcell'));
+  var values=cells.map(function(c){return c.getAttribute('data-value');});
+  var i=values.indexOf(value);
+  if(i<0)return;
+  values.splice(i,1);values.unshift(value);
+  saveOrder(values);
+  build();
+ }
+
+ function saveOrder(values){
+  try{
+   if(typeof saveTranslationOrder==='function'){saveTranslationOrder(values);return;}
+  }catch(e){}
+  try{ localStorage.setItem(ORDER_KEY,JSON.stringify(values)); }catch(e){}
+  try{ if(typeof buildCompareTranslationChoices==='function')buildCompareTranslationChoices(); }catch(e){}
+ }
+
+ /* ── 목록 그리기 ─────────────────────────────────────────────────────────────── */
+ function build(){
+  var a=area();
+  var s=sel();
+  if(!a||!s)return;
+  var saved=order();
+  var options=[].slice.call(s.options).filter(function(o){return !o.disabled;});
+  options.sort(function(x,y){
+   var xi=saved.indexOf(x.value),yi=saved.indexOf(y.value);
+   return (xi<0?999:xi)-(yi<0?999:yi);
+  });
+
+  var cur=s.value;
+  a.classList.add('b32-tgrid');
+  a.replaceChildren();
+
+  options.forEach(function(opt){
+   var cell=document.createElement('div');
+   cell.className='b32-tcell';
+   cell.setAttribute('data-value',opt.value);
+
+   var name=document.createElement('button');
+   name.type='button';
+   name.className='translation-choice'+(opt.value===cur?' active':'');
+   name.textContent=opt.textContent;
+   name.setAttribute('data-value',opt.value);
+   name.addEventListener('click',function(e){
+    if(suppressClick){e.preventDefault();return;}
+    pick(opt.value);
+   });
+
+   var top=document.createElement('button');
+   top.type='button';
+   top.className='b32-top';
+   top.textContent='맨위로';
+   top.title=opt.textContent+' 을 목록 맨 위로';
+   top.setAttribute('aria-label',opt.textContent+' 맨 위로 이동');
+   top.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    if(suppressClick)return;
+    moveToTop(opt.value);
+   });
+
+   cell.append(name,top);
+   a.append(cell);
+  });
+
+  var note=document.getElementById('b32TranslationNote');
+  if(!note){
+   note=document.createElement('p');
+   note.id='b32TranslationNote';
+   note.className='b32-tnote';
+   a.parentNode.insertBefore(note,a);
+  }
+  note.textContent='번역 이름을 길게 누른 채 끌면 순서를 바꿀 수 있습니다';
+ }
+
+ /* ── 앱의 목록 만들기·검색을 우리 것으로 ──────────────────────────────────────── */
+ var suppressClick=false;
+ try{ window.buildTranslationChoices=build; }catch(e){}
+
+ window.filterTranslations=function(q){
+  var term=String(q==null?'':q).trim().toLocaleLowerCase('ko');
+  var cells=document.querySelectorAll('#translationChoices .b32-tcell');
+  for(var i=0;i<cells.length;i++){
+   var b=cells[i].querySelector('.translation-choice');
+   var t=b?String(b.textContent||'').toLocaleLowerCase('ko'):'';
+   cells[i].hidden=!!term&&t.indexOf(term)<0;
+  }
+ };
+
+ /* ── 길게 눌러 끌어 옮기기 ──────────────────────────────────────────────────── */
+ var drag=null;              /* {cell, x0,y0, active, timer, pointerId} */
+
+ function cells(){return [].slice.call(area().querySelectorAll('.b32-tcell'));}
+
+ function activate(){
+  if(!drag)return;
+  drag.active=true;
+  drag.cell.classList.add('b32-dragging');
+  var a=area();
+  if(a)a.classList.add('b32-dragging-grid');
+  try{ if(navigator.vibrate)navigator.vibrate(10); }catch(e){}
+ }
+ function finishDrop(){
+  if(!drag)return;
+  var cell=drag.cell, active=drag.active;
+  clearTimeout(drag.timer);
+  cell.classList.remove('b32-dragging');
+  var a=area();
+  if(a)a.classList.remove('b32-dragging-grid');
+  cells().forEach(function(c){c.classList.remove('b32-drop');});
+  drag=null;
+  if(active){
+   var values=cells().map(function(c){return c.getAttribute('data-value');});
+   saveOrder(values);
+   suppressClick=true;
+   setTimeout(function(){suppressClick=false;},450);
+  }
+ }
+ function cancelDrag(){
+  if(!drag)return;
+  clearTimeout(drag.timer);
+  drag.cell.classList.remove('b32-dragging');
+  var a=area();
+  if(a)a.classList.remove('b32-dragging-grid');
+  cells().forEach(function(c){c.classList.remove('b32-drop');});
+  drag=null;
+ }
+ function hoverTarget(x,y){
+  var el=document.elementFromPoint(x,y);
+  var t=el&&el.closest?el.closest('.b32-tcell'):null;
+  if(!t||t===drag.cell)return;
+  if(t.parentNode!==drag.cell.parentNode)return;
+  var r=t.getBoundingClientRect();
+  /* 두 열 — 손가락이 그 칸의 왼쪽 절반이면 앞에, 오른쪽 절반이면 뒤에 */
+  var after=x>r.left+r.width/2;
+  cells().forEach(function(c){c.classList.remove('b32-drop');});
+  t.classList.add('b32-drop');
+  if(after)t.after(drag.cell);else t.before(drag.cell);
+ }
+
+ function onDown(e){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  var t=e.target&&e.target.closest?e.target.closest('.b32-tcell'):null;
+  if(!t)return;
+  if(e.target.closest('.b32-top'))return;              /* 맨위로 단추에서는 끌기 시작 안 함 */
+  if(drag)cancelDrag();
+  drag={cell:t,x0:e.clientX,y0:e.clientY,active:false,timer:null,pointerId:e.pointerId};
+  drag.timer=setTimeout(activate,LP);
+ }
+ function onMove(e){
+  if(!drag)return;
+  var dx=Math.abs((e.clientX||0)-drag.x0),dy=Math.abs((e.clientY||0)-drag.y0);
+  if(!drag.active){
+   if(dx>10||dy>10)cancelDrag();                        /* 먼저 움직이면 그냥 스크롤 */
+   return;
+  }
+  if(e.cancelable){try{e.preventDefault();}catch(_){}}
+  hoverTarget(e.clientX,e.clientY);
+ }
+ function onUp(){
+  if(!drag)return;
+  finishDrop();
+ }
+
+ document.addEventListener('pointerdown',onDown,true);
+ document.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  /* 끌고 있는 동안에는 목록이 스크롤되지 않게 */
+  if(drag.active&&e.cancelable){try{e.preventDefault();}catch(_){}}
+  onMove(e);
+ },false);
+ document.addEventListener('pointerup',onUp,true);
+ document.addEventListener('pointercancel',function(){ if(drag)cancelDrag(); },true);
+ /* 터치 — 끌고 있는 동안 스크롤 막기(수동 리스너) */
+ document.addEventListener('touchmove',function(e){
+  if(drag&&drag.active&&e.cancelable){try{e.preventDefault();}catch(_){}}
+ },{passive:false});
+
+ /* ── 시작 ─────────────────────────────────────────────────────────────────── */
+ build();
+ try{
+  var d=dlgEl();
+  if(d&&window.MutationObserver){
+   new MutationObserver(function(){
+    if(d.open&&area()&&!area().querySelector('.b32-tcell')){
+     build();
+     var f=document.getElementById('translationFilter');
+     filterTranslations(f?f.value:'');
+    }
+   }).observe(d,{attributes:true,attributeFilter:['open']});
+  }
+ }catch(e){}
+
+ window.__b32TranslationGridState={
+  build:build,
+  order:function(){return cells().map(function(c){return c.getAttribute('data-value');});},
+  saved:function(){return order();},
+  isDragging:function(){return !!(drag&&drag.active);}
  };
 })();
 </script>
