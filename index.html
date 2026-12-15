@@ -9982,4 +9982,644 @@ dialog.b28-frozen[open] [data-b28-body]{
  window.__b30CompareTabState={modeOn:modeOn,sync:syncButton,hasCompare:hasCompare};
 })();
 </script>
+<style id="book31-color-picker">
+/* ── 31판 — 색상 창: 색을 '넓은 면'으로 보여 주고, 색코드를 직접 쳐 넣습니다 ─────────────
+   사용자: "근데 색상을 지정하기가 어려워. 바탕색이나 글자색 색상 창 열었을 때 색을 볼 수
+            있는 게 선으로 되어 있는데 넓게 면으로 해서 색을 잘 확인할 수 있게 해주고,
+            세코드를 직접 쳐 넣을 수 있도록 해 줘."
+
+   왜 '선'이었나 — 28판이 모든 창에 붙인 세로 flex(크기 고정)가 창 안 내용을 압축해,
+   높이 54px 이던 색 미리보기가 2px 로 줄어 있었습니다(390px 폭에서 330×2px 로 잼).
+
+   그래서 31판은
+     · 창 위쪽에 폭을 꽉 채운 112px 색면을 두고 — flex:0 0 auto + 높이 !important 로
+       다시는 줄어들지 않게 못 박았습니다.
+     · 그 아래에 색코드 입력칸(#RRGGBB·RRGGBB·#RGB·RGB)과 [넣기] 단추를 두었습니다.
+     · 저장된 색 12칸의 견본도 칸 폭 전체 × 38px 로 넓혔습니다.
+   창의 고정·뒤 본문 잠금은 28판 그대로이고, 내용(.b31-body)만 창 안에서 스크롤합니다. */
+
+dialog.b31-color-dialog{
+  box-sizing:border-box!important;
+  width:min(440px,calc(100vw - 20px))!important;
+  max-width:calc(100vw - 20px)!important;
+  max-height:calc(100dvh - 20px)!important;
+  margin:auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:16px!important;
+  background:#fff!important;
+  color:#20312d!important;
+  box-shadow:0 16px 50px #0004!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+dialog.b31-color-dialog::backdrop{background:#14251f99}
+
+/* 머리 — 늘 제자리, 줄지 않음 */
+dialog.b31-color-dialog .b31-head{flex:0 0 auto!important;padding:15px 16px 7px!important}
+dialog.b31-color-dialog .b31-head h3{margin:0 0 4px!important;font-size:17px!important;line-height:1.3!important}
+dialog.b31-color-dialog .b31-head p{margin:0!important;font-size:12px!important;line-height:1.45!important;color:#6f7d78!important}
+
+/* 내용 — 창 안에서만 스크롤(28판 규칙과 같은 값. data-b28-body 로도 잡힙니다) */
+dialog.b31-color-dialog .b31-body{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  padding:3px 16px 6px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+
+/* ── ① 넓은 색면 — 이 판의 핵심. 어떤 경우에도 줄지 않습니다 ──────────────────────── */
+dialog.b31-color-dialog .b31-preview{
+  flex:0 0 auto!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  width:100%!important;
+  height:112px!important;
+  min-height:112px!important;
+  max-height:112px!important;
+  margin:5px 0 12px!important;
+  padding:10px!important;
+  border:1px solid rgba(0,0,0,.22)!important;
+  border-radius:12px!important;
+  overflow:hidden!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important;
+  transition:background-color .12s linear;
+}
+dialog.b31-color-dialog .b31-preview-tag{
+  display:inline-block!important;
+  padding:4px 10px!important;
+  border:1px solid rgba(0,0,0,.12)!important;
+  border-radius:999px!important;
+  font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+  letter-spacing:.6px!important;
+  background:rgba(255,255,255,.86)!important;
+  color:#1b2a24!important;
+}
+dialog.b31-color-dialog .b31-preview-sample{
+  display:block!important;
+  max-width:100%!important;
+  font-size:14.5px!important;
+  font-weight:700!important;
+  line-height:1.32!important;
+  text-align:center!important;
+  color:#1b2a24!important;
+}
+
+/* ── ② 색코드 직접 입력 ────────────────────────────────────────────────────────── */
+dialog.b31-color-dialog .b31-hex-row{
+  display:grid!important;
+  grid-template-columns:auto minmax(0,1fr) auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  margin:0!important;
+}
+dialog.b31-color-dialog .b31-hex-label{font-size:13px!important;font-weight:700!important;color:#3d5148!important}
+dialog.b31-color-dialog .b31-hex-input{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  height:42px!important;
+  margin:0!important;
+  padding:0 11px!important;
+  border:1px solid #b9c6bd!important;
+  border-radius:10px!important;
+  background:#fbfdfb!important;
+  color:#1b2a24!important;
+  font:700 16px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+  letter-spacing:1px!important;
+  text-align:left!important;
+}
+dialog.b31-color-dialog .b31-hex-input::placeholder{color:#a7b3ac!important;font-weight:700!important;letter-spacing:1px!important}
+dialog.b31-color-dialog .b31-hex-input:focus{outline:3px solid #6c9a87!important;outline-offset:1px!important;border-color:#6c9a87!important}
+dialog.b31-color-dialog .b31-hex-input.b31-warn{border-color:#d79a2b!important;background:#fffaf0!important}
+dialog.b31-color-dialog .b31-hex-input.b31-bad{border-color:#c96a5a!important;background:#fff6f4!important}
+dialog.b31-color-dialog .b31-hex-apply{
+  height:42px!important;
+  min-width:64px!important;
+  padding:0 13px!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:#173d35!important;
+  color:#fff!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  letter-spacing:-.2px!important;
+}
+dialog.b31-color-dialog .b31-hex-apply:active{background:#0f2a25!important}
+dialog.b31-color-dialog .b31-hex-msg{
+  display:block!important;
+  min-height:17px!important;
+  margin:6px 0 9px!important;
+  font-size:12px!important;
+  line-height:1.4!important;
+  color:#6f7d78!important;
+  word-break:keep-all!important;
+}
+dialog.b31-color-dialog .b31-hex-msg.b31-ok{color:#2c6a52!important}
+dialog.b31-color-dialog .b31-hex-msg.b31-warn{color:#9a6a12!important}
+dialog.b31-color-dialog .b31-hex-msg.b31-bad{color:#a8433a!important}
+
+/* ── ④ 저장된 색 — 견본을 칸 폭 전체로 넓게 ──────────────────────────────────────── */
+dialog.b31-color-dialog .b31-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:8px!important;
+  margin:0 0 10px!important;
+}
+dialog.b31-color-dialog .b31-slot{
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding:4px!important;
+  border:1px solid #dce2dc!important;
+  border-radius:10px!important;
+  background:#f8faf8!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:4px!important;
+  color:#52635b!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+}
+dialog.b31-color-dialog .b31-slot .b31-sw{
+  display:block!important;
+  width:100%!important;
+  height:38px!important;
+  border:1px solid rgba(0,0,0,.2)!important;
+  border-radius:7px!important;
+}
+dialog.b31-color-dialog .b31-slot .b31-sw-name{
+  display:block!important;
+  text-align:center!important;
+  letter-spacing:.2px!important;
+  font-variant-numeric:tabular-nums!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+dialog.b31-color-dialog .b31-slot.empty .b31-sw{
+  background:repeating-linear-gradient(135deg,#fff 0 5px,#e9eeea 5px 10px)!important;
+  border:1px dashed #b8c2bb!important;
+}
+dialog.b31-color-dialog .b31-slot.active{border:2px solid #356b55!important;background:#eef4f0!important;padding:3px!important;color:#2f5b48!important;font-weight:800!important}
+dialog.b31-color-dialog .b31-slot:active{transform:scale(.98)}
+dialog.b31-color-dialog .b31-slot:focus-visible,
+dialog.b31-color-dialog .b31-hex-apply:focus-visible,
+dialog.b31-color-dialog .b31-close:focus-visible{outline:3px solid #6c9a87!important;outline-offset:2px!important}
+
+/* ── 슬라이더(직접 색 고르기) — 접어 두었다가 펼칩니다 ─────────────────────────────── */
+dialog.b31-color-dialog .b31-more{border-top:1px solid #e6ebe7!important;padding-top:2px!important;margin:0 0 4px!important}
+dialog.b31-color-dialog .b31-more summary{
+  cursor:pointer!important;
+  list-style:none!important;
+  padding:8px 0!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  color:#3d5148!important;
+}
+dialog.b31-color-dialog .b31-more summary::-webkit-details-marker{display:none!important}
+dialog.b31-color-dialog .b31-more summary::before{content:"▸ ";color:#6c9a87!important}
+dialog.b31-color-dialog .b31-more[open] summary::before{content:"▾ "}
+dialog.b31-color-dialog .b31-ctl{
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr) 44px!important;
+  align-items:center!important;
+  gap:8px!important;
+  margin:9px 0!important;
+  font-size:12.5px!important;
+  color:#3d5148!important;
+}
+dialog.b31-color-dialog .b31-ctl input[type=range]{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  width:100%!important;
+  min-width:0!important;
+  height:16px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(0,0,0,.18)!important;
+  border-radius:999px!important;
+}
+dialog.b31-color-dialog .b31-ctl input[type=range].b31-hue{
+  background:linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)!important;
+}
+dialog.b31-color-dialog .b31-ctl input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none!important;
+  width:22px!important;
+  height:22px!important;
+  border-radius:50%!important;
+  background:#fff!important;
+  border:2px solid #356b55!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
+}
+dialog.b31-color-dialog .b31-ctl output{
+  text-align:right!important;
+  font-size:12px!important;
+  font-variant-numeric:tabular-nums!important;
+  font-weight:700!important;
+  color:#3d5148!important;
+}
+
+/* ── 아래 단추 — 늘 제자리 ──────────────────────────────────────────────────────── */
+dialog.b31-color-dialog .b31-actions{
+  flex:0 0 auto!important;
+  display:flex!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  padding:10px 16px 14px!important;
+  border-top:1px solid #eef1ee!important;
+  background:#fff!important;
+}
+dialog.b31-color-dialog .b31-close{
+  min-width:96px!important;
+  height:44px!important;
+  padding:0 16px!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:#173d35!important;
+  color:#fff!important;
+  font-size:14.5px!important;
+  font-weight:800!important;
+}
+dialog.b31-color-dialog .b31-close:active{background:#0f2a25!important}
+
+@media(max-width:380px){
+  dialog.b31-color-dialog .b31-head{padding:13px 13px 6px!important}
+  dialog.b31-color-dialog .b31-body{padding:2px 13px 4px!important}
+  dialog.b31-color-dialog .b31-preview{height:104px!important;min-height:104px!important;max-height:104px!important}
+  dialog.b31-color-dialog .b31-preview-sample{font-size:13.5px!important}
+  dialog.b31-color-dialog .b31-grid{gap:6px!important}
+  dialog.b31-color-dialog .b31-slot .b31-sw{height:34px!important}
+  dialog.b31-color-dialog .b31-hex-apply{min-width:56px!important;padding:0 10px!important;font-size:13px!important}
+  dialog.b31-color-dialog .b31-actions{padding:8px 13px 12px!important}
+}
+</style>
+<script id="book31-color-picker-js">
+/* ── 31판 — 색상 창 다시 만들기 ──────────────────────────────────────────────────────
+   사용자: "색상을 지정하기가 어려워. … 색을 볼 수 있는 게 선으로 되어 있는데 넓게 면으로
+            해서 색을 잘 확인할 수 있게 해주고, 세코드를 직접 쳐 넣을 수 있도록 해 줘."
+
+   ① 색면 미리보기 — 112px 높이의 넓은 면. 28판의 세로 flex 압축에 다시 줄지 않게 CSS 로 못 박음.
+   ② 색코드 입력 — #RRGGBB · RRGGBB · #RGB · RGB (대소문자 무관).
+        (창을 열 때 색코드 칸에 초점이 가지 않게 했습니다 — 휴대폰 키보드가 곧바로 올라오면
+         정작 색을 볼 자리를 가리기 때문입니다. 칸을 누르면 그때 키보드가 올라옵니다.)
+        · 여섯 자리가 되면 곧바로 설정에 들어가 본문에 반영됩니다.
+        · 세 자리는 미리보기만; [넣기]·Enter·칸을 나갈 때 들어갑니다.
+        · 모자라거나 잘못되면 조용히 안내하고, 잘못된 채로 나가면 지금 색으로 되돌립니다.
+   ③ 저장된 색·슬라이더로 고르면 색코드 칸이 곧바로 따라 바뀝니다(반대 방향도 즉시).
+   ④ 저장된 색 12칸은 견본을 칸 폭 전체로 넓혔습니다.
+   ⑤ 창 고정·뒤 본문 잠금은 28판 그대로 — 내용(.b31-body)만 창 안에서 스크롤합니다. */
+(function(){
+ 'use strict';
+ if(window.__b31ColorPicker)return;
+ window.__b31ColorPicker=1;
+
+ function $(id){return document.getElementById(id);}
+
+ /* ── 색코드 다루기 ─────────────────────────────────────────────────────────── */
+ function normHex(raw){                                  /* '#3B3226'·'3b3226'·'#3B3'·'3B3' → '#3b3226' */
+  var s=String(raw==null?'':raw).replace(/\s+/g,'').replace(/^#+/,'');
+  if(/^[0-9a-fA-F]{3}$/.test(s))s=s.charAt(0)+s.charAt(0)+s.charAt(1)+s.charAt(1)+s.charAt(2)+s.charAt(2);
+  if(!/^[0-9a-fA-F]{6}$/.test(s))return null;
+  return ('#'+s).toLowerCase();
+ }
+ function digitsOf(raw){return String(raw==null?'':raw).replace(/[^0-9a-fA-F]/g,'');}
+ function rgbOf(hex){var n=parseInt(String(hex).replace('#',''),16);return {r:(n>>16)&255,g:(n>>8)&255,b:n&255};}
+ function hsvOf(hex){
+  var c=rgbOf(hex),r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;
+  if(d){if(mx===r)h=60*(((g-b)/d)%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);}
+  if(h<0)h+=360;
+  return {h:Math.round(h),s:Math.round(mx===0?0:d/mx*100),v:Math.round(mx*100)};
+ }
+ function hsvHex(h,s,v){
+  h=((Number(h)%360)+360)%360;s=Number(s)/100;v=Number(v)/100;
+  var c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c,r=0,g=0,b=0;
+  if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
+  return '#'+[r,g,b].map(function(z){
+   var n=Math.round((z+m)*255);if(n<0)n=0;if(n>255)n=255;
+   return n.toString(16).padStart(2,'0');
+  }).join('');
+ }
+ /* 색 위에 얹을 글씨 — 흰 글씨와 검은 글씨 중 '더 잘 읽히는 쪽'을 골라 얹습니다.
+    (단순 밝기 기준으로 고르면 #33bb33 같은 중간 톤에서 흰 글씨가 흐려집니다.) */
+ function lumOf(hex){
+  var c=rgbOf(hex);
+  function ch(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}
+  return 0.2126*ch(c.r)+0.7152*ch(c.g)+0.0722*ch(c.b);
+ }
+ function inkOn(hex){
+  var L=lumOf(hex);
+  var whiteContrast=1.05/(L+0.05), darkContrast=(L+0.05)/0.05;
+  return darkContrast>=whiteContrast
+   ?{ink:'#1b2a24',chip:'rgba(255,255,255,.86)',chipBorder:'rgba(0,0,0,.10)'}
+   :{ink:'#ffffff',chip:'rgba(0,0,0,.34)',chipBorder:'rgba(255,255,255,.28)'};
+ }
+
+ /* ── 상태 ─────────────────────────────────────────────────────────────────── */
+ var dlg=null, currentInput=null, cur='#ffffff', lastValid='#ffffff';
+
+ function build(){
+  if(dlg&&dlg.isConnected)return dlg;
+  dlg=document.createElement('dialog');
+  dlg.id='savedColorDialog';
+  dlg.className='saved-color-dialog b31-color-dialog';
+  dlg.setAttribute('aria-label','색상 선택');
+  dlg.innerHTML=[
+   '<div class="b31-head"><h3>색상 선택</h3><p class="b31-sub">넓은 면에서 색을 확인하고, 색코드를 직접 쳐 넣을 수 있습니다.</p></div>',
+   '<div class="b31-body" data-b28-body="1">',
+     '<div class="b31-preview" id="b31Preview" aria-hidden="true">',
+       '<span class="b31-preview-tag" id="b31PreviewTag">#FFFFFF</span>',
+       '<span class="b31-preview-sample" id="b31PreviewSample">태초에 하나님이 천지를 창조하시니라</span>',
+     '</div>',
+     '<div class="b31-hex-row">',
+       '<label class="b31-hex-label" for="b31HexInput">색코드</label>',
+       '<input class="b31-hex-input" id="b31HexInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="9" placeholder="#3B3226" aria-describedby="b31HexMsg">',
+       '<button type="button" class="b31-hex-apply" id="b31HexApply">넣기</button>',
+     '</div>',
+     '<p class="b31-hex-msg" id="b31HexMsg" role="status" aria-live="polite">여섯 자리 색코드를 넣거나, 아래 저장된 색을 고르세요.</p>',
+     '<div class="b31-grid" id="b31Grid"></div>',
+     '<details class="b31-more" id="b31More">',
+       '<summary>직접 색 고르기 (색조·채도·명도)</summary>',
+       '<label class="b31-ctl"><span>색조</span><input id="b31Hue" class="b31-hue" type="range" min="0" max="360" step="1" value="0"><output id="b31HueV">0°</output></label>',
+       '<label class="b31-ctl"><span>채도</span><input id="b31Sat" class="b31-grad" type="range" min="0" max="100" step="1" value="0"><output id="b31SatV">0%</output></label>',
+       '<label class="b31-ctl"><span>명도</span><input id="b31Val" class="b31-grad" type="range" min="0" max="100" step="1" value="100"><output id="b31ValV">100%</output></label>',
+     '</details>',
+   '</div>',
+   '<div class="b31-actions"><button type="button" class="b31-close" id="savedColorClose" autofocus>닫기</button></div>'
+  ].join('');
+  document.body.append(dlg);
+
+  dlg.querySelector('#savedColorClose').addEventListener('click',function(){closeDialog();});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)closeDialog();});
+
+  var hexEl=$('b31HexInput');
+  hexEl.addEventListener('focus',function(){try{hexEl.select();}catch(e){}});
+  hexEl.addEventListener('input',function(){onType();});
+  hexEl.addEventListener('keydown',function(e){
+   if(e.key==='Enter'){e.preventDefault();commit(true);}
+  });
+  hexEl.addEventListener('blur',function(){commit(false);});
+  $('b31HexApply').addEventListener('click',function(){commit(true);});
+
+  ['b31Hue','b31Sat','b31Val'].forEach(function(id){
+   var el=$(id);
+   el.addEventListener('input',function(){onSlider(false);});
+   el.addEventListener('change',function(){onSlider(true);});
+  });
+  return dlg;
+ }
+
+ /* ── 그리기 ───────────────────────────────────────────────────────────────── */
+ function setMsg(text,kind){
+  var m=$('b31HexMsg');
+  if(!m)return;
+  m.textContent=text;
+  m.className='b31-hex-msg'+(kind?' b31-'+kind:'');
+ }
+ function paint(color){
+  var p=$('b31Preview');
+  if(!p)return;
+  /* 스타일시트에 !important 로 적어 둔 기본 글씨색을 이기려면 inline 도 important 로 넣어야 합니다. */
+  p.style.setProperty('background-color',color,'important');
+  var t=inkOn(color),tag=$('b31PreviewTag'),sm=$('b31PreviewSample');
+  if(tag){
+   tag.textContent=color.toUpperCase();
+   tag.style.setProperty('background',t.chip,'important');
+   tag.style.setProperty('color',t.ink,'important');
+   tag.style.setProperty('border-color',t.chipBorder,'important');
+  }
+  if(sm)sm.style.setProperty('color',t.ink,'important');
+ }
+ function paintGradients(h){
+  var s=$('b31Sat'),v=$('b31Val'),full=hsvHex(h,100,100);
+  if(s)s.style.background='linear-gradient(90deg,'+hsvHex(h,0,100)+','+full+')';
+  if(v)v.style.background='linear-gradient(90deg,#000000,'+full+')';
+ }
+ function syncSliders(color){
+  var v=hsvOf(color),h=$('b31Hue'),s=$('b31Sat'),vv=$('b31Val');
+  if(h)h.value=v.h;
+  if(s)s.value=v.s;
+  if(vv)vv.value=v.v;
+  if($('b31HueV'))$('b31HueV').textContent=v.h+'°';
+  if($('b31SatV'))$('b31SatV').textContent=v.s+'%';
+  if($('b31ValV'))$('b31ValV').textContent=v.v+'%';
+  paintGradients(v.h);
+ }
+ function renderGrid(){
+  var grid=$('b31Grid');
+  if(!grid)return;
+  var list=[];
+  try{ if(typeof savedColorHistory!=='undefined'&&Array.isArray(savedColorHistory))list=savedColorHistory.slice(0,12); }catch(e){}
+  if(!list.length)list=['#000000','#ffffff'];
+  grid.replaceChildren();
+  for(var i=0;i<12;i++){
+   var color=list[i]||'';
+   var b=document.createElement('button');
+   b.type='button';
+   b.className='b31-slot'+(color?'':' empty')+(color&&color===cur?' active':'');
+   b.setAttribute('data-color',color);
+   b.setAttribute('aria-label',color?('저장된 색 '+color.toUpperCase()+(color===cur?' (지금 색)':'')):'비어 있는 색 자리');
+   var sw=document.createElement('span');sw.className='b31-sw';
+   if(color)sw.style.backgroundColor=color;
+   var nm=document.createElement('span');nm.className='b31-sw-name';
+   nm.textContent=color?color.toUpperCase():'—';
+   b.append(sw,nm);
+   if(color)(function(c){b.addEventListener('click',function(){pickSaved(c);});})(color);
+   grid.append(b);
+  }
+ }
+ function markGrid(){
+  var grid=$('b31Grid');
+  if(!grid)return;
+  Array.prototype.forEach.call(grid.children,function(b){
+   var c=b.getAttribute('data-color')||'';
+   b.classList.toggle('active',!!c&&c===cur);
+   if(c)b.setAttribute('aria-label','저장된 색 '+c.toUpperCase()+(c===cur?' (지금 색)':''));
+  });
+ }
+
+ /* ── 설정에 넣기 — 앱의 기존 저장 경로 그대로 ──────────────────────────────── */
+ function settingKeyFor(input){
+  try{ if(typeof colorSettingMap!=='undefined'&&colorSettingMap&&colorSettingMap[input.id])return colorSettingMap[input.id]; }catch(e){}
+  return input.id;
+ }
+ function applyColor(color){
+  if(!currentInput)return false;
+  var ok=false;
+  try{
+   if(typeof applyChosenColor==='function'){applyChosenColor(currentInput,color);ok=true;}
+  }catch(e){ok=false;}
+  if(!ok){
+   try{
+    currentInput.value=color;
+    var key=settingKeyFor(currentInput);
+    if(typeof readingSettings!=='undefined'&&readingSettings)readingSettings[key]=color;
+    try{ if(typeof settingsKey!=='undefined'&&settingsKey)localStorage.setItem(settingsKey,JSON.stringify(readingSettings)); }catch(e){}
+    currentInput.dispatchEvent(new Event('input',{bubbles:true}));
+    currentInput.dispatchEvent(new Event('change',{bubbles:true}));
+    var tr=currentInput._savedColorTrigger;
+    if(tr){var sw=tr.querySelector('span');if(sw)sw.style.backgroundColor=color;}
+    ok=true;
+   }catch(e){ok=false;}
+  }
+  if(ok){
+   try{ if(typeof rememberColor==='function')rememberColor(color); }catch(e){}
+   renderGrid();
+  }
+  return ok;
+ }
+
+ /* ── 입력 처리 ─────────────────────────────────────────────────────────────── */
+ function onType(){
+  var hexEl=$('b31HexInput');
+  if(!hexEl)return;
+  var raw=hexEl.value,c=normHex(raw),n=digitsOf(raw).length;
+  hexEl.classList.remove('b31-warn','b31-bad');
+  if(!c){
+   hexEl.classList.add('b31-warn');
+   setMsg(n===0?'색코드 여섯 자리를 넣어 주세요. 예: 3B3226'
+        :('아직 '+n+'자리예요 — 여섯 자리 색코드입니다. 예: 3B3226'),'warn');
+   return;                                        /* 아직 넣지 않고 미리보기 그대로 */
+  }
+  cur=c;lastValid=c;
+  paint(c);syncSliders(c);markGrid();
+  if(n===6){
+   var ok=applyColor(c);
+   setMsg(ok?'이 색으로 바꿨어요.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
+  }else{
+   setMsg('세 자리 색코드 — [넣기]를 누르면 이 색으로 바뀝니다.','ok');
+  }
+ }
+ function commit(applyIt){
+  var hexEl=$('b31HexInput');
+  if(!hexEl)return false;
+  var c=normHex(hexEl.value);
+  hexEl.classList.remove('b31-warn','b31-bad');
+  if(!c){
+   hexEl.value=lastValid;                        /* 잘못된 채로 나가면 지금 색으로 되돌립니다 */
+   cur=lastValid;paint(cur);syncSliders(cur);markGrid();
+   setMsg('색코드를 알아보지 못해 지금 색('+lastValid.toUpperCase()+')으로 두었습니다.','bad');
+   return false;
+  }
+  hexEl.value=c;cur=c;lastValid=c;
+  paint(c);syncSliders(c);markGrid();
+  if(!applyIt)return true;
+  var ok=applyColor(c);
+  setMsg(ok?'이 색으로 바꿨어요.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
+  return ok;
+ }
+ function onSlider(release){
+  var h=$('b31Hue'),s=$('b31Sat'),v=$('b31Val');
+  if(!h||!s||!v)return;
+  var color=hsvHex(h.value,s.value,v.value);
+  cur=color;lastValid=color;
+  paint(color);
+  var hexEl=$('b31HexInput');
+  if(hexEl&&!hexEl.classList.contains('b31-bad')){hexEl.value=color;hexEl.classList.remove('b31-warn');}
+  $('b31HueV').textContent=h.value+'°';
+  $('b31SatV').textContent=s.value+'%';
+  $('b31ValV').textContent=v.value+'%';
+  paintGradients(h.value);
+  markGrid();
+  if(release){
+   var ok=applyColor(color);
+   setMsg(ok?'이 색으로 바꿨어요.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
+  }else{
+   setMsg('손을 떼면 이 색으로 바뀝니다.','ok');
+  }
+ }
+ function pickSaved(color){
+  cur=color;lastValid=color;
+  var hexEl=$('b31HexInput');
+  if(hexEl){hexEl.value=color;hexEl.classList.remove('b31-warn','b31-bad');}
+  paint(color);syncSliders(color);markGrid();
+  var ok=applyColor(color);
+  setMsg(ok?'이 색으로 바꿨어요.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
+ }
+
+ /* ── 열기 / 닫기 ───────────────────────────────────────────────────────────── */
+ function settingLabel(input){
+  try{
+   var lb=document.querySelector('label[for="'+input.id+'"]');
+   if(lb)return String(lb.textContent||'').replace(/\s+/g,' ').trim();
+  }catch(e){}
+  return '';
+ }
+ function closeDialog(){
+  if(!dlg)return;
+  try{ if(typeof dlg.close==='function'){dlg.close();return;} }catch(e){}
+  dlg.removeAttribute('open');
+ }
+ function open(input){
+  if(!input)return;
+  currentInput=input;
+  var start='#ffffff';
+  try{
+   var key=settingKeyFor(input);
+   if(typeof readingSettings!=='undefined'&&readingSettings&&readingSettings[key])start=readingSettings[key];
+   else start=input.value||input.defaultValue||'#ffffff';
+  }catch(e){start=input.value||'#ffffff';}
+  cur=normHex(start)||normHex(input.value)||'#ffffff';
+  lastValid=cur;
+
+  build();
+  var hexEl=$('b31HexInput');
+  if(hexEl){hexEl.value=cur;hexEl.classList.remove('b31-warn','b31-bad');}
+  paint(cur);syncSliders(cur);renderGrid();
+
+  var label=settingLabel(input),sub=dlg.querySelector('.b31-sub');
+  if(sub)sub.textContent=(label?label+' · ':'')+'넓은 면에서 색을 확인하고, 색코드를 직접 쳐 넣을 수 있습니다.';
+  setMsg('지금 색은 '+cur.toUpperCase()+' 입니다. 색코드를 쳐 넣거나 저장된 색을 고르세요.','');
+
+  if(!dlg.open){
+   try{ dlg.showModal(); }
+   catch(e){ dlg.setAttribute('open',''); }
+  }
+ }
+
+ /* ── 설정의 색 단추 → 이 창 ─────────────────────────────────────────────────
+    단추마다 붙어 있는 예전 처리보다 먼저(capture) 받아, 예전 창은 만들지 않습니다. */
+ function inputForTrigger(tr){
+  var list=document.querySelectorAll('#settings input[type="color"]');
+  for(var i=0;i<list.length;i++){ if(list[i]._savedColorTrigger===tr)return list[i]; }
+  return null;
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t)return;
+  var el=(t.nodeType===3)?t.parentElement:t;
+  if(!el||!el.closest)return;
+  var tr=el.closest('.saved-color-trigger');
+  if(!tr)return;
+  var input=inputForTrigger(tr);
+  if(!input)return;
+  e.preventDefault();e.stopPropagation();
+  open(input);
+ },true);
+
+ /* 예전 이름 그대로도 이 창을 열게 해 둡니다. */
+ try{ window.openSavedColorPicker=open; }catch(e){}
+ /* 앱이 색 단추를 다시 그려도 그대로 동작합니다(위 capture 처리가 문서 전체에 붙어 있음). */
+
+ window.__b31ColorPickerState={
+  isOpen:function(){return !!(dlg&&dlg.open);},
+  current:function(){return cur;},
+  previewHeight:function(){var p=$('b31Preview');return p?Math.round(p.getBoundingClientRect().height):0;},
+  open:open
+ };
+})();
+</script>
 </html>
