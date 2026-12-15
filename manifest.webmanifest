@@ -8,10 +8,13 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#10322B",
   "theme_color": "#10322B",
-  "categories": ["books", "education", "lifestyle"],
+  "categories": [
+    "books",
+    "education",
+    "lifestyle"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {

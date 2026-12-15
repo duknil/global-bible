@@ -2525,13 +2525,25 @@ $("bibleEditClose").addEventListener("click",()=>$("bibleEditDialog").close());
 $("bibleEditSave").addEventListener("click",async()=>{try{await saveBibleEdits()}catch(e){$("bibleEditStatus").textContent="저장하지 못했습니다: "+e.message}});
 let bibleEditFileHandle=null;
 let bibleEditFallbackFile=null;
+let bibleEditWriteAllowed=null;   /* 33판 — 직접 덮어쓰기가 되는지(권한을 물어본 결과) */
 $("bibleEditChooseBdb").addEventListener("click",async()=>{
  const status=$("bibleEditFileStatus");
  try{
   if(window.showOpenFilePicker){
    const handles=await window.showOpenFilePicker({multiple:false,types:[{description:"Bible database",accept:{"application/octet-stream":[".bdb"]}}]});
    bibleEditFileHandle=handles[0];bibleEditFallbackFile=null;
-   status.textContent="선택됨: "+bibleEditFileHandle.name+" · 저장 시 이 파일에 직접 덮어씁니다.";
+   /* ── 33판 — 쓰기 권한을 여기서(손가락이 방금 닿아 있을 때) 먼저 물어봅니다.
+      안드로이드 크롬은 폴더·파일에 따라 readwrite 를 내주지 않습니다. 그때는 저장할 때
+      수정된 .bdb 파일을 내려받아 바꾸는 길로 미리 안내합니다. */
+   let perm="granted";
+   try{
+    if(typeof bibleEditFileHandle.queryPermission==="function")perm=await bibleEditFileHandle.queryPermission({mode:"readwrite"});
+    if(perm!=="granted"&&typeof bibleEditFileHandle.requestPermission==="function")perm=await bibleEditFileHandle.requestPermission({mode:"readwrite"});
+   }catch(e){perm="denied";}
+   bibleEditWriteAllowed=(perm==="granted");
+   status.textContent="선택됨: "+bibleEditFileHandle.name
+    +(bibleEditWriteAllowed?" · 저장 시 이 파일에 직접 덮어씁니다."
+      :" · 이 기기에서는 원본 파일에 직접 쓸 수 없어, 저장하면 수정된 '"+bibleEditFileHandle.name+"' 파일을 내려받습니다(그 파일로 바꿔 주세요).");
   }else{$("bibleEditBdbFile").click();}
  }catch(e){if(e.name!=="AbortError")status.textContent="파일 선택 실패: "+e.message;}
 });
@@ -2545,6 +2557,21 @@ $("bibleEditExport").addEventListener("click",async()=>{
  let db=null;
  try{
   const id=await saveBibleEdits();
+  /* ── 33판 — 무거운 작업(원본 읽기·반영) 전에 쓰기 권한을 먼저 확인합니다.
+     안드로이드 크롬은 이 권한을 내주지 않는 경우가 많고, 그러면 32판은 곧바로
+     "쓰기 권한을 허용해야 저장할 수 있습니다" 라며 아무 파일도 주지 않고 멈췄습니다.
+     이제는 권한이 없으면 수정된 .bdb 파일을 내려받게 합니다. */
+  let writeAllowed=true;
+  if(bibleEditFileHandle){
+   writeAllowed=false;
+   try{
+    let perm="granted";
+    if(typeof bibleEditFileHandle.queryPermission==="function")perm=await bibleEditFileHandle.queryPermission({mode:"readwrite"});
+    if(perm!=="granted"&&typeof bibleEditFileHandle.requestPermission==="function")perm=await bibleEditFileHandle.requestPermission({mode:"readwrite"});
+    writeAllowed=(perm==="granted")&&(typeof bibleEditFileHandle.createWritable==="function");
+   }catch(e){writeAllowed=false;}
+   bibleEditWriteAllowed=writeAllowed;
+  }
   status.textContent="원본 BDB를 읽고 수정 내용을 반영하고 있습니다…";
   const file=bibleEditFileHandle?await bibleEditFileHandle.getFile():bibleEditFallbackFile;
   if(!/\.bdb$/i.test(file.name))throw new Error(".bdb 파일을 선택해 주세요.");
@@ -2559,19 +2586,24 @@ $("bibleEditExport").addEventListener("click",async()=>{
   try{for(const e of edits){stmt.run([e.t,e.b,e.c,e.v]);const changed=db.exec("SELECT changes() AS n");if(changed[0]?.values[0]?.[0])updated++;else missing++;}}finally{stmt.free();}
   if(!updated)throw new Error("선택한 BDB 파일에서 수정할 구절을 찾지 못했습니다. 현재 번역본의 원본 파일인지 확인해 주세요.");
   const bytes=db.export();
-  if(bibleEditFileHandle){
-   if(bibleEditFileHandle.requestPermission){
-    const perm=await bibleEditFileHandle.requestPermission({mode:"readwrite"});
-    if(perm!=="granted")throw new Error("원본 파일에 쓰기 권한을 허용해야 저장할 수 있습니다.");
-   }
+  /* ── 33판 — 직접 쓸 수 있으면 원본에 덮어쓰고, 아니면 같은 이름의 .bdb 를 내려받게 합니다. */
+  let wrote=false;
+  if(bibleEditFileHandle&&writeAllowed){
    if(!confirm("선택한 원본 파일 '"+file.name+"'을 수정된 내용으로 덮어쓸까요? 원본 내용은 변경됩니다."))return;
-   const writable=await bibleEditFileHandle.createWritable();
-   await writable.write(bytes);await writable.close();
+   try{
+    const writable=await bibleEditFileHandle.createWritable();
+    await writable.write(bytes);await writable.close();
+    wrote=true;
+   }catch(err){wrote=false;}
+  }
+  if(wrote){
    status.textContent="저장 완료! 원본 '"+file.name+"'에 "+updated.toLocaleString("ko-KR")+"개 구절을 직접 덮어썼습니다."+(missing?" · 원본에서 찾지 못한 구절 "+missing+"개":"");
   }else{
    const blob=new Blob([bytes],{type:"application/x-sqlite3"}),url=URL.createObjectURL(blob);
    const a=document.createElement("a");a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-   status.textContent="이 브라우저는 원본 직접 덮어쓰기를 지원하지 않습니다. 같은 이름 '"+file.name+"'의 교체용 파일을 내려받았습니다. 기존 파일을 이 파일로 교체해 주세요.";
+   status.textContent=bibleEditFileHandle
+    ?("기기의 파일 쓰기 권한 제한으로 원본 파일 직접 덮어쓰기 대신, 수정된 '"+file.name+"' 파일을 내려받았습니다. 기존 파일을 이 파일로 교체해 주세요.")
+    :("이 브라우저는 원본 직접 덮어쓰기를 지원하지 않습니다. 같은 이름 '"+file.name+"'의 교체용 파일을 내려받았습니다. 기존 파일을 이 파일로 교체해 주세요.");
   }
  }catch(e){status.textContent="BDB 저장 실패: "+e.message;}
  finally{if(db)db.close();}
@@ -3080,89 +3112,73 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  if(!synth)setStatus('현재 브라우저에서 음성 듣기를 지원하지 않습니다.');
 })();
 </script>
-<script id="book32-back-exit-js">
-/* ── 32판 — 폰의 뒤로 가기: 열린 창을 먼저 닫고, 마지막에 '종료하시겠습니까?' ──────────
-   사용자(2026-12-15): "앱 끄는 것도 수정이 필요해. 폰에서 뒤로 가기를 누르면
-                        종료하시겠습니까? 라는 창이 뜨고 확인을 누르면 꺼지도록 수정해 줘."
+<script id="book33-back-exit-js">
+/* ── 33판 — 폰의 뒤로 가기: 열린 창을 먼저 닫고, 마지막에 '종료하시겠습니까?' ─────────────
+   사용자(2026-12-16): "종료창이 안뜨고 바로 꺼지는데? 확인해봐."
 
-   뒤로 가기를 받는 길이 둘입니다.
-     A. 홈 화면 앱(standalone) + CloseWatcher(Chrome 120+/126+) —
-        이정표를 쌓지 않고 '닫기 요청'으로 받습니다. 그래야 [확인] 의 window.close() 가
-        먹습니다(창을 스크립트로 닫으려면 기록이 한 개뿐이어야 합니다 — MDN).
-        앱의 창이 열려 있으면 폰의 뒤로 가기는 크롬이 그 창에 먼저 보냅니다.
-     B. 브라우저 탭이거나 CloseWatcher 가 없으면 — 이정표(history 항목)를 하나만 두고
-        popstate 로 받습니다. 넣기 전에 상태를 보고, 넣은 뒤 항목이 늘었는지(history.length)
-        확인하며, 손가락이 닿기 전이라 쌓이지 않았으면 상태를 되돌리고 첫 손가락에서 다시 넣습니다.
-   두 길의 뜻은 같습니다 — 1) 확인 창이 떠 있으면 취소 2) 앱의 창이 열려 있으면 그 창을 닫기
-   3) 다른 탭이면 읽기 화면 4) 읽기 화면이면 종료 확인 창. */
+   32판은 홈 화면 앱(standalone)에서 CloseWatcher 로만 받았습니다. 그런데 설치 앱(안드로이드
+   WebAPK)의 뒤로 가기는 CloseWatcher 로 가지 않고 앱의 기록(history)을 지나갑니다. 게다가
+   CloseWatcher 는 손가락이 닿기(사용자 활성화) 전에 만들면 다음 뒤로 가기를 막지 못합니다.
+   그래서 실제 폰에서는 확인 창 없이 앱이 꺼졌습니다.
+
+   33판은 두 경우 모두 이정표(history 항목) 하나로 받습니다.
+     ① 손가락이 닿는 순간(pointerdown·touchstart·keydown·click) 이정표를 하나 넣고
+        (크롬은 손가락이 닿기 전의 pushState 를 뒤로 가기에서 건너뛰므로 첫 손가락에서 넣습니다),
+     ② 뒤로 가기가 그 이정표를 지나면(popstate) — 확인 창이 떠 있으면 취소, 앱의 다른 창이 열려
+        있으면 그 창 닫기, 다른 탭이면 읽기 화면, 읽기 화면이면 "종료하시겠습니까?" 를 띄우고
+        곧바로 이정표를 다시 세웁니다(그래서 뒤로 가기를 여러 번 눌러도 창이 뜹니다).
+     ③ [확인] — window.close() 를 먼저 시도하고(기록이 하나뿐일 때만 먹습니다), 아니면 이정표를
+        놓은 뒤 뒤로 가기를 불러 브라우저 탭에서는 앞 페이지로 나갑니다. 설치 앱은 스스로 창을
+        닫을 수 없습니다 — 창을 닫으려면 기록이 하나여야 하는데(script-closable), 뒤로 가기를
+        받으려면 기록이 하나 더 있어야 합니다. 그래서 설치 앱에서는 [확인] 뒤 한 번 더 뒤로
+        가기를 누르면 대화상자 없이 꺼지고, 그때까지 안내를 띄웁니다. */
 (function(){
  'use strict';
- if(window.__b32ExitGuard)return;
- window.__b32ExitGuard=1;
+ if(window.__b33ExitGuard)return;
+ window.__b33ExitGuard=1;
 
- var KEY='__bibleGuard32';            /* 이정표 표시 — 31판까지의 이름과 겹치지 않게 */
- var ID='b32ExitDialog';
- var armed=false, confirmed=false, dlg=null, stack=0, order=0, watcher=null;
+ var KEY='__bibleGuard33';      /* 이정표 표시 — 32판까지의 이름과 겹치지 않게 */
+ var ID='b32ExitDialog';        /* 창 모양·CSS 는 32판 것을 그대로 씁니다 */
+ var armed=false, confirmed=false, gestureArmed=false, dlg=null, order=0;
 
  function isObj(v){return !!v&&typeof v==='object';}
  function hstate(){try{return history.state;}catch(e){return null;}}
  function hasGuard(){var s=hstate();return isObj(s)&&s[KEY]===true;}
  function hlen(){try{return history.length||0;}catch(e){return 0;}}
 
- /* 첫 화면 기록이 지금 document 하나뿐인가 — window.close() 가 먹는 조건 */
+ /* 창을 스크립트로 닫을 수 있는 조건 — 기록이 하나뿐(Document 하나) */
  function onlyOneDoc(){return hlen()<=1;}
 
- /* ── 어느 길로 받을까 ────────────────────────────────────────────────────────── */
- function isStandalone(){
-  try{
-   if(navigator.standalone===true)return true;
-   if(window.matchMedia){
-    if(window.matchMedia('(display-mode: standalone)').matches)return true;
-    if(window.matchMedia('(display-mode: fullscreen)').matches)return true;
-    if(window.matchMedia('(display-mode: minimal-ui)').matches)return true;
-   }
-  }catch(e){}
-  return false;
+ /* 이정표 표시를 뺀 나머지 상태 */
+ function stripped(){
+  var s=hstate();
+  if(!isObj(s))return null;
+  var out={};
+  for(var k in s){if(Object.prototype.hasOwnProperty.call(s,k)&&k!==KEY)out[k]=s[k];}
+  return out;
  }
- var forced='';
- try{ forced=String(window.__b32ForceStrategy||'').toLowerCase(); }catch(e){}
- var MODE='history';
- if(forced==='closewatcher')MODE='closewatcher';
- else if(forced==='history')MODE='history';
- else MODE=(isStandalone()&&typeof window.CloseWatcher==='function')?'closewatcher':'history';
- if(MODE==='closewatcher'&&typeof window.CloseWatcher!=='function')MODE='history';
 
- /* ── B. 이정표 하나만 ────────────────────────────────────────────────────────── */
- var traversed=false;                              /* 방금 뒤로 가기(popstate)를 지나왔나 */
+ /* ── ① 이정표 하나만 ────────────────────────────────────────────────────────── */
  function arm(){
-  if(MODE!=='history'||confirmed)return false;
-  if(hasGuard()){armed=true;return true;}          /* 이미 서 있으면 다시 쌓지 않습니다 */
-  var prev=hstate(), st={}, before=hlen(), afterTraversal=traversed;
-  if(isObj(prev)){for(var k in prev){if(Object.prototype.hasOwnProperty.call(prev,k)&&k!==KEY)st[k]=prev[k];}}
+  if(confirmed)return false;
+  if(hasGuard()){armed=true;return true;}       /* 이미 서 있으면 다시 쌓지 않습니다 */
+  var st=stripped()||{};
   st[KEY]=true;
   try{ history.pushState(st,'',location.href); }catch(e){ armed=false; return false; }
-  /* 뒤로 가기를 지나온 직후에는 넣은 자리가 곧 우리 자리입니다 —
-     (브라우저가 앞쪽 항목을 지우고 넣는지, 뒤에 덧붙이는지는 크롬 판마다 다르고
-      그때 history.length 가 늘기도 하고 그대로이기도 합니다.) */
-  if(afterTraversal){ stack=1; armed=true; return true; }
-  if(hlen()>before){ stack=1; armed=true; return true; }   /* 실제로 항목이 늘었음 */
-  /* 손가락이 닿기 전이라 브라우저가 항목을 쌓지 않고 상태만 바꿔 버린 경우 —
-     상태를 원래대로 돌려 두고, 첫 손가락(pointerdown·touchstart·keydown)에서 다시 넣습니다. */
-  try{ history.replaceState(prev===undefined?null:prev,'',location.href); }catch(e){}
-  armed=false;
-  return false;
+  armed=true;
+  return true;
  }
- function firstGesture(){
-  if(MODE!=='history'||confirmed||armed)return;
-  if(arm()&&armed){
-   document.removeEventListener('pointerdown',firstGesture,true);
-   document.removeEventListener('touchstart',firstGesture,true);
-   document.removeEventListener('keydown',firstGesture,true);
-  }
+ /* 크롬은 손가락이 닿기(사용자 활성화) 전에 넣은 이정표를 뒤로 가기에서 건너뛸 수 있습니다.
+    그래서 앱을 열 때는 넣지 않고, 첫 손가락에서 하나만 넣습니다 — 지나갈 수 있는 자리입니다. */
+ function armFromGesture(){
+  if(confirmed)return;
+  gestureArmed=true;
+  if(!hasGuard())arm();
  }
- document.addEventListener('pointerdown',firstGesture,true);
- document.addEventListener('touchstart',firstGesture,true);
- document.addEventListener('keydown',firstGesture,true);
+ document.addEventListener('pointerdown',armFromGesture,true);
+ document.addEventListener('touchstart',armFromGesture,true);
+ document.addEventListener('keydown',armFromGesture,true);
+ document.addEventListener('click',armFromGesture,true);
 
  /* ── 종료 확인 창 ──────────────────────────────────────────────────────────── */
  function build(){
@@ -3204,8 +3220,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(d.open)return;
   try{ d.showModal(); }
   catch(e){ d.setAttribute('open',''); }
-  /* 창 자체에 초점을 둡니다 — [취소]에 초점을 두면 누르지도 않은 단추에 테두리가 그려집니다.
-     (키보드에서는 Tab 으로 [취소] → [확인] 순서로 갑니다.) */
+  /* 창 자체에 초점 — [취소]에 초점을 두면 누르지도 않은 단추에 테두리가 그려집니다. */
   try{ dlg.focus({preventScroll:true}); }
   catch(e){ try{dlg.focus();}catch(_){} }
  }
@@ -3214,7 +3229,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   try{ if(typeof dlg.close==='function')dlg.close(); else dlg.removeAttribute('open'); }
   catch(e){ try{dlg.removeAttribute('open');}catch(_){} }
  }
- function cancelExit(){                    /* 취소 — 창을 닫고 앱에 머뭅니다 */
+ function cancelExit(){                          /* 취소 — 창을 닫고 앱에 머뭅니다 */
   closeExit();
   arm();
  }
@@ -3229,39 +3244,33 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   }
   t.textContent=text;
   requestAnimationFrame(function(){t.classList.add('show');});
-  setTimeout(function(){t.classList.remove('show');},4000);
+  setTimeout(function(){t.classList.remove('show');},5000);
  }
 
  /* ── [확인] — 앱을 끕니다 ─────────────────────────────────────────────────────── */
  function exitNow(){
   if(confirmed){closeExit();return;}
   confirmed=true;
+  armed=false;
   closeExit();
-  if(MODE==='closewatcher'){
-   /* 감시를 먼저 놓아야 앱이 닫힙니다(닫기 요청이 남아 있으면 크롬이 되돌립니다) */
-   if(watcher){try{watcher.destroy();}catch(e){} watcher=null;}
-   try{ window.close(); }catch(e){}
-   setTimeout(function(){
-    if(document.visibilityState==='hidden')return;
-    hint('앱이 닫히지 않았습니다. 폰의 뒤로 가기를 한 번 더 누르면 꺼집니다.');
-   },420);
-   return;
-  }
-  /* B — 이정표를 지나 실제로 뒤로 나갑니다 */
-  try{ window.close(); }catch(e){}
+  var left=false;
+  try{ window.addEventListener('pagehide',function(){left=true;},{once:true}); }catch(e){}
+  try{ window.close(); }catch(e){}                     /* 기록이 하나뿐이면 여기서 닫힙니다 */
+  /* 이정표를 놓고 실제로 뒤로 나갑니다(브라우저 탭이면 앞 페이지로, 설치 앱이면 다음 뒤로
+     가기가 앱을 닫습니다). 문서가 떠나면 곧바로 멈춥니다. */
   var tries=0;
   function step(){
-   if(document.visibilityState==='hidden')return;      /* 이미 떠났습니다 */
-   if(tries>=6)return;
+   if(left||document.hidden)return;
+   if(tries>=3)return;
    tries++;
    try{ history.back(); }catch(e){return;}
-   setTimeout(step,150);
+   setTimeout(step,130);
   }
   setTimeout(step,40);
   setTimeout(function(){
-   if(document.visibilityState==='hidden')return;
-   hint('앱이 닫히지 않았습니다. 폰의 뒤로 가기를 한 번 더 누르면 꺼집니다.');
-  },1100);
+   if(left||document.hidden)return;
+   hint('앱이 닫히지 않았습니다 — 폰의 뒤로 가기를 한 번 더 누르면 꺼집니다.');
+  },800);
  }
 
  /* ── 앱의 다른 창 닫기 ───────────────────────────────────────────────────────── */
@@ -3270,7 +3279,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){
    var origShow=HTMLDialogElement.prototype.showModal;
    HTMLDialogElement.prototype.showModal=function(){
-    try{this.__b32Order=++order;}catch(e){}
+    try{this.__b33Order=++order;}catch(e){}
     return origShow.apply(this,arguments);
    };
   }
@@ -3289,7 +3298,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(!list.length)return null;
   var top=list[list.length-1], best=-1;
   for(var i=0;i<list.length;i++){
-   var o=list[i].__b32Order||0;
+   var o=list[i].__b33Order||0;
    if(o>=best){best=o;top=list[i];}
   }
   /* 초점이 들어 있는 창이 있으면 그 창이 맨 위입니다 */
@@ -3332,7 +3341,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   return false;
  }
 
- /* 뒤로 가기 한 번의 뜻 — 두 길이 함께 씁니다 */
+ /* 뒤로 가기 한 번의 뜻 */
  function goBackStep(){
   if(confirmed)return;
   if(isExitOpen()){ cancelExit(); return; }        /* 창이 떠 있으면 = 취소 */
@@ -3342,52 +3351,34 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   arm();                                           /* 다음 뒤로 가기도 받도록 */
  }
 
- /* ── B. popstate 로 받기 ─────────────────────────────────────────────────────── */
- function onPop(){
-  if(MODE!=='history'||confirmed)return;
+ /* ── popstate 로 받기 ───────────────────────────────────────────────────────── */
+ window.addEventListener('popstate',function(){
+  if(confirmed)return;
   armed=false;
-  stack=0;                                         /* 방금 이정표 하나를 지나왔습니다 */
-  traversed=true;
-  try{ goBackStep(); } finally { traversed=false; }
- }
- window.addEventListener('popstate',onPop,true);
+  goBackStep();
+  arm();
+ },true);
  window.addEventListener('pageshow',function(){
-  if(MODE!=='history'||confirmed)return;
+  if(confirmed||!gestureArmed)return;     /* 뒤로 갔다가 돌아온 경우(bfcache) 이정표를 다시 */
   if(!armed||!hasGuard())arm();
  },true);
 
- /* ── A. 닫기 요청(CloseWatcher)으로 받기 ─────────────────────────────────────── */
- function watchBack(){
-  if(MODE!=='closewatcher'||watcher||confirmed)return;
-  if(typeof window.CloseWatcher!=='function'){MODE='history';arm();return;}
-  try{ watcher=new CloseWatcher(); }
-  catch(e){ watcher=null; MODE='history'; arm(); return; }
-  /* cancel 을 막으면 앱이 닫히지 않고 우리가 이어받습니다 */
-  watcher.addEventListener('cancel',function(e){
-   if(confirmed)return;
-   try{ e.preventDefault(); }catch(_){}
-   goBackStep();
-  });
-  watcher.addEventListener('close',function(){
-   watcher=null;
-   if(!confirmed)setTimeout(watchBack,0);        /* 막지 못하고 닫혔으면 다시 세웁니다 */
-  });
- }
- watchBack();
- arm();                                           /* B 길이면 열자마자 한 번 */
-
- window.__b32ExitGuardState={
-  mode:function(){return MODE;},
+ window.__b33ExitGuardState={
+  mode:function(){return 'history';},
   armed:function(){return armed;},
   guarded:hasGuard,
-  stack:function(){return stack;},
+  gestureArmed:function(){return gestureArmed;},
   onlyOneDoc:onlyOneDoc,
+  length:hlen,
   isOpen:isExitOpen,
   message:function(){return dlg?((dlg.querySelector('#b32ExitTitle')||{}).textContent||''):'';},
   show:showExit,
   cancel:cancelExit,
-  confirm:exitNow
+  confirm:exitNow,
+  arm:arm
  };
+ /* 31·32판 검증이 보던 이름도 그대로 */
+ window.__b32ExitGuardState=window.__b33ExitGuardState;
 })();
 </script>
 
@@ -10264,52 +10255,51 @@ dialog.b28-frozen[open] [data-b28-body]{
  window.__b30CompareTabState={modeOn:modeOn,sync:syncButton,hasCompare:hasCompare};
 })();
 </script>
-<style id="book32-color-picker">
-/* ── 32판 — 색상 창: 한 줄짜리 색 견본 + 색코드, 저장된 색은 길게 눌러 지우기 ─────────
-   사용자(2026-12-15): "색상 창 닫기 버튼이 안되네" · 큰 색면을 빼고 한 줄로 간단하게.
+<style id="book33-color-picker">
+/* ── 33판 — 색상 창: 저장된 색 · 색코드 입력 · 색고르기가 한눈에 ─────────────────────
+   사용자(2026-12-16): "색상선택창이 색고르기까지 다 나오게 크게해주고 맨위가 저장된 색상들,
+   그밑이 입력창, 그밑이 색고르기가 다보이게 해줘. 넣기 버튼을 저장으로 바꿔줘서 그걸 눌러야
+   색상이 저장되고 그중에서 선택한후 적용버튼을 눌러야 창이 닫혀야해."
 
-   · 큰 112px 색면과 그 안의 견본 글씨를 없앴습니다. 대신 [색 견본 44×38] [색코드] [넣기] 한 줄.
-     색코드 칸은 높이 38px·글자 14.5px 로 줄였습니다.
-   · 창 전체 높이가 638px → 약 380px 로 줄어, 색코드를 치려고 키보드가 올라와도 닫기 단추가
-     키보드에 가리지 않습니다. (그래도 가릴 만큼 좁으면 자바스크립트가 보이는 화면 안으로 옮깁니다.)
-   · 저장된 색 12칸은 0.48초 길게 누르면 지워집니다(누르는 동안 살짝 줄어드는 표시). */
+   ① 위에서 아래로 세 칸 — ⑴ 저장된 색상 12칸 ⑵ 색코드 입력([견본][색코드][저장])
+      ⑶ 색고르기(색조·채도·명도). 32판의 접힘(<details>)을 없애 늘 보이게 했습니다.
+   ② 창을 크게 — 폭 min(440px, 100vw-16px) · 높이 min(560px, 100dvh-12px)까지. 세 칸이 한 화면에
+      들어오고, 넘치면(키보드가 올라올 때) 창 안에서만 스크롤합니다. 머리와 [취소][적용] 줄은
+      제자리에 남습니다.
+   ③ [저장] 은 진한 숲색(#173d35) 작은 단추, [적용] 은 앱의 완료 단추 색(#3E7C66),
+      [취소] 는 연한 세이지 — 앱의 다른 창과 같은 결입니다. */
 
-dialog.b32-color-dialog{
+dialog.b33-color-dialog{
   box-sizing:border-box!important;
-  width:min(440px,calc(100vw - 20px))!important;
-  max-width:calc(100vw - 20px)!important;
-  max-height:calc(100dvh - 16px)!important;
+  width:min(440px,calc(100vw - 16px))!important;
+  max-width:calc(100vw - 16px)!important;
+  max-height:min(560px,calc(100dvh - 12px))!important;
   margin:auto!important;
   padding:0!important;
   border:0!important;
-  border-radius:16px!important;
+  border-radius:18px!important;
   background:#fff!important;
   color:#20312d!important;
-  box-shadow:0 16px 50px #0004!important;
+  box-shadow:0 18px 54px #0005!important;
   flex-direction:column!important;
   overflow:hidden!important;
 }
-/* ★ 31판까지의 '닫기 버튼이 안 되네' 의 원인 —
-      display:flex!important 를 [open] 없이 적어 두면, close() 로 open 이 빠져도
-      브라우저 기본 규칙(dialog:not([open]){display:none})을 이겨 창이 화면에 그대로 남습니다.
-      (닫히긴 하는데 사라지지 않아 단추가 안 먹는 것처럼 보였습니다.) */
-dialog.b32-color-dialog[open]{display:flex!important}
-dialog.b32-color-dialog:not([open]){display:none!important}
-dialog.b32-color-dialog::backdrop{background:#14251f99}
+/* ★ display:flex 를 [open] 없이 적으면 닫아도 화면에 남습니다(31판 '닫기 버튼이 안 되네'의 원인). */
+dialog.b33-color-dialog[open]{display:flex!important}
+dialog.b33-color-dialog:not([open]){display:none!important}
+dialog.b33-color-dialog::backdrop{background:#14251f99}
 
 /* 머리 — 늘 제자리 */
-dialog.b32-color-dialog .b32c-head{flex:0 0 auto!important;padding:14px 16px 4px!important}
-dialog.b32-color-dialog .b32c-head h3{margin:0 0 3px!important;font-size:17px!important;line-height:1.3!important}
-dialog.b32-color-dialog .b32c-head p{margin:0!important;font-size:11.5px!important;line-height:1.45!important;color:#6f7d78!important}
+dialog.b33-color-dialog .b33c-head{flex:0 0 auto!important;padding:15px 16px 6px!important}
+dialog.b33-color-dialog .b33c-head h3{margin:0 0 3px!important;font-size:17.5px!important;line-height:1.3!important;letter-spacing:-.3px!important}
+dialog.b33-color-dialog .b33c-head p{margin:0!important;font-size:11.5px!important;line-height:1.45!important;color:#6f7d78!important;word-break:keep-all!important}
 
 /* 내용 — 창 안에서만 스크롤 */
-dialog.b32-color-dialog .b32c-body{
+dialog.b33-color-dialog .b33c-body{
   flex:1 1 auto!important;
   min-height:0!important;
-  height:auto!important;
-  max-height:none!important;
   box-sizing:border-box!important;
-  padding:2px 16px 4px!important;
+  padding:0 16px 4px!important;
   overflow-y:auto!important;
   overflow-x:hidden!important;
   overscroll-behavior:contain!important;
@@ -10317,232 +10307,195 @@ dialog.b32-color-dialog .b32c-body{
   -webkit-overflow-scrolling:touch!important;
 }
 
-/* ── 한 줄: [색 견본] [색코드] [넣기] ─────────────────────────────────────────── */
-dialog.b32-color-dialog .b32c-row{
-  display:grid!important;
-  grid-template-columns:44px minmax(0,1fr) auto!important;
-  align-items:center!important;
-  gap:8px!important;
-  margin:6px 0 7px!important;
+/* 칸 이름 */
+dialog.b33-color-dialog .b33c-label{
+  display:flex!important;align-items:center!important;gap:6px!important;
+  margin:10px 0 6px!important;
+  font-size:11.5px!important;font-weight:800!important;letter-spacing:-.1px!important;
+  color:#5d6d67!important;
 }
-dialog.b32-color-dialog .b32c-swatch{
-  display:block!important;
-  width:44px!important;
-  height:38px!important;
-  min-height:38px!important;
-  border-radius:9px!important;
-  border:1px solid rgba(0,0,0,.24)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.42)!important;
-  background-color:#ffffff;
-  transition:background-color .1s linear;
+dialog.b33-color-dialog .b33c-label::before{
+  content:"";display:block!important;width:3px!important;height:11px!important;
+  border-radius:2px!important;background:#8fb6a1!important;flex:0 0 auto!important;
 }
-dialog.b32-color-dialog .b32c-hex{
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-width:0!important;
-  height:38px!important;
-  margin:0!important;
-  padding:0 10px!important;
-  border:1px solid #b9c6bd!important;
-  border-radius:9px!important;
-  background:#fbfdfb!important;
-  color:#1b2a24!important;
-  font:700 14.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
-  letter-spacing:.7px!important;
-  text-align:left!important;
-}
-dialog.b32-color-dialog .b32c-hex::placeholder{color:#a7b3ac!important;letter-spacing:.7px!important}
-dialog.b32-color-dialog .b32c-hex:focus{outline:3px solid #6c9a87!important;outline-offset:1px!important;border-color:#6c9a87!important}
-dialog.b32-color-dialog .b32c-hex.b31-warn{border-color:#d79a2b!important;background:#fffaf0!important}
-dialog.b32-color-dialog .b32c-hex.b31-bad{border-color:#c96a5a!important;background:#fff6f4!important}
-dialog.b32-color-dialog .b32c-apply{
-  height:38px!important;
-  min-width:52px!important;
-  padding:0 11px!important;
-  border:0!important;
-  border-radius:9px!important;
-  background:#173d35!important;
-  color:#fff!important;
-  font-size:12.5px!important;
-  font-weight:800!important;
-  letter-spacing:-.2px!important;
-}
-dialog.b32-color-dialog .b32c-apply:active{background:#0f2a25!important}
-dialog.b32-color-dialog .b32c-msg{
-  display:block!important;
-  min-height:16px!important;
-  margin:0 0 7px!important;
-  font-size:11.5px!important;
-  line-height:1.4!important;
-  color:#6f7d78!important;
-  word-break:keep-all!important;
-}
-dialog.b32-color-dialog .b32c-msg.b31-ok{color:#2c6a52!important}
-dialog.b32-color-dialog .b32c-msg.b31-warn{color:#9a6a12!important}
-dialog.b32-color-dialog .b32c-msg.b31-bad{color:#a8433a!important}
 
-/* ── 저장된 색 12칸 ────────────────────────────────────────────────────────── */
-dialog.b32-color-dialog .b32c-grid{
+/* ── ⑴ 저장된 색상 12칸 ──────────────────────────────────────────────────────── */
+dialog.b33-color-dialog .b33c-grid{
   display:grid!important;
   grid-template-columns:repeat(6,minmax(0,1fr))!important;
   gap:5px!important;
-  margin:0 0 5px!important;
+  margin:0 0 2px!important;
 }
-dialog.b32-color-dialog .b31-slot{
+dialog.b33-color-dialog .b33-slot{
   min-width:0!important;
   box-sizing:border-box!important;
   padding:4px!important;
   border:1px solid #dce2dc!important;
   border-radius:10px!important;
   background:#f8faf8!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
-  gap:2px!important;
-  color:#52635b!important;
-  font-size:8.5px!important;
-  line-height:1.2!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;
+  color:#52635b!important;font-size:8.5px!important;line-height:1.2!important;
   touch-action:manipulation!important;
-  -webkit-user-select:none!important;
-  user-select:none!important;
+  -webkit-user-select:none!important;user-select:none!important;
   transition:transform .12s ease-out,opacity .12s linear;
 }
-dialog.b32-color-dialog .b31-slot .b31-sw{
-  display:block!important;
-  width:100%!important;
-  height:28px!important;
-  border:1px solid rgba(0,0,0,.2)!important;
-  border-radius:7px!important;
+dialog.b33-color-dialog .b33-slot .b33-sw{
+  display:block!important;width:100%!important;height:34px!important;
+  border:1px solid rgba(0,0,0,.2)!important;border-radius:7px!important;
 }
-dialog.b32-color-dialog .b31-slot .b31-sw-name{
-  display:block!important;
-  text-align:center!important;
-  letter-spacing:.1px!important;
-  font-variant-numeric:tabular-nums!important;
-  white-space:nowrap!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important;
+dialog.b33-color-dialog .b33-slot .b33-sw-name{
+  display:block!important;text-align:center!important;letter-spacing:.1px!important;
+  font-variant-numeric:tabular-nums!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
 }
-dialog.b32-color-dialog .b31-slot.empty .b31-sw{
+dialog.b33-color-dialog .b33-slot.empty .b33-sw{
   background:repeating-linear-gradient(135deg,#fff 0 5px,#e9eeea 5px 10px)!important;
   border:1px dashed #b8c2bb!important;
 }
-dialog.b32-color-dialog .b31-slot.active{border:2px solid #356b55!important;background:#eef4f0!important;padding:3px!important;color:#2f5b48!important;font-weight:800!important}
-dialog.b32-color-dialog .b31-slot:active{transform:scale(.98)}
-dialog.b32-color-dialog .b31-slot.b32-deleting{transform:scale(.9)!important;opacity:.45!important;border-color:#c96a5a!important;background:#fff3f1!important}
-dialog.b32-color-dialog .b31-slot:focus-visible,
-dialog.b32-color-dialog .b32c-apply:focus-visible,
-dialog.b32-color-dialog .b32c-close:focus-visible{outline:3px solid #6c9a87!important;outline-offset:2px!important}
+dialog.b33-color-dialog .b33-slot.active{
+  border:2px solid #356b55!important;background:#eef4f0!important;padding:3px!important;
+  color:#2f5b48!important;font-weight:800!important;
+}
+dialog.b33-color-dialog .b33-slot:active{transform:scale(.98)}
+dialog.b33-color-dialog .b33-slot.b33-deleting{
+  transform:scale(.9)!important;opacity:.45!important;border-color:#c96a5a!important;background:#fff3f1!important;
+}
+dialog.b33-color-dialog .b33-slot:focus-visible,
+dialog.b33-color-dialog .b33c-save:focus-visible,
+dialog.b33-color-dialog .b33c-apply:focus-visible,
+dialog.b33-color-dialog .b33c-cancel:focus-visible{outline:3px solid #6c9a87!important;outline-offset:2px!important}
 
-dialog.b32-color-dialog .b32c-hint{
-  display:block!important;
-  margin:0 0 6px!important;
-  font-size:10.5px!important;
-  line-height:1.35!important;
-  color:#8a968f!important;
-  text-align:right!important;
+dialog.b33-color-dialog .b33c-hint{
+  display:block!important;margin:2px 0 2px!important;
+  font-size:10.5px!important;line-height:1.35!important;color:#8a968f!important;text-align:right!important;
 }
 
-/* ── 직접 색 고르기(접어 둠) ───────────────────────────────────────────────── */
-dialog.b32-color-dialog .b32c-more{border-top:1px solid #e6ebe7!important;padding-top:1px!important;margin:0 0 2px!important}
-dialog.b32-color-dialog .b32c-more summary{
-  cursor:pointer!important;
-  list-style:none!important;
-  padding:7px 0!important;
-  font-size:12.5px!important;
-  font-weight:700!important;
-  color:#3d5148!important;
-}
-dialog.b32-color-dialog .b32c-more summary::-webkit-details-marker{display:none!important}
-dialog.b32-color-dialog .b32c-more summary::before{content:"▸ ";color:#6c9a87!important}
-dialog.b32-color-dialog .b32c-more[open] summary::before{content:"▾ "}
-dialog.b32-color-dialog .b31-ctl{
+/* ── ⑵ 색코드 입력 — [견본][색코드][저장] ─────────────────────────────────────── */
+dialog.b33-color-dialog .b33c-row{
   display:grid!important;
-  grid-template-columns:44px minmax(0,1fr) 44px!important;
-  align-items:center!important;
-  gap:8px!important;
-  margin:8px 0!important;
-  font-size:12px!important;
-  color:#3d5148!important;
+  grid-template-columns:46px minmax(0,1fr) auto!important;
+  align-items:center!important;gap:8px!important;
+  margin:0 0 2px!important;
 }
-dialog.b32-color-dialog .b31-ctl input[type=range]{
-  -webkit-appearance:none!important;
-  appearance:none!important;
-  width:100%!important;
-  min-width:0!important;
-  height:14px!important;
-  margin:0!important;
-  padding:0!important;
-  border:1px solid rgba(0,0,0,.18)!important;
-  border-radius:999px!important;
+dialog.b33-color-dialog .b33c-swatch{
+  display:block!important;width:46px!important;height:44px!important;min-height:44px!important;
+  border-radius:10px!important;border:1px solid rgba(0,0,0,.24)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.42)!important;
+  background-color:#ffffff;
+  transition:background-color .1s linear;
 }
-dialog.b32-color-dialog .b31-ctl input[type=range].b31-hue{
-  background:linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)!important;
+dialog.b33-color-dialog .b33c-hex{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  height:44px!important;margin:0!important;padding:0 11px!important;
+  border:1px solid #b9c6bd!important;border-radius:10px!important;background:#fbfdfb!important;
+  color:#1b2a24!important;
+  font:700 15px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+  letter-spacing:.8px!important;text-align:left!important;
 }
-dialog.b32-color-dialog .b31-ctl input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none!important;
-  width:20px!important;
-  height:20px!important;
-  border-radius:50%!important;
-  background:#fff!important;
-  border:2px solid #356b55!important;
-  box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
-}
-dialog.b32-color-dialog .b31-ctl output{text-align:right!important;font-size:11.5px!important;font-variant-numeric:tabular-nums!important;font-weight:700!important;color:#3d5148!important}
-
-/* ── 아래 단추 — 늘 제자리 ──────────────────────────────────────────────────── */
-dialog.b32-color-dialog .b32c-actions{
-  flex:0 0 auto!important;
-  display:flex!important;
-  justify-content:flex-end!important;
-  gap:8px!important;
-  padding:9px 16px 12px!important;
-  border-top:1px solid #eef1ee!important;
-  background:#fff!important;
-}
-dialog.b32-color-dialog .b32c-close{
-  min-width:96px!important;
-  height:44px!important;
-  padding:0 16px!important;
-  border:0!important;
-  border-radius:10px!important;
-  background:#173d35!important;
-  color:#fff!important;
-  font-size:14.5px!important;
-  font-weight:800!important;
+dialog.b33-color-dialog .b33c-hex::placeholder{color:#a7b3ac!important;letter-spacing:.8px!important}
+dialog.b33-color-dialog .b33c-hex:focus{outline:3px solid #6c9a87!important;outline-offset:1px!important;border-color:#6c9a87!important}
+dialog.b33-color-dialog .b33c-hex.b33-warn{border-color:#d79a2b!important;background:#fffaf0!important}
+dialog.b33-color-dialog .b33c-hex.b33-bad{border-color:#c96a5a!important;background:#fff6f4!important}
+dialog.b33-color-dialog .b33c-save{
+  height:44px!important;min-width:58px!important;padding:0 13px!important;
+  border:0!important;border-radius:10px!important;background:#173d35!important;color:#fff!important;
+  font-size:13px!important;font-weight:800!important;letter-spacing:-.2px!important;
   touch-action:manipulation!important;
 }
-dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
+dialog.b33-color-dialog .b33c-save:active{background:#0f2a25!important}
+
+/* ── ⑶ 색고르기 — 색조·채도·명도 ──────────────────────────────────────────────── */
+dialog.b33-color-dialog .b33-ctl{
+  display:grid!important;grid-template-columns:40px minmax(0,1fr) 46px!important;
+  align-items:center!important;gap:9px!important;
+  margin:9px 0!important;font-size:12px!important;color:#3d5148!important;font-weight:700!important;
+}
+dialog.b33-color-dialog .b33-ctl input[type=range]{
+  -webkit-appearance:none!important;appearance:none!important;
+  width:100%!important;min-width:0!important;height:16px!important;margin:0!important;padding:0!important;
+  border:1px solid rgba(0,0,0,.18)!important;border-radius:999px!important;
+}
+dialog.b33-color-dialog .b33-ctl input[type=range].b33-hue{
+  background:linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)!important;
+}
+dialog.b33-color-dialog .b33-ctl input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none!important;width:22px!important;height:22px!important;border-radius:50%!important;
+  background:#fff!important;border:2px solid #356b55!important;box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
+}
+dialog.b33-color-dialog .b33-ctl output{
+  text-align:right!important;font-size:11.5px!important;font-weight:700!important;
+  font-variant-numeric:tabular-nums!important;color:#3d5148!important;
+}
+
+/* ── 안내 줄·아래 단추 — 늘 제자리 ──────────────────────────────────────────── */
+dialog.b33-color-dialog .b33c-msg{
+  flex:0 0 auto!important;
+  display:block!important;min-height:20px!important;margin:0!important;
+  padding:4px 16px 6px!important;
+  font-size:11.5px!important;line-height:1.4!important;color:#6f7d78!important;
+  word-break:keep-all!important;
+}
+dialog.b33-color-dialog .b33c-msg.b33-ok{color:#2c6a52!important}
+dialog.b33-color-dialog .b33c-msg.b33-warn{color:#9a6a12!important}
+dialog.b33-color-dialog .b33c-msg.b33-bad{color:#a8433a!important}
+
+dialog.b33-color-dialog .b33c-actions{
+  flex:0 0 auto!important;
+  display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;
+  padding:10px 16px 14px!important;border-top:1px solid #eef1ee!important;background:#fff!important;
+}
+dialog.b33-color-dialog .b33c-cancel{
+  height:48px!important;min-width:0!important;padding:0 10px!important;
+  border:1px solid #dbe4dd!important;border-radius:11px!important;
+  background:#F1F5F1!important;color:#2F4A41!important;
+  font-size:15px!important;font-weight:800!important;letter-spacing:-.3px!important;
+  touch-action:manipulation!important;
+}
+dialog.b33-color-dialog .b33c-cancel:active{background:#E4EBE4!important}
+dialog.b33-color-dialog .b33c-apply{
+  height:48px!important;min-width:0!important;padding:0 10px!important;
+  border:1px solid #3E7C66!important;border-radius:11px!important;
+  background:#3E7C66!important;color:#fff!important;
+  font-size:15px!important;font-weight:800!important;letter-spacing:-.3px!important;
+  touch-action:manipulation!important;
+}
+dialog.b33-color-dialog .b33c-apply:active{background:#356B58!important;border-color:#356B58!important}
 
 @media(max-width:380px){
-  dialog.b32-color-dialog .b32c-head{padding:12px 13px 3px!important}
-  dialog.b32-color-dialog .b32c-body{padding:2px 13px 3px!important}
-  dialog.b32-color-dialog .b32c-row{grid-template-columns:40px minmax(0,1fr) auto!important;gap:7px!important}
-  dialog.b32-color-dialog .b32c-swatch{width:40px!important;height:36px!important;min-height:36px!important}
-  dialog.b32-color-dialog .b32c-hex{height:36px!important;font-size:14px!important}
-  dialog.b32-color-dialog .b32c-apply{height:36px!important;min-width:48px!important;font-size:12px!important}
-  dialog.b32-color-dialog .b32c-grid{gap:4px!important}
-  dialog.b32-color-dialog .b31-slot .b31-sw{height:26px!important}
-  dialog.b32-color-dialog .b32c-actions{padding:8px 13px 11px!important}
+  dialog.b33-color-dialog .b33c-head{padding:12px 13px 5px!important}
+  dialog.b33-color-dialog .b33c-body{padding:0 13px 3px!important}
+  dialog.b33-color-dialog .b33c-row{grid-template-columns:42px minmax(0,1fr) auto!important;gap:7px!important}
+  dialog.b33-color-dialog .b33c-swatch{width:42px!important;height:38px!important;min-height:38px!important}
+  dialog.b33-color-dialog .b33c-hex{height:38px!important;font-size:14px!important}
+  dialog.b33-color-dialog .b33c-save{height:38px!important;min-width:50px!important;font-size:12.5px!important;padding:0 10px!important}
+  dialog.b33-color-dialog .b33c-grid{gap:4px!important}
+  dialog.b33-color-dialog .b33-slot .b33-sw{height:27px!important}
+  dialog.b33-color-dialog .b33-ctl{grid-template-columns:36px minmax(0,1fr) 42px!important;gap:8px!important;margin:6px 0!important}
+  dialog.b33-color-dialog .b33c-msg{padding:3px 13px 4px!important}
+  dialog.b33-color-dialog .b33c-actions{padding:8px 13px 11px!important}
+  dialog.b33-color-dialog .b33c-cancel,
+  dialog.b33-color-dialog .b33c-apply{height:44px!important;font-size:14.5px!important}
 }
 </style>
-<script id="book32-color-picker-js">
-/* ── 32판 — 색상 창 ─────────────────────────────────────────────────────────────
-   사용자(2026-12-15): "색상 창 닫기 버튼이 안되네" · 큰 색면 빼고 한 줄로 · 저장된 색 길게 눌러 지우기
+<script id="book33-color-picker-js">
+/* ── 33판 — 색상 창 ─────────────────────────────────────────────────────────────
+   사용자(2026-12-16): "색상선택창이 색고르기까지 다 나오게 크게해주고 맨위가 저장된 색상들,
+   그밑이 입력창, 그밑이 색고르기가 다보이게 해줘. 넣기 버튼을 저장으로 바꿔줘서 그걸 눌러야
+   색상이 저장되고 그중에서 선택한후 적용버튼을 눌러야 창이 닫혀야해."
 
-   ① 한 줄 — [색 견본 44×38] [색코드 38px] [넣기]. 큰 색면과 견본 글씨는 없앴습니다.
-   ② 닫기 — 단추가 click 만 받으면, 키보드가 올라와 있는 동안의 첫 탭이 키보드만 내리고
-      단추에는 닿지 않습니다. 그래서 pointerdown 에서 곧바로 닫습니다(click 은 키보드용으로 남김).
-      또 창을 약 380px 로 줄이고, 보이는 화면(visualViewport)이 줄면 그 안으로 다시 놓습니다.
-   ③ 저장된 색 — 0.48초 길게 누르면 지웁니다. 앱의 색 목록(globalBibleSavedColorPaletteV1)에서
-      빼고 저장하며, 앱이 열 때 검정·흰색을 다시 넣으므로 지운 색은 따로 적어 두어 다시 그리지 않습니다.
-      길게 눌러 지운 뒤 손을 뗀 그 탭은 색 고르기로 이어지지 않습니다.
-   ④ 견본·슬라이더·색코드는 서로 바로 따라 움직입니다(30·31판과 같은 결). */
+   ① 창 안의 차례 — ⑴ 저장된 색상 12칸(누르면 고르기 · 0.48초 길게 누르면 지우기)
+      ⑵ 색코드 입력([견본][색코드][저장]) ⑶ 색고르기(색조·채도·명도) — 셋 다 늘 보입니다.
+   ② 누르고 치고 미는 동안에는 '고른 색(후보)'만 바뀝니다 — 견본·색코드·슬라이더가 서로
+      따라 움직일 뿐 설정에는 아직 들어가지 않습니다.
+      [저장] 그 색을 저장된 색 목록에 넣고(창은 닫히지 않음), [적용] 설정에 넣고 창을 닫습니다,
+      [취소] 아무것도 바꾸지 않고 닫습니다. 뒤로 가기도 [취소]와 같습니다.
+   ③ 앱의 저장 경로(applyChosenColor·rememberColor·savedColorHistory·persistColorHistory)를
+      그대로 씁니다. */
 (function(){
  'use strict';
- if(window.__b32ColorPicker)return;
- window.__b32ColorPicker=1;
- window.__b31ColorPicker=1;              /* 이전 판 검증이 보는 이름도 그대로 */
+ if(window.__b33ColorPicker)return;
+ window.__b33ColorPicker=1;
+ window.__b31ColorPicker=1;                 /* 이전 판 검증이 보는 이름도 그대로 */
 
  function $(id){return document.getElementById(id);}
 
@@ -10571,7 +10524,8 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
   }).join('');
  }
 
- /* ── 지운 색 기억 ───────────────────────────────────────────────────────────── */
+ /* ── 지운 색 기억 ─────────────────────────────────────────────────────────────
+    앱이 열 때 검정·흰색을 다시 넣으므로, 지운 색은 따로 적어 두어 다시 그리지 않습니다. */
  var REMOVED_KEY='globalBibleColorPaletteRemovedV1';
  var removed=[];
  try{
@@ -10583,56 +10537,69 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
  function unmarkRemoved(c){var i=removed.indexOf(c);if(i>=0){removed.splice(i,1);saveRemoved();}}
 
  /* ── 상태 ─────────────────────────────────────────────────────────────────── */
- var dlg=null, currentInput=null, cur='#ffffff', lastValid='#ffffff';
+ var dlg=null, currentInput=null;
+ var cur='#ffffff';          /* 지금 고른 색(후보) — 설정에 들어간 색이 아직 아닐 수 있습니다 */
+ var lastValid='#ffffff';
 
  /* ── 창 만들기 ─────────────────────────────────────────────────────────────── */
  function build(){
   if(dlg&&dlg.isConnected)return dlg;
   dlg=document.createElement('dialog');
   dlg.id='savedColorDialog';
-  dlg.className='saved-color-dialog b32-color-dialog';
+  dlg.className='saved-color-dialog b33-color-dialog';
   dlg.setAttribute('aria-label','색상 선택');
   dlg.innerHTML=[
-   '<div class="b32c-head"><h3>색상 선택</h3><p class="b32c-sub">색 견본에서 지금 색을 보고, 색코드를 직접 쳐 넣을 수 있습니다.</p></div>',
-   '<div class="b32c-body" data-b28-body="1">',
-     '<div class="b32c-row">',
-       '<span class="b32c-swatch" id="b32ColorPreview" role="img" aria-label="지금 색"></span>',
-       '<input class="b32c-hex" id="b31HexInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="9" placeholder="#3B3226" aria-describedby="b31HexMsg">',
-       '<button type="button" class="b32c-apply" id="b31HexApply">넣기</button>',
+   '<div class="b33c-head"><h3>색상 선택</h3><p class="b33c-sub">고른 색은 [적용]을 눌러야 바뀝니다.</p></div>',
+   '<div class="b33c-body" data-b33-body="1">',
+
+     '<div class="b33c-label">저장된 색상</div>',
+     '<div class="b33c-grid" id="b33Grid"></div>',
+     '<span class="b33c-hint" id="b33Hint">색을 누르면 골라지고, 길게 누르면 지워집니다</span>',
+
+     '<div class="b33c-label">색코드 입력</div>',
+     '<div class="b33c-row">',
+       '<span class="b33c-swatch" id="b33Preview" role="img" aria-label="고른 색"></span>',
+       '<input class="b33c-hex" id="b33Hex" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="9" placeholder="#3B3226">',
+       '<button type="button" class="b33c-save" id="b33Save">저장</button>',
      '</div>',
-     '<p class="b32c-msg" id="b31HexMsg" role="status" aria-live="polite">여섯 자리 색코드를 넣거나, 아래 저장된 색을 고르세요.</p>',
-     '<div class="b32c-grid" id="b31Grid"></div>',
-     '<span class="b32c-hint" id="b32ColorHint">저장된 색을 길게 누르면 지워집니다</span>',
-     '<details class="b32c-more" id="b31More">',
-       '<summary>직접 색 고르기 (색조·채도·명도)</summary>',
-       '<label class="b31-ctl"><span>색조</span><input id="b31Hue" class="b31-hue" type="range" min="0" max="360" step="1" value="0"><output id="b31HueV">0°</output></label>',
-       '<label class="b31-ctl"><span>채도</span><input id="b31Sat" class="b31-grad" type="range" min="0" max="100" step="1" value="0"><output id="b31SatV">0%</output></label>',
-       '<label class="b31-ctl"><span>명도</span><input id="b31Val" class="b31-grad" type="range" min="0" max="100" step="1" value="100"><output id="b31ValV">100%</output></label>',
-     '</details>',
+
+     '<div class="b33c-label">색고르기</div>',
+     '<label class="b33-ctl"><span>색조</span><input id="b33Hue" class="b33-hue" type="range" min="0" max="360" step="1" value="0"><output id="b33HueV">0°</output></label>',
+     '<label class="b33-ctl"><span>채도</span><input id="b33Sat" type="range" min="0" max="100" step="1" value="0"><output id="b33SatV">0%</output></label>',
+     '<label class="b33-ctl"><span>명도</span><input id="b33Val" type="range" min="0" max="100" step="1" value="100"><output id="b33ValV">100%</output></label>',
+
    '</div>',
-   '<div class="b32c-actions"><button type="button" class="b32c-close" id="savedColorClose">닫기</button></div>'
+   '<p class="b33c-msg" id="b33Msg" role="status" aria-live="polite"></p>',
+   '<div class="b33c-actions">',
+     '<button type="button" class="b33c-cancel" id="b33Cancel">취소</button>',
+     '<button type="button" class="b33c-apply" id="b33Apply">적용</button>',
+   '</div>'
   ].join('');
   document.body.appendChild(dlg);
 
-  /* 닫기 — 첫 탭에서 닫히도록 pointerdown 에서 바로 (click 은 키보드·보조기기용) */
-  var closeBtn=dlg.querySelector('#savedColorClose');
-  function doClose(e){ if(e){try{e.preventDefault();e.stopPropagation();}catch(_){}} closeDialog(); }
-  closeBtn.addEventListener('pointerdown',doClose);
-  closeBtn.addEventListener('click',doClose);
-  closeBtn.addEventListener('touchend',doClose);
+  /* 취소 — 아무것도 바꾸지 않고 닫습니다 */
+  $('b33Cancel').addEventListener('click',function(e){try{e.preventDefault();e.stopPropagation();}catch(_){} closeDialog();});
+  /* 적용 — 고른 색을 설정에 넣고 닫습니다 */
+  $('b33Apply').addEventListener('click',function(e){try{e.preventDefault();e.stopPropagation();}catch(_){} applyAndClose();});
+  /* 저장 — 고른 색을 저장된 색 목록에 넣습니다(창은 그대로) */
+  $('b33Save').addEventListener('click',function(e){try{e.preventDefault();e.stopPropagation();}catch(_){} saveCandidate();});
+
+  /* 폰의 뒤로 가기·Esc 는 [취소]와 같습니다 */
+  dlg.addEventListener('cancel',function(e){try{e.preventDefault();}catch(_){} closeDialog();});
   dlg.addEventListener('click',function(e){if(e.target===dlg)closeDialog();});
 
-  var hexEl=$('b31HexInput');
+  var hexEl=$('b33Hex');
   hexEl.addEventListener('focus',function(){try{hexEl.select();}catch(e){} fitToView();});
-  hexEl.addEventListener('input',function(){onType();});
-  hexEl.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();commit(true);} });
-  hexEl.addEventListener('blur',function(){commit(false);});
-  $('b31HexApply').addEventListener('click',function(){commit(true);});
+  hexEl.addEventListener('input',onType);
+  hexEl.addEventListener('keydown',function(e){
+   if(e.key==='Enter'){e.preventDefault();saveCandidate();}
+  });
 
-  ['b31Hue','b31Sat','b31Val'].forEach(function(id){
+  ['b33Hue','b33Sat','b33Val'].forEach(function(id){
    var el=$(id);
-   el.addEventListener('input',function(){onSlider(false);});
-   el.addEventListener('change',function(){onSlider(true);});
+   if(!el)return;
+   el.addEventListener('input',onSlider);
+   el.addEventListener('change',onSlider);
   });
 
   /* 키보드가 올라와 보이는 화면이 줄면 창을 그 안으로 */
@@ -10646,45 +10613,47 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
   return dlg;
  }
 
- /* 보이는 화면 안으로 창 놓기 — 키보드가 올라와도 닫기 단추가 가리지 않게 */
+ /* 보이는 화면 안으로 창 놓기 — 키보드가 올라와도 아래 단추가 가리지 않게
+   (top 을 직접 만지면 dialog 의 위·아래(inset 0)가 함께 걸려 높이가 늘어납니다 — transform 으로 옮깁니다.) */
  function fitToView(){
   if(!dlg||!dlg.open)return;
   var vv=window.visualViewport;
   var vh=vv?vv.height:window.innerHeight;
-  var top=vv?vv.offsetTop:0;
   if(!vh)return;
-  dlg.style.setProperty('max-height',Math.max(240,vh-16)+'px','important');
-  dlg.style.setProperty('top',(top+vh/2)+'px','important');
+  dlg.style.setProperty('max-height',Math.max(240,Math.min(560,vh-12))+'px','important');
+  var delta=0;
+  if(vv)delta=(vv.offsetTop+vh/2)-((window.innerHeight||vh)/2);
+  dlg.style.setProperty('transform','translateY('+Math.round(delta)+'px)','important');
  }
 
  /* ── 그리기 ───────────────────────────────────────────────────────────────── */
  function setMsg(text,kind){
-  var m=$('b31HexMsg');
+  var m=$('b33Msg');
   if(!m)return;
-  m.textContent=text;
-  m.className='b32c-msg'+(kind?' b31-'+kind:'');
+  m.textContent=text||'';
+  m.className='b33c-msg'+(kind?' b33-'+kind:'');
  }
  function paint(color){
-  var p=$('b32ColorPreview');
+  var p=$('b33Preview');
   if(!p)return;
   p.style.setProperty('background-color',color,'important');
   var c=rgbOf(color),lum=(0.299*c.r+0.587*c.g+0.114*c.b)/255;
   p.style.setProperty('border-color',lum>0.92?'#c9d3cc':'rgba(0,0,0,.24)','important');
-  p.setAttribute('aria-label','지금 색 '+String(color).toUpperCase());
+  p.setAttribute('aria-label','고른 색 '+String(color).toUpperCase());
  }
  function paintGradients(h){
-  var s=$('b31Sat'),v=$('b31Val'),full=hsvHex(h,100,100);
+  var s=$('b33Sat'),v=$('b33Val'),full=hsvHex(h,100,100);
   if(s)s.style.background='linear-gradient(90deg,'+hsvHex(h,0,100)+','+full+')';
   if(v)v.style.background='linear-gradient(90deg,#000000,'+full+')';
  }
  function syncSliders(color){
-  var v=hsvOf(color),h=$('b31Hue'),s=$('b31Sat'),vv=$('b31Val');
+  var v=hsvOf(color),h=$('b33Hue'),s=$('b33Sat'),vv=$('b33Val');
   if(h)h.value=v.h;
   if(s)s.value=v.s;
   if(vv)vv.value=v.v;
-  if($('b31HueV'))$('b31HueV').textContent=v.h+'°';
-  if($('b31SatV'))$('b31SatV').textContent=v.s+'%';
-  if($('b31ValV'))$('b31ValV').textContent=v.v+'%';
+  if($('b33HueV'))$('b33HueV').textContent=v.h+'°';
+  if($('b33SatV'))$('b33SatV').textContent=v.s+'%';
+  if($('b33ValV'))$('b33ValV').textContent=v.v+'%';
   paintGradients(v.h);
  }
  function paletteList(){
@@ -10696,7 +10665,7 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
   return list.slice(0,12);
  }
  function renderGrid(){
-  var grid=$('b31Grid');
+  var grid=$('b33Grid');
   if(!grid)return;
   var list=paletteList();
   grid.replaceChildren();
@@ -10704,12 +10673,12 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
    var color=list[i]||'';
    var b=document.createElement('button');
    b.type='button';
-   b.className='b31-slot'+(color?'':' empty')+(color&&color===cur?' active':'');
+   b.className='b33-slot'+(color?'':' empty')+(color&&color===cur?' active':'');
    b.setAttribute('data-color',color);
-   b.setAttribute('aria-label',color?('저장된 색 '+color.toUpperCase()+(color===cur?' (지금 색)':'')):'비어 있는 색 자리');
-   var sw=document.createElement('span');sw.className='b31-sw';
+   b.setAttribute('aria-label',color?('저장된 색 '+color.toUpperCase()+(color===cur?' (고른 색)':'')):'비어 있는 색 자리');
+   var sw=document.createElement('span');sw.className='b33-sw';
    if(color)sw.style.backgroundColor=color;
-   var nm=document.createElement('span');nm.className='b31-sw-name';
+   var nm=document.createElement('span');nm.className='b33-sw-name';
    nm.textContent=color?color.toUpperCase():'—';
    b.append(sw,nm);
    if(color)bindSlot(b,color);
@@ -10717,12 +10686,12 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
   }
  }
  function markGrid(){
-  var grid=$('b31Grid');
+  var grid=$('b33Grid');
   if(!grid)return;
   Array.prototype.forEach.call(grid.children,function(b){
    var c=b.getAttribute('data-color')||'';
    b.classList.toggle('active',!!c&&c===cur);
-   if(c)b.setAttribute('aria-label','저장된 색 '+c.toUpperCase()+(c===cur?' (지금 색)':''));
+   if(c)b.setAttribute('aria-label','저장된 색 '+c.toUpperCase()+(c===cur?' (고른 색)':''));
   });
  }
 
@@ -10734,7 +10703,7 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
  document.addEventListener('click',function(e){
   if(!suppressing())return;
   var t=e.target;
-  if(t&&t.closest&&t.closest('#b31Grid')){e.preventDefault();e.stopPropagation();}
+  if(t&&t.closest&&t.closest('#b33Grid')){e.preventDefault();e.stopPropagation();}
  },true);
  function bindSlot(btn,color){
   var timer=null, fired=false, sx=0, sy=0;
@@ -10743,7 +10712,7 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
    stop();
    timer=setTimeout(function(){
     timer=null;fired=true;
-    try{ btn.classList.add('b32-deleting'); }catch(e){}
+    try{ btn.classList.add('b33-deleting'); }catch(e){}
     try{ if(navigator.vibrate)navigator.vibrate(12); }catch(e){}
     setTimeout(function(){ deleteColor(color); },130);
    },LONG_PRESS);
@@ -10770,7 +10739,6 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
    if(fired||suppressing()){try{e.preventDefault();e.stopPropagation();}catch(_){}return;}
    pickSaved(color);
   });
-  /* 마우스 오래 누르기(테스트·컴퓨터)도 같게 */
   btn.addEventListener('contextmenu',function(e){ if(fired){e.preventDefault();} });
  }
  function deleteColor(color){
@@ -10786,7 +10754,7 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
   markRemoved(color);
   suppressUntil=Date.now()+800;
   renderGrid();
-  setMsg(color.toUpperCase()+(done?' 색을 지웠습니다.':' 색을 지웠습니다.'),'ok');
+  setMsg(color.toUpperCase()+' 색을 지웠습니다.','ok');
   try{
    /* 앱의 다른 색 목록(설정 창의 12칸)도 같은 목록을 쓰므로 함께 새로 그립니다. */
    if(typeof renderSavedColorSlots==='function')renderSavedColorSlots();
@@ -10817,81 +10785,100 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
     ok=true;
    }catch(e){ok=false;}
   }
-  if(ok){
-   try{ if(typeof rememberColor==='function')rememberColor(color); }catch(e){}
-   unmarkRemoved(color);
-   renderGrid();
-  }
   return ok;
  }
 
- /* ── 입력 처리 ─────────────────────────────────────────────────────────────── */
+ /* ── 고르기(후보) — 설정에는 아직 넣지 않습니다 ──────────────────────────────── */
+ function selectCandidate(color,announce,kind){
+  cur=color;lastValid=color;
+  var hexEl=$('b33Hex');
+  if(hexEl){hexEl.value=color;hexEl.classList.remove('b33-warn','b33-bad');}
+  paint(color);syncSliders(color);markGrid();
+  if(announce)setMsg(announce,kind||'ok');
+ }
+ function pickSaved(color){
+  if(suppressing())return;
+  selectCandidate(color,color.toUpperCase()+' 색을 골랐습니다. [적용]을 누르면 이 색으로 바뀝니다.');
+ }
+
+ /* ── 저장 — 지금 고른 색을 저장된 색 목록에 ─────────────────────────────────── */
+ function saveCandidate(){
+  var hexEl=$('b33Hex');
+  var c=hexEl?normHex(hexEl.value):null;
+  if(!c){
+   if(hexEl){hexEl.classList.remove('b33-bad');hexEl.classList.add('b33-warn');}
+   var n=hexEl?digitsOf(hexEl.value).length:0;
+   setMsg(n===0?'색코드를 먼저 넣어 주세요. 예: 3B3226'
+        :('아직 '+n+'자리예요 — 여섯 자리 색코드입니다. 예: 3B3226'),'warn');
+   return false;
+  }
+  if(hexEl){hexEl.value=c;hexEl.classList.remove('b33-warn','b33-bad');}
+  var existed=paletteList().indexOf(c)>=0;
+  cur=c;lastValid=c;
+  paint(c);syncSliders(c);
+  try{
+   if(typeof rememberColor==='function'){ rememberColor(c); }
+   else if(typeof savedColorHistory!=='undefined'&&Array.isArray(savedColorHistory)){
+    if(savedColorHistory.indexOf(c)<0){
+     if(savedColorHistory.length>=12)savedColorHistory.shift();
+     savedColorHistory.push(c);
+    }
+    if(typeof persistColorHistory==='function')persistColorHistory();
+   }
+  }catch(e){}
+  unmarkRemoved(c);
+  renderGrid();markGrid();
+  try{ if(typeof renderSavedColorSlots==='function')renderSavedColorSlots(); }catch(e){}
+  setMsg(existed?(c.toUpperCase()+' — 이미 저장된 색입니다. [적용]을 누르면 이 색으로 바뀝니다.')
+                :(c.toUpperCase()+' 색을 저장했습니다. [적용]을 누르면 이 색으로 바뀝니다.'),'ok');
+  return true;
+ }
+
+ /* ── 적용하고 닫기 ─────────────────────────────────────────────────────────── */
+ function applyAndClose(){
+  var hexEl=$('b33Hex');
+  var c=hexEl?normHex(hexEl.value):null;
+  if(!c)c=cur;
+  if(!c){ setMsg('색코드를 확인해 주세요. 예: 3B3226','bad'); return false; }
+  if(hexEl){hexEl.value=c;hexEl.classList.remove('b33-warn','b33-bad');}
+  cur=c;lastValid=c;
+  paint(c);syncSliders(c);markGrid();
+  var ok=applyColor(c);
+  if(!ok){ setMsg('이 색을 넣지 못했습니다.','bad'); return false; }
+  closeDialog();
+  return true;
+ }
+
+ /* ── 입력·슬라이더 ─────────────────────────────────────────────────────────── */
  function onType(){
-  var hexEl=$('b31HexInput');
+  var hexEl=$('b33Hex');
   if(!hexEl)return;
   var raw=hexEl.value,c=normHex(raw),n=digitsOf(raw).length;
-  hexEl.classList.remove('b31-warn','b31-bad');
+  hexEl.classList.remove('b33-warn','b33-bad');
   if(!c){
-   hexEl.classList.add('b31-warn');
+   hexEl.classList.add('b33-warn');
    setMsg(n===0?'색코드 여섯 자리를 넣어 주세요. 예: 3B3226'
         :('아직 '+n+'자리예요 — 여섯 자리 색코드입니다. 예: 3B3226'),'warn');
    return;
   }
   cur=c;lastValid=c;
   paint(c);syncSliders(c);markGrid();
-  if(n===6){
-   var ok=applyColor(c);
-   setMsg(ok?'이 색으로 바꿨어요.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
-  }else{
-   setMsg('세 자리 색코드 — [넣기]를 누르면 이 색으로 바뀝니다.','ok');
-  }
+  setMsg(c.toUpperCase()+' — [저장]을 누르면 저장되고, [적용]을 누르면 이 색으로 바뀝니다.','ok');
  }
- function commit(applyIt){
-  var hexEl=$('b31HexInput');
-  if(!hexEl)return false;
-  var c=normHex(hexEl.value);
-  hexEl.classList.remove('b31-warn','b31-bad');
-  if(!c){
-   hexEl.value=lastValid;
-   cur=lastValid;paint(cur);syncSliders(cur);markGrid();
-   setMsg('색코드를 알아보지 못해 지금 색('+lastValid.toUpperCase()+')으로 두었습니다.','bad');
-   return false;
-  }
-  hexEl.value=c;cur=c;lastValid=c;
-  paint(c);syncSliders(c);markGrid();
-  if(!applyIt)return true;
-  var ok=applyColor(c);
-  setMsg(ok?'이 색으로 바꿨어요.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
-  return ok;
- }
- function onSlider(release){
-  var h=$('b31Hue'),s=$('b31Sat'),v=$('b31Val');
+ function onSlider(){
+  var h=$('b33Hue'),s=$('b33Sat'),v=$('b33Val');
   if(!h||!s||!v)return;
   var color=hsvHex(h.value,s.value,v.value);
   cur=color;lastValid=color;
   paint(color);
-  var hexEl=$('b31HexInput');
-  if(hexEl&&!hexEl.classList.contains('b31-bad')){hexEl.value=color;hexEl.classList.remove('b31-warn');}
-  $('b31HueV').textContent=h.value+'°';
-  $('b31SatV').textContent=s.value+'%';
-  $('b31ValV').textContent=v.value+'%';
+  var hexEl=$('b33Hex');
+  if(hexEl){hexEl.value=color;hexEl.classList.remove('b33-warn','b33-bad');}
+  if($('b33HueV'))$('b33HueV').textContent=h.value+'°';
+  if($('b33SatV'))$('b33SatV').textContent=s.value+'%';
+  if($('b33ValV'))$('b33ValV').textContent=v.value+'%';
   paintGradients(h.value);
   markGrid();
-  if(release){
-   var ok=applyColor(color);
-   setMsg(ok?'이 색으로 바뀌었습니다.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
-  }else{
-   setMsg('손을 떼면 이 색으로 바뀝니다.','ok');
-  }
- }
- function pickSaved(color){
-  if(suppressing())return;
-  cur=color;lastValid=color;
-  var hexEl=$('b31HexInput');
-  if(hexEl){hexEl.value=color;hexEl.classList.remove('b31-warn','b31-bad');}
-  paint(color);syncSliders(color);markGrid();
-  var ok=applyColor(color);
-  setMsg(ok?'이 색으로 바뀌었습니다.':'이 색을 넣지 못했습니다.',ok?'ok':'bad');
+  setMsg(color.toUpperCase()+' — [적용]을 누르면 이 색으로 바뀝니다.','ok');
  }
 
  /* ── 열기 / 닫기 ───────────────────────────────────────────────────────────── */
@@ -10902,7 +10889,7 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
   }catch(e){}
   return '';
  }
- function closeDialog(){
+ function closeDialog(){                    /* 아무것도 적용하지 않았으므로 되돌릴 것이 없습니다 */
   if(!dlg)return;
   try{ if(typeof dlg.close==='function'){dlg.close();return;} }catch(e){}
   dlg.removeAttribute('open');
@@ -10920,13 +10907,13 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
   lastValid=cur;
 
   build();
-  var hexEl=$('b31HexInput');
-  if(hexEl){hexEl.value=cur;hexEl.classList.remove('b31-warn','b31-bad');}
-  paint(cur);syncSliders(cur);renderGrid();
+  var hexEl=$('b33Hex');
+  if(hexEl){hexEl.value=cur;hexEl.classList.remove('b33-warn','b33-bad');}
+  paint(cur);syncSliders(cur);renderGrid();markGrid();
 
-  var label=settingLabel(input),sub=dlg.querySelector('.b32c-sub');
-  if(sub)sub.textContent=(label?label+' · ':'')+'색 견본으로 지금 색을 보고, 색코드를 직접 쳐 넣을 수 있습니다.';
-  setMsg('지금 색은 '+cur.toUpperCase()+' 입니다. 색코드를 쳐 넣거나 저장된 색을 고르세요.','');
+  var label=settingLabel(input),sub=dlg.querySelector('.b33c-sub');
+  if(sub)sub.textContent=(label?label+' · ':'')+'고른 색은 [적용]을 눌러야 바뀝니다.';
+  setMsg('지금 색은 '+cur.toUpperCase()+' 입니다. 저장된 색을 고르거나 색코드를 넣어 [적용]을 누르세요.','');
 
   if(!dlg.open){
    try{ dlg.showModal(); }
@@ -10960,21 +10947,18 @@ dialog.b32-color-dialog .b32c-close:active{background:#0f2a25!important}
 
  try{ window.openSavedColorPicker=open; }catch(e){}
 
- window.__b31ColorPickerState={
+ window.__b33ColorPickerState={
   isOpen:function(){return !!(dlg&&dlg.open);},
   current:function(){return cur;},
-  previewHeight:function(){var p=$('b32ColorPreview');return p?Math.round(p.getBoundingClientRect().height):0;},
-  open:open
- };
- window.__b32ColorPickerState={
-  isOpen:function(){return !!(dlg&&dlg.open);},
-  current:function(){return cur;},
-  swatch:function(){var p=$('b32ColorPreview');if(!p)return null;var r=p.getBoundingClientRect();
-    return {w:Math.round(r.width),h:Math.round(r.height),bg:getComputedStyle(p).backgroundColor};},
+  applied:function(){try{return readingSettings[settingKeyFor(currentInput)]||''}catch(e){return '';}},
   palette:paletteList,
   removeColor:deleteColor,
+  save:function(){return saveCandidate();},
+  applyAndClose:applyAndClose,
+  close:closeDialog,
   open:open
  };
+ window.__b32ColorPickerState=window.__b33ColorPickerState;   /* 이전 판 검증 이름 */
 })();
 </script>
 <style id="book32-exit-confirm">
