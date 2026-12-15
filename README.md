@@ -1,1 +1,1 @@
-# global--bible.
+# global-bible
