@@ -1,0 +1,121 @@
+/* 글로벌 바이블 — 오프라인 서비스 워커
+ *
+ * 앱 껍데기(성경 본문이 든 index.html · 아이콘 · manifest)를 처음 한 번 받아 두고,
+ * 그다음부터는 기기에 있는 것을 먼저 내주면서 뒤에서 조용히 새 판으로 갈아 둡니다.
+ * 비행기 모드·지하철처럼 망이 끊긴 곳에서도 성경이 그대로 열립니다.
+ *
+ * 판을 새로 낼 때 index.html 내용이 바뀌면 조건부 요청(ETag/Last-Modified)으로
+ * 알아서 새것을 받아 두므로, 이 파일의 CACHE 이름은 그대로 두어도 됩니다.
+ * (사진·아이콘처럼 경로가 바뀌는 파일을 갈아 끼울 때만 CACHE 이름을 올리세요.)
+ */
+
+const CACHE = 'global-bible-pwa-v1';
+const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
+const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
+const PRECACHE = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
+];
+
+/* ── 설치: 앱 껍데기를 미리 받아 둡니다 ───────────────────────────────── */
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.all(PRECACHE.map(async (url) => {
+      try {
+        await cache.add(new Request(url, { cache: 'reload' }));
+      } catch (err) {
+        // 파일 하나가 빠져도 설치는 끝까지 갑니다(앱 자체는 뜨도록).
+      }
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+/* ── 활성화: 옛 캐시를 지우고 곧바로 화면을 맡습니다 ──────────────────── */
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+        .map((key) => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
+});
+
+/* ── 갱신: 기기에 있는 것과 같은지 조건부로 한 번만 물어봅니다 ─────────── */
+async function revalidate(cache, key, request) {
+  const cached = await cache.match(key, { ignoreSearch: true });
+  const headers = {};
+  if (cached) {
+    const etag = cached.headers.get('ETag');
+    const lastModified = cached.headers.get('Last-Modified');
+    if (etag) headers['If-None-Match'] = etag;
+    else if (lastModified) headers['If-Modified-Since'] = lastModified;
+  }
+
+  let res;
+  try {
+    res = await fetch(new Request(request, { headers, cache: 'no-store' }));
+  } catch (err) {
+    return null;                               // 망이 없으면 조용히 기기 것을 씁니다
+  }
+  if (res.status === 304) return cached || null; // 바뀐 것 없음 — 다시 쓰지 않음
+  if (res.ok && res.type === 'basic') {
+    try { await cache.put(key, res.clone()); } catch (err) { /* 저장 실패는 무시 */ }
+  }
+  return res;
+}
+
+/* ── 요청 가로채기: 기기 것 먼저, 뒤에서 갱신(stale-while-revalidate) ──── */
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;                       // 저장·전송 요청은 그대로
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;         // 바깥 주소는 손대지 않음
+  if (req.headers.has('Range')) return;                    // 미디어 부분 요청은 그대로
+
+  const isNavigation = req.mode === 'navigate';
+  const key = isNavigation ? SHELL : req;                  // 화면 이동은 늘 이 한 파일
+  const target = isNavigation ? SHELL : req.url;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(key, { ignoreSearch: isNavigation });
+    const fresh = revalidate(cache, key, target);
+    event.waitUntil(fresh.catch(() => {}));
+
+    if (cached) return cached;                             // 오프라인에서도 이 길로
+
+    const res = await fresh;
+    if (res) return res;
+
+    if (isNavigation) {
+      const shell = await cache.match(SHELL);
+      if (shell) return shell;
+      return new Response(
+        '<!doctype html><meta charset="utf-8"><title>글로벌 바이블</title>' +
+        '<body style="margin:0;display:grid;place-items:center;height:100vh;' +
+        'background:#10322B;color:#F7F2E6;font:16px/1.6 system-ui,sans-serif">' +
+        '<div style="text-align:center"><p>성경을 아직 기기에 받아 두지 못했습니다.</p>' +
+        '<p>망이 되는 곳에서 한 번 열어 주세요.</p></div>',
+        { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      );
+    }
+    return new Response('', { status: 504, statusText: 'Offline' });
+  })());
+});
+
+/* ── 판 확인용 (선택) ──────────────────────────────────────────────────── */
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data === 'VERSION' && event.source) {
+    event.source.postMessage({ type: 'VERSION', cache: CACHE });
+  }
+});
