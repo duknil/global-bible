@@ -44,35 +44,66 @@
  * 글씨 굵기 세 단계, 설정의 목소리 고르기)에서 v10 → v11 로 올렸습니다
  * — 글꼴 두 파일(Bareundotum R·B)을 PRECACHE 에 더했고, 이미 앱을 설치해 둔 기기도
  * 새 껍데기·글꼴을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ *
+ * 40판 다시 올림(글꼴이 fonts/ 폴더가 아니라 저장소 맨 위에 올라간 경우)에서
+ * v11 → v12 로 올렸습니다 — 저장소에 fonts/ 폴더가 없어 fonts/*.woff2 가 모두 404 였고,
+ * v11 은 글꼴을 하나도 받아 두지 못했습니다(설치 앱에서 글씨체를 골라도 본고딕으로 보임).
+ * 이제 글꼴은 맨 위(./이름.woff2)와 fonts/ 폴더(./fonts/이름.woff2) 어느 쪽에 있어도
+ * 실제로 있는 쪽에서 한 벌만 받아 두고, 화면이 반대쪽 주소로 찾아와도 그 한 벌을 내줍니다.
+ * 그래서 index.html 의 @font-face 가 './fonts/…' 를 먼저 찾다 404 로 떨어지지 않고,
+ * 망이 끊긴 곳에서도 여섯 글씨체·세 굵기가 그대로 섭니다.
  */
 
-const CACHE = 'global-bible-pwa-v11';
+const CACHE = 'global-bible-pwa-v12';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
+
+/* ── 글꼴: 저장소 맨 위에 있어도, fonts/ 폴더에 있어도 받아 둡니다 ────────── */
+const FONTS = [
+  'PretendardVariable.woff2',
+  'NotoSansKR-Regular.woff2',
+  'RIDIBatang.woff2',
+  'GowunBatang-Regular.woff2',
+  'GowunBatang-Bold.woff2',
+  'MaruBuri-Regular.woff2',
+  'MaruBuri-Bold.woff2',
+  'Bareundotum-Regular.woff2',                 // 40판 — 학교안심 바른돋움(윤고딕 계열 무료)
+  'Bareundotum-Bold.woff2'
+];
+const FONT_NAMES = new Set(FONTS);
+const FONT_PATHS = FONTS.map((name) => ({ folder: './fonts/' + name, root: './' + name }));
+
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png',
-  // 39·40판 — 본문 글씨체가 오프라인에서도 그대로 서도록 글꼴을 함께 받아 둡니다.
-  './fonts/PretendardVariable.woff2',
-  './fonts/NotoSansKR-Regular.woff2',
-  './fonts/RIDIBatang.woff2',
-  './fonts/GowunBatang-Regular.woff2',
-  './fonts/GowunBatang-Bold.woff2',
-  './fonts/MaruBuri-Regular.woff2',
-  './fonts/MaruBuri-Bold.woff2',
-  // 40판 — 학교안심 바른돋움(윤고딕 계열 무료 글꼴) R·B
-  './fonts/Bareundotum-Regular.woff2',
-  './fonts/Bareundotum-Bold.woff2'
+  './apple-touch-icon.png'
 ];
 
-/* ── 설치: 앱 껍데기를 미리 받아 둡니다 ───────────────────────────────── */
+/* 글꼴 주소의 짝(맨 위 ↔ fonts/) — 이 앱 폴더 안의 글꼴일 때만 돌려줍니다. */
+function fontTwin(url) {
+  const name = url.pathname.slice(url.pathname.lastIndexOf('/') + 1);
+  if (!FONT_NAMES.has(name)) return null;
+  const rootPath = new URL('./' + name, self.location).pathname;
+  const folderPath = new URL('./fonts/' + name, self.location).pathname;
+  const twinPath = url.pathname === rootPath ? folderPath
+                 : url.pathname === folderPath ? rootPath
+                 : null;
+  if (!twinPath) return null;
+  const twin = new URL(url.href);
+  twin.pathname = twinPath;
+  twin.search = '';
+  twin.hash = '';
+  return twin.href;
+}
+
+/* ── 설치: 앱 껍데기와 글꼴을 미리 받아 둡니다 ─────────────────────────── */
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
+
     await Promise.all(PRECACHE.map(async (url) => {
       try {
         await cache.add(new Request(url, { cache: 'reload' }));
@@ -80,6 +111,23 @@ self.addEventListener('install', (event) => {
         // 파일 하나가 빠져도 설치는 끝까지 갑니다(앱 자체는 뜨도록).
       }
     }));
+
+    // 글꼴은 맨 위(./이름.woff2)를 먼저 보고, 없으면 fonts/ 폴더를 봅니다.
+    // 실제로 있는 쪽의 한 벌만 저장하고, 반대쪽 주소로 오는 요청은 fetch 에서 짝지어 내줍니다.
+    await Promise.all(FONT_PATHS.map(async (paths) => {
+      for (const path of [paths.root, paths.folder]) {
+        try {
+          const res = await fetch(new Request(path, { cache: 'reload' }));
+          if (res.ok && res.type === 'basic') {
+            await cache.put(new Request(path), res);
+            return;
+          }
+        } catch (err) {
+          // 이 후보는 못 받음 — 다음 자리를 봅니다.
+        }
+      }
+    }));
+
     await self.skipWaiting();
   })());
 });
@@ -121,6 +169,19 @@ async function revalidate(cache, key, request) {
   return res;
 }
 
+/* ── 글꼴 한 벌 찾기: 요청한 주소 → 짝이 되는 주소(맨 위 ↔ fonts/) ──────── */
+async function findFont(cache, url) {
+  const cached = await cache.match(url.href, { ignoreSearch: true });
+  if (cached) return { key: url.href, res: cached };
+
+  const twinHref = fontTwin(url);
+  if (twinHref) {
+    const twin = await cache.match(twinHref, { ignoreSearch: true });
+    if (twin) return { key: twinHref, res: twin };
+  }
+  return null;
+}
+
 /* ── 요청 가로채기: 기기 것 먼저, 뒤에서 갱신(stale-while-revalidate) ──── */
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -132,16 +193,44 @@ self.addEventListener('fetch', (event) => {
   const isNavigation = req.mode === 'navigate';
   const key = isNavigation ? SHELL : req;                  // 화면 이동은 늘 이 한 파일
   const target = isNavigation ? SHELL : req.url;
+  const isFont = !isNavigation && /\.woff2$/i.test(url.pathname);
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(key, { ignoreSearch: isNavigation });
+    if (cached) {
+      event.waitUntil(revalidate(cache, key, target).catch(() => {}));
+      return cached;                                       // 오프라인에서도 이 길로
+    }
+
+    // 글꼴 — 반대쪽 주소(맨 위 ↔ fonts/)로 받아 둔 한 벌이 있으면 그대로 내줍니다.
+    if (isFont) {
+      const font = await findFont(cache, url);
+      if (font) {
+        event.waitUntil(revalidate(cache, font.key, font.key).catch(() => {}));
+        return font.res;
+      }
+    }
+
     const fresh = revalidate(cache, key, target);
     event.waitUntil(fresh.catch(() => {}));
 
-    if (cached) return cached;                             // 오프라인에서도 이 길로
-
     const res = await fresh;
+
+    // 글꼴이 이 주소에 없으면(404) 짝이 되는 주소에서 한 번 더 받아 봅니다.
+    if (isFont && (!res || !res.ok)) {
+      const twinHref = fontTwin(url);
+      if (twinHref) {
+        try {
+          const twin = await fetch(new Request(twinHref, { cache: 'no-store' }));
+          if (twin.ok && twin.type === 'basic') {
+            try { await cache.put(twinHref, twin.clone()); } catch (err) { /* 저장 실패는 무시 */ }
+            return twin;
+          }
+        } catch (err) { /* 둘 다 없으면 아래로 */ }
+      }
+    }
+
     if (res) return res;
 
     if (isNavigation) {
