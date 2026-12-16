@@ -1565,12 +1565,12 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
 <div class="back-to-top-wrap"><button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="페이지 맨 위로 이동">↑ 맨 위로</button><button type="button" id="scrollToTouchedVerseBtn" class="back-to-top-btn" aria-label="이 장에서 터치한 가장 위 구절로 이동">☝ 터치절로</button><button type="button" id="previousBodyBtn" class="back-to-top-btn previous-body-btn" aria-label="이전에 읽은 성경 장으로 이동">이전본문</button></div>
 </section>
 <section id="search" class="panel hidden">
-<h2 style="margin:0 0 7px;font-size:21px">성경 본문 검색</h2><p style="margin:0 0 15px;color:#77837c;font-size:13px">개역개정 본문에서 단어 또는 문장을 검색합니다.</p>
+<div class="b35-panel-head"><h2 class="b35-panel-title">성경 본문 검색</h2><button type="button" class="b35-panel-close" id="b35SearchClose" aria-label="본문 검색 닫고 성경 읽기로">닫기</button></div><p style="margin:0 0 15px;color:#77837c;font-size:13px">개역개정 본문에서 단어 또는 문장을 검색합니다.</p>
 <div class="searchbox"><input id="query" type="search" placeholder="예: 사랑, 믿음, 태초에 하나님"><button class="btn" id="searchBtn">검색</button></div>
 <div id="searchResults" class="results"><div class="empty">검색어를 입력해 주세요.</div></div>
 </section>
 <section id="saved" class="panel hidden">
-<h2 style="margin:0 0 7px;font-size:21px">즐겨찾기와 묵상 노트</h2><p style="margin:0 0 15px;color:#77837c;font-size:13px">저장한 내용은 현재 브라우저의 기기 저장공간에 보관됩니다.</p>
+<div class="b35-panel-head"><h2 class="b35-panel-title">즐겨찾기와 묵상 노트</h2><button type="button" class="b35-panel-close" id="b35SavedClose" aria-label="즐겨찾기 닫고 성경 읽기로">닫기</button></div><p style="margin:0 0 15px;color:#77837c;font-size:13px">저장한 내용은 현재 브라우저의 기기 저장공간에 보관됩니다.</p>
 <div class="actions"><button class="btn secondary" id="exportBtn">내 노트 백업</button><button class="btn secondary" id="importBtn">백업 불러오기</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
 <div id="savedList" class="results"></div>
 </section>
@@ -3025,11 +3025,12 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  if(!synth)setStatus('현재 브라우저에서 음성 듣기를 지원하지 않습니다.');
 })();
 </script>
-<style id="book34-exit-banner">
-/* ── 34판 — 뒤로 가기 종료 질문 (단추 없는 한 줄) ───────────────────────────────────
+<style id="book35-exit-banner">
+/* ── 35판 — 뒤로 가기 종료 질문 (단추 없는 한 줄) ───────────────────────────────────
    화면 아래(하단 단추 줄 위)에 2.5초만 떠 있습니다. 손가락을 대면 사라집니다.
-   누를 것이 없으므로 pointer-events:none — 뒤의 본문을 그대로 만질 수 있습니다. */
-.b34-exit-banner{
+   누를 것이 없으므로 pointer-events:none — 뒤의 본문을 그대로 만질 수 있습니다.
+   (34판과 같은 모양입니다. class 이름만 b35 로 바꿨습니다.) */
+.b35-exit-banner{
   position:fixed;
   left:50%;
   bottom:calc(78px + env(safe-area-inset-bottom,0px));
@@ -3052,18 +3053,18 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   -webkit-user-select:none;
   user-select:none;
 }
-.b34-exit-banner.show{
+.b35-exit-banner.show{
   opacity:1;
   transform:translate(-50%,0);
 }
-.b34-exit-banner strong{
+.b35-exit-banner strong{
   display:block;
   font-size:13.5px;
   font-weight:800;
   letter-spacing:-.2px;
   line-height:1.3;
 }
-.b34-exit-banner span{
+.b35-exit-banner span{
   display:block;
   font-size:11.5px;
   font-weight:500;
@@ -3071,69 +3072,87 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   color:#d7e6da;
 }
 @media (prefers-reduced-motion:reduce){
-  .b34-exit-banner{transition:none}
+  .b35-exit-banner{transition:none}
 }
 </style>
-<script id="book34-back-exit-js">
-/* ── 34판 — 폰의 뒤로 가기 ────────────────────────────────────────────────────────
+<script id="book35-back-exit-js">
+/* ── 35판 — 폰의 뒤로 가기 (CloseWatcher 우선) ─────────────────────────────────────
    사용자(2026-12-16)
-     · "종료창이 안뜨고 바로 꺼지는데? 확인해봐."      → 33판에서도 확인 창 없이 꺼졌습니다.
+     · "근데 종료창이 아직도 안 떠."       → 33·34판에서도 확인 창 없이 앱이 꺼졌습니다.
      · "종료창을 제외한 모든 설정창이 뒤로 가기를 누르면 창이 먼저 닫혀야 돼."
      · "아니면 확인 누름 없이 질문만 뜨고 뒤로가기 눌러서 닫히게 해줘."
-       → 확인 단추를 없앴습니다. 뒤로 가기를 누르면 화면 아래에 질문 한 줄만 2.5초 뜨고,
-         그 사이에 한 번 더 뒤로 가기를 누르면 앱이 꺼집니다.
 
-   ── 33판이 왜 또 꺼졌나 ───────────────────────────────────────────────────────────
-   크롬은 '사용자 손짓 없이 넣은 기록 항목'을 뒤로 가기에서 건너뜁니다(history manipulation
-   intervention). 33판은 pointerdown·touchstart 에서 이정표를 넣었는데, 그 두 사건은 크롬이
-   사용자 활성화(transient activation)로 쳐 주지 않습니다 — 스크롤이 시작되는 사건이라서요.
-   그래서 이정표에 '건너뛸 수 있음' 표시가 붙었고, click 단계에서는 이미 이정표가 있어 다시
-   넣지 않았습니다. 안드로이드 뒤로 가기는 그 항목을 건너뛰고 앱을 닫아 버렸습니다.
-   게다가 33판은 `history.state` 표시만 보고 '이미 섰다'고 믿었습니다 — 설치 앱을 다시 열 때
-   크롬이 지난 세션 상태를 되살리면 항목은 하나인데 표시만 남아 영영 다시 세우지 않습니다.
+   ── 왜 34판(이정표 history.pushState)도 안드로이드 설치 앱에서 꺼졌나 ──────────────
+   안드로이드 크롬의 뒤로 가기는 '지우기 요청(close request)'을 먼저 보냅니다. 차례는
+     ① 닫기 요청 — 열린 <dialog>.showModal(), 팝오버, 그리고 CloseWatcher
+     ② 기록(popstate)
+     ③ 앱 종료
+   그런데 크롬은 기록 조작 방해(history manipulation intervention)로 '사용자 손짓 없이 넣은
+   같은 주소 기록'을 건너뛰거나 예측 뒤로 가기(Android 15/16)에서 아예 지나쳐 버립니다.
+   그래서 이정표(pushState)에 기대던 33·34판은 설치 앱에서 확인 창을 못 띄웠습니다.
 
-   ── 34판의 규칙 ──────────────────────────────────────────────────────────────────
-   ① pushState 는 `pushGuard()` 한 곳에서만 부릅니다.
-      · pointerdown·touchstart 에서는 절대 넣지 않습니다(듣지도 않습니다).
-      · 손가락 활성화가 살아 있는 click·touchend·pointerup·keydown 에서만 넣습니다
-        (`navigator.userActivation.isActive === true`).
-      · 앱을 열 때는 넣지 않습니다. 첫 손가락에서 하나만 넣습니다.
-      · `history.state` 만 믿지 않습니다. 이 문서가 직접 넣은 것만 '섰다'고 셉니다.
-   ② 뒤로 가기(popstate) 한 번의 뜻 — 맨 위 창부터 차례대로.
-      · 앱의 창(성경·장·번역·대조·읽기표·본문수정·이름변경·색상·색고르기)이 떠 있으면 → 그 창만 닫기
-      · 읽기표 안의 월 선택·예외일 판이 떠 있으면 → 그 판만 닫기
-      · 다른 탭(검색·저장·설정)이면 → 읽기 화면
-      · 읽기 화면이면 → 화면 아래에 "종료하시겠습니까?" 한 줄을 2.5초 띄웁니다(단추 없음).
-   ③ 이정표는 popstate 안에서 다시 세우지 않습니다 — 그래야 바로 한 번 더 누른 뒤로 가기가
-      그대로 앱을 닫습니다(설치 앱·브라우저 탭 모두). 대신 다음 손가락(활성화가 살아 있는
-      click·touchend·pointerup·keydown)에서 다시 세웁니다. 그래서 손가락으로 쓰는 동안에는
-      늘 다시 지켜지고, 뒤로 가기만 연달아 누르면 두 번째에 꺼집니다. */
+   ── 35판의 규칙 ──────────────────────────────────────────────────────────────────
+   가. CloseWatcher 가 있으면(안드로이드 크롬 125+) 닫기 요청으로 받습니다. 기록은 건드리지
+      않습니다(pushState 없음) — 섞으면 뒤로 가기를 세 번 눌러야 하는 일이 생깁니다.
+      · 감시기는 **손가락 활성화가 살아 있을 때만**(navigator.userActivation.isActive) 만듭니다.
+        앱을 열 때(load)도, 손가락이 닿기만 할 때(pointerdown·touchstart)도 만들지 않습니다.
+        만드는 자리는 click · touchend · keydown — 크롬이 활성화로 쳐 주는 사건입니다
+        (touchend 는 34판에서 실측했습니다: 그 순간 pushState 가 활성화 true 로 불렸습니다).
+        그래서 본문을 손가락으로 한 번이라도 넘겨 읽었으면 이미 감시기가 서 있습니다.
+      · 사용자 손짓 없이 만든 감시기는 크롬이 '한 번에 닫히는 것'으로 묶어 버려 막을 수
+        없습니다(html spec — close watcher manager 의 groups). 그래서 반드시 활성화에서만.
+   나. 닫기 요청 한 번의 뜻 — 34판과 같습니다. 맨 위 창부터.
+      ① 읽기표 안의 판(월 선택·예외일) → 그 판만 닫기
+      ② 앱의 창(<dialog>) → 그 창 닫기
+         (창은 보통 크롬이 스스로 닫습니다 — 창마다 자기 CloseWatcher 가 맨 위에 있어서
+          우리 감시기까지 오지 않습니다. 그래도 남아 있으면 여기서 닫습니다.)
+      ③ 검색·저장·설정 탭 → 읽기 화면
+      ④ 읽기 화면 → 화면 아래에 "종료하시겠습니까? / 뒤로 가기를 한 번 더 누르면 꺼집니다."
+         한 줄을 2.5초 (단추 없음)
+   다. ④(종료 질문)를 띄운 뒤에는 **감시기를 없앱니다**(destroy). 그러면 2.5초 안에 한 번 더
+      누른 뒤로 가기는 막을 감시기가 없어 곧바로 앱을 닫습니다 — 이것이 "한 번 더 누르면
+      꺼집니다"의 실제 동작입니다. ①~③ 처럼 앱이 남는 걸음이면 다음 손가락에서 새 감시기를
+      세웁니다(크롬은 방해 방지를 위해 사용자 손짓 한 번에 막을 수 있는 뒤로 가기를 한 번으로
+      제한합니다 — 이 제한 안에서 가장 자연스러운 차례입니다).
+   라. CloseWatcher 가 없는 브라우저(옛 사파리 등)는 34판의 이정표 방식 그대로 —
+      popstate 로 받고, 손가락 활성화가 살아 있는 click·touchend·pointerup·keydown 에서만
+      이정표를 세웁니다. 두 방식을 섞지 않습니다.
+   마. 월 선택·예외일 판은 <dialog> 안의 .rp-sheet 이라 뒤로 가기가 읽기표 창을 통째로 닫아
+      버립니다. 그래서 창의 cancel 을 가로채(capture) 판이 열려 있으면 판만 닫습니다. */
 (function(){
  'use strict';
- if(window.__b34ExitGuard)return;
- window.__b34ExitGuard=1;
+ if(window.__b35ExitGuard)return;
+ window.__b35ExitGuard=1;
 
- var KEY='__bibleGuard34';
- var BANNER_ID='b34ExitBanner';
- var HIDE_MS=2500;              /* 질문이 떠 있는 시간 */
+ var HAS_CW=(typeof window.CloseWatcher==='function');
+ var FORCE=(typeof window.__b35ForceStrategy==='string')?window.__b35ForceStrategy:'';
+ var MODE=(FORCE==='history'||!HAS_CW)?'history':'closewatcher';
+ var KEY='__bibleGuard35';
+ var BANNER_ID='b35ExitBanner';
+ var HIDE_MS=2500;               /* 질문이 떠 있는 시간 */
 
- var armed=false;               /* 이 문서가 넣은 이정표가 지금 자리 위에 서 있다 */
- var guardActivated=false;      /* 그 이정표를 손가락 활성화와 함께 넣었는가 */
+ /* ── 상태 ───────────────────────────────────────────────────────────────────── */
+ var watcher=null;               /* 지금 살아 있는 CloseWatcher */
+ var needWatcher=true;           /* 다음 손가락에서 새로 세워야 한다 */
+ var lastCancelable=null;        /* 마지막 닫기 요청을 막을 수 있었는가 */
+ var armed=false;                /* (이정표 방식) 이 문서가 넣은 이정표가 자리 위에 서 있다 */
+ var guardActivated=false;
  var gestureSeen=false;
- var needArm=false;
  var banner=null, hideTimer=0, order=0;
- var trace=[];                  /* 검증용 기록(최근 40개) */
+ var trace=[];                   /* 검증용 기록(최근 40개) */
 
  function isObj(v){return !!v&&typeof v==='object';}
  function hstate(){try{return history.state;}catch(e){return null;}}
  function hasKey(){var s=hstate();return isObj(s)&&s[KEY]===true;}
  function hlen(){try{return history.length||0;}catch(e){return 0;}}
  function act(){try{return navigator.userActivation||null;}catch(e){return null;}}
- /* userActivation 이 없는 브라우저(옛 사파리 등)는 늘 활성화로 봅니다 — 거기엔 건너뛰기가 없습니다. */
+ /* userActivation 이 없는 브라우저(옛 사파리 등)는 늘 활성화로 봅니다. */
  function isActive(){var u=act();return u?!!u.isActive:true;}
+ function alive(){return watcher?1:0;}
  function note(tag){
   try{
-   trace.push({tag:tag,at:Date.now(),len:hlen(),active:isActive(),armed:armed});
+   trace.push({tag:tag,at:Date.now(),mode:MODE,len:hlen(),active:isActive(),
+               armed:armed,watchers:alive(),open:isOpen()});
    if(trace.length>40)trace.shift();
   }catch(e){}
  }
@@ -3145,35 +3164,12 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   return out;
  }
 
- /* ── ① 이정표 — pushState 는 이 한 곳에서만 ───────────────────────────────────── */
- function pushGuard(tag){
-  var st=stripped()||{};
-  st[KEY]=true;
-  try{ history.pushState(st,'',location.href); }
-  catch(e){ armed=false; guardActivated=false; needArm=true; note('push-fail:'+tag); return false; }
-  armed=true; guardActivated=isActive(); needArm=false;
-  note('push:'+tag);
-  return true;
- }
- /* 손가락 활성화가 살아 있는 자리에서만 넣습니다. */
- function armActivated(tag){
-  if(isActive())return pushGuard(tag);
-  needArm=true;
-  note('arm-skipped:'+tag);
-  return false;
- }
- /* 열 때 남아 있는 옛 표시를 지웁니다(설치 앱의 세션 복원 — 항목은 없는데 표시만 남는 경우). */
- function scrubStale(){
-  if(!hasKey())return;
-  try{ history.replaceState(stripped(),'',location.href); note('scrub'); }catch(e){}
- }
-
- /* ── ② 종료 질문 한 줄(단추 없음) ──────────────────────────────────────────────── */
+ /* ── ① 종료 질문 한 줄(단추 없음) ─────────────────────────────────────────────── */
  function buildBanner(){
   if(banner&&banner.isConnected)return banner;
   banner=document.createElement('div');
   banner.id=BANNER_ID;
-  banner.className='b34-exit-banner';
+  banner.className='b35-exit-banner';
   banner.setAttribute('role','status');
   banner.setAttribute('aria-live','polite');
   banner.innerHTML='<strong>종료하시겠습니까?</strong>'
@@ -3196,29 +3192,13 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   note('hide');
  }
 
- /* ── ③ 손가락 — click·touchend·pointerup·keydown 에서만 ────────────────────────── */
- function onGesture(){
-  gestureSeen=true;
-  hideExit();                              /* 화면을 만지면 질문은 사라집니다 */
-  if(!isActive())return;                   /* pointerdown·touchstart 단계에서는 넣지 않습니다 */
-  if(armed&&hasKey()){
-   /* 이미 선 이정표가 있으면 그대로 씁니다 — 이 손가락이 '건너뛸 수 있음' 표시를 지웁니다. */
-   guardActivated=true; needArm=false;
-   return;
-  }
-  armActivated('gesture');
- }
- ['click','touchend','pointerup','keydown'].forEach(function(type){
-  document.addEventListener(type,onGesture,{capture:true,passive:true});
- });
-
- /* ── ④ 앱의 다른 창 닫기 ───────────────────────────────────────────────────────── */
- /* 창을 연 순서를 기억해 '맨 위 창'을 고릅니다(문서 순서와 다를 수 있음). */
+ /* ── ② 앱의 창 닫기 ───────────────────────────────────────────────────────────── */
+ /* 창을 연 차례를 기억해 '맨 위 창'을 고릅니다(문서 차례와 다를 수 있음). */
  try{
   if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){
    var origShow=HTMLDialogElement.prototype.showModal;
    HTMLDialogElement.prototype.showModal=function(){
-    try{this.__b34Order=++order;}catch(e){}
+    try{this.__b35Order=++order;}catch(e){}
     return origShow.apply(this,arguments);
    };
   }
@@ -3228,9 +3208,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   var out=[];
   try{
    var list=document.querySelectorAll('dialog[open]');
-   for(var i=0;i<list.length;i++){
-    out.push(list[i]);
-   }
+   for(var i=0;i<list.length;i++)out.push(list[i]);
   }catch(e){}
   return out;
  }
@@ -3239,10 +3217,9 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(!list.length)return null;
   var top=list[list.length-1], best=-1, i;
   for(i=0;i<list.length;i++){
-   var o=list[i].__b34Order||0;
+   var o=list[i].__b35Order||0;
    if(o>=best){best=o;top=list[i];}
   }
-  /* 초점이 들어 있는 창이 있으면 그 창이 맨 위입니다 */
   try{
    var a=document.activeElement;
    if(a&&a.closest){
@@ -3283,7 +3260,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   return true;
  }
 
- /* ── ⑤ 다른 탭이면 읽기 화면으로 ───────────────────────────────────────────────── */
+ /* ── ③ 다른 탭이면 읽기 화면 ──────────────────────────────────────────────────── */
  function currentTab(){
   var ids=['read','search','saved','settings'], i;
   for(i=0;i<ids.length;i++){
@@ -3312,26 +3289,145 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   return 'exit';
  }
 
- /* ── popstate 로 받기 — 여기서는 이정표를 다시 세우지 않습니다 ───────────────────── */
- window.addEventListener('popstate',function(){
+ /* ── ④ CloseWatcher — 닫기 요청으로 받기 ───────────────────────────────────────── */
+ function dropWatcher(){
+  var w=watcher;
+  watcher=null;
+  if(!w)return;
+  try{ if(typeof w.destroy==='function')w.destroy(); }catch(e){}
+  note('cw-dropped');
+ }
+
+ function armWatcher(tag){
+  if(MODE!=='closewatcher')return false;
+  if(watcher)return true;                                  /* 이미 서 있음 */
+  if(!isActive()){ needWatcher=true; note('arm-wait:'+tag); return false; }
+  var w;
+  try{ w=new CloseWatcher(); }
+  catch(e){ watcher=null; note('cw-fail:'+tag); return false; }
+  watcher=w; needWatcher=false;
+  try{
+   w.addEventListener('cancel',onCloseRequest);
+   w.addEventListener('close',onWatcherClose);
+  }catch(e){}
+  note('cw-created:'+tag);
+  return true;
+ }
+
+ function onCloseRequest(e){
+  var preventable=false;
+  try{ preventable=!!e.cancelable; }catch(_){}
+  lastCancelable=preventable;
+  if(preventable){ try{ e.preventDefault(); }catch(_){} }   /* 막을 수 있으면 막고 우리가 처리 */
+  note('cw-request:'+(preventable?'prevent':'forced'));
+  hideExit();                                               /* 화면을 만진 것과 같게 질문은 내림 */
+  var what=goBackStep();
+  note('cw-step:'+what);
+  if(!preventable){
+   /* 크롬이 이 요청을 그냥 닫아 버립니다 — 감시기는 이미 없습니다. */
+   watcher=null;
+   needWatcher=true;
+   return;
+  }
+  if(what==='exit'){
+   /* 2.5초 안에 한 번 더 누르면 곧바로 꺼지도록 감시기를 남기지 않습니다. */
+   dropWatcher();
+   needWatcher=false;
+   note('cw-disarmed');
+  }else{
+   needWatcher=true;
+   if(isActive())armWatcher('after:'+what);                /* 활성화가 아직 살아 있으면 곧바로 */
+  }
+ }
+ function onWatcherClose(){
+  watcher=null;
+  note('cw-closed');
+  needWatcher=true;                                        /* 다음 손가락에서 다시 세웁니다 */
+ }
+
+ /* 창 안의 판(월 선택·예외일)이 열려 있으면 창을 통째로 닫지 않고 판만 닫습니다. */
+ document.addEventListener('cancel',function(e){
+  if(!openSheetEl())return;
+  try{ e.preventDefault(); }catch(_){}
+  try{ e.stopPropagation(); }catch(_){}
+  closeTopSheet();
+  note('cw-sheet-first');
+ },true);
+
+ /* ── ⑤ 이정표 방식(CloseWatcher 가 없을 때) ─────────────────────────────────────── */
+ /* pushState 는 pushGuard() 한 곳에서만, 손가락 활성화가 살아 있을 때만. */
+ function pushGuard(tag){
+  var st=stripped()||{};
+  st[KEY]=true;
+  try{ history.pushState(st,'',location.href); }
+  catch(e){ armed=false; guardActivated=false; needWatcher=true; note('push-fail:'+tag); return false; }
+  armed=true; guardActivated=isActive(); needWatcher=false;
+  note('push:'+tag);
+  return true;
+ }
+ function armHistory(tag){
+  if(MODE!=='history')return false;
+  if(armed&&hasKey()){guardActivated=true;needWatcher=false;return true;}
+  if(!isActive()){needWatcher=true;note('arm-wait:'+tag);return false;}
+  return pushGuard(tag);
+ }
+ function onPop(){
+  if(MODE!=='history')return;
   armed=false; guardActivated=false;
   var what=goBackStep();
   note('popstate:'+what);
-  needArm=(what!=='exit');    /* 종료 질문 뒤에는 일부러 세우지 않습니다 — 한 번 더 누르면 꺼짐 */
- },true);
+  needWatcher=(what!=='exit');
+ }
+
+ /* ── ⑥ 손가락 — click · touchend · keydown 에서만 ──────────────────────────────── */
+ function onGesture(e){
+  gestureSeen=true;
+  hideExit();                              /* 화면을 만지면 질문은 사라집니다 */
+  if(!isActive())return;                   /* pointerdown·touchstart 단계에서는 만들지 않습니다 */
+  if(MODE==='closewatcher'){ armWatcher('gesture'); return; }
+  armHistory('gesture');
+ }
+ function onKey(e){
+  /* Esc 는 그 자체가 닫기 요청입니다 — 감시기를 새로 세우면 두 번째 뒤로 가기가
+     또 막혀 앱이 안 꺼집니다. 그래서 활성화 여부와 상관없이 건너뜁니다. */
+  var k=e&&e.key;
+  if(k==='Escape'||k==='Esc'||(e&&e.keyCode===27))return;
+  onGesture(e);
+ }
+ ['click','touchend'].forEach(function(type){
+  document.addEventListener(type,onGesture,{capture:true,passive:true});
+ });
+ document.addEventListener('keydown',onKey,{capture:true,passive:true});
+
+ window.addEventListener('popstate',onPop,true);
  window.addEventListener('pageshow',function(){
+  if(MODE!=='history')return;
   if(!armed&&hasKey()){ armed=true; guardActivated=false; }
-  if(!armed)needArm=true;
+  if(!armed)needWatcher=true;
  },true);
 
- window.__b34ExitGuardState={
-  mode:function(){return 'history';},
-  version:function(){return '34';},
+ /* 열 때 남아 있는 옛 표시는 지웁니다(설치 앱의 세션 복원 — 항목은 없는데 표시만 남는 경우). */
+ if(MODE==='history'){
+  (function scrubStale(){
+   if(!hasKey())return;
+   try{ history.replaceState(stripped(),'',location.href); note('scrub'); }catch(e){}
+  })();
+ }
+ note('boot:'+MODE);
+
+ /* ── 검증용 ──────────────────────────────────────────────────────────────────── */
+ window.__b35ExitGuardState={
+  mode:function(){return MODE;},
+  version:function(){return '35';},
+  hasCloseWatcher:function(){return HAS_CW;},
+  watchers:alive,
+  needWatcher:function(){return needWatcher;},
+  needArm:function(){return needWatcher;},          /* 34판 이름 그대로 */
+  lastCancelable:function(){return lastCancelable;},
   armed:function(){return armed;},
   guarded:hasKey,
   activated:function(){return guardActivated;},
   gestureArmed:function(){return gestureSeen;},
-  needArm:function(){return needArm;},
   onlyOneDoc:function(){return hlen()<=1;},
   length:hlen,
   isOpen:isOpen,
@@ -3348,11 +3444,13 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   show:showExit,
   hide:hideExit,
   cancel:hideExit,
-  arm:function(){return armActivated('manual');}
+  arm:function(){return armWatcher('manual')||armHistory('manual');},
+  step:goBackStep
  };
- /* 31·32·33판 검증이 보던 이름도 그대로 */
- window.__b33ExitGuardState=window.__b34ExitGuardState;
- window.__b32ExitGuardState=window.__b34ExitGuardState;
+ /* 31~34판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게) */
+ window.__b34ExitGuardState=window.__b35ExitGuardState;
+ window.__b33ExitGuardState=window.__b35ExitGuardState;
+ window.__b32ExitGuardState=window.__b35ExitGuardState;
 })();
 </script>
 
@@ -11247,6 +11345,13 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    cell.className='b32-tcell';
    cell.setAttribute('data-value',opt.value);
 
+   var handle=document.createElement('span');
+   handle.className='b35-drag-handle';
+   handle.textContent='\u2261';
+   handle.title='\uB04C\uC5B4\uC11C \uC21C\uC11C \uBC14\uAFB8\uAE30';
+   handle.setAttribute('aria-label',opt.textContent+' \uC21C\uC11C \uC774\uB3D9 \uC190\uC7A1\uC774');
+   handle.setAttribute('data-handle','1');
+
    var name=document.createElement('button');
    name.type='button';
    name.className='translation-choice'+(opt.value===cur?' active':'');
@@ -11269,7 +11374,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
     moveToTop(opt.value);
    });
 
-   cell.append(name,top);
+   cell.append(handle,name,top);
    a.append(cell);
   });
 
@@ -11280,7 +11385,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    note.className='b32-tnote';
    a.parentNode.insertBefore(note,a);
   }
-  note.textContent='번역 이름을 길게 누른 채 끌면 순서를 바꿀 수 있습니다';
+  note.textContent='왼쪽 ≡ 손잡이를 끌면 순서를 바꿀 수 있습니다';
  }
 
  /* ── 앱의 목록 만들기·검색을 우리 것으로 ──────────────────────────────────────── */
@@ -11415,6 +11520,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   if(!drag)return;
   var cell=drag.cell, active=drag.active;
   clearTimeout(drag.timer);
+  releaseCapture(drag);
   stopAutoScroll();
   cell.classList.remove('b32-dragging');
   var a=area();
@@ -11431,6 +11537,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
  function cancelDrag(){
   if(!drag)return;
   clearTimeout(drag.timer);
+  releaseCapture(drag);
   stopAutoScroll();
   drag.cell.classList.remove('b32-dragging');
   var a=area();
@@ -11451,13 +11558,27 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   if(after)t.after(drag.cell);else t.before(drag.cell);
  }
 
+ function releaseCapture(d){
+  try{ if(d&&d.handle&&d.handle.releasePointerCapture&&d.pointerId!=null)d.handle.releasePointerCapture(d.pointerId); }catch(e){}
+ }
  function onDown(e){
   if(e.pointerType==='mouse'&&e.button!==0)return;
   var t=e.target&&e.target.closest?e.target.closest('.b32-tcell'):null;
   if(!t)return;
   if(e.target.closest('.b32-top'))return;              /* 맨위로 단추에서는 끌기 시작 안 함 */
   if(drag)cancelDrag();
-  drag={cell:t,x0:e.clientX,y0:e.clientY,lastX:e.clientX||0,lastY:e.clientY||0,active:false,timer:null,pointerId:e.pointerId};
+  drag={cell:t,x0:e.clientX,y0:e.clientY,lastX:e.clientX||0,lastY:e.clientY||0,active:false,timer:null,
+        pointerId:e.pointerId,handle:null};
+  /* 35판 — 손잡이(≡)를 대면 기다리지 않고 곧바로 끌기.
+     손잡이에는 늘 touch-action:none 이 걸려 있어 브라우저가 이 손짓을 스크롤로 잡지 않습니다. */
+  var h=e.target&&e.target.closest?e.target.closest('.b35-drag-handle'):null;
+  if(h){
+   drag.handle=h;
+   try{ if(h.setPointerCapture&&e.pointerId!=null)h.setPointerCapture(e.pointerId); }catch(_){}
+   try{ if(e.cancelable)e.preventDefault(); }catch(_){}
+   activate();
+   return;
+  }
   drag.timer=setTimeout(activate,LP);
  }
  function onMove(e){
@@ -11515,7 +11636,13 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
     return {top:Math.round(s.scrollTop),max:Math.round(scrollMax(s)),
             client:s.clientHeight,height:s.scrollHeight};},
   auto:function(){return !!asRaf;},
-  finger:function(){return drag?{x:drag.lastX||0,y:drag.lastY||0}:null;}
+  finger:function(){return drag?{x:drag.lastX||0,y:drag.lastY||0}:null;},
+  /* 35판 — 손잡이 끌기 상태(검증용) */
+  handle:function(){return !!(drag&&drag.handle);},
+  handles:function(){
+   return [].slice.call(area()?area().querySelectorAll('.b35-drag-handle'):[]).length;
+  },
+  touchAction:function(sel){var e=document.querySelector(sel);return e?getComputedStyle(e).touchAction:'';}
  };
 })();
 </script>
@@ -12138,4 +12265,156 @@ html.b34-dragging body{
   touch-action:none!important;
 }
 </style>
+<style id="book35-drag-handle">
+/* ── 35판 — 번역 순서 끌기 손잡이(≡) ─────────────────────────────────────────────
+   사용자(2026-12-16): "번역 뭔 이름 순서 바꾸는 것도 클릭해서 위로 끌었을 때면 위까지
+   안 올라가. 순서가 위아래로 바뀌지도 않고."
+
+   왜 34판까지는 안 됐나
+     · touch-action 은 손가락이 닿는 순간(pointerdown·touchstart)에만 읽힙니다.
+       0.34초 뒤에 touch-action:none 을 걸어도 안드로이드 크롬은 이미 그 손짓을 '세로 스크롤'로
+       정해 버려서, 손가락이 조금만 움직여도 pointercancel 이 나고 끌기가 통째로 취소됩니다.
+     · 게다가 이름을 0.34초 동안 가만히 눌러야 끌기가 시작됐으므로, "클릭해서 바로 위로 끌면"
+       움직이는 순간(10px) 취소됐습니다.
+
+   35판
+     · 칸마다 왼쪽에 손잡이 [≡] 를 두고, 그 손잡이에만 **늘** touch-action:none 을 걸어 둡니다.
+       (손잡이에서 시작한 손짓은 브라우저가 스크롤로 잡지 않으므로 pointercancel 이 없습니다.)
+     · 손잡이를 대면 0ms 로 곧바로 끌기가 시작되고, 손가락을 붙잡아(pointer capture) 목록 밖으로
+       나가도 이어집니다.
+     · 이름 칸과 '맨위로' 단추는 그대로 — 이름을 짧게 누르면 고르고 창이 닫히며, 이름 위에서
+       손가락을 밀면 목록이 보통처럼 스크롤됩니다. */
+
+#translationChoices .b32-tcell{
+  grid-template-columns:auto minmax(0,1fr) auto!important;   /* [≡][이름][맨위로] */
+}
+#translationChoices .b35-drag-handle{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:22px!important;
+  min-width:22px!important;
+  height:38px!important;
+  min-height:38px!important;
+  box-sizing:border-box!important;
+  border-radius:7px!important;
+  background:#E7F0E9!important;
+  color:#4d6d5f!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  letter-spacing:-1.5px!important;
+  text-align:center!important;
+  /* ★ 늘 none — 손가락이 닿는 순간부터 브라우저가 이 자리를 스크롤로 잡지 않습니다. */
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+  cursor:grab;
+}
+#translationChoices .b35-drag-handle:active{background:#dbe8de!important}
+#translationChoices .b32-tcell.b32-dragging .b35-drag-handle{
+  background:#3E7C66!important;
+  color:#fff!important;
+  cursor:grabbing;
+}
+@media(max-width:380px){
+  #translationChoices .b35-drag-handle{width:20px!important;min-width:20px!important;height:36px!important;min-height:36px!important;font-size:14px!important}
+}
+</style>
+<style id="book35-panel-close">
+/* ── 35판 — 본문 검색 · 즐겨찾기 창의 [닫기] 단추 ─────────────────────────────────
+   사용자(2026-12-16): "본문검색 즐겨찾기 창에도 닫기 버튼 만들어 줘서 누르면
+   성경읽기로 이동하도록 해줘."
+
+   · 두 창의 제목 줄을 [제목 ......... 닫기] 한 줄로 바꿉니다(제목은 그대로 21px).
+   · 단추는 성경 선택·장 선택 창의 [완료]·[닫기]와 같은 밝은 세이지(#3E7C66)입니다.
+   · 누르면 성경 읽기 탭으로 돌아갑니다(앱의 showTab('read') 와 같은 길). */
+
+.b35-panel-head{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  min-width:0!important;
+  margin:0 0 7px!important;
+}
+.b35-panel-head .b35-panel-title{
+  margin:0!important;
+  min-width:0!important;
+  font-size:21px!important;
+  font-weight:800!important;
+  line-height:1.3!important;
+  letter-spacing:-.4px!important;
+  color:#20312d!important;
+  overflow-wrap:anywhere!important;
+}
+.b35-panel-close{
+  flex:0 0 auto!important;
+  min-width:58px!important;
+  min-height:36px!important;
+  padding:8px 14px!important;
+  border:1px solid #3E7C66!important;
+  border-radius:9px!important;
+  background:#3E7C66!important;
+  color:#FFFFFF!important;
+  font-size:13px!important;
+  font-weight:750!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+  box-shadow:0 2px 6px rgba(20,60,48,.16)!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.b35-panel-close:active{background:#366b57!important;border-color:#366b57!important}
+.b35-panel-close:focus-visible{outline:3px solid #9dbfae!important;outline-offset:1px}
+@media(max-width:380px){
+  .b35-panel-head .b35-panel-title{font-size:19.5px!important}
+  .b35-panel-close{min-width:54px!important;min-height:34px!important;padding:7px 12px!important}
+}
+</style>
+<script id="book35-panel-close-js">
+/* ── 35판 — 본문 검색 · 즐겨찾기 창의 [닫기] ───────────────────────────────────────
+   사용자(2026-12-16): "본문검색 즐겨찾기 창에도 닫기 버튼 만들어 줘서 누르면
+   성경읽기로 이동하도록 해줘."
+
+   누르면 성경 읽기 탭으로 돌아갑니다. 앱이 탭을 바꿀 때 쓰는 window.showTab('read') 를
+   그대로 부르고(21판이 감싼 그 함수입니다), 그 함수가 없으면 읽기 탭 단추를 누릅니다.
+   그래서 뒤로 가기·탭 단추와 똑같은 길로 돌아가고, 대조 표시 정리 같은 앱의 처리가 함께 돕니다. */
+(function(){
+ 'use strict';
+ if(window.__b35PanelClose)return;
+ window.__b35PanelClose=1;
+
+ var PAIRS=[['b35SearchClose','search'],['b35SavedClose','saved']];
+
+ function toRead(){
+  try{
+   if(typeof window.showTab==='function'){ window.showTab('read'); return true; }
+  }catch(e){}
+  try{
+   var t=document.querySelector('.tab[data-tab="read"]');
+   if(t){ t.click(); return true; }
+  }catch(e){}
+  return false;
+ }
+
+ PAIRS.forEach(function(pair){
+  var b=document.getElementById(pair[0]);
+  if(!b)return;
+  b.addEventListener('click',function(e){
+   try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+   toRead();
+  });
+ });
+
+ window.__b35PanelCloseState={
+  ids:PAIRS.map(function(p){return p[0];}),
+  has:function(id){return !!document.getElementById(id);},
+  click:function(id){var b=document.getElementById(id);if(!b)return false;b.click();return true;},
+  toRead:toRead
+ };
+})();
+</script>
 </html>
