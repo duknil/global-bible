@@ -1234,6 +1234,152 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
 }
 </style>
 
+<style id="book39-font-faces">
+/* ── 39판 — 본문 글씨체 5종 ─────────────────────────────────────────────────────────
+   읽기 화면의 본문(#verses 안의 절 글씨·대조 번역 글씨)에만 씁니다. 앱의 단추·탭·창은
+   지금까지의 글씨(system-ui) 그대로입니다. 고른 글씨체는 --reader-font-family 하나로
+   전해지므로, 절을 다시 그리거나 책장을 넘길 때 따로 손볼 것이 없습니다.
+
+   글꼴 파일은 이 HTML 옆의 fonts/ 폴더에 있습니다(PWA 배포본과 같은 파일).
+     · PWA(설치 앱)  → fonts/ 의 파일을 서비스 워커가 미리 받아 두어 망이 없어도 그대로.
+     · 단일 HTML     → fonts/ 가 없으면 아래 <link> 의 CDN 글꼴로 넘어갑니다.
+   둘 다 없으면 마지막 글꼴(Noto Serif KR·system-ui 등)로 읽히므로 글씨가 깨지지 않습니다.
+
+   5종 (사용자 요청: "본문에 글씨체도 바꿀수 있게 5가지 추천해줘. 가독성 좋은.")
+     프리텐다드 Pretendard    — 45~920 굵기를 한 파일에 담은 가변 글꼴
+     본고딕     Noto Sans KR  — 기본값. 안드로이드 기본 글꼴과 같은 결
+     리디바탕   RIDIBatang    — 전자책용 바탕체
+     고운바탕   Gowun Batang  — 둥글고 따뜻한 바탕체
+     마루 부리  MaruBuri      — 화면용으로 다듬은 현대적 명조 */
+
+@font-face{
+  font-family:'Pretendard';
+  src:url('./fonts/PretendardVariable.woff2') format('woff2');
+  font-weight:45 920;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'Noto Sans KR';
+  src:url('./fonts/NotoSansKR-Regular.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'RIDIBatang';
+  src:url('./fonts/RIDIBatang.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'Gowun Batang';
+  src:url('./fonts/GowunBatang-Regular.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'Gowun Batang';
+  src:url('./fonts/GowunBatang-Bold.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'MaruBuri';
+  src:url('./fonts/MaruBuri-Regular.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'MaruBuri';
+  src:url('./fonts/MaruBuri-Bold.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap;
+}
+
+:root{
+  --reader-font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,-apple-system,sans-serif;
+}
+
+/* 본문 — 절 글씨·절 번호·대조 번역 글씨·대조 이름표.
+   책장 넘김 미리보기(#biblePageTurnOverlay)는 #verses 를 그대로 복사한 것이라 같은 규칙이
+   함께 걸립니다(뒷면에 비치는 인쇄까지 같은 글씨). */
+#verses .vtext,
+#verses .vnum,
+#verses .compare-text,
+#verses .compare-label,
+#biblePageTurnOverlay .vtext,
+#biblePageTurnOverlay .vnum,
+#biblePageTurnOverlay .compare-text,
+#biblePageTurnOverlay .compare-label{
+  font-family:var(--reader-font-family)!important;
+}
+</style>
+<style id="book39-font-choices">
+/* ── 39판 — 설정 > 글씨체 고르기 ───────────────────────────────────────────────── */
+.setting-row.font-family-row{grid-template-columns:1fr!important;gap:0;padding:10px 0 12px}
+.font-family-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;min-width:0}
+.font-family-head .font-family-label{font-size:14px;color:var(--ink);font-weight:600}
+.font-family-head .font-family-current{
+  font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;
+  color:#2E5B4A;background:#EAF3EE;border:1px solid #C9DDD1;border-radius:999px;padding:3px 10px;
+}
+.font-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.font-choice{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+  min-width:0;min-height:54px;padding:9px 11px;
+  border:1px solid #D9E5DC;border-radius:12px;background:#F7FAF7;color:#20312d;
+  text-align:left;cursor:pointer;
+  box-shadow:0 1px 0 #EDF2EE;
+  transition:background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.font-choice .font-choice-name{
+  display:block;max-width:100%;font-size:15px;font-weight:700;line-height:1.2;
+  letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.font-choice .font-choice-sample{
+  display:block;max-width:100%;font-size:11.5px;line-height:1.2;color:#7E8D85;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.font-choice:active{background:#EDF4EF;border-color:#C9DDD1}
+.font-choice.active{background:#3E7C66;border-color:#3E7C66;color:#FFFFFF;box-shadow:0 2px 9px rgba(62,124,102,.24)}
+.font-choice.active .font-choice-sample{color:#D8EADF}
+.font-choice:focus-visible{outline:2px solid #3E7C66;outline-offset:2px}
+.font-choice[data-font="maru"]{grid-column:span 2}
+@media(max-width:360px){
+  .font-choice{min-height:50px;padding:8px 9px}
+  .font-choice .font-choice-name{font-size:14px}
+  .font-choice .font-choice-sample{font-size:11px}
+}
+</style>
+
+<style id="book39-scroll-overlay-guard">
+/* 39판 — 내리다 보면 다른 판이 순간적으로 겹쳐 보이는 현상 막기
+   ("화면은 내리다 보면 다른 이미지가 순간적으로 겹치고 사라지는 현상이 있어")
+
+   ① 책장 넘김 판(#biblePageTurnOverlay)은 장을 넘기는 동안(.next/.prev)에만 화면에 있습니다.
+      놀 때는 display:none — 종이 질감·그림자·perspective 합성 레이어가 아예 그려지지 않습니다.
+      (스크립트는 이 판을 넘길 때만 만들어 쓰고 곧바로 지우지만, 어떤 이유로 남아 있어도
+       화면에는 나타나지 않게 한 겹 더 막아 둡니다.)
+   ② 손가락을 따라오는 말림 판(#interactivePageCurlOverlay)은 가로 손짓이 실제로 시작된
+      뒤에만 만들어집니다(스크립트 쪽 39판 수정). 여기서는 겹침 판이 화면 계산에 끼어들지
+      않도록 contain·isolation·backface-visibility 만 단단히 잡습니다.
+   ③ 화면 위에 붙는 번역·성경·장 줄(#read > .controls)과 장 제목 줄은 position:sticky 를
+      그대로 둡니다 — 여기에 transform/will-change 를 걸면 안드로이드 크롬에서 붙박이가
+      깨지거나 다시 그려질 때 본문이 비쳐 보입니다. 그래서 건드리지 않습니다. */
+
+#biblePageTurnOverlay{
+  display:none;
+  pointer-events:none;
+  contain:layout paint;
+  isolation:isolate;
+}
+#biblePageTurnOverlay.next,#biblePageTurnOverlay.prev{display:block;}
+#biblePageTurnOverlay .page-turn-sheet,
+#biblePageTurnOverlay .page-turn-content,
+#biblePageTurnOverlay .page-turn-back{-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+
+#interactivePageCurlOverlay{
+  pointer-events:none;
+  contain:layout paint;
+  isolation:isolate;
+}
+#interactivePageCurlOverlay .ipc-sheet,
+#interactivePageCurlOverlay .ipc-flap-back,
+#interactivePageCurlOverlay .ipc-flap-back-inner{-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+</style>
 </head>
 <body>
 <header><div class="brand"><div class="brand-main"><div class="logo">✦</div><div><h1>글로벌 바이블</h1><p>Global Bible · 개역개정·개역한글 오프라인 버전</p></div></div><div class="header-actions"><button id="readingPlanOpenBtn" class="header-settings-btn" type="button" aria-label="성경 읽기표 열기">▦ 읽기표</button><button id="headerReadButton" class="header-read-btn" type="button" aria-label="음성 듣기 시작">▶ 듣기</button><button class="header-settings-btn tab" type="button" data-tab="settings" aria-label="설정 열기">⚙ 설정</button></div></div></header>
@@ -1583,6 +1729,7 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
  <div class="setting-row"><label for="fontSize">본문 글자 크기 <strong id="fontSizeValue">16px</strong></label><input id="fontSize" type="range" min="12" max="40" value="16"></div>
  <div class="setting-row"><label for="textColor">글자 색</label><input id="textColor" type="color" value="#20312d"></div>
  <div class="setting-row"><label for="lineSpacing">줄 간격 <strong id="lineSpacingValue">1.9</strong></label><input id="lineSpacing" type="range" min="1.2" max="2.8" step="0.1" value="1.9"></div>
+ <div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="font-family-label" id="fontFamilyLabel">글씨체</span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div></div></div>
  <div class="setting-divider setting-divider-thin" aria-hidden="true"></div>
  <div class="setting-row"><label for="compareFontSize">대조 번역 글자 크기 <strong id="compareFontSizeValue">14px</strong></label><input id="compareFontSize" type="range" min="10" max="30" value="14"></div>
  <div class="setting-color-pair">
@@ -3025,13 +3172,13 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  if(!synth)setStatus('현재 브라우저에서 음성 듣기를 지원하지 않습니다.');
 })();
 </script>
-<style id="book38-exit-banner">
+<style id="book39-exit-banner">
 /* ── 38판 — 뒤로 가기 종료 질문 (단추 없는 한 줄) ─────────────────────────────────
    화면 아래(하단 단추 줄 위)에 손가락으로 화면을 누를 때까지 그대로 떠 있습니다.
    36·37판과 같은 모양이고, id·class 이름만 b38 로 바꿨습니다.
    누를 것이 없으므로 pointer-events:none — 뒤의 본문을 그대로 만질 수 있고,
    화면 아무 곳이나 누르면 종료 질문이 사라집니다. */
-.b38-exit-banner{
+.b39-exit-banner{
   position:fixed;
   left:50%;
   bottom:calc(78px + env(safe-area-inset-bottom,0px));
@@ -3054,18 +3201,18 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   -webkit-user-select:none;
   user-select:none;
 }
-.b38-exit-banner.show{
+.b39-exit-banner.show{
   opacity:1;
   transform:translate(-50%,0);
 }
-.b38-exit-banner strong{
+.b39-exit-banner strong{
   display:block;
   font-size:13.5px;
   font-weight:800;
   letter-spacing:-.2px;
   line-height:1.3;
 }
-.b38-exit-banner span{
+.b39-exit-banner span{
   display:block;
   font-size:11.5px;
   font-weight:500;
@@ -3073,13 +3220,29 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   color:#d7e6da;
 }
 @media (prefers-reduced-motion:reduce){
-  .b38-exit-banner{transition:none}
+  .b39-exit-banner{transition:none}
 }
 </style>
-<script id="book38-back-exit-js">
-/* ── 38판 — 폰의 뒤로 가기 (history.pushState + popstate) · 종료 질문은 누를 때까지 유지 ─
-   사용자(2026-12-16, 37판 실기기 시험)
-     · "지금도 여전히 종료창이 안뜨고 다른창들도 연 상태에서 뒤로가기 하면 꺼지네"
+<script id="book39-back-exit-js">
+/* ── 39판 — 폰의 뒤로 가기 (history.pushState + popstate) · 종료 질문은 누를 때까지 유지 ─
+   사용자(2026-12-16, 38판 실기기 시험)
+     · "근데 창 열었다가 뒤로가기하면 앱이 꺼지는 경우가 종종 생겨"
+
+   ── 39판에서 고친 것 — 손가락 활성화 없이 올린 이정표는 이정표가 아니다 ───────────
+   38판은 창·탭을 닫은 뒤(popstate 안에서) 곧바로 ensureArm('after:...') 로 이정표를
+   다시 올렸습니다. 그런데 popstate 에는 손가락 활성화(userActivation.isActive)가 없어서,
+   그렇게 올린 항목을 크롬은 '건너뛸 수 있는 항목'(history manipulation intervention)으로
+   표시합니다. 그런데 history.state[KEY] 는 true 가 되어, 38판은 그것을 이정표로 착각하고
+   **다음 손가락에서 진짜 이정표를 올리지 않았습니다**(hasKey() → skip). 그 상태에서
+   창을 열고 뒤로 가기를 누르면 크롬이 그 건너뛸 항목을 지나쳐 곧바로 앱을 닫았습니다.
+   → 39판 규칙:
+     · history.pushState 는 **손가락 활성화가 살아 있을 때만**(isActive()===true) 부릅니다.
+       popstate 안에서는 절대 올리지 않습니다 —armed=false·needArm=true 로 두고,
+       다음 손가락이 올 때 그 손가락의 활성화로 올립니다.
+     · 이정표는 history.state[KEY]===true 이고 **그 항목을 활성화 상태에서 올렸다**는
+       표시(state[ON]===1)가 함께 있을 때만 진짜로 봅니다(hasRealGuard).
+       표시가 없는 옛 항목(38판이 남긴 것)은 이정표로 치지 않고, 다음 손가락에서
+       새 항목을 올립니다.
 
    ── 왜 37판(CloseWatcher)이 실기기에서 안 됐나 ────────────────────────────────────
    35~37판은 크롬의 CloseWatcher 로 뒤로 가기를 받았습니다. 그런데 그 폰의 설치 앱
@@ -3124,18 +3287,20 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
 */
 (function(){
  'use strict';
- if(window.__b38ExitGuard)return;
- window.__b38ExitGuard=1;
+ if(window.__b39ExitGuard)return;
+ window.__b39ExitGuard=1;
 
- var MODE='history';                       /* 38판은 history 방식 하나입니다 */
+ var MODE='history';                       /* 39판은 history 방식 하나입니다 */
  var HAS_CW=(typeof window.CloseWatcher==='function');
- var KEY='__bibleGuard38';
- var BANNER_ID='b38ExitBanner';
+ var KEY='__bibleGuard39';
+ var ON=KEY+'On';                          /* 이 항목을 '활성화 상태에서' 올렸다는 표시 */
+ var BANNER_ID='b39ExitBanner';
  var CANCEL_WINDOW=150;                    /* 창이 스스로 닫힌 직후의 popstate 는 겹친 것 */
 
  /* ── 상태 ───────────────────────────────────────────────────────────────────── */
- var armed=false;              /* 지금 항목 위에 우리 이정표가 서 있다(=뒤로 가기 한 번을 받는다) */
- var needArm=false;            /* 이정표를 올리려 했으나 아직 못 올렸다 */
+ var armed=false;              /* 손가락 활성화로 올린 이정표가 서 있다(=뒤로 가기 한 번을 받는다) */
+ var guardActivated=false;     /* 지금 항목이 '활성화 상태에서 올린' 이정표인가 */
+ var needArm=false;            /* 이정표를 올리려 했으나 아직 못 올렸다(다음 손가락에서 올린다) */
  var lastCancelAt=0;           /* 창이 스스로 닫힌(cancel) 때 */
  var gestureSeen=false;
  var banner=null, order=0;
@@ -3155,7 +3320,18 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    if(trace.length>60)trace.shift();
   }catch(e){}
  }
- function isGuardKey(k){return k===KEY||/^__bibleGuard\d+$/.test(k);}
+ function isGuardKey(k){return k===KEY||/^__bibleGuard\d+On?$/.test(k);}
+ /* 진짜 이정표인가 — 우리 키가 있고, 그 항목을 활성화 상태에서 올렸다는 표시도 있어야. */
+ function stateActivated(){
+  var s=hstate();
+  return isObj(s)&&s[KEY]===true&&s[ON]===1;
+ }
+ function hasRealGuard(){return hasKey()&&stateActivated();}
+ function syncGuard(){                      /* 지금 항목을 보고 상태를 다시 맞춥니다 */
+  guardActivated=stateActivated();
+  armed=guardActivated;
+  return armed;
+ }
  function stripped(){
   var s=hstate();
   if(!isObj(s))return null;
@@ -3175,7 +3351,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(banner&&banner.isConnected)return banner;
   banner=document.createElement('div');
   banner.id=BANNER_ID;
-  banner.className='b38-exit-banner';
+  banner.className='b39-exit-banner';
   banner.setAttribute('role','status');
   banner.setAttribute('aria-live','polite');
   banner.innerHTML='<strong>종료하시겠습니까?</strong>'
@@ -3197,25 +3373,44 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  }
 
  /* ── 이정표 올리기 — pushState 는 이 한 곳에서만 ──────────────────────────────── */
+ /* 39판의 규칙: 손가락 활성화가 없으면 **올리지 않습니다.**
+    활성화 없이 올린 항목은 크롬이 '건너뛸 수 있는 항목'으로 표시해 두었다가 뒤로 가기에서
+    지나쳐 버립니다. 그런데 state 에는 우리 표시가 남아 다음 손가락의 이정표까지 막았습니다
+    (38판의 '창 열었다가 뒤로 가기 → 앱 종료'). 그래서 활성화가 없으면 needArm 만 세워 두고,
+    다음 손가락이 올 때 그 손가락의 활성화로 올립니다. */
  function pushGuard(tag){
-  if(hasKey()){ armed=true; needArm=false; note('push-skip:'+tag); return true; }
+  if(hasRealGuard()){ armed=true; needArm=false; note('push-skip:'+tag); return true; }
+  if(!isActive()){
+   armed=false; guardActivated=false; needArm=true;
+   note('push-blocked:'+tag);            /* 활성화 없음 — 올리지 않는다 */
+   return false;
+  }
   var st=stripped()||{};
   st[KEY]=true;
+  st[ON]=1;                              /* 활성화 상태에서 올렸다는 표시 */
   try{ history.pushState(st,'',location.href); }
-  catch(e){ armed=false; needArm=true; note('push-fail:'+tag); return false; }
+  catch(e){ armed=false; guardActivated=false; needArm=true; note('push-fail:'+tag); return false; }
   /* 크롬이 받아 주지 않으면(스로틀 등) state 가 그대로입니다 — 올렸다고 보지 않습니다. */
-  if(!hasKey()){ armed=false; needArm=true; note('push-lost:'+tag); return false; }
-  armed=true; needArm=false;
+  if(!stateActivated()){
+   armed=false; guardActivated=false; needArm=true;
+   note('push-lost:'+tag);
+   return false;
+  }
+  armed=true; guardActivated=true; needArm=false;
   note('push:'+tag);
   return true;
  }
- /* 손가락이 없는 자리(창·탭을 여는 코드)에서도 올려 둡니다. */
+ /* 창·탭을 여는 자리에서도 '활성화가 살아 있을 때만' 올려 둡니다. */
  function ensureArm(tag){
-  if(hasKey()){ armed=true; needArm=false; return true; }
+  if(hasRealGuard()){ armed=true; needArm=false; return true; }
+  if(!isActive()){
+   armed=false; guardActivated=false; needArm=true;
+   note('arm-wait:'+tag);               /* 다음 손가락에서 올린다 */
+   return false;
+  }
   return pushGuard(tag);
  }
  function armOnGesture(){
-  if(!isActive()){ needArm=true; note('arm-wait'); return false; }
   return ensureArm('gesture');
  }
 
@@ -3360,27 +3555,33 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    /* 종료 질문이 떠 있는 상태의 뒤로 가기 — 이정표를 다시 올리지 않습니다.
       남은 항목이 없으므로 이 뒤로 가기가 곧 앱을 닫습니다. */
    hideExit();
-   needArm=false;
+   armed=false; guardActivated=false; needArm=false;
    note('pop-exit-now');
    return;
   }
   if(lastCancelAt&&(Date.now()-lastCancelAt)<CANCEL_WINDOW){
-   /* 창이 cancel 로 스스로 닫힌 것과 겹쳐 온 popstate — 한 걸음으로 봅니다. */
-   ensureArm('after-cancel');
+   /* 창이 cancel 로 스스로 닫힌 것과 겹쳐 온 popstate — 한 걸음으로 봅니다.
+      39판: 여기서도 이정표를 올리지 않습니다(활성화가 없으므로). 다음 손가락에서. */
+   syncGuard();
+   armed=false; needArm=true;
    note('pop-after-cancel');
    return;
   }
   var what=goBackStep();
   note('pop-step:'+what);
-  if(what==='exit'){ needArm=false; return; }   /* 질문 뒤에는 이정표 없음 → 다음에 앱 종료 */
-  ensureArm('after:'+what);                     /* 닫은 뒤 다음 뒤로 가기를 받을 이정표 */
+  syncGuard();
+  /* 39판: popstate 안에서는 이정표를 올리지 않습니다 — 활성화가 없어 크롬이 건너뛸
+     항목이 되고, 그것이 다음 손가락의 이정표까지 막습니다. 다음 손가락을 기다립니다. */
+  armed=false;
+  needArm=(what!=='exit');    /* 종료 질문 뒤에는 이정표 없음 → 다음에 앱 종료 */
+  note('pop-disarm:'+what);
  }
 
  /* ── ⑤ 손가락 — click · touchend · pointerup · Esc 아닌 keydown ───────────────── */
  function onGesture(e){
   gestureSeen=true;
   if(isOpen())hideExit();                  /* 화면을 누르면 질문은 사라집니다 */
-  if(hasKey()){ armed=true; return; }      /* 이미 이정표가 있으면 그대로 */
+  if(hasRealGuard()){ armed=true; return; } /* 활성화로 올린 이정표가 있으면 그대로 */
   armOnGesture();                          /* 그 손가락의 활성화로 이정표를 올립니다 */
  }
  function onKey(e){
@@ -3397,13 +3598,15 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
 
  window.addEventListener('popstate',onPop,true);
  window.addEventListener('pageshow',function(e){
-  armed=hasKey();
+  syncGuard();
   if(!armed)needArm=true;
   note('pageshow:'+(e&&e.persisted?'restored':'load'));
  },true);
 
- /* 이미 이정표 위에 있으면(새로 고침·세션 복원) 그대로 받습니다 — 지우지 않습니다. */
- armed=hasKey();
+ /* 이미 이정표 위에 있으면(새로 고침·세션 복원) 그대로 받습니다 — 지우지 않습니다.
+    39판: 활성화 표시가 없는 옛 항목(38판이 남긴 것)은 이정표로 치지 않습니다. */
+ syncGuard();
+ if(!armed)needArm=true;
  note('boot:'+MODE);
 
  /* ── ⑥ 창이 스스로 닫히는 자리(Esc·크롬의 닫기 요청) ───────────────────────────── */
@@ -3439,14 +3642,16 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  },true);
 
  /* ── 검증용 ──────────────────────────────────────────────────────────────────── */
- window.__b38ExitGuardState={
+ window.__b39ExitGuardState={
   mode:function(){return MODE;},
-  version:function(){return '38';},
+  version:function(){return '39';},
   strategy:function(){return MODE;},
   persistent:function(){return true;},        /* 저절로 사라지지 않는다 */
   hasCloseWatcher:function(){return HAS_CW;},
   armed:function(){return armed;},
   guarded:hasKey,
+  guardActivated:function(){return guardActivated;},
+  realGuard:hasRealGuard,
   needArm:function(){return needArm;},
   length:hlen,
   onlyOneDoc:function(){return hlen()<=1;},
@@ -3472,15 +3677,17 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   arm:function(){return ensureArm('manual');},
   push:function(){return pushGuard('manual');},
   step:goBackStep,
+  disarm:function(){armed=false;guardActivated=false;needArm=true;},
   openedAgo:function(){return openAt?Date.now()-openAt:null;}
  };
- /* 31~37판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게). */
- window.__b37ExitGuardState=window.__b38ExitGuardState;
- window.__b36ExitGuardState=window.__b38ExitGuardState;
- window.__b35ExitGuardState=window.__b38ExitGuardState;
- window.__b34ExitGuardState=window.__b38ExitGuardState;
- window.__b33ExitGuardState=window.__b38ExitGuardState;
- window.__b32ExitGuardState=window.__b38ExitGuardState;
+ /* 31~38판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게). */
+ window.__b38ExitGuardState=window.__b39ExitGuardState;
+ window.__b37ExitGuardState=window.__b39ExitGuardState;
+ window.__b36ExitGuardState=window.__b39ExitGuardState;
+ window.__b35ExitGuardState=window.__b39ExitGuardState;
+ window.__b34ExitGuardState=window.__b39ExitGuardState;
+ window.__b33ExitGuardState=window.__b39ExitGuardState;
+ window.__b32ExitGuardState=window.__b39ExitGuardState;
 })();
 </script>
 
@@ -6031,9 +6238,10 @@ html,body{overscroll-behavior-y:contain}
  if(window.__interactivePageCurlInstalled)return;
  window.__interactivePageCurlInstalled=true;
 
- var LOCK=10;                 // 손짓 방향을 판정하는 최소 이동(px)
- var AXIS_RATIO=1.25;         // 가로 손짓으로 볼 비율 (|dx| > |dy| * 1.25)
- var MAX_VERTICAL=60;         // 이만큼 세로로 움직였으면 가로 넘김을 시작하지 않습니다
+ var LOCK=14;                 // 손짓 방향을 판정하는 최소 이동(px) — 39판: 10 → 14
+ var AXIS_RATIO=1.60;         // 가로 손짓으로 볼 비율 — 39판: 1.25 → 1.60 (비뚤어진 세로 스크롤은 넘기지 않음)
+ var MAX_VERTICAL=40;         // 이만큼 세로로 움직였으면 가로 넘김을 시작하지 않습니다 — 39판: 60 → 40
+ var CURL_MIN_TRAVEL=12;      // 39판 — 옆으로 이만큼 더 간 뒤에 책장 말림 판을 만듭니다
  var COMMIT_PROGRESS=0.30;    // 손을 떼 때 넘길 진행률
  var FLICK_VELOCITY=0.5;      // 빠른 손짓(px/ms)
  var FLICK_MIN_DX=40;         // 빠른 손짓으로 인정할 최소 이동(px)
@@ -7110,7 +7318,7 @@ html,body{overscroll-behavior-y:contain}
   // 이 손가락은 말림 쪽이 가져갑니다 — 옛 좌우 밀기(#verses touchend)는 끼어들지 못합니다.
   claimSwipe();
   state.owner=false;
-  if(state.phase==="pending"&&state.overlay){
+  if(state.phase==="pending"){
    // 아직 방향도 정하지 못한 채 새 손가락이 왔으면 이전 손짓을 버립니다.
    state.gesture=null;
    state.phase="idle";
@@ -7171,8 +7379,18 @@ html,body{overscroll-behavior-y:contain}
     dropGesture();
     return;
    }
-   var dir=dx<0?"next":"prev";
-   if(!beginGesture(t.clientX,t.clientY,dir)){
+   /* 39판 — 방향이 가로로 정해져도 곧바로 판을 만들지 않습니다. 손가락이 옆으로
+      CURL_MIN_TRAVEL 만큼 더 간 뒤에 만듭니다(세로로 내리다 살짝 비뚤어진 손짓이
+      책장 말림 판을 띄웠다가 사라지게 하던 것을 막습니다). */
+   g.dir=dx<0?"next":"prev";
+   g.armed="pending";
+   return;
+  }
+  if(g.armed==="pending"){
+   var lead=g.dir==="next"?(g.startX-t.clientX):(t.clientX-g.startX);
+   if(lead<CURL_MIN_TRAVEL)return;
+   g.armed=false;
+   if(!beginGesture(t.clientX,t.clientY,g.dir)){
     // 경계(창세기 1장·요한계시록 22장)에서는 아무 것도 하지 않고 기존 손짓에 맡깁니다.
     state.phase="idle";
     dropGesture();
@@ -7203,7 +7421,8 @@ html,body{overscroll-behavior-y:contain}
    releaseSwipe();
    return;
   }
-  if(!g.armed){
+  if(g.armed!==true){
+   // 39판 — 판을 만들지 못한 손짓(가로 판정만 되고 아직 판을 만들지 않은 대기 포함)도 여기로
    // 방향을 정하기 전에 끝난 손짓 — 아주 빠른 좌우 밀기는 touchmove 가 하나도 없을 수 있습니다.
    // 그때는 옛 책장 애니메이션(animateBiblePageTurn)을 켜지 않고 장만 넘깁니다.
    var ex=g.lastX,ey=g.lastY;
@@ -7262,7 +7481,7 @@ html,body{overscroll-behavior-y:contain}
   var owner=state.owner;
   state.owner=false;
   state.gesture=null;
-  if(g&&owner&&g.armed)settle(false);
+  if(g&&owner&&g.armed===true)settle(false);
   else if(state.phase==="pending")state.phase="idle";
   releaseSwipe();
  }
@@ -13372,6 +13591,99 @@ html.b34-dragging body{
   firstIsIntro:function(){
    var g=document.getElementById('chapterGrid');
    return !!(g&&g.firstElementChild&&g.firstElementChild.classList.contains('b37-chapter-intro'));
+  }
+ };
+})();
+</script>
+
+<script id="book39-font-family-js">
+/* ── 39판 — 본문 글씨체 고르기 ────────────────────────────────────────────────────
+   사용자 요청(2026-12-16): "본문에 글씨체도 바꿀수 있게 5가지 추천해줘. 가독성 좋은."
+   → 설정 > 글자, 문단 모양 안 '글씨체' 다섯 칸. 고르면 읽기 화면 본문이 곧바로 바뀌고,
+     고른 값은 이 브라우저에 남습니다(localStorage 'globalBibleFontFamilyV1').
+
+   · 색·크기 설정(globalBibleReadingSettingsV1)과 따로 저장합니다 — '설정 초기화'는
+     색·크기만 처음으로 되돌리고 글씨체는 그대로 둡니다(읽던 글씨가 갑자기 바뀌지 않게).
+     처음 값은 본고딕입니다.
+   · 글씨체는 --reader-font-family 하나로 전합니다. 그래서 절을 다시 그리거나
+     책장을 넘겨도(미리보기 시트는 #verses 를 복사합니다) 저절로 따라옵니다. */
+(function(){
+ 'use strict';
+ if(window.__b39FontFamily)return;
+ window.__b39FontFamily=1;
+
+ var KEY='globalBibleFontFamilyV1';
+ var DEFAULT_ID='noto';
+ var FONTS=[
+  {id:'pretendard',label:'프리텐다드',
+   stack:"'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"},
+  {id:'noto',label:'본고딕',
+   stack:"'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,-apple-system,sans-serif"},
+  {id:'ridi',label:'리디바탕',
+   stack:"'RIDIBatang','리디바탕','Noto Serif KR',serif"},
+  {id:'gowun',label:'고운바탕',
+   stack:"'Gowun Batang','고운바탕','Noto Serif KR',serif"},
+  {id:'maru',label:'마루 부리',
+   stack:"'MaruBuri','마루 부리','Noto Serif KR',serif"}
+ ];
+
+ function byId(id){
+  for(var i=0;i<FONTS.length;i++)if(FONTS[i].id===id)return FONTS[i];
+  return null;
+ }
+ function stored(){
+  try{
+   var v=localStorage.getItem(KEY);
+   return byId(v)?v:DEFAULT_ID;
+  }catch(e){ return DEFAULT_ID; }
+ }
+ function apply(id,save){
+  var f=byId(id)||byId(DEFAULT_ID);
+  try{ document.documentElement.style.setProperty('--reader-font-family',f.stack); }catch(e){}
+  var box=document.getElementById('fontFamilyChoices');
+  if(box){
+   var btns=box.querySelectorAll('.font-choice');
+   for(var i=0;i<btns.length;i++){
+    var on=btns[i].getAttribute('data-font')===f.id;
+    if(on)btns[i].classList.add('active');else btns[i].classList.remove('active');
+    btns[i].setAttribute('aria-checked',on?'true':'false');
+   }
+  }
+  var cur=document.getElementById('fontFamilyValue');
+  if(cur)cur.textContent=f.label;
+  if(save){
+   try{ localStorage.setItem(KEY,f.id); }catch(e){}
+  }
+  if(window.__b39FontFamilyState)window.__b39FontFamilyState.current=f.id;
+  return f.id;
+ }
+
+ /* 손가락이든 키보드든, 다섯 칸 중 하나를 누르면 그 글씨체로 */
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var btn=t.closest('.font-choice[data-font]');
+  if(!btn)return;
+  if(!document.getElementById('settings').contains(btn))return;
+  apply(btn.getAttribute('data-font'),true);
+ },true);
+
+ /* 처음 그리기 — 이 스크립트는 </html> 앞이라 설정 칸이 이미 화면에 있습니다. */
+ apply(stored(),false);
+
+ window.__b39FontFamilyState={
+  key:KEY,
+  defaultId:DEFAULT_ID,
+  fonts:function(){return FONTS.map(function(f){return f.id;});},
+  stackOf:function(id){var f=byId(id);return f?f.stack:null;},
+  current:stored(),
+  stored:stored,
+  apply:function(id){return apply(id,true);},
+  reset:function(){return apply(DEFAULT_ID,true);},
+  label:function(id){var f=byId(id);return f?f.label:null;},
+  buttons:function(){
+   var box=document.getElementById('fontFamilyChoices');
+   return box?box.querySelectorAll('.font-choice').length:0;
   }
  };
 })();

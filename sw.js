@@ -34,9 +34,14 @@
  * 38판(뒤로 가기 — CloseWatcher 대신 history.pushState + popstate 로 바꿔 설치 앱에서도
  * 종료 질문이 뜨고 창·탭을 닫은 뒤에도 앱이 꺼지지 않게 · [수정본 저장]이 원본을 불러온
  * 폴더로 저장(폴더 고르기가 있는 브라우저))에서 v8 → v9 로 올렸습니다.
+ *
+ * 39판(본문 글씨체 다섯 가지 — 프리텐다드·본고딕·리디바탕·고운바탕·마루 부리,
+ * 글꼴 fonts/*.woff2 일곱 파일을 앱 안에 넣고 설정에서 고르기)에서 v9 → v10 으로 올렸습니다
+ * — 글꼴까지 PRECACHE 에 넣어 망이 끊긴 곳에서도 다섯 글씨체가 그대로 서고,
+ * 이미 앱을 설치해 둔 기기도 새 껍데기·글꼴을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  */
 
-const CACHE = 'global-bible-pwa-v9';
+const CACHE = 'global-bible-pwa-v10';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 const PRECACHE = [
@@ -45,7 +50,15 @@ const PRECACHE = [
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  // 39판 — 본문 글씨체 다섯 가지가 오프라인에서도 그대로 서도록 글꼴을 함께 받아 둡니다.
+  './fonts/PretendardVariable.woff2',
+  './fonts/NotoSansKR-Regular.woff2',
+  './fonts/RIDIBatang.woff2',
+  './fonts/GowunBatang-Regular.woff2',
+  './fonts/GowunBatang-Bold.woff2',
+  './fonts/MaruBuri-Regular.woff2',
+  './fonts/MaruBuri-Bold.woff2'
 ];
 
 /* ── 설치: 앱 껍데기를 미리 받아 둡니다 ───────────────────────────────── */
