@@ -1759,6 +1759,351 @@ dialog#memoryDialog .mem-done{
 #interactivePageCurlOverlay .ipc-flap-back,
 #interactivePageCurlOverlay .ipc-flap-back-inner{-webkit-backface-visibility:hidden;backface-visibility:hidden;}
 </style>
+<style id="book41-read-margin">
+/* ── 41판 ① — 본문 가장자리 흰 테두리를 얇게 ────────────────────────────────────
+   사용자(2026-12-17): "본문 가장자리 하얀 테두리 두께를 좀 더 얇게 해주고"
+
+   지금은 본문(#verses)이 흰 카드(#read) 안쪽 여백 9px + 테두리 1px + 바깥 여백 10px
+   만큼 들어가 있어, 글자가 화면 가장자리에서 20px 떨어져 있습니다(360·390px).
+   카드(#read)의 여백은 건드리지 않습니다 — 붙박이 줄(번역·성경·장·메모리·화살표)의
+   폭과 자리가 책장 넘김 때 복제한 줄과 어긋나면 안 되기 때문입니다.
+   대신 본문 칸만 좌우로 6px씩 넓혀, 글자와 카드 테두리 사이 흰 띠를 10px → 4px 로 줄입니다.
+
+   360px: 본문 폭 320 → 332, 390px: 350 → 362 (한 줄에 글자가 4~5% 더 들어갑니다) */
+
+/* (strict-phone-width-fix 가 #verses 에 width:100% 를 걸어 두어, 폭도 함께 넓혀야 합니다.) */
+#read > #verses{
+  margin-left:-6px!important;margin-right:-6px!important;
+  width:calc(100% + 12px)!important;max-width:calc(100% + 12px)!important;
+}
+
+/* 세로 여백도 조금만 — 카드 위쪽 9px 중 3px을 줄여 첫 절이 조금 더 올라옵니다. */
+@media(max-width:650px){
+  #read.panel:not(.hidden){padding-top:6px!important}
+}
+</style>
+<style id="book41-memory-btn">
+/* ── 41판 ② — [메모리] 단추를 더 높이고 연한 주황으로 ────────────────────────────
+   사용자(2026-12-17): "메모리 버튼을 조금 더 높이를 키워줘. 메모리버튼은 연한 주황계열로해줘."
+
+   40판은 두 화살표 위 12px 띠에 8px 글씨로 넣어 손끝이 겨우 닿았습니다.
+   이번 판은 20px(1.7배)로 키우고, 흰 카드 안·두 화살표 폭이라는 규칙은 그대로 둡니다.
+
+   · 격자 줄: 12px → 20px (화살표 34px 그대로) → 붙박이 줄 높이 48px → 55px
+     (그만큼 본문이 7px 내려오지만, 단추를 카드 밖으로 내밀지 않으려면 필요한 만큼입니다.)
+   · 색: 연한 주황 바탕 #FDE8D2 · 테두리 #F0B27C · 글씨 #9A470A
+     (읽기표·오늘 줄의 [이동]과 같은 주황 계열 — 41판에서 읽기표 [이동]도 같은 색으로 맞췄습니다.)
+   · 창이 열려 있으면(aria-expanded=true) 한 단계 진한 주황으로 바뀝니다. */
+
+#read .controls.compact-controls .chapter-nav.compact-nav{
+  grid-template-rows:20px 34px!important;
+}
+
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn{
+  height:20px!important;
+  min-height:20px!important;
+  padding:0 3px!important;
+  border:1px solid #F0B27C;
+  border-radius:6px;
+  background:#FDE8D2;
+  color:#9A470A;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:-.3px;
+  line-height:1;
+  box-shadow:0 1px 1px rgba(140,90,25,.12);
+}
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn:active{
+  background:#F8D5B0;
+  border-color:#E9A469;
+}
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn[aria-expanded="true"]{
+  background:#F6C79B;
+  border-color:#E0985C;
+  color:#7A3708;
+}
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn:focus-visible{
+  outline:2px solid #E0985C;
+  outline-offset:1px;
+}
+
+/* 360px — 40판은 11px 로 줄였지만, 이번에는 같은 20px 을 지키고 글씨만 조금 줄입니다. */
+@media(max-width:360px){
+  #read .controls.compact-controls .chapter-nav.compact-nav{
+    grid-template-rows:20px 34px!important;
+  }
+  #read .controls.compact-controls .chapter-nav.compact-nav .memory-btn{
+    height:20px!important;
+    min-height:20px!important;
+    font-size:10px;
+  }
+}
+</style>
+<style id="book41-font-half">
+/* ── 41판 ④ — 설정 › 글씨체 단추를 절반 높이로 ─────────────────────────────────
+   사용자(2026-12-17): "설정에서 글씨체 버튼을 절반크기로 압축해주고"
+
+   40판: 이름(15px) + 예시(11.5px) 두 줄, 높이 54px (360px 는 50px)
+   41판: 이름 + 짧은 예시를 한 줄에 나란히, 높이 28px (절반)
+        · 왼쪽 — 글씨체 이름(13px, 그 글씨체로 그려 이름만 봐도 결이 보입니다)
+        · 오른쪽 — '가나다라' 네 글자 예시(10px)
+        · 2×3 격자·누르면 골라지는 동작·고른 칸의 진한 초록은 그대로입니다. */
+
+#settings .font-choice-grid{gap:5px!important}
+/* 글씨체·굵기 줄은 한 칸짜리(설정 압축 규칙이 두 칸으로 나누지 않게) */
+#settings .setting-row.font-family-row,
+#settings .setting-row.font-weight-row{grid-template-columns:1fr!important}
+#settings .font-choice{
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:5px!important;
+  height:28px!important;
+  min-height:28px!important;
+  padding:0 8px!important;
+  border-radius:8px!important;
+}
+#settings .font-choice .font-choice-name{
+  font-size:13px!important;
+  line-height:1!important;
+  letter-spacing:-.2px!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+}
+#settings .font-choice .font-choice-sample{
+  font-size:10px!important;
+  line-height:1!important;
+  flex:0 0 auto!important;
+  color:#8A988F!important;
+}
+#settings .font-choice.active .font-choice-sample{color:#DCEDE2!important}
+
+/* 글씨체 줄 — 위아래 여백만 줄입니다(격자·높이는 위에서 정한 28px). */
+#settings .setting-row.font-family-row{padding:3px 0 5px!important}
+#settings .font-family-head{margin:0 0 5px!important}
+#settings .font-family-head .font-family-label{font-size:12.5px!important}
+#settings .font-family-head .font-family-current{font-size:10.5px!important;padding:2px 8px!important}
+#settings .font-family-note{margin:5px 0 0!important;font-size:10.5px!important;line-height:1.3!important}
+
+/* 글씨 굵기 — 세 칸도 조금 낮게(38px → 28px) 해 한 화면에 더 담습니다. */
+#settings .setting-row.font-weight-row{padding:6px 0 2px!important;margin-top:2px!important}
+#settings .font-weight-row .font-family-head{margin-bottom:5px!important}
+#settings .weight-choice-grid{padding:2px!important;border-radius:9px!important}
+#settings .weight-choice{min-height:28px!important;padding:4px 2px!important;font-size:11.5px!important;border-radius:7px!important}
+
+@media(max-width:360px){
+  #settings .font-choice{height:28px!important;min-height:28px!important;padding:0 6px!important}
+  #settings .font-choice .font-choice-name{font-size:12px!important}
+  #settings .font-choice .font-choice-sample{font-size:9.5px!important}
+  #settings .weight-choice{font-size:11px!important}
+}
+</style>
+<style id="book41-settings-compact">
+/* ── 41판 ⑤⑥ — 설정 창: 제목·설명을 한 줄로, 사이 간격 압축 ────────────────────
+   사용자(2026-12-17): "설정안의 내용들 간격을 압축해서 최대한 화면을 밑으로 조금만 내리고
+                        볼 수 있게 해줘." · "설명들 간결하게 줄이고 제목과 설명을 한 줄로 만들어서."
+
+   · 제목 + 설명 — build41.py 가 설정 HTML 의 <h3>…</h3><p>…</p> 를
+     <div class="sg-head"><h3>제목</h3><p class="sg-desc">짧은 설명</p></div> 로 묶습니다.
+     그래서 제목과 설명이 한 줄에 서고, 설명이 길면 말줄임(…)으로 잘립니다(360px).
+   · 간격 — 8·10·12·14·16px 로 흩어져 있던 위아래 여백을 4~9px 로 모아, 설정 전체 높이를
+     줄입니다(40판 390px: 2,049px → 41판: 약 1,3xx px).
+
+   값은 모두 !important — 22~40판의 설정 규칙 뒤에서 덮어씁니다. */
+
+/* ── 제목 + 설명 한 줄 ─────────────────────────────────────────────────────── */
+#settings .sg-head{
+  display:flex!important;align-items:baseline!important;gap:5px!important;
+  margin:0 0 7px!important;min-width:0!important;
+}
+#settings .sg-head>h3{
+  flex:0 0 auto!important;margin:0!important;font-size:14.5px!important;
+  line-height:1.2!important;letter-spacing:-.3px!important;white-space:nowrap!important;
+}
+#settings .sg-head>.sg-desc{
+  flex:1 1 auto!important;min-width:0!important;margin:0!important;
+  font-size:11px!important;line-height:1.25!important;color:#7E8D85!important;
+  font-weight:500!important;letter-spacing:-.2px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#settings .sg-head>.sg-desc::before{content:"· ";color:#A9B7AF}
+
+/* ── 설정 창 전체 여백 ─────────────────────────────────────────────────────── */
+#settings.panel{padding:9px 10px 11px!important}
+#settings .settings-title{font-size:18px!important;line-height:1.2!important;margin:0 0 1px!important;letter-spacing:-.5px!important}
+#settings .settings-intro{font-size:11px!important;line-height:1.4!important;margin:0 0 4px!important}
+#settings .setting-group{padding:8px 0!important}
+#settings .setting-group h3{font-size:14.5px!important;margin:0 0 6px!important}
+#settings .setting-help{font-size:11px!important;line-height:1.42!important;margin:3px 0 0!important}
+
+/* ── 한 줄짜리 조절 칸(글자 크기·색·줄 간격·대조…) ─────────────────────────── */
+#settings .setting-row{
+  grid-template-columns:minmax(104px,1fr) minmax(104px,1.12fr)!important;
+  gap:8px!important;padding:4px 0!important;align-items:center!important;
+}
+#settings .setting-row label{font-size:12.5px!important;line-height:1.3!important;letter-spacing:-.2px!important}
+#settings .setting-row input[type=color]{width:44px!important;height:27px!important;border-radius:7px!important;padding:2px!important}
+#settings .setting-row input[type=range]{height:20px!important;margin:0!important}
+#settings .setting-divider{margin:5px 0!important}
+#settings .setting-divider.setting-divider-thin{margin:6px 0 4px!important}
+#settings .setting-subtitle{font-size:12.5px!important;margin:6px 0 2px!important}
+#settings .background-presets{gap:5px!important;margin-top:5px!important}
+#settings .bg-choice{padding:5px 8px!important;font-size:11px!important;border-radius:7px!important}
+#settings .setting-color-pair{gap:8px!important}
+#settings .even-color-reset{padding:5px 8px!important;font-size:11px!important;border-radius:7px!important}
+#settings .upload-label{padding:7px 11px!important;margin:4px 0!important;font-size:12px!important;border-radius:8px!important}
+#settings .actions{margin-top:6px!important}
+#settings .actions .btn{padding:8px 12px!important;font-size:12px!important;border-radius:9px!important}
+#settings #openBibleEditor{padding:8px 13px!important;font-size:12.5px!important;border-radius:9px!important}
+
+/* ── 목소리 고르기 ─────────────────────────────────────────────────────────── */
+#settings .tts-voice-block{margin:4px 0 0!important;padding:7px 8px 6px!important;border-radius:10px!important}
+#settings .tts-voice-head{margin:0 0 4px!important;gap:6px!important}
+#settings .tts-voice-label{font-size:12px!important;letter-spacing:-.2px!important}
+#settings .tts-voice-count{font-size:10px!important;padding:2px 7px!important}
+#settings .tts-voice-row{gap:6px!important}
+#settings .tts-voice-select{min-height:33px!important;padding:3px 7px!important;font-size:12px!important;border-radius:8px!important}
+#settings .tts-voice-preview{min-height:33px!important;padding:0 9px!important;font-size:11.5px!important;border-radius:8px!important}
+#settings .tts-voice-hint{margin:4px 0 0!important;font-size:10.5px!important;line-height:1.35!important}
+#settings .tts-voice-status{margin-top:2px!important;font-size:10.5px!important;line-height:1.3!important}
+#settings .tts-settings-options{gap:4px!important;margin-top:5px!important}
+#settings .tts-settings-options label{grid-template-columns:92px minmax(0,1fr)!important;gap:8px!important;font-size:12px!important}
+#settings .tts-settings-options select{min-height:32px!important;padding:3px 7px!important;font-size:12px!important;border-radius:8px!important}
+
+/* ── 읽기 방식(휴대폰 음성읽기 / 연결된 폴더) ──────────────────────────────── */
+#settings .audio-folder-mode{margin-top:6px!important;padding:7px 8px 7px!important;border-radius:10px!important}
+#settings .audio-mode-title{font-size:12px!important;margin:0 0 3px!important;letter-spacing:-.2px!important}
+#settings .audio-mode-choice{margin:3px 0!important;font-size:12px!important;gap:6px!important}
+#settings .audio-mode-choice input{width:15px!important;height:15px!important}
+#settings .audio-folder-fields{margin:4px 0!important}
+#settings .audio-folder-fields label{font-size:11.5px!important}
+#settings .audio-folder-fields input{min-height:30px!important;font-size:12px!important}
+
+/* ── 성경 폴더 연결 ────────────────────────────────────────────────────────── */
+#settings #uploadStatus{margin:2px 0 0!important}
+#settings #customTranslationList{margin-top:2px!important}
+</style>
+<style id="book41-plan-jump">
+/* ── 41판 ⑦ — 읽기표(성경읽기표) 안의 [이동]도 연한 주황 ────────────────────────
+   사용자(2026-12-17): "성경 읽기 표 안에 이동 버튼도 연한 주황색 계열로 해줘"
+
+   29판에서 오늘 줄(#readTodayBar)의 [이동]만 연한 주황(#FDE8D2)이 되고,
+   읽기표 창(#readingPlanDialog)의 줄마다 붙은 [이동]은 흰 바탕 + 초록 글씨로 남아 있었습니다.
+   이번 판에서 같은 주황 계열로 맞춥니다.
+
+   · 보통 줄: 바탕 #FDE8D2 · 테두리 #F0B27C · 글씨 #8C4710 (오늘 줄 [이동]과 같은 값)
+   · 오늘 줄: 한 단계 진한 주황(#FBD9B4 / #E9A167 / #7A3708) — 노란 오늘 줄 위에서도 구분됩니다.
+   · 누를 때: #F7CFA8 (오늘 줄은 #F5C48F) */
+
+.rp-jump{
+  background:#FDE8D2!important;
+  border:1px solid #F0B27C!important;
+  color:#8C4710!important;
+  box-shadow:0 1px 1px rgba(140,90,25,.10)!important;
+}
+.rp-jump:hover{background:#FBDCC0!important}
+.rp-jump:active{background:#F7CFA8!important;border-color:#E0985C!important}
+.rp-jump:focus-visible{outline:2px solid #E0985C!important;outline-offset:1px!important}
+
+.rp-table tr.rp-today td.rp-jump-cell .rp-jump{
+  background:#FBD9B4!important;
+  border-color:#E9A167!important;
+  color:#7A3708!important;
+}
+.rp-table tr.rp-today td.rp-jump-cell .rp-jump:active{background:#F5C48F!important}
+</style>
+<style id="book41-verse-edges">
+/* ── 41판 ⑨ — 고른 절(한 절)과 듣기 중인 절의 '아랫줄'이 사라지던 문제 ─────────────
+   사용자(2026-12-17)
+     "터치도 한절만 했을때 아랫줄이 사라져."
+     "듣기할때 노란박스 밑이 안보이는 현상 수정 필요해"
+
+   왜 사라졌나
+     한 절만 골랐을 때(그리고 듣기 중인 절)의 테두리는 outline 이었습니다.
+     outline 은 줄 **바깥**에 그려지는데, 바로 다음 절 줄이 그 뒤에 그려지므로
+     (DOM 차례가 뒤 = 위에 그려짐) 고른 절 테두리의 아래 2px 이 다음 줄 배경에 덮여
+     아랫줄만 사라져 보였습니다. 여러 절을 이어 고를 때(vh-run)는 40판에서 이미
+     안쪽 그림자(inset)로 바꿔 두어 그때만 아랫줄이 보였습니다.
+
+   고친 방법
+     · 한 절만 고른 경우 — outline 을 끄고 같은 자리(줄 바깥 2px)에 box-shadow 고리를
+       두른 뒤, 그 줄을 위로 올립니다(z-index). 이제 다음 줄이 덮지 못해 네 변이 다 보입니다.
+       (안쪽 그림자로 바꾸면 아랫줄이 줄 테두리 1px 안쪽으로 들어가, 다음 줄과의 사이에
+       1px 흰 선이 남습니다. 그래서 바깥 고리 + 위로 올리기로 했습니다.)
+     · 듣기 중인 절 — 테두리는 엔진이 인라인 style 로 직접 넣습니다(outline, !important).
+       같은 이유로 그 줄을 위로 올려(z-index) 노란 테두리가 다음 줄 위에 그려지게 했습니다.
+     · 이어 고른 묶음(vh-run)은 40판 그대로 — 바깥 둘레만, 안쪽 가로 구분선 없음. */
+
+#verses .verse.verse-highlighted:not(.vh-run):not(.tts-speaking){
+  --vh-edge:var(--reader-verse-highlight-border,#c7a93b);
+  outline:0!important;
+  outline-offset:0!important;
+  border-radius:7px!important;
+  box-shadow:0 0 0 2px var(--vh-edge)!important;
+  z-index:2!important;
+}
+/* 책장을 넘길 때 복제되는 판(#interactivePageCurlOverlay)도 같은 모양 */
+#interactivePageCurlOverlay .verse.verse-highlighted:not(.vh-run){
+  --vh-edge:var(--reader-verse-highlight-border,#c7a93b);
+  position:relative!important;
+  outline:0!important;
+  border-radius:7px!important;
+  box-shadow:0 0 0 2px var(--vh-edge)!important;
+  z-index:2!important;
+}
+
+/* 듣기 중인 절 — outline 이 다음 줄에 덮이지 않게 그 줄을 위로
+   (verse-copy.css 가 .verse 에 position:relative 를 걸어 두어 z-index 가 그대로 먹습니다). */
+#verses .verse.tts-speaking{z-index:3!important}
+</style>
+<style id="book41-copy-btn">
+/* ── 41판 ⑪ — 절 번호 밑 [복사] 단추를 연한 주황으로 ────────────────────────────
+   사용자(2026-12-17): "복사버튼도 연두색으로 바꿔줘" → 미리보기를 보고
+                        "복사는 주황으로 바꿔줘"
+
+   40판은 진한 초록 바탕(#3E7C66)에 흰 글씨였습니다. 41판은 같은 연한 주황 계열로 낮춥니다 —
+   [메모리] 단추·읽기표 [이동]과 같은 색입니다.
+     · 바탕 #FDE8D2 · 테두리 #F0B27C · 글씨 #9A470A (대비 6.2:1)
+     · 누를 때 #F8D5B0
+   크기(26×18)·자리·글씨 크기는 그대로입니다(테두리가 더해져도 상자 크기는 그대로 —
+   box-sizing:border-box). */
+
+#verses .verse .v-copy-btn{
+  background:#FDE8D2!important;
+  border:1px solid #F0B27C!important;
+  color:#9A470A!important;
+  box-sizing:border-box!important;
+  box-shadow:0 1px 3px rgba(140,90,25,.16)!important;
+}
+#verses .verse .v-copy-btn:active{
+  background:#F8D5B0!important;
+  border-color:#E9A469!important;
+}
+#verses .verse .v-copy-btn:focus-visible{
+  outline:2px solid #E0985C!important;
+  outline-offset:1px!important;
+}
+</style>
+<style id="book41-repeat-btn">
+/* ── 41판 ⑫ — 듣기 판의 [장반복] 단추 모양 ─────────────────────────────────────
+   [연속듣기] 왼쪽에 같은 크기로 서고, 켜져 있으면 연속듣기와 같은 진한 초록입니다.
+   단추가 다섯 개가 되어도 360px 에서 줄바꿈·가로 넘침이 없도록 글씨만 조금 줄입니다. */
+
+#bibleTtsPanel .bible-tts-actions #bibleTtsRepeat{flex:1 1 0!important;min-width:0!important}
+#bibleTtsPanel .bible-tts-actions #bibleTtsRepeat.active{
+  background:#3E7C66!important;
+  border-color:#3E7C66!important;
+  color:#FFFFFF!important;
+  box-shadow:inset 0 0 0 1px #2F6653!important;
+}
+@media(max-width:400px){
+  #bibleTtsPanel .bible-tts-actions{gap:4px!important}
+  #bibleTtsPanel .bible-tts-actions .btn{font-size:11.5px!important;padding:7px 2px!important}
+}
+@media(max-width:360px){
+  #bibleTtsPanel .bible-tts-actions .btn{font-size:10.5px!important;padding:7px 1px!important}
+}
+</style>
 </head>
 <body>
 <header><div class="brand"><div class="brand-main"><div class="logo">✦</div><div><h1>글로벌 바이블</h1><p>Global Bible · 개역개정·개역한글 오프라인 버전</p></div></div><div class="header-actions"><button id="readingPlanOpenBtn" class="header-settings-btn" type="button" aria-label="성경 읽기표 열기">▦ 읽기표</button><button id="headerReadButton" class="header-read-btn" type="button" aria-label="음성 듣기 시작">▶ 듣기</button><button class="header-settings-btn tab" type="button" data-tab="settings" aria-label="설정 열기">⚙ 설정</button></div></div></header>
@@ -2101,15 +2446,16 @@ dialog#memoryDialog .mem-done{
 </section>
 <section id="settings" class="panel hidden">
 <h2 class="settings-title">앱 설정</h2>
-<p class="settings-intro">읽기 화면을 원하는 모양으로 바꿀 수 있습니다. 변경 사항은 이 브라우저에 저장됩니다.</p>
-<div class="setting-group"><h3>본문 편집</h3><p>현재 선택한 번역본과 장의 구절을 수정하고, 수정 내용을 BDB 파일로 내보낼 수 있습니다.</p><button class="btn" id="openBibleEditor" type="button">본문 수정</button></div>
+<p class="settings-intro">바꾼 설정은 이 브라우저에 저장됩니다.</p>
+<div class="setting-group sg-font-top"><div class="sg-head"><h3>글씨체 · 굵기</h3><p class="setting-help sg-desc">고르면 본문에 바로 적용</p></div><div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="font-family-label" id="fontFamilyLabel">글씨체</span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="bareun" style="font-family:'Hakgyoansim Bareondotum','Hakgyoansim Bareondotum Web','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">바른돋움</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div><p class="font-family-note">바른돋움 = 윤고딕 계열 무료 글씨체(교육부·KERIS OFL)</p></div></div><div class="setting-row font-weight-row"><div class="font-family-head"><span class="font-family-label" id="fontWeightLabel">글씨 굵기</span><span class="font-family-current" id="fontWeightValue" aria-live="polite">보통</span></div><div class="weight-choice-grid" id="fontWeightChoices" role="radiogroup" aria-labelledby="fontWeightLabel"><button type="button" class="weight-choice" role="radio" aria-checked="true" data-weight="normal">보통</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="medium">약간 진하게</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="bold">진하게</button></div></div></div>
+<div class="setting-group"><div class="sg-head"><h3>본문 편집</h3><p class="setting-help sg-desc">구절을 고쳐 BDB로 내보내기</p></div><button class="btn" id="openBibleEditor" type="button">본문 수정</button></div>
 <div class="setting-group">
- <h3>글자, 문단 모양</h3>
+ <div class="sg-head"><h3>글자, 문단 모양</h3><p class="setting-help sg-desc">크기 · 색 · 줄 간격 · 대조</p></div>
  <div class="setting-row"><label for="fontSize">본문 글자 크기 <strong id="fontSizeValue">16px</strong></label><input id="fontSize" type="range" min="12" max="40" value="16"></div>
  <div class="setting-row"><label for="textColor">글자 색</label><input id="textColor" type="color" value="#20312d"></div>
  <div class="setting-row"><label for="lineSpacing">줄 간격 <strong id="lineSpacingValue">1.9</strong></label><input id="lineSpacing" type="range" min="1.2" max="2.8" step="0.1" value="1.9"></div>
 
- <div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="font-family-label" id="fontFamilyLabel">글씨체</span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="bareun" style="font-family:'Hakgyoansim Bareondotum','Hakgyoansim Bareondotum Web','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">바른돋움</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div><p class="font-family-note">바른돋움은 윤고딕 320·340 계열을 교육부·KERIS 가 무료(OFL)로 공개한 ‘학교안심 바른돋움’입니다.</p></div></div><div class="setting-row font-weight-row"><div class="font-family-head"><span class="font-family-label" id="fontWeightLabel">글씨 굵기</span><span class="font-family-current" id="fontWeightValue" aria-live="polite">보통</span></div><div class="weight-choice-grid" id="fontWeightChoices" role="radiogroup" aria-labelledby="fontWeightLabel"><button type="button" class="weight-choice" role="radio" aria-checked="true" data-weight="normal">보통</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="medium">약간 진하게</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="bold">진하게</button></div></div>
+
  <div class="setting-divider setting-divider-thin" aria-hidden="true"></div>
  <div class="setting-row"><label for="compareFontSize">대조 번역 글자 크기 <strong id="compareFontSizeValue">14px</strong></label><input id="compareFontSize" type="range" min="10" max="30" value="14"></div>
  <div class="setting-color-pair">
@@ -2136,8 +2482,7 @@ dialog#memoryDialog .mem-done{
  </div>
 </div>
 <div class="setting-group" id="ttsSettingsGroup">
- <h3>목소리 고르기</h3>
- <p class="setting-help">휴대폰의 글자 읽어주기(TTS)가 무료로 제공하는 음성 가운데 듣기 목소리를 고릅니다. 고른 목소리는 듣기(▶)에 바로 쓰입니다.</p>
+ <div class="sg-head"><h3>목소리 고르기</h3><p class="setting-help sg-desc">듣기(▶)에 쓸 목소리</p></div>
  <div class="tts-voice-block">
   <div class="tts-voice-head">
    <label class="tts-voice-label" for="ttsVoicePick">음성 목소리</label>
@@ -2147,7 +2492,7 @@ dialog#memoryDialog .mem-done{
    <select id="ttsVoicePick" class="tts-voice-select" aria-label="음성 목소리"><option value="">기본 목소리 (자동)</option></select>
    <button type="button" class="btn secondary tts-voice-preview" id="ttsVoicePreviewBtn" aria-pressed="false">▶ 미리 듣기</button>
   </div>
-  <p class="setting-help tts-voice-hint" id="ttsVoiceHint">폰 설정 → 글자 읽어주기(TTS)에서 고품질 한국어 음성을 내려받으면 더 자연스러운 목소리를 고를 수 있어요.</p>
+  <p class="setting-help tts-voice-hint" id="ttsVoiceHint">폰 설정 → TTS에서 고품질 한국어 음성을 내려받으면 더 자연스럽습니다.</p>
   <div class="tts-voice-status" id="ttsVoiceStatus" aria-live="polite"></div>
  </div>
  <div class="bible-tts-options tts-settings-options">
@@ -2163,7 +2508,7 @@ dialog#memoryDialog .mem-done{
   <label class="audio-mode-choice"><input type="radio" name="bibleAudioMode" value="phone" checked> 휴대폰 음성읽기</label>
   <label class="audio-mode-choice"><input type="radio" name="bibleAudioMode" value="folder"> 연결된 폴더 읽기</label>
   <div id="audioFolderSettings" hidden>
-   <p class="setting-help">성경 66권의 MP3를 한 폴더에 넣고 연결하세요. 파일 이름에 성경 권 이름이 들어 있으면 자동으로 해당 권에 연결합니다. 예: 창세기.mp3, 마태복음.mp3, 요한계시록.mp3</p>
+   <p class="setting-help">66권 MP3를 한 폴더에 넣고 연결하세요. 파일 이름에 권 이름이 있으면 자동으로 연결됩니다.</p>
    <div class="audio-folder-fields">
     <label>번역본 이름 <input id="audioTranslationName" type="text" value="개역개정" maxlength="40" placeholder="예: 개역개정"></label>
    </div>
@@ -2172,15 +2517,14 @@ dialog#memoryDialog .mem-done{
    <div id="audioFolderStatus" class="setting-help" aria-live="polite">아직 연결된 음성 폴더가 없습니다.</div>
    <div id="audioFolderFileList" class="audio-folder-file-list"></div>
    <audio id="audioFolderPreview" controls preload="none" hidden style="width:100%;margin-top:9px"></audio>
-   <p class="setting-help audio-analysis-note">성경 권별 MP3는 해당 권을 선택하면 처음부터 재생합니다. 장별 MP3가 아니라 권 전체 MP3이므로 특정 장의 중간부터 재생하려면 별도의 장별 시간표가 필요합니다. 파일 이름에서 권 이름을 찾지 못한 파일은 자동 연결되지 않습니다.</p>
+   <p class="setting-help audio-analysis-note">권 전체 MP3라 고른 권을 처음부터 재생합니다. 이름에서 권을 못 찾은 파일은 연결되지 않습니다.</p>
   </div>
  </div>
 <div class="setting-group">
- <h3>성경 폴더 연결</h3>
- <p>성경 BDB 파일이 들어 있는 폴더를 선택하면 폴더 안의 .bdb 파일을 찾아 번역본으로 등록합니다. 하위 폴더도 검색합니다. 파일 내용은 이 기기에서만 읽고 외부 서버로 전송하지 않습니다.</p>
+ <div class="sg-head"><h3>성경 폴더 연결</h3><p class="setting-help sg-desc">BDB 파일을 번역본으로 등록</p></div>
  <button class="upload-label" id="folderPickerBtn" type="button">＋ 성경 폴더 연결</button>
  <input id="bibleFolderInput" type="file" webkitdirectory directory multiple accept=".bdb" class="hidden">
- <div id="uploadStatus" class="setting-help">폴더를 선택하면 BDB 파일을 자동으로 읽어 번역본 목록에 추가합니다.</div>
+ <div id="uploadStatus" class="setting-help">폴더를 고르면 BDB 파일을 자동으로 읽습니다.</div>
  <div id="customTranslationList" class="setting-help"></div>
 </div>
 <div class="actions"><button class="btn secondary" id="resetSettings" type="button">설정 초기화</button></div>
@@ -14946,11 +15290,31 @@ html.b34-dragging body{
 
 })();
 </script>
-<script id="book40-memory-js">
-/* ── 40판 — 메모리: 보던 곳 세 자리 기억/이동 ────────────────────────────────────
+<script id="book41-memory-js">
+/* ── 41판 — 메모리: 보던 곳 세 자리 기억/이동 ────────────────────────────────────
    화살표 위 [메모리] → 작은 창(1·2·3번) → [기억] [이동] [해제].
    적은 값은 localStorage 'globalBibleMemorySlotsV1' 에 남아 앱을 껐다 켜도 그대로입니다.
-   (README: memory.css 맨 위 주석에 사용자 요청과 동작을 적어 두었습니다.) */
+
+   41판에서 고친 것 — [이동]이 "조금 밀리는" 현상 (사용자: "메모리에서 이동했을 때 조금
+   밀리는 현상이 생겨. 확인해서 수정해줘.")
+
+   원인은 두 가지였습니다(헤드리스 Chromium 390×844 로 재어 확인).
+     ① 착지 계산이 '지금 화면에서의 붙박이 줄 아래'를 기준으로 삼았습니다.
+        장을 옮기면 화면이 맨 위(스크롤 113px)로 가 있어 그때의 줄은 아직 붙박이 상태가
+        아니어서 아래끝이 53px 이었고, 스크롤이 끝나 줄이 위에 붙으면 아래끝이 48px 이 됩니다.
+        그래서 120ms 뒤 첫 착지가 5px 어긋난 자리에 서고, 320ms 뒤 한 번 더 맞추느라
+        절이 눈에 띄게 위로 밀렸습니다.
+     ② 그 뒤에도 글꼴·소개 단추·오늘 줄 같은 것이 자리를 잡으며 본문 위쪽 높이가 조금씩
+        달라지면 맞춘 자리가 다시 어긋났습니다.
+
+   고친 방법
+     · 착지는 언제나 '붙박이 줄이 위에 붙었을 때의 아래끝'(top + 높이)을 기준으로 계산합니다
+       — 화면이 어디에 있든 같은 값이 나옵니다. 여백은 4px.
+     · 착지 뒤 0.8초 동안은 매 프레임 '지금 절이 줄 아래 몇 px 에 있는지'를 재어 1px 넘게
+       어긋나면 그만큼만 다시 맞춥니다(붙잡기). 자리가 저절로 자리를 잡아도 절이 움직이지
+       않습니다. 손가락이 화면에 닿거나(pointerdown·touchstart) 굴리면(wheel) 곧바로 놓습니다.
+     · 손대지 않아도 0.8초가 지나면 스스로 놓습니다. */
+
 (function(){
  'use strict';
  if(window.__b40Memory)return;
@@ -14958,11 +15322,14 @@ html.b34-dragging body{
 
  var KEY='globalBibleMemorySlotsV1';
  var SLOTS=[1,2,3];
+ var GAP=4;            /* 절 칸 위와 붙박이 줄 아래끝 사이 — 41판은 4px(40판 8px) */
+ var HOLD_MS=800;      /* 착지 뒤 붙잡는 시간 */
  var btn=document.getElementById('memoryBtn');
  if(!btn)return;
 
  var dialog=null,listEl=null,toastEl=null;
  var openPos=null;
+ var hold=null;
 
  function read(){
   try{
@@ -15012,9 +15379,29 @@ html.b34-dragging body{
   if(!isFinite(b)||!isFinite(c)||!isFinite(v))return null;
   return {b:b,c:c,v:v};
  }
+ function barEl(){return document.querySelector('#read > .controls');}
  function controlsBottom(){
-  var bar=document.querySelector('#read > .controls');
+  var bar=barEl();
   return bar?bar.getBoundingClientRect().bottom:0;
+ }
+ /* 붙박이 줄이 위에 붙었을 때의 아래끝 — 화면 위치와 무관한 값(41판). */
+ function stuckBottom(){
+  var bar=barEl();
+  if(!bar)return 0;
+  var cs=null;
+  try{cs=getComputedStyle(bar);}catch(e){}
+  var h=bar.offsetHeight||bar.getBoundingClientRect().height||0;
+  if(cs&&(cs.position==='sticky'||cs.position==='fixed')){
+   var t=parseFloat(cs.top);
+   if(!isFinite(t))t=0;
+   return t+h;
+  }
+  return bar.getBoundingClientRect().bottom;
+ }
+ function rowFor(s){
+  if(!s)return null;
+  var key=s.b+':'+s.c+':'+s.v;
+  return document.querySelector('#verses .verse[data-verse-key="'+key+'"]');
  }
  function currentPosition(){
   var out={b:1,c:1,v:1,at:Date.now()};
@@ -15131,31 +15518,75 @@ html.b34-dragging body{
   window.__b40MemoryState.lastCleared=slot;
   return true;
  }
+
+ /* ── 붙잡기 — 착지한 자리를 0.8초 동안 지킵니다 ──────────────────────────── */
+ function stopHold(){
+  if(hold){
+   hold.done=true;
+   if(hold.raf&&typeof cancelAnimationFrame==='function'){
+    try{cancelAnimationFrame(hold.raf);}catch(e){}
+   }
+   hold=null;
+  }
+  window.__b40MemoryState.holding=false;
+ }
+ function offHold(){
+  var evs=['pointerdown','touchstart','wheel','keydown'];
+  evs.forEach(function(t){try{document.removeEventListener(t,stopHold,true);}catch(e){}});
+ }
+ function holdOn(){
+  offHold();
+  var evs=['pointerdown','touchstart','wheel','keydown'];
+  evs.forEach(function(t){try{document.addEventListener(t,stopHold,true);}catch(e){}});
+ }
+ function alignTo(s){
+  var row=rowFor(s);
+  if(!row)return false;
+  var key=s.b+':'+s.c+':'+s.v;
+  var docTop=window.scrollY+row.getBoundingClientRect().top;
+  var target=Math.round(docTop-stuckBottom()-GAP);
+  if(!isFinite(target)||target<0)target=0;
+  try{window.scrollTo(0,target);}catch(e){}
+  window.__b40MemoryState.alignedTo=key;
+  return true;
+ }
+ function drift(s){
+  var row=rowFor(s);
+  if(!row)return null;
+  return row.getBoundingClientRect().top-stuckBottom()-GAP;
+ }
+ function holdTo(s){
+  stopHold();
+  if(typeof requestAnimationFrame!=='function'){alignTo(s);return;}
+  var h={raf:0,start:(window.performance&&performance.now)?performance.now():Date.now(),done:false};
+  hold=h;
+  window.__b40MemoryState.holding=true;
+  holdOn();
+  var step=function(){
+   if(!hold||hold!==h||h.done)return;
+   var d=drift(s);
+   if(d===null){stopHold();return;}
+   if(Math.abs(d)>1){
+    try{window.scrollTo(0,Math.max(0,Math.round((window.scrollY||0)+d)));}catch(e){}
+   }
+   var now=(window.performance&&performance.now)?performance.now():Date.now();
+   if(now-h.start>=HOLD_MS){stopHold();return;}
+   h.raf=requestAnimationFrame(step);
+  };
+  h.raf=requestAnimationFrame(step);
+ }
  function goTo(slot){
   var saved=read();
   var s=saved[String(slot)];
   if(!s)return false;
   close();
+  var jumped=false;
   try{
-   if(typeof window.__bibleJumpToChapter==='function')window.__bibleJumpToChapter(s.b,s.c);
+   if(typeof window.__bibleJumpToChapter==='function')jumped=!!window.__bibleJumpToChapter(s.b,s.c);
   }catch(e){}
-  var tries=[120,320,640,1000];
-  tries.forEach(function(ms){
-   setTimeout(function(){alignTo(s);},ms);
-  });
+  if(jumped)alignTo(s);        /* 장을 그린 직후 한 번 — 붙박이 줄 기준으로 곧바로 */
+  holdTo(s);                   /* 자리가 자리 잡을 때까지 0.8초 붙잡기 */
   window.__b40MemoryState.lastMoved=s;
-  return true;
- }
- function alignTo(s){
-  var key=s.b+':'+s.c+':'+s.v;
-  var row=document.querySelector('#verses .verse[data-verse-key="'+key+'"]');
-  if(!row)return false;
-  var top=controlsBottom();
-  var r=row.getBoundingClientRect();
-  var target=window.scrollY+r.top-top-8;
-  if(!isFinite(target)||target<0)target=0;
-  try{window.scrollTo(0,target);}catch(e){}
-  window.__b40MemoryState.alignedTo=key;
   return true;
  }
 
@@ -15179,7 +15610,9 @@ html.b34-dragging body{
  /* ── 검사용 ────────────────────────────────────────────────────────────── */
  window.__b40MemoryState={
   key:KEY,
+  gap:GAP,
   filled:0,
+  holding:false,
   lastSaved:null,
   lastCleared:null,
   lastMoved:null,
@@ -15221,8 +15654,604 @@ html.b34-dragging body{
   save:save,
   goTo:goTo,
   clear:clear,
-  alignTo:alignTo
+  alignTo:alignTo,
+  stuckBottom:stuckBottom,
+  drift:drift,
+  stopHold:stopHold,
+  landing:function(s){
+   var row=rowFor(s);
+   if(!row)return null;
+   var bar=barEl();
+   return {key:s.b+':'+s.c+':'+s.v,
+           rowTop:Math.round(row.getBoundingClientRect().top),
+           barBottom:Math.round(bar?bar.getBoundingClientRect().bottom:0),
+           stuck:Math.round(stuckBottom()),
+           gap:Math.round(row.getBoundingClientRect().top-(bar?bar.getBoundingClientRect().bottom:0)),
+           drift:Math.round(drift(s)*10)/10,
+           y:Math.round(window.scrollY||0)};
+  }
  };
+})();
+</script>
+
+<script id="book41-listen-extras-js">
+/* ── 41판 ⑫ — 듣기: 화면 꺼짐 방지 + [장반복] ─────────────────────────────────────
+   사용자(2026-12-17)
+     · "듣기하는 동안 화면 꺼짐 방지(화면 켜짐 유지)"
+     · "연속듣기 왼쪽에 장반복 버튼 만들어서 그장을 반복하게 해줘"
+
+   ① 화면 꺼짐 방지 — 듣고 있을 때만 navigator.wakeLock.request('screen').
+      · 듣기 시작·이어 듣기 → 잡기, 일시정지·정지·끝 → 놓기
+      · 화면이 다시 보이면(visibilitychange) 듣고 있는 중일 때만 다시 잡기
+      · 앱을 닫거나(pagehide) 창이 사라지면 놓기 — 잡은 채로 두지 않습니다.
+      · wakeLock 을 모르는 브라우저(구형 삼성 인터넷 등)에서는 조용히 아무 것도 하지 않습니다.
+      듣고 있는지는 엔진이 머리말 [▶ 듣기] 단추에 적어 두는 aria-pressed 로 판단합니다
+      (엔진은 재생·일시정지·정지 때마다 syncHeader() 로 이 값을 갱신합니다).
+
+   ② [장반복] — 듣기 판의 [연속듣기] 바로 왼쪽에 놓는 단추.
+      · 켜면 이 장이 끝났을 때('이 장 듣기를 마쳤습니다.') 같은 장을 1절부터 다시 읽습니다.
+      · [연속듣기]와는 서로 배타 — 하나를 켜면 다른 하나는 꺼집니다(장이 바뀌며 반복되는
+        어긋남을 막습니다). 켜져 있는 동안은 연속듣기와 같은 진한 초록으로 표시합니다.
+      · 반복은 엔진을 고치지 않고 '장이 끝났다'는 신호(상태 줄)를 보고 [▶ 장 듣기]를
+        다시 누르는 방식입니다 — 엔진은 그때 늘 현재 장을 1절부터 읽습니다. */
+(function(){
+ 'use strict';
+ if(window.__b41ListenExtras)return;
+ window.__b41ListenExtras=1;
+
+ var panel=document.getElementById('bibleTtsPanel');
+ var header=document.getElementById('headerReadButton');
+ var play=document.getElementById('bibleTtsPlay');
+ var continuous=document.getElementById('bibleTtsContinuous');
+ var status=document.getElementById('bibleTtsStatus');
+ if(!panel||!header||!play||!continuous||!status)return;
+
+ /* ── ① 화면 꺼짐 방지 ─────────────────────────────────────────────── */
+ var lock=null;
+ var pending=false;
+ var wantLock=function(){
+  /* 듣는 중(running && !paused)일 때만 — 엔진이 머리말 단추에 적어 두는 값 */
+  return header.getAttribute('aria-pressed')==='true';
+ };
+ function acquire(){
+  if(lock||pending)return;
+  if(!wantLock())return;
+  if(!navigator.wakeLock||typeof navigator.wakeLock.request!=='function')return;
+  var p;
+  try{p=navigator.wakeLock.request('screen');}catch(e){return;}
+  if(!p||typeof p.then!=='function')return;
+  pending=true;
+  p.then(function(sentinel){
+   pending=false;
+   if(!wantLock()){            /* 받는 사이에 이미 멈췄으면 곧바로 놓습니다 */
+    try{if(sentinel&&sentinel.release)sentinel.release();}catch(e){}
+    window.__b41WakeState.dropped=(window.__b41WakeState.dropped||0)+1;
+    return;
+   }
+   lock=sentinel||null;
+   window.__b41WakeState.held=!!lock;
+   window.__b41WakeState.granted=(window.__b41WakeState.granted||0)+1;
+   if(!lock)return;
+   try{
+    lock.addEventListener('release',function(){
+     window.__b41WakeState.released=(window.__b41WakeState.released||0)+1;
+     if(lock===sentinel)lock=null;
+     window.__b41WakeState.held=false;
+     /* 화면이 보이는데 아직 듣고 있으면 곧바로 다시 잡습니다 */
+     if(!document.hidden&&wantLock())setTimeout(acquire,120);
+    });
+   }catch(e){}
+  }).catch(function(){
+   pending=false;
+   lock=null;
+   window.__b41WakeState.held=false;
+   window.__b41WakeState.denied=(window.__b41WakeState.denied||0)+1;
+  });
+ }
+ function release(){
+  if(!lock)return;
+  var l=lock;lock=null;
+  window.__b41WakeState.held=false;
+  try{
+   var r=l.release();
+   if(r&&typeof r.then==='function')r.catch(function(){});
+  }catch(e){}
+ }
+ function syncLock(){
+  if(wantLock())acquire();else release();
+ }
+
+ /* ── ② [장반복] ───────────────────────────────────────────────────── */
+ var repeat=document.createElement('button');
+ repeat.type='button';
+ repeat.id='bibleTtsRepeat';
+ repeat.className='btn secondary';
+ repeat.textContent='장반복';
+ repeat.setAttribute('aria-pressed','false');
+ repeat.setAttribute('aria-label','이 장 반복 듣기');
+ continuous.parentNode.insertBefore(repeat,continuous);
+
+ var repeatOn=false;
+ var lastRestart=0;
+ function paint(){
+  repeat.classList.toggle('active',repeatOn);
+  repeat.setAttribute('aria-pressed',repeatOn?'true':'false');
+  window.__b41RepeatState.on=repeatOn;
+ }
+ function on(){
+  if(repeatOn)return;
+  repeatOn=true;
+  /* 연속듣기와 배타 — 켜져 있으면 엔진 단추를 한 번 눌러 끕니다 */
+  if(continuous.getAttribute('aria-pressed')==='true'){
+   try{continuous.click();}catch(e){}
+  }
+  paint();
+  window.__b41RepeatState.lastOn=Date.now();
+ }
+ function off(why){
+  if(!repeatOn)return;
+  repeatOn=false;
+  paint();
+  window.__b41RepeatState.lastOff={why:why||'',at:Date.now()};
+ }
+ repeat.addEventListener('click',function(){
+  if(repeatOn)off('button');else on();
+ });
+ /* 연속듣기를 켜면 장반복은 꺼집니다(장이 넘어가며 반복되는 어긋남 방지). */
+ continuous.addEventListener('click',function(){
+  setTimeout(function(){
+   if(continuous.getAttribute('aria-pressed')==='true'&&repeatOn)off('continuous');
+  },0);
+ },false);
+
+ /* 장이 끝났다는 신호 — 엔진이 finish() 에서 적는 상태 줄 */
+ function repeatIfFinished(){
+  if(!repeatOn)return;
+  var t=(status.textContent||'').trim();
+  if(t.indexOf('이 장 듣기를 마쳤습니다')<0)return;
+  if(play.disabled)return;
+  var now=Date.now();
+  if(now-lastRestart<1200)return;
+  lastRestart=now;
+  window.__b41RepeatState.restarts=(window.__b41RepeatState.restarts||0)+1;
+  window.__b41RepeatState.lastRestart=now;
+  setTimeout(function(){
+   if(!repeatOn)return;
+   try{panel.hidden=false;}catch(e){}
+   try{play.click();}catch(e){}
+  },220);
+ }
+
+ /* ── 상태 지켜보기 ────────────────────────────────────────────────── */
+ try{
+  new MutationObserver(function(){
+   syncLock();
+   repeatIfFinished();
+  }).observe(header,{attributes:true,attributeFilter:['aria-pressed','class','disabled']});
+ }catch(e){}
+ try{
+  new MutationObserver(function(){repeatIfFinished();})
+   .observe(status,{childList:true,characterData:true,subtree:true});
+ }catch(e){}
+ try{
+  new MutationObserver(syncLock).observe(panel,{attributes:true,attributeFilter:['hidden']});
+ }catch(e){}
+ document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  if(wantLock())acquire();
+ });
+ window.addEventListener('pagehide',function(){release();});
+ window.addEventListener('beforeunload',function(){release();});
+
+ window.__b41WakeState={
+  supported:!!(navigator.wakeLock&&typeof navigator.wakeLock.request==='function'),
+  held:false,granted:0,released:0,denied:0,
+  want:wantLock,acquire:acquire,release:release,sync:syncLock
+ };
+ window.__b41RepeatState={
+  on:false,restarts:0,lastOn:null,lastOff:null,lastRestart:null,
+  button:repeat,turnOn:on,turnOff:off
+ };
+
+ /* ── ③ 듣는 중에 다른 절을 누르면 그 절부터 ─────────────────────────────
+    사용자(2026-12-17): "듣기하는중에 다른절을 선택하면 바로 그 절부터 듣기하게 해줘"
+
+    엔진에는 이미 '일시정지 중에 절을 누르면 그 절부터 이어 듣기' 길이 있습니다
+    (pendingVerseKey). 그래서 듣는 중에 절을 누르면
+      ① 잠깐 멈추고(일시정지) ② 그 절을 눌러 준 다음(엔진이 시작 절로 기억)
+      ③ 곧바로 이어 듣기 — 그 절부터 읽습니다.
+    절을 누를 때의 '고르기(복사)' 동작으로 번지지 않게 capture 에서 막습니다.
+    듣고 있지 않을 때(멈춤·유휴)는 손대지 않아 지금처럼 절 고르기로 동작합니다. */
+ var versesEl=document.getElementById('verses');
+ function isPlaying(){
+  return header.getAttribute('aria-pressed')==='true';
+ }
+ function jumpFrom(key){
+  if(!key)return false;
+  var p=String(key).split(':');
+  var b=Number(p[0]),c=Number(p[1]);
+  var selB=document.getElementById('book'),selC=document.getElementById('chapter');
+  var same=!!(selB&&selC&&Number(selB.value)===b&&Number(selC.value)===c);
+  if(!same&&typeof window.__bibleJumpToChapter==='function'){
+   try{window.__bibleJumpToChapter(b,c);}catch(e){}
+  }
+  var row=document.querySelector('#verses .verse[data-verse-key="'+key+'"]');
+  if(!row)return false;
+  window.__b41JumpState.lastKey=key;
+  window.__b41JumpState.jumps=(window.__b41JumpState.jumps||0)+1;
+  try{var pauseBtn=document.getElementById('bibleTtsPause');if(pauseBtn)pauseBtn.click();}catch(e){}
+  /* 엔진의 '일시정지 중 절 터치' 길로 그 절을 시작 자리로 넘깁니다 */
+  try{
+   var clone=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
+   clone.__b41Jump=true;
+   row.dispatchEvent(clone);
+  }catch(e){}
+  setTimeout(function(){
+   try{play.click();}catch(e){}
+  },40);
+  return true;
+ }
+ if(versesEl){
+  versesEl.addEventListener('click',function(ev){
+   if(ev.__b41Jump)return;                 /* 우리가 만든 클릭 */
+   if(!isPlaying())return;                 /* 듣는 중일 때만 */
+   var t=ev.target;
+   if(!t||!t.closest)return;
+   if(t.closest('button'))return;          /* [복사]·별표·대조 단추는 그대로 */
+   var row=t.closest('.verse');
+   if(!row||!row.dataset.verseKey)return;
+   ev.preventDefault();
+   ev.stopPropagation();
+   jumpFrom(row.dataset.verseKey);
+  },true);
+ }
+ window.__b41JumpState={enabled:true,jumps:0,lastKey:null,jump:jumpFrom};
+
+ syncLock();
+})();
+</script>
+<script id="book41-listen-room-js">
+/* ── 41판 ⑩ — 듣기 중 '노란 절 밑이 안 보이던' 자리 잡기 ────────────────────────
+   사용자(2026-12-17): "듣기할때 노란박스 밑이 안보이는 현상 수정 필요해"
+
+   듣기 엔진은 절마다 row.scrollIntoView({behavior:'smooth', block:'center'}) 로
+   노란 절을 화면 가운데로 옮깁니다. 그런데 절이 빠르게 바뀌면 앞의 부드러운 스크롤이
+   중간에 끊기고, 남은 이동이 모자라 노란 절이 화면 **아래쪽**에 걸친 채로 끝납니다.
+   그러면 아래에 붙박이로 떠 있는 듣기 판(#bibleTtsPanel)이 노란 절의 아래와 그 밑 절들을
+   가려, "노란 박스 밑이 안 보이는" 화면이 됩니다.
+
+   이 블록은 노란 절(.tts-speaking)이 바뀔 때 그 자리를 한 번 재어,
+     · 붙박이 줄(번역·성경·장)과 듣기 판 **사이의 보이는 띠** 안에
+     · 절의 아래쪽에 다음 절이 보일 만큼의 여유(48px)까지 함께 두고
+   모자라면 그만큼만 스크롤합니다. 이미 띠 안에 잘 들어와 있으면 손대지 않습니다
+   (엔진의 부드러운 스크롤을 방해하지 않습니다). */
+(function(){
+ 'use strict';
+ if(window.__b41ListenRoom)return;
+ window.__b41ListenRoom=1;
+ var verses=document.getElementById('verses');
+ if(!verses)return;
+
+ var ROOM=48;          /* 노란 절 아래로 다음 절이 보여야 하는 여유 */
+ var lastKey=null;
+
+ function ps(cs,p){var v=parseFloat(cs[p]);return isFinite(v)?v:0;}
+ function panelTop(){
+  var p=document.getElementById('bibleTtsPanel');
+  if(!p||p.hidden)return window.innerHeight;
+  var r=p.getBoundingClientRect();
+  if(r.height<4)return window.innerHeight;
+  return r.top-8;
+ }
+ function barBottom(){
+  var b=document.querySelector('#read > .controls');
+  if(!b)return 0;
+  var cs=getComputedStyle(b);
+  if(cs.position==='sticky'||cs.position==='fixed'){
+   return ps(cs,'top')+(b.offsetHeight||b.getBoundingClientRect().height||0);
+  }
+  return b.getBoundingClientRect().bottom;
+ }
+ function band(){
+  var top=barBottom()+4;
+  var bottom=Math.min(panelTop(),window.innerHeight-6);
+  if(bottom-top<180)bottom=window.innerHeight-6;   /* 판이 아주 클 때의 안전선 */
+  return {top:top,bottom:bottom};
+ }
+ function dress(row){
+  if(!row||!row.isConnected)return null;
+  var b=band(),r=row.getBoundingClientRect();
+  var hiddenTop=r.top<b.top-1;
+  var hiddenBottom=r.bottom>b.bottom-1;
+  var room=b.bottom-r.bottom;
+  if(!hiddenTop&&!hiddenBottom&&room>=ROOM)return null;   /* 이미 잘 보임 */
+  var space=Math.max(0,b.bottom-b.top-r.height);
+  var want=r.top-b.top-space/2;                            /* 띠 가운데로 */
+  if(!isFinite(want))return null;
+  return {want:want,state:{top:Math.round(r.top),bottom:Math.round(r.bottom),
+                            bandTop:Math.round(b.top),bandBottom:Math.round(b.bottom),
+                            hiddenTop:hiddenTop,hiddenBottom:hiddenBottom,room:Math.round(room)}};
+ }
+ function fix(row,why){
+  var d=dress(row);
+  if(!d)return;
+  try{window.scrollTo(0,Math.max(0,Math.round((window.scrollY||0)+d.want)));}catch(e){}
+  window.__b41ListenRoomState.lastFix={key:row.dataset.verseKey||'',why:why||'',before:d.state,
+    y:Math.round(window.scrollY||0)};
+  window.__b41ListenRoomState.fixes=(window.__b41ListenRoomState.fixes||0)+1;
+ }
+ function check(){
+  var row=verses.querySelector('.verse.tts-speaking');
+  if(!row){lastKey=null;return;}
+  var key=row.dataset.verseKey||'';
+  if(key===lastKey)return;
+  lastKey=key;
+  fix(row,'mark');
+  setTimeout(function(){fix(row,'settle1');},260);
+  setTimeout(function(){fix(row,'settle2');},620);
+ }
+
+ window.__b41ListenRoomState={
+  room:ROOM,
+  band:band,
+  fixes:0,
+  lastFix:null,
+  check:check,
+  fix:fix,
+  measure:function(){
+   var row=verses.querySelector('.verse.tts-speaking');
+   var b=band();
+   if(!row)return {row:null,band:{top:Math.round(b.top),bottom:Math.round(b.bottom)}};
+   var r=row.getBoundingClientRect();
+   return {key:row.dataset.verseKey||'',
+           top:Math.round(r.top),bottom:Math.round(r.bottom),
+           band:{top:Math.round(b.top),bottom:Math.round(b.bottom)},
+           visible:r.top>=b.top-1&&r.bottom<=b.bottom+1,
+           room:Math.round(b.bottom-r.bottom),
+           panelTop:(function(){var p=document.getElementById('bibleTtsPanel');
+             return p&&!p.hidden?Math.round(p.getBoundingClientRect().top):null;})()};
+  }
+ };
+
+ try{new MutationObserver(check).observe(verses,{subtree:true,attributes:true,attributeFilter:['class']});}catch(e){}
+ verses.addEventListener('click',function(){setTimeout(check,0);},true);
+ check();
+})();
+</script>
+<script id="book41-listen-resume-js">
+/* ── 41판 ⑬ — 일시정지한 듣기 자리를 앱을 껐다 켜도 이어서 ───────────────────────
+   사용자(2026-12-17): "일시 정지하고 앱 나갔다가 다시 듣어가도 이어듣기 상태로 해줘"
+
+   · 듣는 중 절이 바뀔 때마다, 그리고 일시정지할 때 자리(성경·장·절)를
+     localStorage 'globalBibleTtsResumeV1' 에 적어 둡니다.
+       {b, c, v, paused:true, repeat, at}   · 재생 중이면 paused:false 로 계속 갱신
+   · 앱을 다시 열면 적어 둔 자리가 있으면 아래 듣기 판을 **일시정지된 이어듣기 상태**로
+     세웁니다 — [▶ 이어 듣기]·[■ 정지]가 눌리는 모습, 그 절에 노란 표시, 상태 줄 안내.
+     저절로 읽기 시작하지는 않습니다(손가락으로 ▶ 를 눌러야 읽습니다).
+   · ▶ 를 누르면 그 성경·장으로 가서 **그 절부터** 읽습니다.
+     엔진은 '일시정지 중에 절을 누르면 그 절부터' 길을 이미 갖고 있어서,
+     켜자마자 멈추고 그 절을 눌러 시작 자리로 넘긴 뒤 이어 듣기로 들어갑니다
+     (한 손가락 안에서 이어져 1절이 소리로 새지 않습니다).
+   · [■ 정지]를 누르거나 듣기가 끝나면 적어 둔 자리를 지웁니다. */
+
+(function(){
+ 'use strict';
+ if(window.__b41TtsResume)return;
+ window.__b41TtsResume=1;
+
+ var KEY='globalBibleTtsResumeV1';
+ var panel=document.getElementById('bibleTtsPanel');
+ var play=document.getElementById('bibleTtsPlay');
+ var pause=document.getElementById('bibleTtsPause');
+ var stop=document.getElementById('bibleTtsStop');
+ var status=document.getElementById('bibleTtsStatus');
+ var header=document.getElementById('headerReadButton');
+ var versesEl=document.getElementById('verses');
+ if(!panel||!play||!pause||!stop||!status||!header||!versesEl)return;
+
+ var restorePending=null;
+
+ window.__b41ResumeState={
+  key:KEY,
+  restored:null,restoredLabel:null,lastResume:null,resumes:0,clearedByStop:0,saved:null
+ };
+
+ function read(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');return (o&&o.b&&o.c&&o.v)?o:null;}catch(e){return null;}}
+ function write(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+ function wipe(){try{localStorage.removeItem(KEY);}catch(e){}}
+ function bookName(b){try{if(typeof BOOKS!=='undefined'&&BOOKS&&BOOKS[b-1])return BOOKS[b-1];}catch(e){}return '성경';}
+ function labelOf(o){return bookName(o.b)+' '+o.c+'장 '+o.v+'절';}
+ function speakingKey(){var r=document.querySelector('#verses .verse.tts-speaking');return (r&&r.dataset.verseKey)||null;}
+ function chapterNow(){
+  var b=document.getElementById('book'),c=document.getElementById('chapter');
+  return {b:Number(b&&b.value)||1,c:Number(c&&c.value)||1};
+ }
+ function playing(){return header.getAttribute('aria-pressed')==='true';}
+ function saveNow(paused){
+  var k=speakingKey(),ch=chapterNow(),p=k?k.split(':'):null;
+  var o={b:p?Number(p[0]):ch.b,c:p?Number(p[1]):ch.c,v:p?Number(p[2]):1,
+         paused:!!paused,repeat:!!(window.__b41RepeatState&&window.__b41RepeatState.on),
+         at:Date.now()};
+  if(!o.b||!o.c||!o.v)return null;
+  write(o);
+  window.__b41ResumeState.saved=o;
+  return o;
+}
+ function markRow(row){
+  if(!row)return;
+  row.classList.add('tts-speaking');
+  row.style.setProperty('background-color','#fff2c9','important');
+  row.style.setProperty('outline','2px solid #e4b84e','important');
+  row.style.setProperty('border-radius','7px','important');
+}
+ function unmarkAll(){
+  document.querySelectorAll('#verses .verse.tts-speaking').forEach(function(e){
+   e.classList.remove('tts-speaking');
+   e.style.removeProperty('background-color');
+   e.style.removeProperty('outline');
+   e.style.removeProperty('border-radius');
+  });
+}
+ function setPausedBar(o){
+  try{panel.hidden=false;}catch(e){}
+  play.textContent='▶ 이어 듣기';
+  pause.disabled=true;
+  stop.disabled=false;
+  header.setAttribute('aria-pressed','false');
+  header.classList.remove('is-reading');
+  header.textContent='▶ 듣기';
+  status.textContent='일시정지 — [▶ 이어 듣기]를 누르면 '+labelOf(o)+'부터 이어 읽습니다.';
+  window.__b41ResumeState.restoredLabel=labelOf(o);
+}
+
+ /* ── 앱을 열 때 — 적어 둔 자리가 있으면 이어듣기 준비 상태로 ─────────────── */
+ function markSaved(o,tries){
+  tries=tries||0;
+  var ch=chapterNow();
+  if(!(ch.b===o.b&&ch.c===o.c))return;
+  var row=document.querySelector('#verses .verse[data-verse-key="'+o.b+':'+o.c+':'+o.v+'"]');
+  if(!row){
+   if(tries<24)setTimeout(function(){markSaved(o,tries+1);},80);
+   return;
+  }
+  unmarkAll();markRow(row);
+  try{row.scrollIntoView({block:'center'});}catch(e){}
+  window.__b41ResumeState.marked=o.b+':'+o.c+':'+o.v;
+ }
+
+ var saved=read();
+ if(saved&&saved.paused){
+  restorePending={b:saved.b,c:saved.c,v:saved.v};
+  setPausedBar(saved);
+  if(saved.repeat&&window.__b41RepeatState&&!window.__b41RepeatState.on){
+   try{if(window.__b41RepeatState.turnOn)window.__b41RepeatState.turnOn();}catch(e){}
+   try{if(window.__b41RepeatState.turnOff)window.__b41RepeatState.turnOff('restore-silent');}catch(e){}
+  }
+  markSaved(saved,0);
+  window.__b41ResumeState.restored={b:saved.b,c:saved.c,v:saved.v};
+ }
+
+ /* ── ▶ 를 누르면 그 자리부터 ──────────────────────────────────────────── */
+ function resumeFrom(o){
+  var key=o.b+':'+o.c+':'+o.v;
+  var ch=chapterNow();
+  if(!(ch.b===o.b&&ch.c===o.c)){
+   try{if(typeof window.__bibleJumpToChapter==='function')window.__bibleJumpToChapter(o.b,o.c);}catch(e){}
+  }
+  var row=document.querySelector('#verses .verse[data-verse-key="'+key+'"]');
+  if(!row){                              /* 그 절을 못 찾으면 그냥 이 장 처음부터 */
+   try{play.click();}catch(e){}
+   window.__b41ResumeState.fallback=key;
+   return false;
+  }
+  /* ① 엔진을 켜고 ② 곧바로 멈춰 그 절을 시작 자리로 넘긴 뒤 ③ 이어 듣기
+     — 켜는 순간 큐에 들어가는 '그 장 1절' 한 마디는 소리로 새지 않도록
+       speechSynthesis.speak 을 딱 한 번만 건너뜁니다(그다음 대화는 그대로 전달). */
+  try{
+   var sp=window.speechSynthesis;
+   if(sp&&typeof sp.speak==='function'&&!sp.__b41Muted){
+    var orig=sp.speak;
+    sp.__b41Muted=true;
+    sp.speak=function(){sp.speak=orig;try{delete sp.__b41Muted;}catch(e){}sp.__b41Muted=false;};
+   }
+  }catch(e){}
+  try{play.click();}catch(e){}
+  try{if(pause)pause.click();}catch(e){}
+  var row2=document.querySelector('#verses .verse[data-verse-key="'+key+'"]')||row;
+  try{
+   var c=new MouseEvent('click',{bubbles:true,cancelable:true,view:window});
+   c.__b41Jump=true;
+   row2.dispatchEvent(c);
+  }catch(e){}
+  try{play.click();}catch(e){}
+  window.__b41ResumeState.lastResume={key:key,at:Date.now()};
+  window.__b41ResumeState.resumes=(window.__b41ResumeState.resumes||0)+1;
+  return true;
+}
+ play.addEventListener('click',function(ev){
+  if(!restorePending)return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  var o=restorePending;
+  restorePending=null;
+  /* 이 단추의 click 처리 안에서는 HTMLElement.click() 이 무시되므로(click-in-progress),
+     한 박자 뒤에 엔진을 켜고·멈추고·그 절에서 이어 듣기로 들어갑니다. */
+  setTimeout(function(){resumeFrom(o);},0);
+ },true);
+
+ /* 이어듣기 준비 상태에서 다른 절을 누르면 그 절부터로 바꿉니다 */
+ versesEl.addEventListener('click',function(ev){
+  if(ev.__b41Jump)return;
+  if(!restorePending)return;
+  var t=ev.target;
+  if(!t||!t.closest||t.closest('button'))return;
+  var row=t.closest('.verse');
+  if(!row||!row.dataset.verseKey)return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  var p=row.dataset.verseKey.split(':');
+  restorePending={b:Number(p[0]),c:Number(p[1]),v:Number(p[2])};
+  unmarkAll();markRow(row);
+  status.textContent='일시정지 — [▶ 이어 듣기]를 누르면 '+labelOf(restorePending)+'부터 이어 읽습니다.';
+  window.__b41ResumeState.rePicked=restorePending;
+ },true);
+
+ /* 복원 준비 상태에서는 본문이 다시 그려져도 그 절 표시를 지킵니다 */
+ try{
+  new MutationObserver(function(){
+   if(!restorePending)return;
+   if(playing())return;
+   var want=restorePending.b+':'+restorePending.c+':'+restorePending.v;
+   if(speakingKey()===want)return;
+   var row=document.querySelector('#verses .verse[data-verse-key="'+want+'"]');
+   if(row){unmarkAll();markRow(row);}
+  }).observe(versesEl,{childList:true,subtree:true});
+ }catch(e){}
+
+ /* ── 자리 적어 두기 ──────────────────────────────────────────────────── */
+ var lastPressed=playing();
+ try{
+  new MutationObserver(function(){
+   var now=playing();
+   if(now){
+    if(status.textContent.indexOf('일시정지')>=0)return;
+    saveNow(false);
+   }else if(lastPressed){
+    /* 듣다가 멈춘 경우 — 일시정지인지 정지인지 상태 줄로 가릅니다 */
+    var t=(status.textContent||'');
+    var hidden=panel.hidden;
+    if(t.indexOf('이 장 듣기를 마쳤습니다')>=0||t.indexOf('듣기를 정지했습니다')>=0||hidden)wipe();
+    else saveNow(true);
+   }
+   lastPressed=now;
+  }).observe(header,{attributes:true,attributeFilter:['aria-pressed']});
+ }catch(e){}
+ /* 재생 중 절이 바뀔 때마다 그 절로 갱신 */
+ try{
+  new MutationObserver(function(){
+   if(!playing())return;
+   var k=speakingKey();
+   if(!k)return;
+   saveNow(false);
+  }).observe(versesEl,{subtree:true,attributes:true,attributeFilter:['class']});
+ }catch(e){}
+ /* 정지 단추 → 지우기 */
+ stop.addEventListener('click',function(){
+  restorePending=null;
+  wipe();
+  window.__b41ResumeState.clearedByStop=(window.__b41ResumeState.clearedByStop||0)+1;
+ },true);
+ window.addEventListener('pagehide',function(){
+  if(playing())saveNow(false);
+  else if(!panel.hidden&&pause.disabled)saveNow(true);
+ });
+
+ window.__b41ResumeState.read=read;
+ window.__b41ResumeState.write=write;
+ window.__b41ResumeState.wipe=wipe;
+ window.__b41ResumeState.save=saveNow;
+ window.__b41ResumeState.resume=resumeFrom;
+ window.__b41ResumeState.pending=function(){return restorePending;};
 })();
 </script>
 </html>
