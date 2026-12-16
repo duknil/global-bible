@@ -2038,10 +2038,10 @@ const {b,c}=current(),chapterKey=b+":"+c,list=byChapter.get(chapterKey)||[];try{
  updatePreviousBodyButton();
  animateBiblePageTurn(lastRenderedChapterKey,chapterKey);highlightedVerses.clear();saveVerseHighlights();expandedCompareVerses.clear();}lastRenderedChapterKey=chapterKey;$("chapterTitle").textContent=BOOKS[b-1]+" "+c+"장 · "+getDisplayedTranslationName(b,c,list);$("chapterInfo").textContent=list.length+"절";updateChapterPicker();updateBookPicker();$("prev").disabled=(b===1&&c===1);$("next").disabled=(b===66&&c===chapterCounts[66]);
 const compareBible1=getCompareBible(compareTranslation1);const compareBible2=getCompareBible(compareTranslation2);const compareMap1=compareBible1?new Map(compareBible1.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareMap2=compareBible2?new Map(compareBible2.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareName1=getTranslationName(compareTranslation1);const compareName2=getTranslationName(compareTranslation2);
-$("verses").innerHTML="";for(const r of list){const key=verseKey(r);const row=document.createElement("div");row.className="verse"+(highlightedVerses.has(key)?" verse-highlighted":"")+(r.v%2===0?" even-verse":"");row.dataset.verseKey=key;const n=document.createElement("div");n.className="vnum";n.textContent=r.v;n.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");const t=document.createElement("div");t.className="vtext";t.textContent=r.t;const other1=compareMap1?.get(r.v);const other2=compareMap2?.get(r.v);const isExpanded=compareVisible||expandedCompareVerses.has(key);if(isExpanded&&other1){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-1";label.textContent="번역본1 · "+compareName1;const text=document.createElement("span");text.className="compare-text compare-text-1";text.textContent=other1.t;comparison.append(label,text);t.append(comparison);}if(isExpanded&&other2){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-2";label.textContent="번역본2 · "+compareName2;const text=document.createElement("span");text.className="compare-text compare-text-2";text.textContent=other2.t;comparison.append(label,text);t.append(comparison);}const actions=document.createElement("div");actions.className="verse-actions";const btn=document.createElement("button");btn.className="iconbtn"+(saved[r.b+":"+r.c+":"+r.v]?.favorite?" saved":"");btn.title="즐겨찾기";btn.setAttribute("aria-label",r.v+"절 즐겨찾기");btn.textContent="★";btn.onclick=()=>toggleFavorite(r,btn);actions.append(btn);const compareBtnSmall=document.createElement("button");compareBtnSmall.type="button";compareBtnSmall.className="verse-compare-toggle"+(isExpanded&&(other1||other2)?" active":"");compareBtnSmall.textContent="대조";compareBtnSmall.title=(compareTranslation1||compareTranslation2)?"선택한 대조 번역 본문 보기":"대조 번역 선택";compareBtnSmall.onclick=()=>{if(!compareTranslation1&&!compareTranslation2){buildCompareTranslationChoices();$("compareDialog").showModal();return;}if(!other1&&!other2){compareBtnSmall.disabled=true;compareBtnSmall.title="선택한 번역에 해당 절이 없습니다.";return;}if(expandedCompareVerses.has(key))expandedCompareVerses.delete(key);else expandedCompareVerses.add(key);renderChapter();};actions.append(compareBtnSmall);row.append(n,t,actions);$("verses").append(row);t.style.fontSize="var(--reader-font-size,16px)";t.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");row.style.backgroundColor=(!highlightedVerses.has(key)&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";t.style.lineHeight="var(--reader-line-spacing,1.9)";}$("verses").style.background="var(--reader-background,#fff)";}
+$("verses").innerHTML="";if(c===1&&typeof window.__b36IntroButton==="function"){const ib=window.__b36IntroButton(b);if(ib)$("verses").append(ib);}for(const r of list){const key=verseKey(r);const row=document.createElement("div");row.className="verse"+(highlightedVerses.has(key)?" verse-highlighted":"")+(r.v%2===0?" even-verse":"");row.dataset.verseKey=key;const n=document.createElement("div");n.className="vnum";n.textContent=r.v;n.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");const t=document.createElement("div");t.className="vtext";t.textContent=r.t;const other1=compareMap1?.get(r.v);const other2=compareMap2?.get(r.v);const isExpanded=compareVisible||expandedCompareVerses.has(key);if(isExpanded&&other1){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-1";label.textContent="번역본1 · "+compareName1;const text=document.createElement("span");text.className="compare-text compare-text-1";text.textContent=other1.t;comparison.append(label,text);t.append(comparison);}if(isExpanded&&other2){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-2";label.textContent="번역본2 · "+compareName2;const text=document.createElement("span");text.className="compare-text compare-text-2";text.textContent=other2.t;comparison.append(label,text);t.append(comparison);}const actions=document.createElement("div");actions.className="verse-actions";const btn=document.createElement("button");btn.className="iconbtn"+(saved[r.b+":"+r.c+":"+r.v]?.favorite?" saved":"");btn.title="즐겨찾기";btn.setAttribute("aria-label",r.v+"절 즐겨찾기");btn.textContent="★";btn.onclick=()=>toggleFavorite(r,btn);actions.append(btn);const compareBtnSmall=document.createElement("button");compareBtnSmall.type="button";compareBtnSmall.className="verse-compare-toggle"+(isExpanded&&(other1||other2)?" active":"");compareBtnSmall.textContent="대조";compareBtnSmall.title=(compareTranslation1||compareTranslation2)?"선택한 대조 번역 본문 보기":"대조 번역 선택";compareBtnSmall.onclick=()=>{if(!compareTranslation1&&!compareTranslation2){buildCompareTranslationChoices();$("compareDialog").showModal();return;}if(!other1&&!other2){compareBtnSmall.disabled=true;compareBtnSmall.title="선택한 번역에 해당 절이 없습니다.";return;}if(expandedCompareVerses.has(key))expandedCompareVerses.delete(key);else expandedCompareVerses.add(key);renderChapter();};actions.append(compareBtnSmall);row.append(n,t,actions);$("verses").append(row);t.style.fontSize="var(--reader-font-size,16px)";t.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");row.style.backgroundColor=(!highlightedVerses.has(key)&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";t.style.lineHeight="var(--reader-line-spacing,1.9)";}$("verses").style.background="var(--reader-background,#fff)";}
 function toggleFavorite(r,btn){const k=r.b+":"+r.c+":"+r.v;saved[k]??={};saved[k].favorite=!saved[k].favorite;if(!saved[k].favorite&&!saved[k].note)delete saved[k];persist();btn.classList.toggle("saved",!!saved[k]?.favorite);if(!$("saved").classList.contains("hidden"))renderSaved();}
 function scrollToChapterBeginning(){requestAnimationFrame(()=>{
- const first=$("verses")?.querySelector(".verse");
+ const first=$("verses")?.querySelector(".b36-intro-btn, .verse");
  if(!first){window.scrollTo({top:0,behavior:"smooth"});return;}
  // 상단에 고정된 번역·성경·장 선택 줄과 장 제목 줄의 높이를 계산해
  // 첫 절이 고정 영역 뒤에 가려지지 않도록 여유 간격을 두고 이동합니다.
@@ -3025,12 +3025,13 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  if(!synth)setStatus('현재 브라우저에서 음성 듣기를 지원하지 않습니다.');
 })();
 </script>
-<style id="book35-exit-banner">
-/* ── 35판 — 뒤로 가기 종료 질문 (단추 없는 한 줄) ───────────────────────────────────
-   화면 아래(하단 단추 줄 위)에 2.5초만 떠 있습니다. 손가락을 대면 사라집니다.
-   누를 것이 없으므로 pointer-events:none — 뒤의 본문을 그대로 만질 수 있습니다.
-   (34판과 같은 모양입니다. class 이름만 b35 로 바꿨습니다.) */
-.b35-exit-banner{
+<style id="book36-exit-banner">
+/* ── 36판 — 뒤로 가기 종료 질문 (단추 없는 한 줄) ───────────────────────────────────
+   화면 아래(하단 단추 줄 위)에 손가락으로 화면을 누를 때까지 그대로 떠 있습니다.
+   (35판의 2.5초 자동 숨김 타이머를 없앴습니다.)
+   누를 것이 없으므로 pointer-events:none — 뒤의 본문을 그대로 만질 수 있고,
+   화면 아무 곳이나 누르면 종료 질문이 사라집니다. */
+.b36-exit-banner{
   position:fixed;
   left:50%;
   bottom:calc(78px + env(safe-area-inset-bottom,0px));
@@ -3053,18 +3054,18 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   -webkit-user-select:none;
   user-select:none;
 }
-.b35-exit-banner.show{
+.b36-exit-banner.show{
   opacity:1;
   transform:translate(-50%,0);
 }
-.b35-exit-banner strong{
+.b36-exit-banner strong{
   display:block;
   font-size:13.5px;
   font-weight:800;
   letter-spacing:-.2px;
   line-height:1.3;
 }
-.b35-exit-banner span{
+.b36-exit-banner span{
   display:block;
   font-size:11.5px;
   font-weight:500;
@@ -3072,11 +3073,27 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   color:#d7e6da;
 }
 @media (prefers-reduced-motion:reduce){
-  .b35-exit-banner{transition:none}
+  .b36-exit-banner{transition:none}
 }
 </style>
-<script id="book35-back-exit-js">
-/* ── 35판 — 폰의 뒤로 가기 (CloseWatcher 우선) ─────────────────────────────────────
+<script id="book36-back-exit-js">
+/* ── 36판 — 폰의 뒤로 가기 (CloseWatcher 우선) · 종료 질문은 누를 때까지 유지 ────────
+   사용자(2026-12-16, 35판 실기기 시험)
+     · "종료창이 스스로 사라지지 않게해주고 다른곳을 누르면 사라져야 해."
+     · "종료창이 뜬 상태에서 뒤로 가기를 눌러야 꺼지게 해줘."
+     · "종료창이 없는 상태에서 뒤로 가기를 누르면 종료창이 먼저 떠야 해."
+
+   ── 36판에서 바뀐 것 ──────────────────────────────────────────────────────────────
+   · 35판은 종료 질문을 띄운 뒤 2.5초가 지나면 저절로 사라졌습니다. 그래서 그 뒤에
+     다시 뒤로 가기를 누르면 질문 없이 곧장 앱이 꺼졌습니다. 36판은 그 타이머를 없애,
+     질문이 화면에서 사라지지 않습니다.
+   · 화면 아무 곳이나 누르면(touchend·click·keydown) 질문이 사라지고, 그 손가락 활성화에서
+     곧바로 새 CloseWatcher 가 섭니다. 그래서 질문이 없는 상태에서 뒤로 가기를 누르면
+     늘 질문이 먼저 떠요.
+   · 질문이 떠 있는 동안에만 감시기가 없습니다(종료 질문을 띄울 때 destroy). 그래서
+     질문이 뜬 채로 한 번 더 누른 뒤로 가기가 곧바로 앱을 닫습니다.
+
+   (35판 머리말 — 모드·차례는 그대로입니다.)
    사용자(2026-12-16)
      · "근데 종료창이 아직도 안 떠."       → 33·34판에서도 확인 창 없이 앱이 꺼졌습니다.
      · "종료창을 제외한 모든 설정창이 뒤로 가기를 누르면 창이 먼저 닫혀야 돼."
@@ -3108,12 +3125,14 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
           우리 감시기까지 오지 않습니다. 그래도 남아 있으면 여기서 닫습니다.)
       ③ 검색·저장·설정 탭 → 읽기 화면
       ④ 읽기 화면 → 화면 아래에 "종료하시겠습니까? / 뒤로 가기를 한 번 더 누르면 꺼집니다."
-         한 줄을 2.5초 (단추 없음)
-   다. ④(종료 질문)를 띄운 뒤에는 **감시기를 없앱니다**(destroy). 그러면 2.5초 안에 한 번 더
-      누른 뒤로 가기는 막을 감시기가 없어 곧바로 앱을 닫습니다 — 이것이 "한 번 더 누르면
-      꺼집니다"의 실제 동작입니다. ①~③ 처럼 앱이 남는 걸음이면 다음 손가락에서 새 감시기를
-      세웁니다(크롬은 방해 방지를 위해 사용자 손짓 한 번에 막을 수 있는 뒤로 가기를 한 번으로
-      제한합니다 — 이 제한 안에서 가장 자연스러운 차례입니다).
+         한 줄 (단추 없음) — 36판은 저절로 사라지지 않고, 화면을 누를 때까지 그대로 떠 있습니다.
+   다. ④(종료 질문)를 띄운 뒤에는 **감시기를 없앱니다**(destroy). 그러면 질문이 떠 있는 동안
+      한 번 더 누른 뒤로 가기는 막을 감시기가 없어 곧바로 앱을 닫습니다 — 이것이 "한 번 더
+      누르면 꺼집니다"의 실제 동작입니다. 화면을 누르면 질문이 사라지면서(onGesture) 그 손가락
+      활성화에서 새 감시기가 서므로, 다음 뒤로 가기는 다시 질문을 먼저 띄웁니다.
+      ①~③ 처럼 앱이 남는 걸음이면 다음 손가락에서 새 감시기를 세웁니다(크롬은 방해 방지를 위해
+      사용자 손짓 한 번에 막을 수 있는 뒤로 가기를 한 번으로 제한합니다 — 이 제한 안에서 가장
+      자연스러운 차례입니다).
    라. CloseWatcher 가 없는 브라우저(옛 사파리 등)는 34판의 이정표 방식 그대로 —
       popstate 로 받고, 손가락 활성화가 살아 있는 click·touchend·pointerup·keydown 에서만
       이정표를 세웁니다. 두 방식을 섞지 않습니다.
@@ -3121,15 +3140,17 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
       버립니다. 그래서 창의 cancel 을 가로채(capture) 판이 열려 있으면 판만 닫습니다. */
 (function(){
  'use strict';
- if(window.__b35ExitGuard)return;
- window.__b35ExitGuard=1;
+ if(window.__b36ExitGuard)return;
+ window.__b36ExitGuard=1;
 
  var HAS_CW=(typeof window.CloseWatcher==='function');
- var FORCE=(typeof window.__b35ForceStrategy==='string')?window.__b35ForceStrategy:'';
+ var FORCE=(typeof window.__b36ForceStrategy==='string')?window.__b36ForceStrategy
+          :((typeof window.__b35ForceStrategy==='string')?window.__b35ForceStrategy:'');
  var MODE=(FORCE==='history'||!HAS_CW)?'history':'closewatcher';
- var KEY='__bibleGuard35';
- var BANNER_ID='b35ExitBanner';
- var HIDE_MS=2500;               /* 질문이 떠 있는 시간 */
+ var KEY='__bibleGuard36';
+ var BANNER_ID='b36ExitBanner';
+ /* 36판 — 질문이 저절로 사라지는 타이머가 없습니다.
+    화면을 누를 때(onGesture → hideExit)까지 그대로 떠 있습니다. */
 
  /* ── 상태 ───────────────────────────────────────────────────────────────────── */
  var watcher=null;               /* 지금 살아 있는 CloseWatcher */
@@ -3138,7 +3159,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  var armed=false;                /* (이정표 방식) 이 문서가 넣은 이정표가 자리 위에 서 있다 */
  var guardActivated=false;
  var gestureSeen=false;
- var banner=null, hideTimer=0, order=0;
+ var banner=null, order=0;
  var trace=[];                   /* 검증용 기록(최근 40개) */
 
  function isObj(v){return !!v&&typeof v==='object';}
@@ -3156,12 +3177,19 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    if(trace.length>40)trace.shift();
   }catch(e){}
  }
+ function isGuardKey(k){return k===KEY||/^__bibleGuard\d+$/.test(k);}
  function stripped(){
   var s=hstate();
   if(!isObj(s))return null;
   var out={},k;
-  for(k in s){if(Object.prototype.hasOwnProperty.call(s,k)&&k!==KEY)out[k]=s[k];}
+  for(k in s){if(Object.prototype.hasOwnProperty.call(s,k)&&!isGuardKey(k))out[k]=s[k];}
   return out;
+ }
+ function hasAnyGuard(){
+  var s=hstate();
+  if(!isObj(s))return false;
+  for(var k in s){if(Object.prototype.hasOwnProperty.call(s,k)&&isGuardKey(k)&&s[k]===true)return true;}
+  return false;
  }
 
  /* ── ① 종료 질문 한 줄(단추 없음) ─────────────────────────────────────────────── */
@@ -3169,7 +3197,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(banner&&banner.isConnected)return banner;
   banner=document.createElement('div');
   banner.id=BANNER_ID;
-  banner.className='b35-exit-banner';
+  banner.className='b36-exit-banner';
   banner.setAttribute('role','status');
   banner.setAttribute('aria-live','polite');
   banner.innerHTML='<strong>종료하시겠습니까?</strong>'
@@ -3180,14 +3208,12 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  function isOpen(){return !!(banner&&banner.classList.contains('show'));}
  function message(){return isOpen()?banner.textContent:'';}
  function showExit(){
+  /* 36판 — 저절로 사라지지 않습니다(hideExit 는 화면을 누를 때／검증에서만). */
   var b=buildBanner();
   b.classList.add('show');
   note('show');
-  clearTimeout(hideTimer);
-  hideTimer=setTimeout(hideExit,HIDE_MS);
  }
  function hideExit(){
-  clearTimeout(hideTimer);hideTimer=0;
   if(banner)banner.classList.remove('show');
   note('hide');
  }
@@ -3198,7 +3224,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){
    var origShow=HTMLDialogElement.prototype.showModal;
    HTMLDialogElement.prototype.showModal=function(){
-    try{this.__b35Order=++order;}catch(e){}
+    try{this.__b36Order=++order;}catch(e){}
     return origShow.apply(this,arguments);
    };
   }
@@ -3217,7 +3243,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(!list.length)return null;
   var top=list[list.length-1], best=-1, i;
   for(i=0;i<list.length;i++){
-   var o=list[i].__b35Order||0;
+   var o=list[i].__b36Order||0;
    if(o>=best){best=o;top=list[i];}
   }
   try{
@@ -3330,7 +3356,8 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    return;
   }
   if(what==='exit'){
-   /* 2.5초 안에 한 번 더 누르면 곧바로 꺼지도록 감시기를 남기지 않습니다. */
+   /* 질문이 떠 있는 동안 한 번 더 누르면 곧바로 꺼지도록 감시기를 남기지 않습니다.
+      질문은 화면을 누를 때까지 그대로 떠 있습니다(타이머 없음). */
    dropWatcher();
    needWatcher=false;
    note('cw-disarmed');
@@ -3382,9 +3409,9 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  /* ── ⑥ 손가락 — click · touchend · keydown 에서만 ──────────────────────────────── */
  function onGesture(e){
   gestureSeen=true;
-  hideExit();                              /* 화면을 만지면 질문은 사라집니다 */
+  hideExit();                              /* 화면을 누르면 질문은 사라집니다 */
   if(!isActive())return;                   /* pointerdown·touchstart 단계에서는 만들지 않습니다 */
-  if(MODE==='closewatcher'){ armWatcher('gesture'); return; }
+  if(MODE==='closewatcher'){ armWatcher('gesture'); return; }   /* 그 손가락에서 새 감시기가 섭니다 */
   armHistory('gesture');
  }
  function onKey(e){
@@ -3409,16 +3436,17 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  /* 열 때 남아 있는 옛 표시는 지웁니다(설치 앱의 세션 복원 — 항목은 없는데 표시만 남는 경우). */
  if(MODE==='history'){
   (function scrubStale(){
-   if(!hasKey())return;
+   if(!hasAnyGuard())return;
    try{ history.replaceState(stripped(),'',location.href); note('scrub'); }catch(e){}
   })();
  }
  note('boot:'+MODE);
 
  /* ── 검증용 ──────────────────────────────────────────────────────────────────── */
- window.__b35ExitGuardState={
+ window.__b36ExitGuardState={
   mode:function(){return MODE;},
-  version:function(){return '35';},
+  version:function(){return '36';},
+  persistent:function(){return true;},        /* 36판 — 저절로 사라지지 않는다 */
   hasCloseWatcher:function(){return HAS_CW;},
   watchers:alive,
   needWatcher:function(){return needWatcher;},
@@ -3447,10 +3475,11 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   arm:function(){return armWatcher('manual')||armHistory('manual');},
   step:goBackStep
  };
- /* 31~34판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게) */
- window.__b34ExitGuardState=window.__b35ExitGuardState;
- window.__b33ExitGuardState=window.__b35ExitGuardState;
- window.__b32ExitGuardState=window.__b35ExitGuardState;
+ /* 31~35판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게) */
+ window.__b35ExitGuardState=window.__b36ExitGuardState;
+ window.__b34ExitGuardState=window.__b36ExitGuardState;
+ window.__b33ExitGuardState=window.__b36ExitGuardState;
+ window.__b32ExitGuardState=window.__b36ExitGuardState;
 })();
 </script>
 
@@ -4757,6 +4786,11 @@ html,body{overscroll-behavior-y:contain}
    }
   }catch(_){}
   var frag=document.createDocumentFragment();
+  /* 36판 — 1장이면 1절 앞에 소개 단추 (이어 읽기로 붙는 다른 책 1장에도). */
+  if(c===1&&typeof window.__b36IntroButton==="function"){
+   var ib=window.__b36IntroButton(b);
+   if(ib)frag.appendChild(ib);
+  }
   for(var i=0;i<list.length;i++)frag.appendChild(makeVerseRow(list[i],b,c,ctx));
   return frag;
  }
@@ -11438,6 +11472,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    if(list[0]!==drag.cell){
     try{ if(sc.prepend)sc.prepend(drag.cell); else sc.insertBefore(drag.cell,list[0]); }catch(e){}
     asLastTarget=null;
+    syncCol();                   /* 36판 — 맨 앞으로 옮겼으면 그 열(왼쪽)에 맞춥니다 */
    }
    return true;
   }
@@ -11445,18 +11480,79 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    if(list[list.length-1]!==drag.cell){
     try{ sc.appendChild(drag.cell); }catch(e){}
     asLastTarget=null;
+    syncCol();                   /* 36판 — 맨 뒤로 옮겼으면 그 열에 맞춥니다 */
    }
    return true;
   }
   return false;
  }
 
+ /* ── 36판 — 끌기 열 잠금(좌우 흔들림에 열이 넘어가지 않게) ──────────────────────────
+    사용자(2026-12-16): "번역 이름 옮기는 것도 조금 이상해. 쉽게 좌우로 이동하려고 하는
+                        문제가 생겨."
+
+    · 끌기 시작한 열을 drag.col(0 왼쪽 · 1 오른쪽)에 기억합니다(칸의 한가운데가 격자
+      한가운데보다 왼쪽이면 0, 오른쪽이면 1).
+    · 열을 바꾸는 것은 손가락이 두 열 경계(mid)를 36px 넘어 반대쪽으로 들어왔을 때뿐입니다.
+      (그리고 마지막으로 열을 바꾼 x 자리에서도 36px 넘게 움직였을 때)
+    · 잠긴 열 안에서는 칸을 찾는 elementFromPoint 의 x 를 그 열 한가운데(colCenterX)로
+      고정합니다 — 손가락이 옆 열 위로 조금 걸쳐도 옆 칸을 잡지 않습니다.
+    · 자리바꾸기는 대상 칸의 자리를 그대로 차지합니다: 끌고 있는 칸이 대상보다 DOM 에서
+      앞에 있으면 대상 뒤로, 뒤에 있으면 대상 앞으로. 그래서 위아래로 옮겨도 잠긴 열
+      (index 홀짝)이 그대로 유지됩니다. */
+ var COL_MARGIN=36;               /* 경계에서 이만큼 넘게 들어와야 옆 열로 바꿉니다 */
+ function gridBox(){
+  var a=area();
+  if(!a)return null;
+  var r=a.getBoundingClientRect();
+  if(!r||!r.width)return null;
+  return {left:r.left,width:r.width,mid:r.left+r.width/2};
+ }
+ function colCenterX(col){
+  var g=gridBox();
+  if(!g)return 0;
+  return g.left+g.width*(col===0?0.25:0.75);
+ }
+ function initCol(){
+  if(!drag)return;
+  var g=gridBox();
+  if(!g){drag.col=0;drag.colSwitchX=drag.x0||0;return;}
+  var r=drag.cell.getBoundingClientRect();
+  drag.col=((r.left+r.width/2)<g.mid)?0:1;
+  drag.colSwitchX=drag.lastX||drag.x0||0;
+ }
+ function liveCol(x){
+  if(!drag)return 0;
+  var g=gridBox();
+  if(!g)return drag.col||0;
+  var sw=drag.colSwitchX||0;
+  if(drag.col===0){
+   if(x>g.mid+COL_MARGIN&&Math.abs(x-sw)>=COL_MARGIN){drag.col=1;drag.colSwitchX=x;}
+  }else{
+   if(x<g.mid-COL_MARGIN&&Math.abs(x-sw)>=COL_MARGIN){drag.col=0;drag.colSwitchX=x;}
+  }
+  return drag.col;
+ }
+ function syncCol(){
+  /* 가장자리 자동 굴림이 칸을 맨 앞·맨 뒤로 옮긴 뒤에는 그 칸의 새 열에 맞춥니다. */
+  if(!drag)return;
+  var g=gridBox();
+  if(!g)return;
+  var r=drag.cell.getBoundingClientRect();
+  drag.col=((r.left+r.width/2)<g.mid)?0:1;
+ }
+ function targetAt(x,y){
+  var hx=colCenterX(liveCol(x));
+  var el=null;
+  try{ el=document.elementFromPoint(hx,y); }catch(e){ return null; }
+  return el&&el.closest?el.closest('.b32-tcell'):null;
+ }
+
  function reorderUnderFinger(){
   if(!drag||!drag.active)return;
   if(edgeReorder())return;
-  var x=drag.lastX||0,y=drag.lastY||0, el=null;
-  try{ el=document.elementFromPoint(x,y); }catch(e){ return; }
-  var t=el&&el.closest?el.closest('.b32-tcell'):null;
+  var x=drag.lastX||0,y=drag.lastY||0;
+  var t=targetAt(x,y);
   if(t===asLastTarget)return;
   asLastTarget=t;
   try{
@@ -11510,6 +11606,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
  function activate(){
   if(!drag)return;
   drag.active=true;
+  initCol();                        /* 36판 — 끌기 시작한 열을 기억(열 잠금) */
   drag.cell.classList.add('b32-dragging');
   var a=area();
   if(a)a.classList.add('b32-dragging-grid');
@@ -11546,16 +11643,18 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   drag=null;
  }
  function hoverTarget(x,y){
-  var el=document.elementFromPoint(x,y);
-  var t=el&&el.closest?el.closest('.b32-tcell'):null;
+  var t=targetAt(x,y);
   if(!t||t===drag.cell)return;
   if(t.parentNode!==drag.cell.parentNode)return;
-  var r=t.getBoundingClientRect();
-  /* 두 열 — 손가락이 그 칸의 왼쪽 절반이면 앞에, 오른쪽 절반이면 뒤에 */
-  var after=x>r.left+r.width/2;
+  var list=cells();
+  var from=list.indexOf(drag.cell), to=list.indexOf(t);
+  if(from<0||to<0)return;
   cells().forEach(function(c){c.classList.remove('b32-drop');});
   t.classList.add('b32-drop');
-  if(after)t.after(drag.cell);else t.before(drag.cell);
+  /* 36판 — 잠긴 열 안에서 대상 칸의 자리를 그대로 차지합니다. 끌고 있는 칸이 대상보다
+     앞에 있으면 대상 뒤로, 뒤에 있으면 대상 앞으로 → 어느 쪽이든 대상과 같은 열
+     (index 홀짝)에 놓여 열이 바뀌지 않습니다. */
+  if(from<to)t.after(drag.cell);else t.before(drag.cell);
  }
 
  function releaseCapture(d){
@@ -11642,7 +11741,13 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   handles:function(){
    return [].slice.call(area()?area().querySelectorAll('.b35-drag-handle'):[]).length;
   },
-  touchAction:function(sel){var e=document.querySelector(sel);return e?getComputedStyle(e).touchAction:'';}
+  touchAction:function(sel){var e=document.querySelector(sel);return e?getComputedStyle(e).touchAction:'';},
+  /* 36판 — 끌기 열 잠금 상태(검증용) */
+  version:function(){return 36;},
+  col:function(){return drag?drag.col:null;},
+  lock:function(){return drag?{col:drag.col,colSwitchX:drag.colSwitchX}:null;},
+  targetX:function(){return drag?colCenterX(liveCol(drag.lastX||0)):null;},
+  margin:function(){return COL_MARGIN;}
  };
 })();
 </script>
@@ -12414,6 +12519,486 @@ html.b34-dragging body{
   has:function(id){return !!document.getElementById(id);},
   click:function(id){var b=document.getElementById(id);if(!b)return false;b.click();return true;},
   toRead:toRead
+ };
+})();
+</script>
+<style id="book36-book-intro">
+/* ── 36판 — 성경 66권 소개 (소개 단추 · 소개 창 · 문단 표) ───────────────────────────
+   사용자(2026-12-16)
+     · "소개와 핵심을 합쳐주고 개요를 빼줘. 그리고 소개버튼 만들어서 누르면 창이떠서
+        보게해줘. 닫기버튼도 밑에 만들고 뒤로가기로도 닫히게 해줘."
+     · "문단나눔과 주제는 표형식으로 보여줘."
+
+   ① 소개 단추 — 1장을 읽을 때 맨 처음 절(1절) 바로 앞에 회색빛 세이지 카드 모양으로 놓습니다.
+      (이어 읽기로 다른 책 1장이 붙을 때에도 그 장의 1절 앞에 같은 단추가 붙습니다.)
+   ② 소개 창(#b36IntroDialog) — <dialog>.showModal() 로 열므로 뒤로 가기에서 이 창이 먼저 닫힙니다.
+      머리(책 이름)는 제자리, 가운데(저자와 기록 배경 · 소개 및 핵심 · 문단 나눔 표)만 창 안에서
+      스크롤, 아래에 [닫기] 단추.
+   ③ 문단 나눔 및 문단별 주제 — 두 칸 표(구분 | 주제), 긴 제목도 줄바꿈되어 가로로 넘치지 않습니다. */
+
+/* ── ① 1장 1절 앞의 소개 단추 ────────────────────────────────────────────────────── */
+#verses .b36-intro-btn{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  margin:2px 0 10px!important;
+  padding:10px 12px!important;
+  border:1px solid #CBDED2!important;
+  border-radius:14px!important;
+  background:linear-gradient(135deg,#F3F8F3 0%,#E8F1EA 100%)!important;
+  color:#24493B!important;
+  text-align:left!important;
+  font:inherit!important;
+  cursor:pointer!important;
+  box-shadow:0 1px 2px rgba(31,62,52,.06)!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#verses .b36-intro-btn:active{background:#DDEBE1!important;border-color:#B3CFBC!important}
+#verses .b36-intro-btn:focus-visible{outline:3px solid #9dbfae!important;outline-offset:1px}
+.b36-intro-btn-ico{
+  flex:0 0 auto!important;
+  display:grid!important;place-items:center!important;
+  width:36px!important;height:36px!important;
+  box-sizing:border-box!important;
+  border:1px solid #CFE1D5!important;border-radius:10px!important;
+  background:#FFFFFF!important;
+  font-size:18px!important;line-height:1!important;
+}
+.b36-intro-btn-tx{
+  flex:1 1 auto!important;min-width:0!important;
+  display:flex!important;flex-direction:column!important;gap:1px!important;
+}
+.b36-intro-btn-title{
+  display:block!important;
+  font-size:14px!important;font-weight:850!important;letter-spacing:-.2px!important;
+  color:#1F4438!important;line-height:1.35!important;
+  word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+.b36-intro-btn-sub{
+  display:block!important;
+  font-size:10.5px!important;font-weight:650!important;color:#6D867A!important;
+  line-height:1.4!important;word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+.b36-intro-btn-go{
+  flex:0 0 auto!important;
+  font-size:12px!important;font-weight:800!important;color:#3E7C66!important;
+  white-space:nowrap!important;
+}
+@media(max-width:360px){
+  #verses .b36-intro-btn{padding:9px 10px!important;gap:8px!important}
+  .b36-intro-btn-ico{width:32px!important;height:32px!important;font-size:16px!important}
+  .b36-intro-btn-title{font-size:13px!important}
+  .b36-intro-btn-sub{font-size:10px!important}
+}
+
+/* ── ② 소개 창 ──────────────────────────────────────────────────────────────────── */
+#b36IntroDialog.book-dialog{
+  box-sizing:border-box!important;
+  width:min(calc(100vw - 20px),480px)!important;
+  max-width:min(calc(100vw - 20px),480px)!important;
+  min-width:0!important;
+  min-height:360px!important;
+  max-height:calc(100dvh - 32px)!important;
+  margin:auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:18px!important;
+  background:#FBF8F0!important;
+  color:#243A32!important;
+  box-shadow:0 20px 60px #0d1a1640!important;
+  overflow:hidden!important;
+}
+#b36IntroDialog::backdrop{background:#14251f99}
+#b36IntroDialog[open]{
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+}
+#b36IntroDialog.b28-frozen[open]{
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+}
+#b36IntroDialog .b36-intro-head{
+  flex:0 0 auto!important;
+  position:relative!important;
+  padding:15px 18px 12px!important;
+  background:linear-gradient(135deg,#F4F8F3 0%,#ECF3ED 100%)!important;
+  border-bottom:1px solid #D9E5DC!important;
+}
+#b36IntroDialog .b36-intro-eyebrow{
+  font-size:10.5px!important;font-weight:850!important;letter-spacing:.35px!important;
+  color:#6F8B7D!important;margin:0 0 4px!important;line-height:1.3!important;
+}
+#b36IntroDialog .b36-intro-title{
+  margin:0!important;
+  font-size:19px!important;font-weight:850!important;letter-spacing:-.45px!important;
+  color:#1F3E34!important;line-height:1.3!important;
+  word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+#b36IntroDialog .b36-intro-meta{
+  margin:4px 0 0!important;
+  font-size:11.5px!important;font-weight:650!important;color:#6A8076!important;
+  line-height:1.45!important;word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+#b36IntroDialog .b36-intro-body{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  outline:none!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  touch-action:pan-y!important;
+  -webkit-overflow-scrolling:touch!important;
+  padding:14px 18px 8px!important;
+  box-sizing:border-box!important;
+}
+#b36IntroDialog .b36-intro-sec{
+  padding:0 0 14px!important;
+  margin:0 0 14px!important;
+  border-bottom:1px solid #E7E2D4!important;
+}
+#b36IntroDialog .b36-intro-sec:last-child{border-bottom:0!important;margin-bottom:0!important;padding-bottom:4px!important}
+#b36IntroDialog .b36-intro-sec h3{
+  margin:0 0 8px!important;
+  font-size:14px!important;font-weight:850!important;letter-spacing:-.2px!important;
+  color:#2E6B57!important;line-height:1.35!important;
+  display:flex!important;align-items:center!important;gap:6px!important;
+}
+#b36IntroDialog .b36-intro-sec h3::before{
+  content:"";flex:0 0 auto;width:4px;height:14px;border-radius:2px;background:#3E7C66;display:inline-block;
+}
+#b36IntroDialog .b36-intro-sec p{
+  margin:0 0 8px!important;
+  font-size:14px!important;line-height:1.78!important;color:#2B3D36!important;
+  word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+#b36IntroDialog .b36-intro-sec p:last-child{margin-bottom:0!important}
+#b36IntroDialog .b36-intro-author{
+  margin:0 0 9px!important;
+  font-size:12.5px!important;font-weight:750!important;line-height:1.55!important;
+  color:#6B5E42!important;background:#F6F1E3!important;
+  border:1px solid #EAE2CD!important;border-radius:9px!important;padding:7px 10px!important;
+}
+#b36IntroDialog .b36-intro-block{
+  margin-top:9px!important;padding:10px 12px!important;
+  border-radius:11px!important;border:1px solid #DDE8DF!important;background:#F3F7F3!important;
+}
+#b36IntroDialog .b36-intro-block.b36-intro-theme{background:#EEF5F0!important;border-color:#D3E3D7!important}
+#b36IntroDialog .b36-intro-block.b36-intro-verse{background:#FBF6E8!important;border-color:#EBE0C4!important}
+#b36IntroDialog .b36-intro-k{
+  display:block!important;margin:0 0 3px!important;
+  font-size:11px!important;font-weight:850!important;letter-spacing:.2px!important;color:#3E7C66!important;
+}
+#b36IntroDialog .b36-intro-block.b36-intro-verse .b36-intro-k{color:#8B6D2A!important}
+#b36IntroDialog .b36-intro-block p{margin:0!important;font-size:13.5px!important;line-height:1.7!important;font-weight:600!important;color:#263B33!important}
+
+/* ── ③ 문단 나눔 및 문단별 주제 — 두 칸 표 ─────────────────────────────────────────── */
+#b36IntroDialog .b36-intro-tablewrap{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  border:1px solid #D5E2D8!important;border-radius:11px!important;
+  background:#FFFFFF!important;overflow:hidden!important;
+}
+#b36IntroDialog table.b36-intro-table{
+  width:100%!important;max-width:100%!important;
+  border-collapse:collapse!important;table-layout:fixed!important;
+  font-size:13px!important;margin:0!important;
+}
+#b36IntroDialog .b36-intro-table th,
+#b36IntroDialog .b36-intro-table td{
+  padding:9px 10px!important;
+  text-align:left!important;vertical-align:top!important;
+  border-bottom:1px solid #E4ECE5!important;
+  line-height:1.55!important;
+  word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+#b36IntroDialog .b36-intro-table thead th{
+  background:#EDF4EE!important;color:#2E6B57!important;
+  font-size:11.5px!important;font-weight:850!important;letter-spacing:.2px!important;
+  border-bottom:1px solid #D3E1D6!important;
+}
+#b36IntroDialog .b36-intro-table thead th:first-child,
+#b36IntroDialog .b36-intro-table tbody th{
+  width:30%!important;min-width:76px!important;max-width:118px!important;
+}
+#b36IntroDialog .b36-intro-table tbody th{
+  font-weight:800!important;font-size:12.5px!important;color:#2D5A49!important;
+  background:#F7FAF7!important;white-space:normal!important;
+}
+#b36IntroDialog .b36-intro-table tbody td{color:#2B3D36!important;font-weight:500!important}
+#b36IntroDialog .b36-intro-table tbody tr:nth-child(even) td{background:#FAFCFA!important}
+#b36IntroDialog .b36-intro-table tbody tr:last-child th,
+#b36IntroDialog .b36-intro-table tbody tr:last-child td{border-bottom:0!important}
+
+/* ── ④ 아래 [닫기] 단추 ─────────────────────────────────────────────────────────── */
+#b36IntroDialog .b36-intro-foot{
+  flex:0 0 auto!important;
+  padding:10px 18px calc(13px + env(safe-area-inset-bottom,0px))!important;
+  border-top:1px solid #E4E0D2!important;
+  background:#FBF8F0!important;
+  display:flex!important;justify-content:center!important;
+}
+#b36IntroDialog #b36IntroClose{
+  min-width:124px!important;min-height:44px!important;
+  padding:11px 20px!important;border:0!important;border-radius:11px!important;
+  background:#3E7C66!important;color:#FFFFFF!important;
+  font-size:14px!important;font-weight:800!important;line-height:1.1!important;
+  letter-spacing:-.1px!important;
+  box-shadow:0 2px 8px rgba(20,60,48,.18)!important;
+  touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;
+}
+#b36IntroDialog #b36IntroClose:active{background:#366b57!important}
+#b36IntroDialog #b36IntroClose:focus-visible{outline:3px solid #9dbfae!important;outline-offset:1px}
+@media(max-width:380px){
+  #b36IntroDialog .b36-intro-head{padding:13px 14px 10px!important}
+  #b36IntroDialog .b36-intro-body{padding:12px 14px 6px!important}
+  #b36IntroDialog .b36-intro-foot{padding-left:14px!important;padding-right:14px!important}
+  #b36IntroDialog .b36-intro-title{font-size:17.5px!important}
+  #b36IntroDialog .b36-intro-sec p{font-size:13.5px!important}
+  #b36IntroDialog .b36-intro-table th,#b36IntroDialog .b36-intro-table td{padding:8px 8px!important}
+}
+</style>
+<script id="b36BookIntros" type="application/json">[{"num":1,"name":"창세기","eng":"Genesis","ch":50,"author":"모세(전승) · 기록 시기: 주전 15세기경(출애굽 시대 배경)","bg":"전통적으로 모세의 저작으로 전해지며, 오늘날에는 모세를 중심으로 한 전승과 자료가 오랜 구전과 편집 과정을 거쳐 지금의 모습을 갖추었다고 보는 견해가 널리 받아들여집니다. 처음 이 책을 들은 이들은 애굽에서 나온 지 얼마 되지 않은 이스라엘 백성으로, 다신교 문화 속에서 자라난 그들에게 세상의 참된 창조주가 누구인지 가르쳐야 했습니다. 바벨론 포로기와 그 이후에도 이 책이 다시 읽히면서, 나라를 잃은 백성은 자기들의 시작이 아브라함의 부르심과 언약에 있음을 되새겼습니다. 창조와 족장의 이야기를 통해 언약의 하나님을 신뢰하고 그 약속 안에 머물도록 이끄는 것이 이 책의 목적입니다.","intro":"성경의 첫 책으로, 우주와 사람의 창조에서 시작하여 이스라엘 민족의 시작까지를 담고 있습니다. 하나님이 세상을 지으시고 사람을 만드신 뒤, 타락한 인류 가운데 아브라함을 불러 한 민족의 조상으로 삼으신 이야기입니다. 책 이름은 ‘시작’이라는 뜻을 지니고 있습니다.","theme":"창조와 언약 — 하나님이 세상을 지으시고, 타락한 인류를 구원하시려고 아브라함을 통해 한 민족을 세워 복의 통로로 삼으심.","verse":"창세기 1:1 “태초에 하나님이 천지를 창조하시니라” (관련: 창세기 12:2~3)","sec":[{"s":1,"e":11,"vs":null,"title":"창조·타락·홍수·바벨탑 — 인류의 시작과 죄의 확산"},{"s":12,"e":24,"vs":null,"title":"아브라함의 부르심과 언약, 이삭의 탄생"},{"s":25,"e":36,"vs":null,"title":"이삭과 야곱 — 언약의 계승과 야곱의 고난과 변화"},{"s":37,"e":50,"vs":null,"title":"요셉 — 고난 속의 섭리, 애굽 이주와 용서와 화해"}]},{"num":2,"name":"출애굽기","eng":"Exodus","ch":40,"author":"모세(전승) · 기록 시기: 주전 15세기경(출애굽 시대)","bg":"모세의 저작으로 전해지며, 시내산에서 받은 율법과 성막에 관한 규례가 그의 손을 거쳐 정리되었다고 봅니다. 기록의 대상은 애굽에서 막 나온 이스라엘 백성으로, 노예 생활의 습관과 이방 신들에 익숙한 이들에게 여호와만이 참 하나님이심을 가르쳐야 하는 상황이었습니다. 당시 애굽은 주변을 압도하는 강대국이었지만, 이 책은 제국의 힘이 아니라 하나님의 손이 역사를 뒤집는다는 것을 보여 줍니다. 구원받은 백성이 어떻게 살아야 하는지, 곧 구원과 예배와 순종이 하나라는 것을 가르치려는 목적이 담겨 있습니다.","intro":"이집트의 노예가 된 이스라엘 백성을 하나님이 모세를 통해 해방시키시는 이야기입니다. 열 가지 재앙과 유월절, 홍해를 건너는 사건이 담겨 있고, 시내산에서 언약을 맺고 성막을 짓는 과정까지 이어집니다. ‘출애굽’은 ‘이집트에서 나오다’라는 뜻입니다.","theme":"구원과 언약 — 하나님이 자기 백성을 구원해 내시고, 그들과 함께 거하시는 예배 공동체로 세우심.","verse":"출애굽기 20:2 “나는 너를 애굽 땅, 종 되었던 집에서 인도하여 낸 네 하나님 여호와니라” (관련: 출애굽기 6:7)","sec":[{"s":1,"e":18,"vs":null,"title":"애굽의 노예 생활, 열 가지 재앙과 유월절, 홍해를 건넘"},{"s":19,"e":24,"vs":null,"title":"시내산 언약과 십계명, 언약의 비준"},{"s":25,"e":31,"vs":null,"title":"성막의 설계와 제사장 제도"},{"s":32,"e":34,"vs":null,"title":"금송아지 배교와 언약의 회복, 하나님의 영광"},{"s":35,"e":40,"vs":null,"title":"성막 건축과 봉헌, 여호와의 영광이 충만함"}]},{"num":3,"name":"레위기","eng":"Leviticus","ch":27,"author":"모세(전승) · 기록 시기: 주전 15세기경(시내산 시대)","bg":"모세가 시내산에서 받은 제사와 정결 규례가 그를 통해 전해졌다고 봅니다. 대상은 성막을 중심으로 모인 광야 공동체로, 애굽과 가나안의 예배 관행 사이에서 살아가야 할 백성이었습니다. 둘레의 문화가 제물로 신을 달래는 방식을 당연하게 여기던 때에, 이 책은 하나님께 나아가는 길을 그분이 정하신 방식으로만 열어 줍니다. 거룩하신 하나님과 함께 사는 백성이라면 식탁과 몸과 관계까지 구별되어야 한다는 것을 가르치려는 목적입니다.","intro":"시내산 성막에서 하나님이 이스라엘에게 주신 제사와 정결, 거룩에 관한 규례를 담은 책입니다. 어떻게 예배하고, 무엇이 거룩하고 부정한지, 일상에서 어떻게 하나님의 백성답게 살아야 하는지를 구체적으로 가르칩니다.","theme":"거룩 — 죄를 속죄하고 하나님께 나아가며, 그의 백성으로서 삶 전체를 구별하여 살라는 부르심.","verse":"레위기 19:2 “너희는 거룩하라 내가 여호와 너희 하나님이 거룩함이니라” (관련: 레위기 16:30)","sec":[{"s":1,"e":7,"vs":null,"title":"다섯 가지 제사의 종류와 규례"},{"s":8,"e":10,"vs":null,"title":"제사장 위임과 나답·아비후 사건"},{"s":11,"e":16,"vs":null,"title":"정결 규례와 대속죄일"},{"s":17,"e":26,"vs":null,"title":"거룩한 삶의 윤리, 절기와 희년, 순종의 축복과 저주"},{"s":27,"e":27,"vs":null,"title":"서원과 성별, 십일조 규례"}]},{"num":4,"name":"민수기","eng":"Numbers","ch":36,"author":"모세(전승) · 기록 시기: 주전 15세기경(광야 시대)","bg":"모세의 저작으로 전해지며, 광야 40년의 기사가 두 번의 인구조사를 뼈대로 정리되어 있습니다. 기록의 대상은 애굽을 나온 첫 세대와 그 자녀들로, 약속의 땅을 눈앞에 두고도 두려움 앞에서 흔들렸던 이들입니다. 시내산을 떠나 모압 평지에 이르기까지 광야는 하나님의 인도하심과 백성의 불신이 정면으로 부딪히는 자리였습니다. 옛 세대의 실패를 지켜본 새 세대가 같은 불신에 빠지지 않도록, 하나님의 신실하심과 심판의 엄중함을 함께 가르치려는 목적을 지닙니다.","intro":"시내산을 떠난 이스라엘이 광야에서 40년을 지내며 가나안을 바라보는 과정을 담고 있습니다. 두 번의 인구조사가 처음과 끝을 짝지어 주고, 백성의 불평과 반역, 하나님의 인도와 심판이 되풀이됩니다.","theme":"광야의 인도와 믿음의 시험 — 불신은 약속의 땅에 들어가지 못하게 하지만, 하나님의 약속은 다음 세대를 통해 성취됨.","verse":"민수기 6:24~26 “여호와는 네게 복을 주시고 너를 지키시기를 원하며 여호와는 그의 얼굴을 네게 비추사 은혜 베푸시기를 원하며…” (관련: 민수기 14:9)","sec":[{"s":1,"e":10,"vs":null,"title":"시내산 출발 준비 — 인구조사와 진영·행진의 질서"},{"s":11,"e":19,"vs":null,"title":"광야의 불평과 반역, 가데스 바네아의 불신과 38년의 유랑"},{"s":20,"e":25,"vs":null,"title":"모압 평지에 이르기까지 — 미리암·아론의 죽음, 놋뱀, 발람"},{"s":26,"e":36,"vs":null,"title":"새 세대의 계수, 가나안 땅 분배 준비와 여호수아의 위임"}]},{"num":5,"name":"신명기","eng":"Deuteronomy","ch":34,"author":"모세(전승) · 기록 시기: 주전 15세기경(모압 평지)","bg":"모세가 모압 평지에서 한 설교가 중심을 이루며, 오늘날에는 그 설교를 바탕으로 한 언약 문서가 후대에 편집되었다고 봅니다. 듣는 이는 광야에서 태어나 애굽도 광야의 기적도 직접 겪지 못한 새 세대로, 이제 농경 사회에 들어가 가나안의 풍요와 이방 신들을 마주하게 됩니다. 책 전체는 고대 세계에서 흔했던 종주권 조약의 형식을 따라, 하나님과 백성 사이의 언약을 다시 확인하는 구조를 지닙니다. 지난 세대의 실패를 기억하게 하고, 하나님을 사랑함에서 나오는 순종으로 약속의 땅에서 살아가도록 준비시키려는 목적입니다.","intro":"가나안에 들어가기 직전, 모세가 모압 평지에서 새 세대에게 남긴 설교를 담은 책입니다. 지난 40년의 역사를 회고하며 하나님을 사랑하고 그 명령을 지키라고 촉구하고, 축복과 저주를 앞에 두고 언약을 다시 맺습니다.","theme":"사랑과 순종으로 갱신되는 언약 — 하나님을 온 마음으로 사랑하고 그 말씀을 자녀에게 전하며 살라는 부르심.","verse":"신명기 6:4~5 “이스라엘아 들으라 우리 하나님 여호와는 오직 유일한 여호와이시니 너는 마음을 다하고 성품을 다하고 힘을 다하여 네 하나님 여호와를 사랑하라”","sec":[{"s":1,"e":4,"vs":null,"title":"첫째 설교 — 광야 40년의 회고와 순종의 요청"},{"s":5,"e":11,"vs":null,"title":"둘째 설교(1) — 십계명의 재선포와 사랑의 순종, 언약 갱신"},{"s":12,"e":26,"vs":null,"title":"둘째 설교(2) — 예배·사회·재판·절기에 관한 세부 규정"},{"s":27,"e":30,"vs":null,"title":"셋째 설교 — 축복과 저주, 언약의 비준과 회복의 약속"},{"s":31,"e":34,"vs":null,"title":"모세의 마지막 유언과 노래, 여호수아 위임과 모세의 죽음"}]},{"num":6,"name":"여호수아","eng":"Joshua","ch":24,"author":"여호수아와 후대 편집자(전승) · 기록 시기: 주전 15세기경 사건","bg":"여호수아와 그 시대의 기록을 바탕으로 후대에 완성되었으며, 정복 시대의 전승을 포로기 이후 공동체가 편집했다는 견해도 함께 논의됩니다. 대상은 가나안 땅에 자리를 잡은 이스라엘로, 이제 땅의 경계와 이웃 민족들, 지파 사이의 이해관계 속에서 살아가야 했습니다. 가나안은 여러 도시국가와 철기 문화, 농경 신앙으로 이루어진 세계였고, 이스라엘은 그 한가운데서 여호와만을 섬기는 백성으로 서야 했습니다. 약속의 성취가 하나님의 신실하심에서 왔음을 보여 주고, 땅을 받은 백성이 그 땅에서 순종으로 살아야 할 것을 가르치려는 목적입니다.","intro":"모세의 후계자 여호수아가 이스라엘을 이끌고 요단을 건너 가나안 땅을 차지하는 이야기입니다. 여리고 함락으로 시작되는 정복 전쟁과 땅의 분배, 세겜에서의 언약 갱신과 마지막 설교가 담겨 있습니다.","theme":"약속의 성취와 순종 — 하나님의 약속은 신실하게 성취되며, 백성은 담대히 순종할 때 그 땅을 누림.","verse":"여호수아 1:9 “강하고 담대하라 두려워하지 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라”","sec":[{"s":1,"e":5,"vs":null,"title":"요단 건너기와 길갈의 기념비, 첫 정복의 준비"},{"s":6,"e":12,"vs":null,"title":"가나안 정복 — 여리고·아이 성, 남부와 북부 전역"},{"s":13,"e":21,"vs":null,"title":"땅의 분배와 도피성, 레위 사람의 성읍"},{"s":22,"e":24,"vs":null,"title":"요단 동편 제단 분쟁, 세겜 언약 갱신과 여호수아의 죽음"}]},{"num":7,"name":"사사기","eng":"Judges","ch":21,"author":"저자 미상(전승적으로 사무엘) · 기록 시기: 주전 12~11세기경 사건","bg":"저자는 밝혀지지 않았고, 전승적으로는 사무엘의 이름이 거론되어 왔습니다. 사건의 배경은 여호수아 이후 왕이 없던 시대로, 지파들이 땅에 흩어져 살며 가나안의 바알과 아세라 숭배에 빠져들던 때였습니다. 당시 이스라엘은 이웃 민족의 압제에 시달렸고, 정치적 중심도 종교적 중심도 없이 각기 소견대로 행하는 혼란이 이어졌습니다. 배교와 징계와 부르짖음과 구원이 되풀이되는 이유를 보여 주고, 결국 왕이 필요한 이유를 조용히 열어 보이는 목적을 지닙니다.","intro":"여호수아 이후 왕이 없던 시대에 하나님이 사사들을 세워 백성을 구원하신 이야기입니다. 이스라엘은 되풀이해서 하나님을 떠나 이방 민족의 압제를 받고, 부르짖으면 사사가 일어나 구원하는 순환이 이어집니다.","theme":"반복된 배교와 하나님의 긍휼 — 심판과 구원을 되풀이하시면서도 언약 백성을 끝까지 버리지 않으심.","verse":"사사기 21:25 “그 때에 이스라엘에 왕이 없으므로 사람이 각기 자기의 소견에 옳은 대로 행하였더라”","sec":[{"s":1,"e":3,"vs":null,"title":"정복의 미완성과 첫 사사들(옷니엘·에훗·드보라)"},{"s":4,"e":8,"vs":null,"title":"드보라와 바락, 기드온의 소명과 승리"},{"s":9,"e":12,"vs":null,"title":"아비멜렉의 야심과 입다의 서원"},{"s":13,"e":16,"vs":null,"title":"삼손 — 나실인의 부르심과 실패와 최후"},{"s":17,"e":21,"vs":null,"title":"왕이 없던 시대의 혼란 — 미가의 우상, 레위인의 타락, 벤냐민 전쟁"}]},{"num":8,"name":"룻기","eng":"Ruth","ch":4,"author":"저자 미상 · 기록 시기: 주전 11세기경 사건(다윗 시대 배경)","bg":"저자는 밝혀지지 않았으며, 사무엘의 전승이나 다윗 시대의 기록을 거론하는 견해가 있습니다. 이야기의 배경은 사사 시대의 베들레헴으로, 기근이 드는 척박한 땅과 이방 모압 땅이 대조를 이룹니다. 한때 이스라엘과 거리가 있던 모압 출신 여인이 언약 백성이 되는 과정을 다루면서, 기업을 무르는 관습과 언약 공동체의 일상을 함께 보여 줍니다. 어려운 시대에도 하나님의 인애가 일상의 선택과 관계 속에서 이어지고, 그 인애가 다윗을 거쳐 메시아의 계보에 닿는다는 것을 보여 주려는 목적입니다.","intro":"사사 시대 베들레헴에서 일어난 한 가정의 이야기로, 이방 여인 룻이 시어머니 나오미를 따라 하나님의 백성이 되고 보아스와 결혼하는 과정을 담담하게 그립니다. 짧지만 언약 백성의 삶과 하나님의 섭리를 깊이 보여 줍니다.","theme":"인애와 구속 — 절망 속에서도 신실하게 사랑한 이방 여인의 이야기를 통해 하나님의 구속 계획이 이어짐.","verse":"룻기 1:16 “어머니의 백성이 나의 백성이 되고 어머니의 하나님이 나의 하나님이 되시리니” (관련: 룻기 4:17)","sec":[{"s":1,"e":1,"vs":null,"title":"베들레헴을 떠난 가정의 상실과 나오미의 귀환, 룻의 결단"},{"s":2,"e":3,"vs":null,"title":"보아스의 밭에서 만난 은혜, 타작마당의 청혼"},{"s":4,"e":4,"vs":null,"title":"기업 무르기와 결혼, 다윗의 계보"}]},{"num":9,"name":"사무엘상","eng":"1 Samuel","ch":31,"author":"사무엘·나단·갓의 기록(전승) · 기록 시기: 주전 11세기경 사건","bg":"전승적으로 사무엘과 나단과 갓의 기록이 바탕이 되었다고 보며, 후대에 왕정 시대의 기록과 함께 정리되었다고 봅니다. 대상은 왕과 성전을 중심으로 사는 후대의 이스라엘로, 백성이 다른 나라처럼 왕을 요구한 그 선택이 어떤 결과를 낳았는지 돌아보게 합니다. 배경에는 블레셋의 압도적인 군사력과 불안정한 지파 연합이 자리 잡고 있어, 백성은 눈에 보이는 힘을 왕에게서 찾으려 했습니다. 사람의 외모와 세력이 아니라 중심을 보시는 하나님의 기준으로 참된 지도자가 무엇인지 보여 주고, 순종이 제사보다 낫다는 것을 가르치려는 목적입니다.","intro":"사사 시대의 마지막과 첫 왕 사울, 그리고 다윗의 등장을 다룹니다. 사무엘의 탄생과 사역, 백성의 요구로 세워진 사울이 불순종으로 버림받고, 목동 다윗이 하나님의 택함을 받는 이야기가 펼쳐집니다.","theme":"왕권의 시작과 하나님의 주권 — 인간이 세운 왕의 실패와, 하나님이 택하신 다윗을 통한 새 시작.","verse":"사무엘상 16:7 “나 여호와는 중심을 보느니라” (관련: 사무엘상 15:22)","sec":[{"s":1,"e":7,"vs":null,"title":"사무엘의 탄생과 소명, 엘리 집안의 몰락, 언약궤의 회복"},{"s":8,"e":12,"vs":null,"title":"왕을 요구하는 백성과 사울의 세움, 사무엘의 고별 설교"},{"s":13,"e":15,"vs":null,"title":"사울의 불순종과 폐위"},{"s":16,"e":20,"vs":null,"title":"다윗의 기름부음, 골리앗과의 싸움, 사울의 시기와 요나단의 우정"},{"s":21,"e":31,"vs":null,"title":"다윗의 도피 생활과 사울의 최후"}]},{"num":10,"name":"사무엘하","eng":"2 Samuel","ch":24,"author":"사무엘·나단·갓의 기록(전승) · 기록 시기: 주전 11세기경 사건","bg":"사무엘과 나단과 갓의 기록을 바탕으로 했다고 전해지며, 다윗의 통일 왕국 시대를 다룹니다. 대상은 다윗 왕조와 예루살렘 성전을 자신들의 정체성으로 여긴 후대 이스라엘입니다. 배경에는 이스라엘을 하나로 묶은 예루살렘 정복과 언약궤 이송, 주변국과의 전쟁이 자리하며, 이어 밧세바 사건과 자녀들의 반역이 왕국의 앞날을 뒤흔듭니다. 다윗의 영광만이 아니라 죄와 그 결과까지 숨기지 않고 그리면서, 실패한 왕에게도 언약을 지키시는 하나님의 은혜를 보여 주려는 목적입니다.","intro":"다윗이 온 이스라엘의 왕이 되어 통일 왕국을 이루고, 하나님과 언약을 맺고 예루살렘을 세우는 이야기입니다. 그러나 밧세바 사건과 자녀들의 반역으로 깊은 고통을 겪으며, 마지막까지 하나님의 긍휼을 구합니다.","theme":"다윗 언약과 은혜 — 하나님이 다윗의 집과 왕위를 영원히 세우시겠다고 약속하시고, 실패한 왕에게도 은혜를 베푸심.","verse":"사무엘하 7:16 “네 집과 네 나라가 네 앞에서 영원히 보전되고 네 왕위가 영원히 견고하리라”","sec":[{"s":1,"e":10,"vs":null,"title":"다윗의 통일 왕국 — 예루살렘 정복, 언약궤 이송, 다윗 언약"},{"s":11,"e":12,"vs":null,"title":"밧세바와 우리아 사건, 나단의 책망과 회개"},{"s":13,"e":20,"vs":null,"title":"암논과 압살롬의 비극, 반란과 다윗의 회복"},{"s":21,"e":24,"vs":null,"title":"부록 — 기브온 문제와 용사들, 다윗의 노래, 인구조사와 제단"}]},{"num":11,"name":"열왕기상","eng":"1 Kings","ch":22,"author":"예레미야(전승) · 기록 시기: 주전 10~7세기 사건, 주전 6세기경 편집","bg":"전승적으로는 예레미야의 편집을 거론하며, 오늘날에는 포로기의 관점에서 왕들의 기록이 정리되었다고 봅니다. 대상은 나라를 잃고 바벨론에서 돌아온 이들로, 왜 다윗의 왕국이 무너졌는지 그 이유를 묻는 공동체였습니다. 배경에는 솔로몬의 성전 건축과 왕국의 분열, 북이스라엘의 금송아지 숭배, 엘리야 시대의 가뭄과 아합의 바알 정책이 놓여 있습니다. 왕의 순종과 우상숭배가 나라의 운명을 갈랐음을 보여 주고, 어떤 시대에도 여호와만이 하나님이심을 붙들게 하려는 목적을 지닙니다.","intro":"다윗의 죽음 이후 솔로몬의 즉위와 성전 건축, 왕국의 분열부터 아합 시대까지의 역사를 기록합니다. 엘리야가 북이스라엘의 우상숭배 앞에서 여호와만이 하나님이심을 증거합니다.","theme":"언약적 왕권과 우상숭배 — 하나님만을 섬기는 왕은 복을 받고, 우상은 반드시 심판을 부름.","verse":"열왕기상 18:21 “여호와가 만일 하나님이면 그를 따르고” (관련: 열왕기상 8:23)","sec":[{"s":1,"e":11,"vs":null,"title":"솔로몬의 즉위와 지혜, 성전 건축과 봉헌, 타락과 징계"},{"s":12,"e":16,"vs":null,"title":"왕국의 분열 — 르호보암과 여로보암, 북이스라엘의 우상숭배"},{"s":17,"e":19,"vs":null,"title":"엘리야 — 가뭄, 갈멜산 대결, 호렙산의 세미한 음성"},{"s":20,"e":22,"vs":null,"title":"아합과 엘리야, 나봇의 포도원과 아합의 최후"}]},{"num":12,"name":"열왕기하","eng":"2 Kings","ch":25,"author":"예레미야(전승) · 기록 시기: 주전 9~6세기 사건, 주전 6세기경 편집","bg":"열왕기상과 이어지는 한 책으로, 예레미야의 전승을 거쳐 포로기에 편집되었다고 봅니다. 대상은 멸망을 겪은 유다 백성으로, 하나님께서 왜 오래 참으시다가 결국 심판하셨는지를 이해해야 하는 이들이었습니다. 배경에는 앗수르의 팽창과 니느웨의 위세, 북이스라엘의 급격한 쇠퇴, 바벨론의 등장과 예루살렘의 함락이 차례로 놓여 있습니다. 선지자들을 통해 거듭 경고하신 하나님의 오래 참으심과, 회개하지 않을 때 찾아오는 심판을 담담히 기록하며 회개로 초청하려는 목적입니다.","intro":"엘리야의 승천 이후 엘리사의 사역과 함께 북이스라엘과 유다 두 왕국의 멸망을 이어서 기록합니다. 앗수르의 침공과 북이스라엘의 유수, 유다의 개혁과 실패, 마침내 바벨론에 의한 예루살렘의 함락이 담겨 있습니다.","theme":"경고와 회개의 초청 — 하나님이 선지자들을 통해 오래 참고 경고하셨으나, 회개하지 않을 때 심판이 찾아옴.","verse":"열왕기하 18:5 “히스기야가 이스라엘 하나님 여호와를 의지하였는데…” (관련: 열왕기하 17:13)","sec":[{"s":1,"e":8,"vs":null,"title":"엘리야의 승천과 엘리사의 기적 — 나아만, 수넴 여인, 아람과의 전쟁"},{"s":9,"e":17,"vs":null,"title":"예후의 정변과 북이스라엘의 몰락, 앗수르의 유수"},{"s":18,"e":20,"vs":null,"title":"히스기야의 개혁과 앗수르의 침공, 산헤립의 패퇴"},{"s":21,"e":23,"vs":null,"title":"므낫세의 악과 요시야의 개혁, 말씀책의 발견"},{"s":24,"e":25,"vs":null,"title":"유다의 멸망 — 예루살렘 함락, 성전 파괴와 바벨론 포로"}]},{"num":13,"name":"역대상","eng":"1 Chronicles","ch":29,"author":"에스라(전승) · 기록 시기: 주전 5세기경(다윗 시대 서술)","bg":"에스라로 대표되는 역대기 저자가 포로기 이후에 기록했다고 봅니다. 대상은 바벨론에서 돌아와 성전을 다시 세우던 공동체로, 무너진 예루살렘에서 자기들의 뿌리와 예배의 자리를 다시 찾아야 했습니다. 사무엘서의 기록을 바탕으로 하면서도 정치적 사건보다 성전과 예배, 레위 사람과 찬양하는 이들의 역할에 초점을 맞춥니다. 아담부터 이어 온 족보로 정체성을 세우고, 다윗이 성전을 준비한 모습을 통해 예배가 백성의 삶에서 차지해야 할 자리를 가르치려는 목적입니다.","intro":"아담부터 다윗까지의 족보로 시작하여 다윗의 통치와 성전 준비를 기록한 책입니다. 사무엘서와 겹치는 부분이 많지만, 왕국의 정치보다 성전과 예배, 레위 사람들의 역할에 관심을 집중합니다.","theme":"성전과 참된 예배 — 하나님의 백성에게 예배가 얼마나 중심적인지를 다윗의 준비를 통해 보여 줌.","verse":"역대상 17:14 “내가 그를 내 집과 내 나라에 영원히 세우리라…” (관련: 역대상 16:11)","sec":[{"s":1,"e":9,"vs":null,"title":"아담부터 다윗까지의 족보 — 이스라엘의 뿌리와 정체성"},{"s":10,"e":16,"vs":null,"title":"사울의 죽음과 다윗의 즉위, 예루살렘 정복과 언약궤 이송"},{"s":17,"e":21,"vs":null,"title":"다윗 언약과 주변국 정복, 인구조사와 제단"},{"s":22,"e":29,"vs":null,"title":"성전 건축 준비, 레위인·제사장 조직, 다윗의 마지막 유언과 기도"}]},{"num":14,"name":"역대하","eng":"2 Chronicles","ch":36,"author":"에스라(전승) · 기록 시기: 주전 5세기경(솔로몬~포로 시대 서술)","bg":"역대기 저자가 유다 왕국의 역사를 예배의 관점에서 다시 쓴 책입니다. 대상은 성전을 중심으로 다시 모인 포로 귀환 공동체로, 나라의 흥망이 어디에 달려 있는지 알고 싶어 하는 이들이었습니다. 배경에는 솔로몬의 성전 봉헌, 유다 왕들의 개혁과 배교, 히스기야와 요시야 시대의 부흥, 바벨론의 침공과 성전 파괴가 이어집니다. 성전을 향한 백성의 태도가 곧 나라의 운명이었음을 보여 주고, 무너진 성전을 다시 지으라는 초청으로 끝나 회복의 소망을 남기는 목적을 지닙니다.","intro":"솔로몬의 성전 건축으로 시작하여 유다 왕국이 바벨론에 함락되고, 고레스의 칙령으로 포로들이 돌아올 수 있게 되는 때까지를 다룹니다. 남쪽 유다 왕국을 중심으로 예배와 성전의 관점에서 역사를 다시 정리합니다.","theme":"예배의 회복이 곧 나라의 회복 — 성전을 중심으로 하나님께 돌아올 때 백성이 살고, 떠날 때 무너짐.","verse":"역대하 7:14 “내 이름으로 일컬음을 받는 내 백성이 그 악한 길에서 떠나 스스로 겸비하고 기도하여 내 얼굴을 구하면 내가 하늘에서 듣고 그들의 죄를 사하고 그들의 땅을 고칠지라”","sec":[{"s":1,"e":9,"vs":null,"title":"솔로몬의 성전 건축과 봉헌, 지혜와 부귀, 마지막의 타락"},{"s":10,"e":20,"vs":null,"title":"왕국의 분열, 유다 초기 왕들 — 아사와 여호사밧의 개혁"},{"s":21,"e":28,"vs":null,"title":"유다의 위기 — 여호람부터 아하스까지의 혼란"},{"s":29,"e":32,"vs":null,"title":"히스기야의 예배 회복과 앗수르 침공"},{"s":33,"e":36,"vs":null,"title":"므낫세의 회개와 요시야의 개혁, 유다의 멸망과 고레스 칙령"}]},{"num":15,"name":"에스라","eng":"Ezra","ch":10,"author":"에스라(전승) · 기록 시기: 주전 5세기경","bg":"에스라의 기록을 바탕으로 하며, 일부는 그보다 뒤에 편집된 것으로 봅니다. 대상은 바사 제국의 통치 아래에 있던 귀환 공동체로, 황폐한 예루살렘에서 성전을 다시 세우고 정체성을 회복해야 했습니다. 배경에는 고레스의 칙령, 스룹바벨의 귀환과 성전 재건, 사마리아 세력의 방해, 에스라 때의 개혁이 놓여 있습니다. 제국의 허락만이 아니라 하나님의 선하신 손이 그 귀환을 이끌었음을 알리고, 회복의 중심이 성전 건물이 아니라 말씀에 대한 순종임을 가르치려는 목적입니다.","intro":"바벨론 포로에서 돌아온 유다인들이 성전을 재건하고, 에스라가 하나님의 율법으로 공동체를 새로 세우는 이야기입니다. 고레스의 칙령으로 첫 귀환이 이루어지고, 성전 재건을 방해하는 세력과의 갈등도 담깁니다.","theme":"말씀으로 세워지는 회복 — 하나님의 율법을 연구하고 준행하는 것이 회복된 공동체의 기초.","verse":"에스라 7:10 “에스라는 여호와의 율법을 연구하여 준행하며 율례와 규례를 이스라엘에게 가르치기로 결심하였었더라” (관련: 에스라 6:16)","sec":[{"s":1,"e":2,"vs":null,"title":"고레스의 칙령과 첫 귀환, 성전 재건의 시작"},{"s":3,"e":6,"vs":null,"title":"성전 재건 — 방해와 중단, 학개·스가랴의 격려와 완공"},{"s":7,"e":10,"vs":null,"title":"에스라의 귀환과 율법 개혁, 이방 여인 문제와 회개의 기도"}]},{"num":16,"name":"느헤미야","eng":"Nehemiah","ch":13,"author":"느헤미야(1인칭 기록) · 기록 시기: 주전 5세기경","bg":"느헤미야 자신의 기록과 서기관의 편집으로 이루어진 책입니다. 대상은 무너진 성벽 곁에서 살아가던 유다 백성으로, 이웃 민족의 위협과 내부의 불신 사이에서 공동체를 다시 세워야 했습니다. 배경은 바사 제국 아닥사스다 시대이며, 느헤미야는 왕의 신하로서 예루살렘에 파견되어 성벽을 재건한 인물입니다. 기도로 시작해 말씀과 개혁으로 마무리하는 지도자의 모습을 보여 주고, 무너진 것을 다시 세우는 일이 하나님을 의지하는 데서 출발함을 가르치려는 목적입니다.","intro":"바사 왕의 신하이던 느헤미야가 예루살렘으로 가서 무너진 성벽을 52일 만에 재건하고, 백성을 말씀으로 다시 세우는 이야기입니다. 성벽 공사를 방해하는 적들의 위협과 내부의 사회적 불의가 함께 다루어집니다.","theme":"기도와 개혁 — 하나님을 의지하는 지도력으로 무너진 것을 다시 세우고, 말씀으로 공동체를 바로 세움.","verse":"느헤미야 8:10 “여호와로 말미암아 기뻐하는 것이 너희의 힘이니라” (관련: 느헤미야 1:4)","sec":[{"s":1,"e":4,"vs":null,"title":"예루살렘 소식과 느헤미야의 기도, 성벽 재건과 방해 극복"},{"s":5,"e":7,"vs":null,"title":"사회적 불의의 해결, 성벽 완공과 귀환자 명단"},{"s":8,"e":10,"vs":null,"title":"율법 낭독과 초막절, 회개의 기도와 언약 갱신"},{"s":11,"e":13,"vs":null,"title":"예루살렘 정착, 성벽 봉헌식, 마지막 개혁"}]},{"num":17,"name":"에스더","eng":"Esther","ch":10,"author":"저자 미상 · 기록 시기: 주전 5세기경 사건(바사 아하수에로 시대)","bg":"저자는 밝혀지지 않았으며, 바사 궁정의 유다인 기록을 바탕으로 후대에 정리되었다고 봅니다. 배경은 바사 왕 아하수에로, 곧 크세르크세스의 궁정으로, 제국의 수도 수산에서 유다인이 한 사람의 음모로 목숨을 잃을 위기에 놓입니다. 대상은 제국의 통치 아래 흩어져 살아가던 유다인으로, 하나님의 이름을 드러내지 않으셔도 자기 백성을 지키신다는 것을 배워야 했습니다. 부림절로 이어지는 구원의 사건을 통해 각 사람의 자리와 때를 통해 일하시는 하나님의 섭리를 전하려는 목적입니다.","intro":"바사 제국의 유다인을 모두 죽이려는 하만의 음모를 왕비 에스더와 모르드개가 막아내는 이야기입니다. 하나님의 이름이 직접 나오지 않지만, 우연처럼 보이는 사건들이 겹치며 그분의 보호와 섭리가 드러납니다.","theme":"섭리와 구원 — 하나님은 이름을 드러내지 않으셔도 자기 백성을 지키시고, 각 사람의 자리를 통해 역사하심.","verse":"에스더 4:14 “이 때를 위함이 아닌지 누가 알겠느냐” (관련: 에스더 4:16)","sec":[{"s":1,"e":3,"vs":null,"title":"바사 궁정 — 와스디의 폐위, 에스더의 즉위, 하만의 음모"},{"s":4,"e":7,"vs":null,"title":"에스더의 결단과 금식 기도, 잔치에서 드러난 음모"},{"s":8,"e":10,"vs":null,"title":"유다인의 구원과 부림절 제정, 모르드개의 승귀"}]},{"num":18,"name":"욥기","eng":"Job","ch":42,"author":"저자 미상 · 성립 시기: 주전 6~5세기경(사건 배경은 족장 시대)","bg":"저자는 밝혀지지 않았으며, 사건의 배경은 족장 시대의 우스 땅으로, 기록 시기는 포로기 전후로 보는 견해가 많습니다. 대상은 고난의 이유를 놓고 신앙이 흔들리는 이들로, 인과응보의 사고가 지배하던 당시 지혜 전통 속에 놓여 있었습니다. 재산과 자녀를 한순간에 잃고 병들어 가는 의인의 이야기는, 하나님을 믿으면 반드시 형통한다는 생각에 정면으로 질문을 던집니다. 고난의 이유를 모두 설명하지 않고서도 하나님을 신뢰할 수 있다는 것, 고난 가운데서도 탄원하는 기도가 정당하다는 것을 보여 주려는 목적입니다.","intro":"의로운 사람 욥이 재산과 자녀와 건강을 모두 잃고 고난 가운데 하나님께 탄원하는 이야기입니다. 세 친구와의 긴 논쟁 끝에 하나님이 나타나시고, 욥은 자기가 알지 못했음을 고백하며 회개합니다.","theme":"고난 앞에서의 신앙 — 고난의 이유는 다 알 수 없어도 하나님을 향한 신뢰와 탄원은 정당하며, 그분은 신뢰할 만하심.","verse":"욥기 42:5 “내가 주께 대하여 귀로 듣기만 하였사오나 이제는 눈으로 주를 뵈옵나이다” (관련: 욥기 19:25)","sec":[{"s":1,"e":2,"vs":null,"title":"욥의 경건과 사탄의 시험, 재앙과 첫 대화"},{"s":3,"e":31,"vs":null,"title":"욥과 세 친구의 논쟁 — 고난과 인과응보, 지혜를 향한 갈망"},{"s":32,"e":37,"vs":null,"title":"엘리후의 발언 — 고난을 통한 하나님의 교육"},{"s":38,"e":39,"vs":null,"title":"하나님의 현현과 창조 세계에 대한 질문"},{"s":40,"e":42,"vs":null,"title":"욥의 회개와 회복, 친구들을 위한 중보"}]},{"num":19,"name":"시편","eng":"Psalms","ch":150,"author":"다윗을 비롯한 여러 저자 · 기록 시기: 주전 10~5세기","bg":"다윗을 비롯해 고라 자손과 아삽과 모세 등 여러 저자의 시가 주전 10세기부터 5세기에 걸쳐 모였습니다. 처음에는 성전 예배에서 불린 노래였으나, 포로기의 탄식과 귀환 이후의 감사가 더해지며 오늘날의 150편이 되었습니다. 대상은 성전에 올라와 하나님을 찾는 공동체와, 개인적으로 기도하고 찬양하는 모든 사람입니다. 기쁨과 슬픔, 분노와 회개, 감사와 탄식을 여과 없이 하나님께 쏟아 놓을 언어를 주고, 어떤 상황에서도 하나님께 나아가게 하려는 목적입니다.","intro":"150편의 기도와 찬양을 모은 책입니다. 기쁨과 슬픔, 분노와 회개, 감사와 탄식이 여과 없이 하나님께 쏟아지며, 성전 예배에서 불린 노래로 다섯 권으로 나뉘어 있습니다.","theme":"하나님을 향한 모든 정서의 기도 — 삶의 어떤 상황에서도 하나님께 나아가 찬양하고 부르짖으라는 초청.","verse":"시편 23:1 “여호와는 나의 목자시니 내게 부족함이 없으리로다” (관련: 시편 150:6)","sec":[{"s":1,"e":41,"vs":null,"title":"제1권 — 다윗의 시, 고난과 신뢰, 회개와 메시아 소망"},{"s":42,"e":72,"vs":null,"title":"제2권 — 고라 자손과 다윗의 시, 성전을 향한 갈망, 왕의 시"},{"s":73,"e":89,"vs":null,"title":"제3권 — 지혜와 역사 회고, 성전의 위기와 탄식"},{"s":90,"e":106,"vs":null,"title":"제4권 — 모세의 시와 여호와의 왕권, 이스라엘의 역사"},{"s":107,"e":150,"vs":null,"title":"제5권 — 감사와 찬양, 율법을 노래한 119편, 할렐루야로 마침"}]},{"num":20,"name":"잠언","eng":"Proverbs","ch":31,"author":"솔로몬과 지혜자들 · 기록 시기: 주전 10~7세기","bg":"솔로몬의 잠언을 중심으로 아굴과 르무엘의 어머니와 여러 지혜자의 말이 모였고, 히스기야의 신하들이 일부를 정리했다고 전합니다. 대상은 주로 가르침을 받는 젊은이와 왕자들이며, 삶의 여러 자리에서 무엇이 지혜로운지 묻는 이들이었습니다. 배경에는 이집트와 메소포타미아의 지혜 문학과 비슷한 시대의 흐름이 있고, 이스라엘은 그 지혜를 여호와를 경외하는 데서 다시 세웁니다. 말과 재물과 노동과 관계마다 하나님을 경외함이 어떻게 나타나는지 가르치려는 목적입니다.","intro":"하나님을 경외하는 것이 지혜의 시작임을 온갖 삶의 자리에서 가르치는 책입니다. 짧은 격언과 긴 권면이 섞여 있으며, 말과 재물, 노동과 우정, 가정과 성(性)에 이르기까지 실제적인 지혜를 다룹니다.","theme":"여호와를 경외하는 지혜 — 하나님을 경외함에서 시작되는 지혜로 말과 삶의 모든 자리를 다스림.","verse":"잠언 1:7 “여호와를 경외하는 것이 지식의 근본이거늘” (관련: 잠언 3:5~6)","sec":[{"s":1,"e":9,"vs":null,"title":"지혜의 초청과 아들에게 주는 권면 — 지혜와 어리석음의 두 길"},{"s":10,"e":24,"vs":null,"title":"솔로몬의 잠언(1차) — 언어·재물·노동·게으름·인간관계"},{"s":25,"e":29,"vs":null,"title":"히스기야의 신하들이 모은 솔로몬의 잠언 — 지도자와 공동체의 지혜"},{"s":30,"e":31,"vs":null,"title":"아굴의 잠언과 르무엘의 어머니의 교훈, 현숙한 여인"}]},{"num":21,"name":"전도서","eng":"Ecclesiastes","ch":12,"author":"솔로몬(전승) · 성립 시기: 주전 3세기경 전후로 보는 견해가 많음","bg":"솔로몬의 전승을 따르지만, 오늘날에는 헬레니즘 시대에 활동한 지혜자의 글로 보는 견해가 많습니다. 대상은 부와 쾌락과 지적 성취를 모두 맛보았으나 허무함을 안 이들과, 그런 유혹 속에서 지혜를 구하는 사람들입니다. 배경에는 헬레니즘 문화와 상업적 번영, 죽음 앞에서 무너지는 인생의 한계에 대한 고민이 자리합니다. 해 아래 모든 것이 헛되다는 고백을 정직하게 마주하게 하고, 창조자를 경외하며 그분이 주신 오늘을 감사히 누리는 것이 사람의 본분임을 가르치려는 목적입니다.","intro":"‘헛되다’라는 탄식으로 시작하는 지혜서입니다. 해 아래에서 사람이 애써 얻는 모든 것이 덧없음을 직시하고, 죽음 앞에서 인생의 한계를 인정하며 살아 있는 동안의 삶을 누리라고 말합니다.","theme":"해 아래 모든 것의 헛됨과 하나님을 경외하는 삶 — 창조자를 기억하고 그분이 주신 오늘을 감사히 누림.","verse":"전도서 12:13 “일의 결국을 다 들었으니 하나님을 경외하고 그의 명령들을 지킬지어다 이것이 모든 사람의 본분이니라”","sec":[{"s":1,"e":4,"vs":null,"title":"해 아래 모든 것이 헛됨 — 반복되는 삶, 지혜와 수고의 한계"},{"s":5,"e":8,"vs":null,"title":"하나님을 경외하는 삶 — 재물과 말, 지혜의 한계와 불가해함"},{"s":9,"e":12,"vs":null,"title":"죽음을 직면한 지혜, 창조자를 기억하라, 마지막 결론"}]},{"num":22,"name":"아가","eng":"Song of Songs","ch":8,"author":"솔로몬(전승) · 기록 시기: 주전 10세기경","bg":"솔로몬의 전승을 따르며, 여러 시대의 사랑 노래가 한데 모였다는 견해도 있습니다. 대상은 결혼을 앞두고 있거나 혼인 생활을 시작한 사람들로, 사랑과 기다림과 그리움의 자리를 함께 읽어 가는 이들입니다. 포도원과 정원, 목장과 봄의 풍경을 배경으로 사랑의 기쁨과 기다림과 그리움을 노래하며, 하나님과 백성의 사랑, 그리스도와 교회의 사랑으로 읽어 온 해석의 역사도 깊습니다. 결혼 안에서 주어진 사랑을 하나님이 주신 선하고 아름다운 것으로 긍정하고, 사랑의 강함과 신실함을 노래하려는 목적을 지닙니다.","intro":"신부와 신랑이 서로를 그리워하고 찬미하는 사랑의 노래입니다. 서로를 향한 갈망과 기쁨, 기다림과 상실, 성숙한 확신이 시적으로 펼쳐지며, 사랑의 강함이 무엇인지를 노래합니다.","theme":"사랑의 강함 — 하나님께서 주신 사랑은 재물로도 죽음으로도 꺾을 수 없는 강한 사랑임.","verse":"아가 8:7 “많은 물이 꺼지지 못하며 강들이 넘쳐도 흐르지 못하리라” (관련: 아가 2:16)","sec":[{"s":1,"e":3,"vs":null,"title":"첫사랑의 그리움과 상호 소유, 봄의 초청"},{"s":4,"e":6,"vs":null,"title":"신부를 향한 찬미와 사랑의 탐색, 상실과 재회의 확신"},{"s":7,"e":8,"vs":null,"title":"성숙한 사랑의 노래, 사랑의 강함과 확신"}]},{"num":23,"name":"이사야","eng":"Isaiah","ch":66,"author":"이사야(1~39장 중심, 40~66장은 후대 편집으로 보는 견해가 있음) · 기록 시기: 주전 8~6세기","bg":"주전 8세기 유다의 예언자 이사야의 말씀을 바탕으로 하며, 40장 이후는 바벨론 시대의 후대 편집으로 보는 견해가 널리 논의됩니다. 대상은 앗수르와 바벨론의 위협 앞에 선 유다와, 나라를 잃었다가 돌아온 백성입니다. 배경에는 앗수르의 팽창과 예루살렘 포위, 신실한 왕 히스기야, 훗날의 바벨론 포로가 놓여 있습니다. 이스라엘의 거룩한 자이신 하나님이 열방의 주권자로서 역사를 이끄시고, 고난의 종을 통해 구원을 이루신다는 것을 보여 주려는 목적입니다.","intro":"앗수르와 바벨론의 위협 앞에서 유다에게 하나님의 심판과 구원을 선포한 예언서입니다. 여호와의 거룩하심과 남은 자의 소망, 그리고 고난의 종을 통한 구원이 이어지며, 신약에서 가장 많이 인용되는 예언서입니다.","theme":"거룩하신 하나님의 심판과 구원 — 고난의 종을 통해 죄를 속죄하고 열방을 회복하시는 하나님의 구원 계획.","verse":"이사야 53:5 “그가 찔림은 우리의 허물 때문이요 그가 상함은 우리의 죄악으로 말미암았도다” (관련: 이사야 1:18)","sec":[{"s":1,"e":12,"vs":null,"title":"유다의 죄와 심판, 시온의 남은 자와 임마누엘 약속"},{"s":13,"e":27,"vs":null,"title":"열방에 대한 심판과 여호와의 날, 이스라엘의 회복"},{"s":28,"e":35,"vs":null,"title":"예루살렘과 애굽·앗수르의 심판, 반석과 남은 자의 길"},{"s":36,"e":39,"vs":null,"title":"히스기야 시대의 역사 — 앗수르 침공과 바벨론의 그림자"},{"s":40,"e":55,"vs":null,"title":"위로의 책 — 여호와의 종, 고난의 종과 대속, 새 언약"},{"s":56,"e":66,"vs":null,"title":"이방인의 구원, 참된 예배, 새 하늘과 새 땅의 회복"}]},{"num":24,"name":"예레미야","eng":"Jeremiah","ch":52,"author":"예레미야와 바룩 · 기록 시기: 주전 7~6세기","bg":"예레미야의 예언을 바룩이 받아 적었다는 36장의 기록이 전해지며, 후대의 편집을 거쳐 지금의 모습이 되었습니다. 배경은 요시야가 전사한 뒤 개혁이 멈추고 바벨론의 침공이 거듭되던 유다의 마지막 40여 년으로, 예루살렘은 이미 멸망을 눈앞에 두고 있었습니다. 대상은 심판을 앞두고도 거짓 평안을 믿는 백성과, 멸망을 겪은 뒤 남은 이들입니다. 예레미야가 배척과 옥에 갇힘 속에서도 회개를 촉구했듯이, 심판의 이유를 밝혀 돌이키게 하고 심판 중에도 새 언약의 소망을 붙들게 하려는 목적입니다.","intro":"예루살렘의 멸망 직전 40여 년 동안 유다에게 회개를 촉구한 예언서입니다. 예레미야는 배척과 고난 속에서도 하나님의 말씀을 전했고, 멸망 후에는 새 언약에 대한 소망을 선포했습니다.","theme":"심판 중에도 새 언약 — 돌처럼 굳은 마음에 율법을 새기시고 죄를 기억하지 않으시는 새 언약의 약속.","verse":"예레미야 31:33 “내가 나의 법을 그들의 속에 두며 그들의 마음에 기록하여 나는 그들의 하나님이 되고 그들은 내 백성이 될 것이라” (관련: 예레미야 29:11)","sec":[{"s":1,"e":6,"vs":null,"title":"예레미야의 소명과 초기 심판 경고, 돌아오라는 촉구"},{"s":7,"e":20,"vs":null,"title":"성전 설교와 유다의 배교, 거짓 신뢰와 예레미야의 탄식"},{"s":21,"e":29,"vs":null,"title":"왕들과 거짓 선지자, 바벨론 포로와 70년, 참된 목자 약속"},{"s":30,"e":33,"vs":null,"title":"회복의 약속과 새 언약, 밭을 사라는 표징"},{"s":34,"e":45,"vs":null,"title":"예루살렘의 멸망과 예레미야의 고난, 남은 자와 바룩"},{"s":46,"e":52,"vs":null,"title":"열방에 대한 심판과 예루살렘 함락의 결말"}]},{"num":25,"name":"예레미야애가","eng":"Lamentations","ch":5,"author":"예레미야(전승) · 기록 시기: 주전 586년 예루살렘 함락 직후","bg":"예레미야의 전승을 따르며, 바벨론에 의해 예루살렘이 함락된 주전 586년 직후의 상황을 다룹니다. 대상은 무너진 도시에 남은 생존자와 그 참상을 기억하는 포로기의 공동체로, 성전을 잃은 충격 앞에서 신앙을 다시 세워야 했습니다. 배경에는 성전의 파괴와 주민의 포로, 굶주린 아이들, 홀로 앉은 도시의 침묵이 놓여 있습니다. 고통을 감추지 않고 하나님께 그대로 쏟아 내는 탄식의 언어를 주고, 그 한가운데서 아침마다 새로운 자비를 붙들게 하려는 목적입니다.","intro":"예루살렘이 바벨론에 함락된 뒤, 무너진 성전과 굶주린 백성의 참상을 탄식하며 드리는 다섯 편의 슬픈 노래입니다. 고통을 감추지 않고 하나님께 그대로 쏟아 내면서, 그 한가운데서 자비를 붙듭니다.","theme":"무너진 가운데서 드리는 탄식과 소망 — 심판의 고통을 인정하면서도 하나님의 자비와 신실하심을 붙듦.","verse":"예레미야애가 3:22~23 “여호와의 인자와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실하심이 크시도소이다”","sec":[{"s":1,"e":2,"vs":null,"title":"황폐한 예루살렘의 탄식 — 잃어버린 영광과 성전의 몰락"},{"s":3,"e":4,"vs":null,"title":"진노 앞에서의 고백과 소망, 자비가 아침마다 새로움"},{"s":5,"e":5,"vs":null,"title":"남은 백성의 마지막 탄식과 회복을 구하는 기도"}]},{"num":26,"name":"에스겔","eng":"Ezekiel","ch":48,"author":"에스겔 · 기록 시기: 주전 6세기(바벨론 포로기)","bg":"제사장 출신의 예언자 에스겔이 바벨론 포로지에서 남긴 말씀입니다. 대상은 첫째 유수로 끌려간 포로민으로, 성전을 잃은 채 하나님의 영광이 어디에 계신지 묻는 이들이었습니다. 배경에는 느부갓네살의 침공과 첫 유수, 예루살렘이 아직 남았다는 거짓 기대, 포로지에서의 불확실한 삶이 놓여 있습니다. 하나님의 영광이 성전을 떠났다가 다시 돌아오는 환상을 통해, 벌을 주시는 하나님과 회복시키시는 하나님이 같은 분임을 보여 주고, 새 영과 새 마음을 약속하여 흩어진 백성에게 살 길을 주려는 목적입니다.","intro":"바벨론에 끌려간 제사장 에스겔이 포로민에게 하나님의 영광과 심판, 그리고 회복의 소망을 전한 예언서입니다. 강렬한 환상과 상징 행위가 많아 처음 읽는 사람에게는 낯설지만, 하나님의 임재가 떠났다가 다시 돌아오는 큰 흐름을 담고 있습니다.","theme":"하나님의 영광과 새 마음 — 심판 후에 새 영과 새 마음을 주시고, 무너진 예배를 회복하여 그들과 영원히 함께 거하심.","verse":"에스겔 36:26 “또 새 영을 너희 속에 두고 새 마음을 너희에게 주되 너희 육신에서 굳은 마음을 제거하고 부드러운 마음을 줄 것이며” (관련: 에스겔 37:14)","sec":[{"s":1,"e":11,"vs":null,"title":"소명 — 하나님의 영광의 환상, 파수꾼의 사명과 심판"},{"s":12,"e":24,"vs":null,"title":"예루살렘 멸망의 예고 — 상징 행위, 거짓 예언자, 심판의 이유"},{"s":25,"e":32,"vs":null,"title":"열방에 대한 심판 — 암몬·모압·두로·애굽"},{"s":33,"e":37,"vs":null,"title":"회복의 약속 — 새 목자, 마른 뼈의 부활, 새 영과 새 마음"},{"s":38,"e":48,"vs":null,"title":"곡과 마곡의 심판, 새 성전 환상과 땅의 분배, 영광의 귀환"}]},{"num":27,"name":"다니엘","eng":"Daniel","ch":12,"author":"다니엘(전승) · 기록 시기: 주전 6세기 사건, 성립은 주전 2세기경으로 보는 견해도 있음","bg":"다니엘의 전승을 따르지만, 오늘날에는 주전 2세기 마카비 시대의 묵시로 보는 견해가 많습니다. 대상은 바벨론에서 제국의 통치를 겪는 유다인과, 훗날 안티오코스 4세의 박해 아래 우상 숭배의 압박을 받던 백성입니다. 배경에는 느부갓네살과 벨사살, 다리오와 고레스의 바벨론·바사 제국이 있고, 궁정에서 신앙을 지키는 일과 역사의 종말을 보는 환상이 함께 놓여 있습니다. 세상 왕국이 잠시 흥하였다가 스러져도 하나님의 나라는 영원하다는 것을 보여 주고, 박해 속에서도 신실함을 지키도록 이끄는 목적을 지닙니다.","intro":"바벨론 포로기, 다니엘과 세 친구가 왕의 음식과 우상 숭배 앞에서 신앙을 지키고 하나님께서 그들을 높이신 이야기입니다. 후반부에는 역사의 흐름과 세상의 종말을 보여 주는 환상이 담겨 있습니다.","theme":"역사의 주권자이신 하나님 — 세상 왕국을 넘어서는 하나님의 영원한 나라와, 그 나라를 바라보는 신실함.","verse":"다니엘 2:21 “그는 때와 계절을 바꾸시며 왕들을 폐하시고 왕들을 세우시며…” (관련: 다니엘 7:14)","sec":[{"s":1,"e":6,"vs":null,"title":"바벨론 궁정의 신앙 — 느부갓네살의 꿈, 풀무 불, 사자 굴"},{"s":7,"e":9,"vs":null,"title":"네 짐승의 환상, 70이레, 다니엘의 회개 기도"},{"s":10,"e":12,"vs":null,"title":"마지막 환상 — 남방 왕과 북방 왕의 충돌, 부활과 심판"}]},{"num":28,"name":"호세아","eng":"Hosea","ch":14,"author":"호세아 · 기록 시기: 주전 8세기(북이스라엘 여로보암 2세 이후)","bg":"북이스라엘에서 사역한 예언자 호세아의 말씀으로, 여로보암 2세 이후의 번영과 그 뒤의 혼란을 배경으로 합니다. 대상은 하나님을 버리고 바알을 섬기며 번영을 누리던 북이스라엘 백성과 그 지도자들이었습니다. 배경에는 경제적 풍요 뒤에 숨은 우상숭배와 도덕적 타락, 빠르게 다가오는 앗수르의 위협이 놓여 있고, 결국 주전 722년 사마리아의 멸망으로 이어집니다. 아내를 다시 데려오라는 명령과 결혼의 고통을 통해, 배신한 백성을 향한 하나님의 사랑과 그 사랑이 부르는 회개를 보여 주려는 목적입니다.","intro":"음란한 아내를 맞이하게 하시는 하나님의 명령으로 시작하는 예언서입니다. 고멜을 다시 데려오라는 명령을 통해, 이스라엘의 배교에도 불구하고 백성을 사랑하시는 하나님의 마음을 보여 줍니다.","theme":"배신한 백성을 향한 변함없는 사랑 — 하나님을 떠난 백성에게 돌아오라 부르시고 사랑으로 다시 신부 삼으심.","verse":"호세아 6:6 “나는 인애를 원하고 제사를 원하지 아니하며 번제보다 하나님을 아는 것을 원하노라” (관련: 호세아 11:8)","sec":[{"s":1,"e":3,"vs":null,"title":"호세아의 결혼과 상징 — 배신한 아내를 다시 데려오심"},{"s":4,"e":11,"vs":null,"title":"이스라엘의 죄와 멸망적 심판, 하나님을 잃어버린 백성"},{"s":12,"e":14,"vs":null,"title":"고발과 징계, 마지막 회개의 초청과 회복의 약속"}]},{"num":29,"name":"요엘","eng":"Joel","ch":3,"author":"요엘 · 기록 시기: 주전 9~5세기(정확한 시기는 논의가 있음)","bg":"저자 요엘의 활동 시기는 메뚜기 재앙이 언제 있었는지에 따라 주전 9세기부터 5세기까지 여러 견해가 있습니다. 대상은 재앙으로 황폐해진 유다 백성과, 성전 예배가 제대로 이루어지지 못하는 자리에 놓인 공동체입니다. 배경에는 메뚜기 떼가 밭과 포도원을 삼키고 곡식 제사를 끊어 버린 상황이 있으며, 이 재앙은 여호와의 날을 미리 보여 주는 그림자로 읽힙니다. 겉옷이 아니라 마음을 찢고 돌아오라는 부르심을 전하고, 회개한 백성에게 성령을 부어 주시겠다는 회복의 약속으로 이끄는 목적을 지닙니다.","intro":"메뚜기 떼의 재앙을 여호와의 날의 그림자로 삼아 회개를 촉구하는 예언서입니다. 재앙이 지나간 뒤 하나님께서 성령을 부어 주시겠다는 약속으로 이어지며, 이 약속은 사도행전의 오순절에서 인용됩니다.","theme":"회개와 성령의 부어 주심 — 여호와의 날 앞에서 겸비할 때, 하나님은 성령으로 백성을 새롭게 하심.","verse":"요엘 2:28 “그 후에 내가 내 영을 만민에게 부어 주리니” (관련: 요엘 2:13)","sec":[{"s":1,"e":1,"vs":null,"title":"메뚜기 재앙과 탄식 — 여호와의 날의 예고"},{"s":2,"e":2,"vs":null,"title":"회개 촉구와 하나님의 군대, 성령 부어 주심의 약속"},{"s":3,"e":3,"vs":null,"title":"여호와의 날과 만민의 심판, 시온의 회복과 피난처"}]},{"num":30,"name":"아모스","eng":"Amos","ch":9,"author":"아모스 · 기록 시기: 주전 8세기(북이스라엘 번영기)","bg":"유다의 목자였던 아모스가 북이스라엘의 번영기에 사역한 예언자로, 주전 8세기 중반 여로보암 2세 시대에 활동했습니다. 대상은 부와 안정을 누리던 북이스라엘의 지배층과, 그 번영의 그늘에 놓인 가난한 이들이었습니다. 배경에는 국경이 넓어지고 상업이 번성하던 시기와 함께, 가난한 자를 팔고 뇌물을 받는 사회적 부정, 벧엘과 단에서 드려지던 형식적 예배가 놓여 있습니다. 예배의 형식이 아니라 정의와 공의가 흐르기를 요구하시는 하나님의 뜻을 전하고, 심판 너머에 다윗의 장막을 다시 세우시겠다는 소망을 남기려는 목적입니다.","intro":"유다의 목자였던 아모스가 번영의 뒤에 숨은 부정과 압제를 고발하며 북이스라엘에 심판을 선포한 예언서입니다. 하나님이 예배의 형식이 아니라 공의와 정의를 원하신다는 메시지가 강렬합니다.","theme":"공의를 요구하시는 하나님 — 예배의 형식이 아니라 이웃을 향한 정의와 공의가 언약 백성의 삶에 나타나야 함.","verse":"아모스 5:24 “오직 정의를 물 같이, 공의를 마르지 않는 강 같이 흐르게 할지어다”","sec":[{"s":1,"e":2,"vs":null,"title":"열방과 유다·이스라엘의 심판 선포"},{"s":3,"e":6,"vs":null,"title":"이스라엘의 사회적 부정, 형식화된 예배, 회개 없는 번영의 심판"},{"s":7,"e":9,"vs":null,"title":"심판의 환상과 아모스의 소명, 다윗 장막의 회복"}]},{"num":31,"name":"오바댜","eng":"Obadiah","ch":1,"author":"오바댜 · 기록 시기: 주전 6세기경(예루살렘 함락 이후로 보는 견해가 많음)","bg":"저자 오바댜에 대해서는 알려진 것이 거의 없으며, 예루살렘 함락 직후를 배경으로 보는 견해가 많습니다. 대상은 형제 나라 에돔의 배신으로 상처를 입은 유다 백성과, 그 잔인함을 기억하는 이들입니다. 배경에는 바벨론이 예루살렘을 함락할 때 에돔이 그 고통을 구경하고 도망하는 자를 잡아 넘겼던 사건이 놓여 있습니다. 야곱의 형제 에서의 후손인 에돔의 교만과 배신을 하나님께서 반드시 심판하시고, 결국 나라는 여호와께 속한다는 것을 보여 주려는 목적입니다.","intro":"구약에서 가장 짧은 책으로, 에돔의 교만과 유다에 대한 배신을 두고 하나님의 심판을 선포합니다. 예루살렘이 함락될 때 에돔이 형제의 고통을 구경하고 도망가는 자를 잡아 넘겼던 일이 배경입니다.","theme":"형제를 배신한 교만에 대한 심판 — 여호와의 날이 가까우며, 나라는 여호와께 속함.","verse":"오바댜 1:15 “여호와의 날이 모든 땅들 가까웠도다…” (관련: 오바댜 1:21)","sec":[{"s":1,"e":1,"vs":"1~9절","title":"에돔의 교만과 하나님의 심판 선언"},{"s":1,"e":1,"vs":"10~14절","title":"유다에 대한 형제의 배신 — 도망하는 자를 잡아 넘김"},{"s":1,"e":1,"vs":"15~21절","title":"여호와의 날과 만민의 심판, 시온의 회복과 나라"}]},{"num":32,"name":"요나","eng":"Jonah","ch":4,"author":"저자 미상 · 기록 시기: 주전 8세기 사건, 기록은 후대","bg":"저자는 밝혀지지 않았으며, 사건은 주전 8세기 여로보암 2세 시대의 니느웨를 배경으로 하고 기록은 후대에 이루어졌다고 봅니다. 대상은 하나님의 긍휼이 이스라엘 밖으로 향하는 것을 불편해하던 이들로, 특히 앗수르를 적으로 여기던 백성입니다. 배경에는 제국의 위세를 떨치던 니느웨와, 그 도시를 피해 다시스로 도망하려던 예언자의 마음이 놓여 있습니다. 심판의 경고가 회개의 자리가 되고, 하나님의 사랑이 민족의 울타리를 넘어 열방과 온 성에 미친다는 것을 보여 주며, 그 긍휼에 동참하도록 이끄는 목적입니다.","intro":"하나님의 명령을 피해 다시스로 도망한 요나가 큰 물고기 안에서 기도하고 니느웨로 가서 회개를 전하는 이야기입니다. 이스라엘 밖 이방 도시가 회개하고 하나님의 긍휼을 받자 요나는 다시 불만을 품습니다.","theme":"열방을 향한 하나님의 긍휼 — 심판의 경고는 구원의 길이며, 하나님의 사랑은 좁은 울타리를 넘어 민족과 온 성에도 미침.","verse":"요나 4:2 “주는 은혜로우시며 자비로우시며 노하기를 더디하시며 인애가 크시사 뜻을 돌이켜 재앙을 내리지 아니하시는 하나님이심을 내가 알았나이다”","sec":[{"s":1,"e":1,"vs":null,"title":"다시스로 도망과 폭풍, 큰 물고기"},{"s":2,"e":3,"vs":null,"title":"물고기 안의 기도와 니느웨의 회개"},{"s":4,"e":4,"vs":null,"title":"요나의 분노와 하나님의 긍휼"}]},{"num":33,"name":"미가","eng":"Micah","ch":7,"author":"미가 · 기록 시기: 주전 8세기(요담·아하스·히스기야 시대)","bg":"유다 모레셋 출신의 예언자 미가가 요담과 아하스와 히스기야 시대에 활동하며 남긴 말씀입니다. 대상은 사마리아와 예루살렘의 지도층과, 그들 때문에 고통받는 가난한 농민과 평민들이었습니다. 배경에는 앗수르의 침공과 국토의 황폐, 토지를 빼앗는 지주와 뇌물을 받는 재판관, 거짓을 전하는 예언자들이 놓여 있습니다. 예배와 정의가 따로가 아니라 하나임을 보여 주고, 장막을 다시 세우시겠다는 회복의 약속으로 남은 자에게 소망을 주려는 목적입니다.","intro":"사마리아와 예루살렘의 멸망을 예고하면서, 지도자들의 부패와 백성의 압제를 고발하는 예언서입니다. 한편 인자가 나실 베들레헴의 약속과, 하나님께서 자기 백성을 회복하실 소망을 담고 있습니다.","theme":"정의와 인자와 겸손 — 하나님께서 바라시는 것은 정의를 행하고 인자를 사랑하며 겸손히 하나님과 함께 행하는 삶.","verse":"미가 6:8 “오직 정의를 행하며 인자를 사랑하며 겸손하게 네 하나님과 함께 행하는 것이니라” (관련: 미가 5:2)","sec":[{"s":1,"e":2,"vs":null,"title":"사마리아와 예루살렘의 심판 — 탐욕과 압제, 거짓 예언자"},{"s":3,"e":5,"vs":null,"title":"지도자의 부패와 베들레헴에서 나실 인자, 남은 자의 회복"},{"s":6,"e":7,"vs":null,"title":"하나님의 송사와 선한 길, 고발과 기도, 마지막 회복"}]},{"num":34,"name":"나훔","eng":"Nahum","ch":3,"author":"나훔 · 기록 시기: 주전 7세기(니느웨 함락 전후)","bg":"엘고스 출신의 예언자 나훔이 주전 7세기 후반에 남긴 짧은 예언입니다. 대상은 앗수르의 압제 아래 오래 신음해 온 유다와, 폭력의 제국이 언제 무너질지 기다리던 이들입니다. 배경에는 앗수르의 수도 니느웨가 폭력과 약탈로 이름을 떨치던 시기와, 그 도시가 함락되기 직전의 긴장이 놓여 있습니다. 하나님은 오래 참으시는 분이지만 악을 그냥 지나가지 않으시며, 폭력으로 세운 제국은 반드시 무너지고 그분께 피하는 자에게는 산성이 되신다는 것을 전하려는 목적입니다.","intro":"앗수르의 수도 니느웨의 멸망을 예고한 예언서입니다. 요나 때 회개했던 니느웨가 다시 폭력과 압제의 도시가 되어 하나님의 심판을 받게 될 것을 전합니다.","theme":"선하시며 심판하시는 하나님 — 악을 오래 용납하시지만 결코 깨끗하게 하지 않고 지나가지 않으심.","verse":"나훔 1:7 “여호와는 선하시며 환난 날에 산성이시라” (관련: 나훔 1:3)","sec":[{"s":1,"e":1,"vs":null,"title":"여호와의 진노와 선하심 — 니느웨에 대한 심판 예고"},{"s":2,"e":2,"vs":null,"title":"니느웨의 함락 — 적군의 침입과 도시의 몰락"},{"s":3,"e":3,"vs":null,"title":"심판의 이유와 확정 — 폭력과 상인의 탐욕"}]},{"num":35,"name":"하박국","eng":"Habakkuk","ch":3,"author":"하박국 · 기록 시기: 주전 7세기 말(바벨론 부상기)","bg":"예언자 하박국의 활동 시기는 바벨론이 급격히 부상하던 주전 7세기 말로 보는 견해가 많으며, 앗수르가 몰락하기 시작한 시점과 맞닿아 있습니다. 대상은 정의가 시행되지 않는 시대에 신앙의 질문을 품은 유다 백성과, 악한 제국의 성공을 바라보며 흔들리는 이들입니다. 배경에는 여호야김 시대의 불의와 폭력, 갈그미스 전투 이후 바벨론의 등장이 놓여 있습니다. 하나님께 의문을 품고 묻는 신앙을 감추지 않게 하면서, 응답이 더디더라도 하나님의 때를 기다리며 믿음으로 사는 것이 의인의 길임을 가르치려는 목적입니다.","intro":"선지자가 하나님께 의문을 품고 묻는 방식으로 시작하는 예언서입니다. 폭력이 가득한 시대에 왜 정의가 시행되지 않는지, 그리고 악한 바벨론이 왜 성공하는지 묻는 질문에 하나님이 대답하십니다.","theme":"의인은 믿음으로 살리라 — 하나님의 응답이 더디면 하나님의 때를 기다리며, 믿음으로 하나님의 신실하심을 붙듦.","verse":"하박국 2:4 “오직 의인은 믿음으로 말미암아 살리라” (관련: 하박국 3:17~19)","sec":[{"s":1,"e":1,"vs":null,"title":"악에 대한 탄식과 첫 번째 응답 — 바벨론을 통한 심판"},{"s":2,"e":2,"vs":null,"title":"믿음으로 살리라, 다섯 번의 화 — 바벨론의 종말"},{"s":3,"e":3,"vs":null,"title":"하나님의 위엄과 구원의 찬가 — 이 도움을 처음부터 알고자 함"}]},{"num":36,"name":"스바냐","eng":"Zephaniah","ch":3,"author":"스바냐 · 기록 시기: 주전 7세기(요시야 시대 초기)","bg":"예언자 스바냐는 히스기야 왕의 후손으로 전해지며, 요시야의 개혁 초기에 활동한 것으로 봅니다. 대상은 므낫세의 오랜 우상숭배 뒤에 남은 유다 백성과, 하나님을 찾지도 묻지도 않던 예루살렘 주민들입니다. 배경에는 바알과 밀곰을 섬기던 종교적 혼란, 여호와의 날이 가까웠다는 선포, 이방 열방의 심판이 놓여 있습니다. 심판 가운데서도 겸손히 하나님께 피하는 남은 자를 남기시고 그들 가운데서 기뻐하시는 하나님을 보여 주어, 두려움 속에서도 소망을 붙들게 하려는 목적입니다.","intro":"여호와의 날이 가까웠음을 선포하는 예언서입니다. 앞부분은 유다의 우상숭배와 열방에 대한 심판으로 시작하여, 마지막에는 남은 자를 향한 하나님의 회복과 기쁨으로 끝납니다.","theme":"심판과 남은 자의 기쁨 — 겸손히 하나님께 피하는 백성을 남기시고, 하나님께서 그들 가운데서 즐거워하심.","verse":"스바냐 3:17 “너의 하나님 여호와가 너의 가운데에 계시니 그는 구원을 베푸실 전능자이시라…”","sec":[{"s":1,"e":1,"vs":null,"title":"여호와의 날과 유다의 심판 — 우상숭배와 무관심"},{"s":2,"e":2,"vs":null,"title":"열방의 심판과 하나님을 피하는 자의 초청"},{"s":3,"e":3,"vs":null,"title":"패역한 도시에 대한 책망, 남은 자의 회복과 하나님의 기쁨"}]},{"num":37,"name":"학개","eng":"Haggai","ch":2,"author":"학개 · 기록 시기: 주전 520년경","bg":"바벨론에서 돌아온 예언자 학개가 주전 520년 다리오 1세 2년에 전한 네 편의 말씀입니다. 대상은 성전 재건이 중단된 채 각자 자기 집을 돌보던 귀환 공동체입니다. 배경에는 귀환 초기의 열의가 방해와 흉년과 실의로 식어 버린 상황, 아직 성전이 황폐한 채 남아 있던 예루살렘이 놓여 있습니다. 하나님의 집을 뒷전으로 둔 삶이 결실을 맺지 못하는 이유를 밝히고, 순종하는 백성에게 다시 함께하시겠다고 약속하며 성전 재건을 이끄는 목적을 지닙니다.","intro":"바벨론에서 돌아온 백성이 자기 집은 짓고 성전은 황폐하게 두었을 때, 성전 재건을 촉구한 예언서입니다. 하나님의 집에 대한 무관심이 삶 전체의 결실을 막고 있음을 지적합니다.","theme":"우선순위 — 하나님의 집과 그분의 일을 첫 자리에 둘 때 우리 삶의 모든 자리가 다시 세워짐.","verse":"학개 2:9 “이 성전의 나중 영광이 이전 영광보다 크리라”","sec":[{"s":1,"e":1,"vs":null,"title":"성전 재건에 대한 책망 — 뿌린 것이 적은 이유, 순종의 시작"},{"s":2,"e":2,"vs":null,"title":"새 성전의 영광과 축복의 약속, 스룹바벨의 인침"}]},{"num":38,"name":"스가랴","eng":"Zechariah","ch":14,"author":"스가랴 · 기록 시기: 주전 520~518년경(9~14장은 후대 견해가 있음)","bg":"학개와 같은 시대에 활동한 예언자 스가랴의 말씀으로, 주전 520~518년의 환상이 중심을 이룹니다. 대상은 성전을 다시 짓고 있는 귀환 공동체로, 적은 수와 미약한 형편 앞에서 낙심해 있던 이들입니다. 배경에는 바사 제국의 통치 아래 이어지는 성전 재건과, 아직 회복되지 않은 다윗 왕조의 초라한 현실이 놓여 있습니다. 여덟 개의 환상과 겸손한 왕의 오심에 대한 예언으로 하나님의 영이 일하심을 보여 주고, 메시아를 바라보는 소망으로 공동체를 격려하려는 목적입니다.","intro":"성전 재건을 격려하면서 환상과 함께 메시아를 예언한 예언서입니다. 하나님께서 스룹바벨의 손을 통해 일하시며, 겸손한 왕이 나귀를 타고 오실 것을 미리 보여 줍니다.","theme":"메시아의 도래와 회복 — 하나님의 영으로 일하시며, 겸손한 왕을 보내어 남은 자를 회복하심.","verse":"스가랴 9:9 “보라 네 왕이 네게 임하시나니 그는 공의로우시며 구원을 베푸시며…” (관련: 스가랴 4:6)","sec":[{"s":1,"e":6,"vs":null,"title":"여덟 개의 환상 — 제사장 여호수아와 스룹바벨, 성전의 재건"},{"s":7,"e":8,"vs":null,"title":"금식에 대한 질문과 정의의 요구, 시온의 회복 약속"},{"s":9,"e":14,"vs":null,"title":"겸손한 왕의 오심, 목자에 대한 예언, 여호와의 날과 구원"}]},{"num":39,"name":"말라기","eng":"Malachi","ch":4,"author":"말라기(이름은 ‘나의 사자’라는 뜻) · 기록 시기: 주전 5세기경","bg":"이름이 나의 사자라는 뜻을 지닌 예언자 말라기의 활동 시기는 에스라와 느헤미야 시대와 겹치는 주전 5세기 중엽으로 보는 견해가 많습니다. 대상은 성전을 다시 세운 지 얼마 지나지 않아 예배가 형식으로 굳어 가던 귀환 공동체입니다. 배경에는 제사장들의 타락과 흠 있는 제물, 이혼과 이방 여인과의 혼인, 십일조를 바치지 않은 상황이 놓여 있습니다. 하나님의 변함없는 사랑을 다시 일깨우고, 문답 형식으로 백성의 변명을 하나씩 짚으며 언약의 신실함으로 돌아오게 하려는 목적입니다.","intro":"구약의 마지막 책으로, 회복된 공동체가 다시 형식적인 예배로 흐려질 때 하나님께서 대화 형식으로 백성을 책망하고 변호합니다. 하나님의 사랑, 제사장들의 타락, 이혼과 십일조, 여호와의 날이 다루어집니다.","theme":"언약의 신실하심 — 하나님은 변치 않으시며 여호와의 날이 오기 전에 백성을 회복시키시고 정결하게 하심.","verse":"말라기 3:10 “만군의 여호와가 이르노라 너희의 온전한 십일조를 창고에 들여 나의 집에 양식이 있게 하고…” (관련: 말라기 4:2)","sec":[{"s":1,"e":2,"vs":null,"title":"하나님의 사랑과 제사장들의 책망 — 변치 않는 언약, 형식적인 예배"},{"s":3,"e":4,"vs":null,"title":"여호와의 날과 십일조, 남은 자의 기억, 엘리야의 약속"}]},{"num":40,"name":"마태복음","eng":"Matthew","ch":28,"author":"마태(전승) · 기록 시기: 주후 50~70년경","bg":"전통적으로 세리였던 열두 제자 마태의 이름을 따르며, 오늘날에는 마가복음을 자료로 삼아 후대에 정리되었다고 보는 견해가 일반적입니다. 대상은 유대 그리스도인 공동체로, 구약의 약속이 예수 안에서 이루어졌음을 납득해야 하는 이들이었습니다. 배경에는 예루살렘 성전이 아직 서 있던 시기와 유대 회당과의 긴장, 주후 70년 성전 파괴를 전후한 격변이 반영되어 있습니다. 구약을 거듭 인용하며 예수를 다윗의 자손이요 새로운 모세로 제시하고, 모든 민족을 제자로 삼으라는 명령으로 공동체를 세상에 내보내려는 목적입니다.","intro":"예수께서 구약이 약속한 메시아이심을 유대인 독자에게 보여 주려는 복음서입니다. 구약 인용이 많고, 예수의 가르침이 다섯 개의 큰 설교로 정리되어 있으며, 마지막에는 모든 민족을 제자로 삼으라는 명령으로 끝납니다.","theme":"약속된 메시아와 하나님의 나라 — 십자가와 부활로 이루신 구원, 그리고 모든 민족을 향한 제자 삼음.","verse":"마태복음 28:19 “그러므로 너희는 가서 모든 민족을 제자로 삼아…” (관련: 마태복음 1:21)","sec":[{"s":1,"e":4,"vs":null,"title":"유아기와 세례 — 족보, 동방 박사, 세례와 광야 시험"},{"s":5,"e":7,"vs":null,"title":"산상수훈 — 팔복, 주기도문, 천국의 윤리"},{"s":8,"e":12,"vs":null,"title":"기적과 메시아 사역, 열두 제자 파송과 배척"},{"s":13,"e":18,"vs":null,"title":"천국 비유, 베드로의 고백, 교회와 제자도"},{"s":19,"e":25,"vs":null,"title":"예루살렘을 향한 여정, 종말 설교와 심판의 비유"},{"s":26,"e":28,"vs":null,"title":"최후의 만찬과 십자가, 부활과 대위임령"}]},{"num":41,"name":"마가복음","eng":"Mark","ch":16,"author":"마가(전승, 베드로의 통역자) · 기록 시기: 주후 50~60년대","bg":"베드로의 통역자였던 마가가 로마에서 전한 기록을 바탕으로 했다고 전해지며, 가장 먼저 쓰인 복음서로 봅니다. 대상은 로마의 이방 그리스도인으로, 네로의 박해를 겪거나 그 위협을 알고 있던 이들이었습니다. 배경에는 십자가 처형이 가장 치욕스러운 죽음으로 여겨지던 로마 사회와, 제자들마저 예수를 버리고 도망가던 사건이 놓여 있습니다. 고난과 죽음으로 가는 길이 하나님의 아들이 걸으신 길이며, 그를 따르는 제자도 자기 십자가를 지는 길임을 보여 주려는 목적입니다.","intro":"가장 짧고 빠른 복음서로, ‘곧’이라는 말이 되풀이되며 예수의 사역이 속도감 있게 전개됩니다. 예수께서 하나님의 아들이시며 고난받는 종으로 오셨음을, 십자가를 중심으로 보여 줍니다.","theme":"고난받는 하나님의 아들 — 섬기고 목숨을 대속물로 주러 오신 예수를 따르는 길은 자기 십자가를 지는 길.","verse":"마가복음 10:45 “인자가 온 것은 섬김을 받으려 함이 아니라 도리어 섬기려 하고 자기 목숨을 많은 사람의 대속물로 주려 함이니라” (관련: 마가복음 1:1)","sec":[{"s":1,"e":4,"vs":null,"title":"세례와 갈릴리 사역의 시작 — 제자 부르심과 초기 기적"},{"s":5,"e":8,"vs":null,"title":"갈릴리 후반 사역 — 오병이어, 바다 위를 걸음, 베드로의 고백"},{"s":9,"e":10,"vs":null,"title":"예루살렘으로 가는 길 — 세 번의 수난 예고와 제자도"},{"s":11,"e":13,"vs":null,"title":"예루살렘 입성, 성전 정화, 종말 설교"},{"s":14,"e":16,"vs":null,"title":"수난과 십자가, 부활과 부활하신 주의 명령"}]},{"num":42,"name":"누가복음","eng":"Luke","ch":24,"author":"누가(의사, 바울의 동역자) · 기록 시기: 주후 60년경","bg":"바울의 동역자였던 의사 누가가 데오빌로에게 바친 복음서로, 자료를 세밀히 조사해 질서 있게 기록했다고 밝힙니다. 대상은 이방인 독자와, 이미 복음을 들었지만 그 확실한 근거를 알고 싶어 하는 사람들이었습니다. 배경에는 유대와 사마리아와 이방이 만나는 헬라 문화권의 도시들이 있고, 가난한 자와 여인과 소외된 이들이 복음의 자리에서 어떻게 대접받는지가 드러납니다. 예수께서 잃어버린 자를 찾아 구원하시는 구주이심을 보여 주고, 이방 선교를 향해 열린 시야로 공동체를 이끄는 목적입니다.","intro":"이방인 의사 누가가 ‘데오빌로’에게 바친 복음서로, 예수의 탄생과 사역을 세밀하게 조사해 질서 있게 기록했습니다. 가난한 자와 소외된 자, 여인과 이방인에게 향한 예수의 관심이 두드러집니다.","theme":"잃어버린 자를 찾으시는 구주 — 모든 사람에게 열린 구원, 가난하고 소외된 이들을 향한 하나님의 긍휼.","verse":"누가복음 19:10 “인자가 온 것은 잃어버린 자를 찾아 구원하려 함이니라” (관련: 누가복음 4:18)","sec":[{"s":1,"e":4,"vs":null,"title":"서문과 유아기 — 세례 요한과 예수의 탄생, 세례와 시험"},{"s":5,"e":8,"vs":null,"title":"갈릴리 사역 — 제자 부르심, 평지 설교, 기적과 비유"},{"s":9,"e":19,"vs":null,"title":"예루살렘을 향한 여정 — 비유와 가르침, 제자도의 실제"},{"s":20,"e":24,"vs":null,"title":"수난과 부활 — 엠마오의 길, 승천"}]},{"num":43,"name":"요한복음","eng":"John","ch":21,"author":"요한(전승) · 기록 시기: 주후 90년경","bg":"전통적으로 사도 요한의 이름을 따르며, 오늘날에는 그의 제자 공동체가 그의 증언을 바탕으로 정리했다고 보는 견해가 많습니다. 대상은 예수를 믿지만 회당에서 밀려난 유대 그리스도인과, 예수가 누구신지 더 깊이 알고자 하는 이들이었습니다. 배경에는 주후 90년 전후 에베소의 상황과, 영지주의적 사고 및 세례 요한의 제자들과의 긴장이 반영되어 있습니다. 일곱 표적과 긴 대화를 통해 예수가 하나님의 아들이심을 보여 주고, 그를 믿는 이들이 영생을 얻도록 하려는 목적을 책 끝에 분명히 밝히고 있습니다.","intro":"예수를 ‘말씀’으로 소개하며 시작하는 복음서입니다. 표적과 긴 대화, “나는 …이다”라는 자기 계시를 통해 예수가 하나님의 아들이심을 보여 주고, 생명과 빛과 사랑을 주제로 삼습니다.","theme":"예수는 하나님의 아들 그리스도 — 그를 믿는 자가 영생을 얻도록 하시려는 사랑과 생명의 복음.","verse":"요한복음 20:31 “오직 이것을 기록함은 너희로 예수께서 하나님의 아들 그리스도이심을 믿게 하려 함이요…” (관련: 요한복음 3:16)","sec":[{"s":1,"e":6,"vs":null,"title":"말씀의 성육신과 첫 표적 — 니고데모, 사마리아 여인, 오병이어"},{"s":7,"e":12,"vs":null,"title":"초막절 논쟁과 나사로의 부활, 예루살렘 입성"},{"s":13,"e":17,"vs":null,"title":"마지막 만찬과 고별 설교, 제자들을 위한 기도"},{"s":18,"e":21,"vs":null,"title":"수난과 부활 — 빈 무덤, 도마의 고백, 베드로의 회복"}]},{"num":44,"name":"사도행전","eng":"Acts","ch":28,"author":"누가 · 기록 시기: 주후 60~70년대","bg":"누가복음과 같은 저자 누가가 이어서 쓴 책으로, 복음이 예루살렘에서 로마까지 퍼지는 과정을 다룹니다. 대상은 이방 그리스도인 공동체와, 이방 선교가 정당한지 묻는 이들이었습니다. 배경에는 로마 제국의 도로와 항구, 유대 회당의 네트워크, 유대인과 이방인 사이의 오랜 경계가 놓여 있습니다. 성령께서 교회를 이끌어 그 경계를 넘게 하셨고 박해조차 복음이 퍼지는 통로가 되었음을 보여 주며, 복음의 확장이 하나님의 계획 안에 있음을 확신시키려는 목적입니다.","intro":"예수의 승천 이후 성령이 오시고 교회가 예루살렘에서 로마까지 퍼져 나가는 이야기입니다. 베드로와 바울의 사역이 중심을 이루며, 복음이 유대인의 경계를 넘어 이방인에게 이르는 과정이 담담하게 기록됩니다.","theme":"성령으로 확장되는 교회 — 성령의 능력으로 증인이 되어 예루살렘에서 땅 끝까지 복음이 전해짐.","verse":"사도행전 1:8 “오직 성령이 너희에게 임하시면 너희가 권능을 받고…” (관련: 사도행전 2:4)","sec":[{"s":1,"e":8,"vs":null,"title":"오순절과 초대 교회 — 성령 강림, 공동체의 탄생, 스데반의 순교"},{"s":9,"e":12,"vs":null,"title":"바울의 회심과 이방 선교의 시작 — 고넬료, 안디옥 교회"},{"s":13,"e":15,"vs":null,"title":"바울의 1차 여행과 예루살렘 공의회"},{"s":16,"e":20,"vs":null,"title":"2·3차 여행 — 빌립보·고린도·에베소, 선교의 결산"},{"s":21,"e":28,"vs":null,"title":"예루살렘 체포와 로마 항소, 로마 도착과 복음의 증거"}]},{"num":45,"name":"로마서","eng":"Romans","ch":16,"author":"바울 · 기록 시기: 주후 57년경(고린도)","bg":"바울이 주후 57년경 고린도에서 로마 교회에 보낸 서신으로, 예루살렘 성도를 위한 헌금을 전하기 전에 복음을 마지막으로 정리한 기록입니다. 대상은 유대인과 이방인이 함께 모인 로마 교회로, 서로 다른 배경에서 온 이들이 한 공동체로 서야 했습니다. 배경에는 유대인 신자들이 다시 로마로 돌아오는 시기, 이방 신자와의 긴장, 복음이 유대인에게서 이방인에게로 넘어가는 흐름이 놓여 있습니다. 모든 사람이 죄인이며 믿음으로 의롭게 된다는 복음을 체계적으로 풀어, 서로를 판단하지 않고 한 몸으로 살도록 세우려는 목적입니다.","intro":"바울이 복음을 가장 체계적으로 풀어 낸 서신입니다. 모든 사람이 죄인이며 오직 예수 그리스도를 믿는 믿음으로 의롭게 된다는 복음, 그리고 변화된 삶의 윤리가 차례대로 전개됩니다.","theme":"믿음으로 말미암은 의 — 모든 사람이 죄인이며, 그리스도의 십자가와 부활을 믿는 믿음으로만 하나님과 바른 관계를 회복함.","verse":"로마서 1:16 “내가 복음을 부끄러워하지 아니하노니 이 복음은 모든 믿는 자에게 구원을 주시는 하나님의 능력이 됨이라” (관련: 로마서 3:23~24)","sec":[{"s":1,"e":4,"vs":null,"title":"복음의 능력과 모든 사람의 죄 — 이방인과 유대인의 죄, 의롭다 하심"},{"s":5,"e":8,"vs":null,"title":"아담과 그리스도, 성화와 성령, 고난 중에도 끊이지 않는 사랑"},{"s":9,"e":11,"vs":null,"title":"이스라엘의 불신과 하나님의 신실하심, 이방인의 접붙임"},{"s":12,"e":16,"vs":null,"title":"새로운 삶 — 몸을 드림, 이웃 사랑, 권세와 약한 자, 문안 인사"}]},{"num":46,"name":"고린도전서","eng":"1 Corinthians","ch":16,"author":"바울 · 기록 시기: 주후 55년경(에베소)","bg":"바울이 주후 55년경 에베소에서 고린도 교회에 보낸 서신으로, 교회가 보낸 질문과 바울이 들은 소식에 차례로 답합니다. 대상은 항구 도시의 부와 다문화 속에서 모인 교회로, 여러 파당과 이방 문화의 관행에 흔들리고 있었습니다. 배경에는 아가야의 번영과 우상 제물이 넘치는 시장, 성적 방탕이 미덕으로 여겨지던 도시 분위기, 은사를 앞세운 경쟁이 놓여 있습니다. 십자가는 어리석음이 아니라 하나님의 능력이며 사랑이 모든 은사를 뛰어넘는다는 것을 가르쳐, 갈라진 공동체를 하나로 세우려는 목적입니다.","intro":"부와 지혜가 넘쳤던 고린도 교회의 여러 문제에 바울이 답한 서신입니다. 파당과 세상 지혜, 성적 부도덕, 소송, 결혼과 자유, 예배와 은사, 부활에 이르기까지 실제적인 질문을 다룹니다.","theme":"십자가의 지혜와 사랑의 공동체 — 세상의 기준이 아니라 십자가와 부활로 세워지고, 사랑으로 모든 은사를 사용하는 교회.","verse":"고린도전서 15:3~4 “내가 받은 것을 먼저 너희에게 전하였노니 이는 성경대로 그리스도께서 우리 죄를 위하여 죽으시고 장사 지낸 바 되셨다가 성경대로 사흘 만에 다시 살아나사” (관련: 고린도전서 13:13)","sec":[{"s":1,"e":4,"vs":null,"title":"분열과 십자가의 지혜 — 성령으로 알게 되는 하나님의 지혜"},{"s":5,"e":10,"vs":null,"title":"교회의 문제 — 부도덕과 소송, 결혼과 자유, 화해와 양심"},{"s":11,"e":14,"vs":null,"title":"예배와 은사 — 성찬, 은사의 다양성, 사랑, 예배의 질서"},{"s":15,"e":16,"vs":null,"title":"부활의 복음과 헌금, 마지막 인사"}]},{"num":47,"name":"고린도후서","eng":"2 Corinthians","ch":13,"author":"바울 · 기록 시기: 주후 55~56년경(마게도냐)","bg":"바울이 주후 55~56년경 마게도냐에서 보낸 서신으로, 고린도 교회와의 오해를 풀고 사도직을 변호하는 가장 개인적인 편지입니다. 대상은 바울을 의심하고 다른 사도를 따르기 시작한 고린도 교인들이었습니다. 배경에는 바울의 방문이 예상과 달리 어긋난 일과 그를 공격하는 이들의 영향, 예루살렘 성도를 위한 모금이 함께 놓여 있습니다. 약함과 고난을 부끄러워하지 않고 그 안에 나타나는 그리스도의 능력을 보여 주며, 화해와 위로로 공동체를 다시 붙들려는 목적입니다.","intro":"바울이 고린도 교회와의 오해와 갈등을 풀고 사도직을 변호하는 매우 개인적인 서신입니다. 깊은 위로와 눈물, 그리고 자신의 약함을 통해 드러나는 그리스도의 능력이 함께 담겨 있습니다.","theme":"약함 가운데 나타나는 하나님의 능력 — 고난받는 사도를 통해 화해의 복음을 전하시고, 자기 능력을 자랑하지 않는 자에게 은혜를 베푸심.","verse":"고린도후서 5:17 “그런즉 누구든지 그리스도 안에 있으면 새로운 피조물이라 이전 것은 지나갔으니 보라 새 것이 되었도다” (관련: 고린도후서 12:9)","sec":[{"s":1,"e":7,"vs":null,"title":"위로자 하나님과 사도의 사역, 화해의 사명과 거룩한 삶"},{"s":8,"e":9,"vs":null,"title":"모금의 은혜 — 자발적 헌신과 풍성한 나눔"},{"s":10,"e":13,"vs":null,"title":"사도직 변호와 약함 중의 능력, 마지막 권면과 축복"}]},{"num":48,"name":"갈라디아서","eng":"Galatians","ch":6,"author":"바울 · 기록 시기: 주후 48~55년경","bg":"바울이 주후 48~55년 사이에 갈라디아 지역의 교회들에 보낸 서신으로, 사도권을 의심받던 시기에 쓰였습니다. 대상은 이방인 신자들로, 할례와 율법을 지켜야 구원을 확신할 수 있다는 가르침에 흔들리고 있었습니다. 배경에는 예루살렘 공의회 이전이나 직후의 논쟁, 유대 율법과 정체성의 문제, 이방 선교의 방향을 둘러싼 긴장이 놓여 있습니다. 다른 복음은 없다는 단호한 말로 시작해 믿음으로 의롭게 된다는 진리를 풀고, 성령 안에서 사랑으로 섬기는 자유로 이끄는 목적을 지닙니다.","intro":"이방인 신자에게 할례와 율법을 지키게 하려는 거짓 교사들에 맞서 바울이 가장 강하게 복음을 변호한 서신입니다. 다른 복음은 없다는 단호한 말로 시작해, 믿음으로 의롭게 된다는 진리를 풀어냅니다.","theme":"그리스도 안의 자유 — 율법의 행위가 아니라 믿음으로 의롭게 되고, 성령 안에서 사랑으로 섬기는 자유를 누림.","verse":"갈라디아서 2:20 “내가 그리스도와 함께 십자가에 못 박혔나니 그런즉 이제는 내가 사는 것이 아니요 오직 내 안에 그리스도께서 사시는 것이라” (관련: 갈라디아서 5:22~23)","sec":[{"s":1,"e":2,"vs":null,"title":"오직 하나의 복음 — 사도권 변호, 안디옥에서의 책망"},{"s":3,"e":4,"vs":null,"title":"믿음과 율법, 아브라함의 자손, 아들의 자리"},{"s":5,"e":6,"vs":null,"title":"그리스도인의 자유와 성령의 열매, 짐을 서로 지는 삶"}]},{"num":49,"name":"에베소서","eng":"Ephesians","ch":6,"author":"바울 · 기록 시기: 주후 60년경(옥중 서신)","bg":"바울이 옥중에서 주후 60년경에 보낸 서신으로, 여러 교회에 회람되었을 가능성이 거론됩니다. 대상은 에베소를 중심으로 한 이방 그리스도인으로, 유대인 신자와 한 공동체를 이루어야 하는 이들이었습니다. 배경에는 에베소의 아데미 신전과 미신적 분위기, 유대와 이방 사이의 오랜 벽, 이방인의 구원이 하나님의 계획에 있었는지 묻던 논쟁이 놓여 있습니다. 유대인과 이방인이 그리스도 안에서 한 새 사람이 되었다는 신비를 보여 주고, 그 은혜에 합당한 삶의 태도를 가르치려는 목적입니다.","intro":"그리스도 안에서 한 공동체가 된 이방인과 유대인에게, 하나님의 구원 계획과 새 사람으로서의 삶을 가르치는 서신입니다. 옥중에서 쓰였으면서도 하나님의 은혜와 교회의 사명이 높이 선포됩니다.","theme":"그리스도 안에서 하나 된 새 사람 — 은혜로 구원받은 공동체가 사랑과 하나됨으로 세상을 향해 하나님의 지혜를 드러냄.","verse":"에베소서 2:8~9 “너희는 그 은혜에 의하여 믿음으로 말미암아 구원을 받았으니 이것은 너희에게서 난 것이 아니요 하나님의 선물이라 곧 행위에서 난 것이 아니니 이는 누구든지 자랑하지 못하게 함이라” (관련: 에베소서 4:3)","sec":[{"s":1,"e":1,"vs":null,"title":"그리스도 안의 영적 축복 — 선택, 구원, 성령의 인치심"},{"s":2,"e":3,"vs":null,"title":"죄에서 살리심, 한 새 사람, 이방인에게 열린 신비"},{"s":4,"e":4,"vs":null,"title":"부르심에 합당한 삶 — 하나됨, 새 사람, 말과 마음"},{"s":5,"e":6,"vs":null,"title":"사랑과 가정, 일터의 질서, 하나님의 전신갑주"}]},{"num":50,"name":"빌립보서","eng":"Philippians","ch":4,"author":"바울 · 기록 시기: 주후 61년경(로마 옥중)","bg":"바울이 로마의 옥중에서 주후 61년경 빌립보 교회에 보낸 서신입니다. 대상은 마게도냐의 로마 식민 도시 빌립보에 세워진 교회로, 시민권과 자부심이 강한 도시에서 소수의 신자로 살아가던 공동체였습니다. 배경에는 바울의 투옥과 교회가 겪는 박해, 교회 안의 갈등이 놓여 있습니다. 하나님과 같은 자리를 누리실 수 있었던 분이 스스로 낮추어 종이 되신 그리스도의 마음을 본받게 하고, 어떤 형편에서도 기뻐하는 삶으로 이끄는 목적을 지닙니다.","intro":"바울이 옥중에서 가장 기쁜 마음으로 쓴 서신입니다. 사랑하는 빌립보 교회에 감사를 전하고, 어떤 형편에서도 기뻐하고 겸손하며 그리스도를 아는 것을 최고로 여기라고 권합니다.","theme":"그리스도를 아는 기쁨 — 어떤 환경에서도 그리스도 안에서 기뻐하고, 겸손과 순종으로 그분을 따르는 삶.","verse":"빌립보서 1:21 “내게 사는 것이 그리스도니 죽는 것도 유익함이라” (관련: 빌립보서 2:5~8)","sec":[{"s":1,"e":1,"vs":null,"title":"문안과 감사 — 사도의 기도, 복음의 진보와 담대함"},{"s":2,"e":2,"vs":null,"title":"그리스도의 겸손과 순종, 디모데와 에바브로디도"},{"s":3,"e":4,"vs":null,"title":"부활의 푯대를 향하여, 기쁨과 평안과 감사의 권면"}]},{"num":51,"name":"골로새서","eng":"Colossians","ch":4,"author":"바울 · 기록 시기: 주후 60년경(옥중 서신)","bg":"바울이 옥중에서 주후 60년경 골로새 교회에 보낸 서신으로, 바울 자신은 그 교회를 직접 세우지 않았습니다. 대상은 리쿠스 계곡의 작은 도시 골로새에 모인 이방 신자들로, 철학과 천사 숭배와 금욕을 앞세운 가르침에 흔들리고 있었습니다. 배경에는 신비 종교와 유대적 요소가 섞인 혼합주의, 하나님의 뜻을 알기 위해 금욕이 필요하다는 주장이 놓여 있습니다. 그리스도께서 만물을 지으신 분이요 교회의 머리이심을 선포하고, 그분 안에 이미 충만이 있음을 알게 하여 흔들리지 않게 하려는 목적입니다.","intro":"철학과 천사 숭배와 금욕으로 흔들리던 골로새 교회에, 그리스도의 충만하심과 주권을 높이는 서신입니다. 그리스도께서 만물을 창조하시고 교회의 머리이심을 분명하게 선포합니다.","theme":"만물의 머리이신 그리스도 — 그분 안에 충만이 있으며, 그분과 함께 사는 새 사람의 삶으로 세상을 구별되게 살아감.","verse":"골로새서 1:18 “그는 몸인 교회의 머리시라…” (관련: 골로새서 2:9~10)","sec":[{"s":1,"e":1,"vs":null,"title":"그리스도의 우주적 주권과 화해 — 찬송과 사도의 사역"},{"s":2,"e":2,"vs":null,"title":"그리스도 안에 감추어진 지혜 — 철학과 금욕에 대한 경고"},{"s":3,"e":4,"vs":null,"title":"새 사람의 삶 — 사랑과 감사, 가정과 일터, 기도와 증언"}]},{"num":52,"name":"데살로니가전서","eng":"1 Thessalonians","ch":5,"author":"바울 · 기록 시기: 주후 50년경(가장 이른 바울 서신)","bg":"바울이 주후 50년경 고린도에서 보낸 서신으로, 오늘날 남아 있는 가장 이른 바울 서신입니다. 대상은 바울이 짧게 머물다 떠난 뒤 홀로 박해를 견디던 데살로니가의 신자들이었습니다. 배경에는 마게도냐의 항구 도시에서 우상 숭배를 버린 이들이 겪는 사회적 배척, 복음을 다 가르치지 못하고 떠난 상황, 세상을 떠난 성도들에 대한 염려가 놓여 있습니다. 재림과 부활의 소망으로 흔들리지 않게 하고, 믿음과 소망과 사랑으로 깨어 살도록 위로하려는 목적을 지닙니다.","intro":"바울이 사역을 마치고 떠난 지 얼마 되지 않은 교회에 보낸 따뜻한 서신입니다. 재림에 대한 기대 가운데 생긴 오해와 혼란에 답하고, 믿음과 소망과 사랑으로 살 것을 권합니다.","theme":"재림의 소망과 흔들리지 않는 삶 — 주님이 다시 오신다는 소망 가운데 기뻐하고 기도하며 감사하는 삶.","verse":"데살로니가전서 4:16~17 “주께서 호령과 천사장의 소리와 하나님의 나팔로 친히 하늘로부터 강림하시리니 그리스도 안에서 죽은 자들이 먼저 일어나고 그 후에 우리 살아 남은 자들도 그들과 함께 구름 속으로 끌어 올려 공중에서 주를 맞이하게 될 것이니” (관련: 데살로니가전서 5:16~18)","sec":[{"s":1,"e":1,"vs":null,"title":"문안과 감사 — 믿음과 소망과 사랑, 복음의 증거"},{"s":2,"e":3,"vs":null,"title":"사도의 사역과 사랑 — 그리움, 디모데의 보고와 기도"},{"s":4,"e":5,"vs":null,"title":"재림과 부활, 깨어 있는 삶, 권면과 축복"}]},{"num":53,"name":"데살로니가후서","eng":"2 Thessalonians","ch":3,"author":"바울 · 기록 시기: 주후 51년경","bg":"데살로니가전서에 이어 주후 51년경에 보낸 짧은 서신입니다. 대상은 재림이 곧 온다거나 이미 왔다는 가르침에 흔들리던 교회로, 그 기대 때문에 일을 쉬어 버린 이들도 있었습니다. 배경에는 전서의 내용을 오해한 가르침, 계속되는 박해, 교회 안의 무질서가 놓여 있습니다. 주의 날이 오기 전에 먼저 배교와 불법의 사람이 나타난다는 것을 가르쳐 종말의 순서를 바로잡고, 소망을 붙들면서도 맡은 일에 신실하게 살도록 세우려는 목적입니다.","intro":"재림이 이미 왔다고 말하는 가르침에 흔들리는 교회를 붙잡기 위해 보낸 짧은 서신입니다. 주의 날이 오기 전에 먼저 배교와 불법의 사람이 나타난다는 것을 가르치고, 질서 있는 삶을 권합니다.","theme":"흔들리지 않는 신앙과 질서 있는 삶 — 종말의 소망을 바로 알고, 맡은 일에 신실하며 서로를 붙드는 공동체.","verse":"데살로니가후서 3:3 “주는 미쁘사 너희를 굳건하게 하시고 악한 자에게서 지키시리라” (관련: 데살로니가후서 2:15)","sec":[{"s":1,"e":1,"vs":null,"title":"환난 중의 위로 — 하나님의 공의로운 심판과 주의 강림"},{"s":2,"e":2,"vs":null,"title":"불법의 사람과 배교, 재림의 순서와 굳게 붙들 것"},{"s":3,"e":3,"vs":null,"title":"기도의 요청과 질서 있는 노동, 게으름에 대한 권면"}]},{"num":54,"name":"디모데전서","eng":"1 Timothy","ch":6,"author":"바울 · 기록 시기: 주후 62~64년경","bg":"바울이 사랑하는 제자 디모데에게, 에베소에 남겨 둔 그를 격려하며 주후 62~64년경에 보낸 서신입니다. 대상은 에베소 교회를 돌보는 디모데와 그 공동체로, 다른 가르침과 율법 논쟁으로 어지러운 이들이었습니다. 배경에는 에베소에 퍼진 신비 숭배와 다른 가르침, 바울이 다시 올 수 없게 된 사역의 형편이 놓여 있으며, 저자와 편찬 시기를 두고는 후대 저작설도 논의됩니다. 바른 교훈을 지키고 교회의 질서와 직분을 세우는 가운데 진정한 경건이 무엇인지 가르치려는 목적입니다.","intro":"바울이 사랑하는 제자 디모데에게 목회의 실제를 가르친 목회 서신입니다. 바른 교훈의 중요성, 교회의 질서와 직분, 각 연령대에 대한 지도, 그리고 목회자의 경건이 담겨 있습니다.","theme":"바른 교훈과 경건한 교회 — 진리를 지키고 지혜로운 질서로 세워지며, 경건을 얻는 이득으로 삼는 공동체.","verse":"디모데전서 2:5 “하나님과 사람 사이에 중보자도 한 분이시니…” (관련: 디모데전서 6:6)","sec":[{"s":1,"e":2,"vs":null,"title":"바른 교훈과 경계 — 율법과 은혜, 모든 사람을 위한 기도"},{"s":3,"e":4,"vs":null,"title":"교회의 질서 — 감독과 집사의 자격, 참된 경건과 훈련"},{"s":5,"e":6,"vs":null,"title":"각 계층에 대한 지도, 재물과 경건, 선한 싸움을 지킴"}]},{"num":55,"name":"디모데후서","eng":"2 Timothy","ch":4,"author":"바울 · 기록 시기: 주후 66~67년경(사도의 마지막 서신)","bg":"바울이 순교를 앞두고 옥에서 디모데에게 남긴 마지막 편지로, 주후 66~67년 로마의 감옥에서 쓰인 것으로 봅니다. 대상은 사역을 이어받아야 하는 디모데와, 세속의 흐름에 흔들리는 교회였습니다. 배경에는 네로의 박해 아래 바울을 버리고 떠난 이들, 복음 때문에 겪는 부끄러움, 복음 전파가 제한되어 가던 상황이 놓여 있습니다. 고난을 견디는 것이 복음에 대한 충성임을 보여 주고, 성경으로 온전히 세워진 사역자가 되도록 마지막으로 이끄는 목적입니다.","intro":"바울이 순교를 앞두고 디모데에게 남긴 가장 개인적인 마지막 편지입니다. 복음을 부끄러워하지 말고 말씀을 전하며 고난을 견디라고 권하고, 자신이 선한 싸움을 마쳤음을 고백합니다.","theme":"마지막까지 복음에 충성 — 고난을 견디고 말씀을 전하며, 성경으로 온전하게 세워지는 사역자와 교회.","verse":"디모데후서 3:16 “모든 성경은 하나님의 감동으로 된 것으로 교훈과 책망과 바르게 함과 의로 교육하기에 유익하니” (관련: 디모데후서 4:7)","sec":[{"s":1,"e":1,"vs":null,"title":"부르심을 다시 불붙임 — 두려움을 이기는 사랑의 영, 고난을 함께 견딤"},{"s":2,"e":2,"vs":null,"title":"충성된 일꾼 — 병사의 인내, 말씀의 바른 분별, 진리의 사람"},{"s":3,"e":4,"vs":null,"title":"말세와 성경의 유익, 때를 얻든지 못 얻든지 전할 것, 마지막 서약"}]},{"num":56,"name":"디도서","eng":"Titus","ch":3,"author":"바울 · 기록 시기: 주후 62~64년경","bg":"바울이 그레데에 남겨 둔 디도에게 주후 62~64년경 보낸 목회 서신입니다. 대상은 그레데 섬의 여러 도시에 흩어져 모인 교회로, 지역 특유의 방탕한 풍습과 거짓 교사들의 가르침에 놓여 있었습니다. 배경에는 그레데의 항구 도시 사회와 그레데 사람은 늘 거짓말쟁이라는 당시의 평판, 신앙 공동체를 처음 세우려는 형편이 자리합니다. 은혜로 구원받은 사람이 각 세대와 시민 생활에서 선한 행실로 복음의 아름다움을 드러내도록 이끄는 목적입니다.","intro":"그레데 섬의 교회를 세우도록 디도를 남겨 두고 보낸 목회 서신입니다. 혼란한 지역에서 바른 교훈을 세우고, 선한 행실로 신앙을 드러내며, 그리스도의 복음을 매력 있게 보이는 삶을 강조합니다.","theme":"은혜로 구원받은 사람의 선한 행실 — 교리와 삶이 하나 되어, 세상 앞에서 복음의 아름다움을 드러냄.","verse":"디도서 2:11 “모든 사람에게 구원을 주시는 하나님의 은혜가 나타나…” (관련: 디도서 3:5)","sec":[{"s":1,"e":1,"vs":null,"title":"교회의 질서 — 장로의 자격, 거짓 교사에 대한 책망"},{"s":2,"e":2,"vs":null,"title":"각 세대에 주는 교훈 — 바른 삶과 은혜의 소망"},{"s":3,"e":3,"vs":null,"title":"선한 행실 — 시민 생활, 구원의 은혜, 유익한 일에 힘씀"}]},{"num":57,"name":"빌레몬서","eng":"Philemon","ch":1,"author":"바울 · 기록 시기: 주후 60년경(옥중)","bg":"바울이 옥중에서 빌레몬에게 보낸 짧은 개인 편지로, 주후 60년경 골로새의 그의 집에서 모이던 교회와 관련됩니다. 대상은 노예 오네시모가 달아난 뒤 그리스도인이 된 것을 아직 모르는 주인 빌레몬이며, 그의 집 교회 사람들도 함께 듣는 글이었습니다. 배경에는 고대 사회의 노예 제도, 도망친 종을 돌려받을 때 주인이 지니던 권한, 바울 곁에서 오네시모가 도움을 준 상황이 놓여 있습니다. 명령하지 않고 사랑으로 부탁하며, 오네시모를 종이 아니라 사랑받는 형제로 받아 주도록 관계를 근본부터 새롭게 하려는 목적입니다.","intro":"도망친 종 오네시모를 빌레몬에게 다시 보내며 바울이 쓴 짧은 개인 편지입니다. 오네시모가 이제 종일 뿐 아니라 사랑받는 형제가 되었으니, 그를 받아 주라고 정중하게 부탁합니다.","theme":"복음이 바꾸는 관계 — 그리스도 안에서 용서받은 사람은 다른 사람을 형제로 받아들이고, 사랑으로 부탁하며 관계를 새롭게 함.","verse":"빌레몬서 1:16 “이제는 종으로서 뿐 아니라 종 이상으로 곧 사랑받는 형제로…” (관련: 빌레몬서 1:18)","sec":[{"s":1,"e":1,"vs":"1~7절","title":"사도의 감사와 사랑 — 빌레몬의 믿음과 사랑에 대한 기쁨"},{"s":1,"e":1,"vs":"8~16절","title":"오네시모를 위한 중재 — 명령이 아니라 사랑으로, 형제로 받아 주라는 부탁"},{"s":1,"e":1,"vs":"17~25절","title":"다시 받아 주기를 구하는 권고와 마지막 인사 — 허락을 구하는 마음"}]},{"num":58,"name":"히브리서","eng":"Hebrews","ch":13,"author":"저자 미상(전승적으로 바울) · 기록 시기: 주후 60~70년경","bg":"저자는 밝혀지지 않았으며, 바울이나 아볼로, 브리스길라와 아글라를 거론하는 견해가 있습니다. 대상은 구약 성경에 익숙한 유대 그리스도인으로, 박해와 지침과 낙심 속에서 다시 성전 예배로 돌아갈 유혹을 받던 이들이었습니다. 배경에는 예루살렘 성전이 아직 서 있던 시기나 막 파괴된 직후의 격변, 박해로 재산을 잃은 경험, 율법과 제사의 의미를 다시 묻는 상황이 놓여 있습니다. 그리스도께서 제사와 제사장과 언약을 모두 완성하셨음을 논리적으로 보여 주고, 흔들리지 않는 소망을 붙들고 담대히 나아가도록 세우려는 목적입니다.","intro":"구약의 제사와 제사장, 언약이 그리스도 안에서 어떻게 완성되었는지를 논리적으로 풀어낸 설교 형식의 문서입니다. 그리스도가 천사보다, 모세보다, 아론의 제사보다 뛰어나심을 보여 주고, 믿음으로 인내할 것을 권합니다.","theme":"완전한 제사장 그리스도 — 한 번의 속죄로 영원한 구원을 이루셨으니, 믿음으로 인내하며 담대히 나아가라는 초청.","verse":"히브리서 4:12 “하나님의 말씀은 살아 있고 활력이 있어 좌우에 날선 어떤 검보다도 예리하여…” (관련: 히브리서 10:19~22)","sec":[{"s":1,"e":4,"vs":null,"title":"아들이신 그리스도의 우월성, 안식에 들어감 — 하나님의 말씀의 능력"},{"s":5,"e":10,"vs":null,"title":"완전한 대제사장과 새 언약, 하나님께 나아가는 길"},{"s":11,"e":13,"vs":null,"title":"믿음의 장과 인내, 공동체의 권면과 마지막 축복"}]},{"num":59,"name":"야고보서","eng":"James","ch":5,"author":"야고보(예수의 동생, 예루살렘 교회 지도자) · 기록 시기: 주후 45~50년경","bg":"예수의 동생이며 예루살렘 교회의 지도자였던 야고보의 이름으로 전해지며, 주후 45~50년경에 쓰인 것으로 보는 견해가 있습니다. 대상은 로마 제국에 흩어져 사는 그리스도인들로, 시험과 빈부 격차와 말로 인한 다툼 속에 있던 이들이었습니다. 배경에는 예루살렘에서 시작된 공동체가 흩어져 살아가던 형편, 부한 자와 가난한 자 사이의 차별, 신앙과 삶이 따로 흐르기 시작한 흐름이 놓여 있습니다. 믿음이 삶에서 행함으로 나타나야 함을 가르쳐, 듣기만 하는 신앙이 아니라 행하는 신앙으로 이끄는 목적입니다.","intro":"믿음이 삶에서 어떻게 나타나야 하는지를 아주 실제적으로 가르치는 서신입니다. 시험 받을 때의 태도, 말의 사용, 차별하지 않는 사랑, 서로의 필요를 채우는 행함을 강조합니다.","theme":"행함으로 나타나는 믿음 — 말씀을 듣기만 하지 않고 행하며, 이웃을 사랑하고 절제된 말과 기도로 사는 삶.","verse":"야고보서 1:22 “너희는 말씀을 행하는 자가 되고 듣기만 하여 자신을 속이는 자가 되지 말라” (관련: 야고보서 2:17)","sec":[{"s":1,"e":1,"vs":null,"title":"시험과 지혜, 말씀의 실천 — 경건과 정결의 삶"},{"s":2,"e":3,"vs":null,"title":"차별 없는 사랑, 믿음과 행함, 말의 힘과 하늘의 지혜"},{"s":4,"e":5,"vs":null,"title":"세상과 벗함, 겸손, 인내와 기도, 병든 자를 위한 기도"}]},{"num":60,"name":"베드로전서","eng":"1 Peter","ch":5,"author":"베드로 · 기록 시기: 주후 62~64년경","bg":"사도 베드로가 주후 62~64년경 로마로 여겨지는 곳에서 보낸 서신으로, 실루아노의 도움을 받아 기록했다고 전해집니다. 대상은 본도와 갈라디아와 갑바도기아와 아시아와 비두니아에 흩어진 이방 그리스도인들입니다. 배경에는 신자들을 괴롭히고 비난하는 사회적 압박과 박해, 이방 사회에서 낯선 소수로 살아가는 삶이 놓여 있습니다. 고난이 복음이 증거되는 자리임을 알게 하고, 산 소망과 하나님의 백성이라는 정체성으로 고난을 견디게 하려는 목적입니다.","intro":"고난과 박해 중에 흩어진 그리스도인에게 보낸 서신입니다. 산 소망과 하나님의 백성이라는 정체성을 붙들고, 고난 중에도 선한 행실로 세상 앞에서 신앙을 증거하라고 권합니다.","theme":"고난 중의 산 소망 — 그리스도의 고난을 따르며, 흔들리지 않는 소망과 선한 행실로 하나님의 백성임을 드러냄.","verse":"베드로전서 2:9 “그러나 너희는 택하신 족속이요 왕 같은 제사장들이요 거룩한 나라요 그의 소유가 된 백성이니…” (관련: 베드로전서 1:3)","sec":[{"s":1,"e":1,"vs":null,"title":"산 소망과 거룩한 삶 — 거듭남, 말씀, 서로 사랑함"},{"s":2,"e":3,"vs":null,"title":"왕 같은 제사장의 정체성, 그리스도의 모범, 고난 중의 행실"},{"s":4,"e":5,"vs":null,"title":"고난의 의미와 은사의 사용, 장로·공동체의 권면과 격려"}]},{"num":61,"name":"베드로후서","eng":"2 Peter","ch":3,"author":"베드로(전승) · 기록 시기: 주후 65~68년경(후대 견해 있음)","bg":"사도 베드로의 이름으로 전해지지만, 오늘날에는 그의 제자가 후대에 남긴 글로 보는 견해가 많습니다. 대상은 대를 이어 교회에 들어온 이들로, 재림이 더디다고 말하는 회의와 거짓 교사의 가르침 앞에 서 있었습니다. 배경에는 베드로의 순교 이후 첫 세대가 지나가면서 종말의 기대가 약해진 상황과, 방탕을 합리화하는 가르침이 놓여 있습니다. 하나님의 약속은 사람의 계산보다 신실하며 주께서 더디 오시는 것은 회개를 기다리시기 때문이라는 것을 전해, 부르심과 택하심을 굳게 하려는 목적입니다.","intro":"거짓 교사들의 가르침과 재림이 더디다는 회의에 맞서 신앙의 확신을 붙들게 하는 서신입니다. 부르심과 택하심을 굳게 하라고 권하며, 성경의 예언이 사람의 뜻이 아니라 하나님의 감동으로 되었음을 밝힙니다.","theme":"흔들리지 않는 확신과 경건 — 하나님의 약속을 의심하게 만드는 거짓 가르침을 분별하고, 소망을 확신하며 살아감.","verse":"베드로후서 3:9 “주께서는 아무도 멸망하지 아니하고 다 회개하기에 이르기를 원하시느니라” (관련: 베드로후서 1:21)","sec":[{"s":1,"e":1,"vs":null,"title":"부르심과 택하심을 굳게 함 — 신의 성품, 성경 예언의 확실함"},{"s":2,"e":2,"vs":null,"title":"거짓 선생의 정체와 심판 — 탐욕과 방탕에 대한 경고"},{"s":3,"e":3,"vs":null,"title":"주의 날의 지연과 약속, 새 하늘과 새 땅을 바라보는 삶"}]},{"num":62,"name":"요한일서","eng":"1 John","ch":5,"author":"요한 · 기록 시기: 주후 85~95년경","bg":"사도 요한이 주후 85~95년경 에베소에서 보낸 서신으로, 그의 공동체를 염두에 둔 글입니다. 대상은 예수가 참으로 사람으로 오셨는지를 두고 흔들리는 가르침에 맞닥뜨린 교회로, 사랑하면서도 진리를 잃어 가는 이들이었습니다. 배경에는 영지주의적 사고가 교회에 스며들어 육체와 영, 믿음과 행함을 나누려는 흐름과, 분열과 떠남으로 상처 입은 공동체의 사정이 놓여 있습니다. 빛 가운데 행하는 삶과 형제를 사랑하는 것이 하나님을 아는 표지임을 보여 주고, 영생의 확신을 심어 주려는 목적입니다.","intro":"영지주의적 가르침에 흔들리는 교회에, 참된 신앙의 세 가지 표지를 보여 주는 서신입니다. 하나님은 빛이시며 사랑이시므로, 그분을 아는 사람은 빛 가운데 행하고 형제를 사랑합니다.","theme":"빛 가운데 행하는 사랑의 확신 — 예수께서 성육신하신 하나님의 아들이심을 믿고, 서로 사랑하며 영생의 확신 가운데 삶.","verse":"요한일서 4:8 “사랑하지 아니하는 자는 하나님을 알지 못하나니 이는 하나님은 사랑이심이라” (관련: 요한일서 1:9)","sec":[{"s":1,"e":2,"vs":null,"title":"빛 가운데 행함 — 사귐과 용서, 사랑의 계명, 적그리스도"},{"s":3,"e":4,"vs":null,"title":"하나님의 자녀 — 사랑의 실천, 영의 분별, 하나님은 사랑이심"},{"s":5,"e":5,"vs":null,"title":"믿음의 승리와 영생의 확신 — 하나님의 증거와 기도"}]},{"num":63,"name":"요한이서","eng":"2 John","ch":1,"author":"요한 · 기록 시기: 주후 85~95년경","bg":"사도 요한이 택하심을 받은 부녀와 그의 자녀에게 보낸 짧은 서신으로, 부녀는 한 지역 교회를 가리키는 표현으로 보는 견해가 많습니다. 대상은 그리스도를 부인하는 가르침이 돌아다니던 지역의 교회와, 그 말을 접하게 될 신자들이었습니다. 배경에는 성육신을 부인하고 자신만 앞세우는 이들이 집집마다 돌며 사람들을 흔들던 상황이 놓여 있습니다. 사랑과 진리가 서로를 배척하지 않는다는 것을 가르치고, 진리를 지키는 일이 사랑의 일부임을 알게 하려는 목적입니다.","intro":"‘택하심을 받은 부녀와 그의 자녀’에게 보낸 짧은 서신으로, 진리 안에서 사랑하며 행하는 것과 미혹하는 자들을 받아들이지 말 것을 권합니다. 사랑과 진리가 서로를 배척하지 않는다는 점이 핵심입니다.","theme":"진리 안의 사랑 — 사랑은 진리를 떠나지 않고, 진리는 사랑 없이 지켜지지 않음.","verse":"요한이서 1:6 “또 사랑은 이것이니 우리가 그 계명을 따라 행하는 것이요” (관련: 요한이서 1:9)","sec":[{"s":1,"e":1,"vs":"1~3절","title":"문안 — 사도의 사랑과 진리와 사귐"},{"s":1,"e":1,"vs":"4~6절","title":"진리 안에 행함 — 사랑의 계명을 지킴"},{"s":1,"e":1,"vs":"7~13절","title":"미혹하는 자에 대한 경고와 마지막 인사"}]},{"num":64,"name":"요한삼서","eng":"3 John","ch":1,"author":"요한 · 기록 시기: 주후 85~95년경","bg":"사도 요한이 가이오라는 사람에게 보낸 짧은 편지로, 요한이 보낸 순회 사역자들을 대접한 그를 격려합니다. 대상은 복음의 일꾼들을 자기 집에 받아들인 교회의 구성원들이었습니다. 배경에는 이방 길을 다니는 사역자들이 여관이나 회당의 지원을 받기 어려웠던 상황, 세력을 잡으려는 디오드레베의 오만과 그와 대조되는 데메드리오의 모범이 놓여 있습니다. 하나님의 일을 하는 사람을 사랑으로 대접하고 함께 수고하는 것이 곧 협력함임을 가르치려는 목적입니다.","intro":"가이오라는 사람에게 보낸 개인적인 짧은 편지입니다. 진리 안에서 행하는 영접과 손님을 대접하는 사역을 격려하고, 오만하게 행하는 디오드레베와 선한 데메드리오를 대조합니다.","theme":"진리를 위한 영접과 협력 — 하나님의 일을 하는 사람을 사랑으로 대접하고 함께 수고하는 공동체.","verse":"요한삼서 1:4 “내가 내 자녀들이 진리 안에서 행한다 함을 듣는 것보다 더 기쁜 일이 없도다” (관련: 요한삼서 1:8)","sec":[{"s":1,"e":1,"vs":"1~8절","title":"가이오의 신실함 — 나그네를 영접하는 사랑과 협력"},{"s":1,"e":1,"vs":"9~12절","title":"디오드레베의 오만과 데메드리오의 모범"},{"s":1,"e":1,"vs":"13~15절","title":"마지막 인사와 얼굴을 마주 보고 싶은 마음"}]},{"num":65,"name":"유다서","eng":"Jude","ch":1,"author":"유다(야고보의 형제) · 기록 시기: 주후 65~80년경","bg":"예수의 동생이며 야고보의 형제인 유다의 이름으로 전해지며, 주후 65~80년경에 쓰인 것으로 보는 견해가 많습니다. 대상은 교회 안에 들어온 거짓 교사들의 가르침에 맞닥뜨린 신자들로, 은혜를 방탕의 구실로 삼는 주장에 혼란스러워하고 있었습니다. 배경에는 교회의 경계가 무너지고 은혜를 방종으로 해석하는 흐름과, 구약에서 내려온 심판의 본보기가 놓여 있습니다. 단번에 주신 믿음의 도를 지키려는 싸움을 권하고, 넘어지는 자에게는 긍휼로 다가가도록 이끄는 목적입니다.","intro":"교회에 들어온 거짓 교사들이 은혜를 방탕의 구실로 삼는 것을 경고하는 한 장짜리 서신입니다. 믿음의 도를 위하여 힘써 싸우라고 권하면서, 성도들이 끝까지 자신을 지키고 긍휼로 남을 구하라고 합니다.","theme":"단번에 주신 믿음의 도를 지킴 — 거짓 가르침을 분별하여 굳게 서고, 의심하는 자를 긍휼로 구해냄.","verse":"유다서 1:3 “성도에게 단번에 주신 믿음의 도를 위하여 힘써 싸우라” (관련: 유다서 1:24)","sec":[{"s":1,"e":1,"vs":"1~4절","title":"문안과 경고 — 은혜를 방탕의 구실로 삼는 자들"},{"s":1,"e":1,"vs":"5~16절","title":"거짓 교사의 파멸 — 본보기, 그들의 모습과 심판"},{"s":1,"e":1,"vs":"17~25절","title":"성도의 권면 — 믿음 위에 서고, 긍휼로 구하며, 영광을 돌림"}]},{"num":66,"name":"요한계시록","eng":"Revelation","ch":22,"author":"요한 · 기록 시기: 주후 90~95년경(도미티아누스 시대)","bg":"사도 요한이 에베소에서 밧모섬으로 유배되어 환상을 받아 기록했다고 전해지며, 주후 90~95년 도미티아누스 시대의 박해를 배경으로 합니다. 대상은 아시아 일곱 교회를 비롯한 소아시아 교회들로, 황제 숭배의 압박과 박해 속에서 어디까지가 신앙의 선인지 고민하던 이들이었습니다. 배경에는 로마 제국의 번영과 위세, 교회를 향한 고발과 처형, 이방 종교와 상업의 그물망이 놓여 있습니다. 고난이 아무리 거세도 이기신 어린 양이 역사의 주인이라는 것을 보여 주고, 끝까지 신실한 이들이 영원한 나라에서 함께 살게 된다는 소망으로 교회를 붙들려는 목적입니다.","intro":"박해 중인 소아시아 교회에 보낸 계시로, 부활하신 그리스도께서 일곱 교회에 말씀하시고 역사의 마지막을 보여 주십니다. 상징과 환상이 가득하지만, 중심에는 고난 중에도 이기신 어린양이 계십니다.","theme":"이기신 어린양의 최종 승리 — 박해 가운데도 신실한 성도가 이기고, 하나님의 나라가 완성되어 영원히 함께함.","verse":"요한계시록 21:4 “모든 눈물을 그 눈에서 닦아 주시니 다시는 사망이 없고 애통하는 것이나 곡하는 것이나 아픈 것이 다시 있지 아니하리니” (관련: 요한계시록 1:8)","sec":[{"s":1,"e":3,"vs":null,"title":"부활하신 그리스도의 계시와 일곱 교회에 보내는 편지"},{"s":4,"e":7,"vs":null,"title":"보좌 환상과 인봉 — 심판과 환난 중의 성도를 지키심"},{"s":8,"e":11,"vs":null,"title":"나팔 환상 — 재앙, 두 증인, 일곱째 나팔의 선포"},{"s":12,"e":16,"vs":null,"title":"용과 짐승, 일곱 대접 — 대적하는 세력에 대한 심판"},{"s":17,"e":19,"vs":null,"title":"큰 음녀 바벨론의 몰락, 어린양의 혼인 잔치와 재림"},{"s":20,"e":22,"vs":null,"title":"천년왕국과 백보좌 심판, 새 하늘과 새 땅, 새 예루살렘"}]}]</script>
+<script id="book36-book-intro-js">
+/* ── 36판 — 성경 66권 소개 (1장 1절 앞 소개 단추 → 소개 창) ──────────────────────────
+   사용자(2026-12-16)
+     · "소개와 핵심을 합쳐주고 개요를 빼줘. 그리고 소개버튼 만들어서 누르면 창이떠서
+        보게해줘. 닫기버튼도 밑에 만들고 뒤로가기로도 닫히게 해줘."
+     · "문단나눔과 주제는 표형식으로 보여줘."
+
+   ① 데이터 — 66권(구약 39 · 신약 27)을 id="b36BookIntros" 인 application/json 스크립트에
+      심어 둡니다. 책마다 num·name·eng·ch·author·bg·intro·theme·verse·sec 만 들어 있고
+      개요(overview)는 넣지 않습니다. 소개와 핵심(중심 주제·핵심 구절)은 창 안에서
+      '소개 및 핵심' 한 묶음으로 보여 줍니다.
+   ② 소개 단추 — 1장을 그릴 때 1절 바로 앞에 '📖 {책이름} 소개' 단추를 넣습니다.
+      renderChapter(기준 장)와 buildVerses(이어 읽기로 붙는 장) 두 곳에서 만들어지므로,
+      다른 책 1장으로 이어 읽어도 그 장 1절 앞에 단추가 그대로 붙습니다.
+   ③ 소개 창(#b36IntroDialog) — <dialog> 를 document.body 에 만들어 showModal() 로 엽니다.
+      - 머리: 책 이름(창세기 (Genesis) · 50장)
+      - 가운데(창 안에서만 스크롤): 저자와 기록 배경 / 소개 및 핵심 / 문단 나눔 및 문단별 주제(표)
+      - 아래: [닫기] 단추 (#b36IntroClose)
+      뒤로 가기는 이 <dialog> 가 먼저 닫습니다(뒤로가기 처리 스크립트가 dialog[open] 을 먼저 닫음).
+   ④ 검증용: window.__b36BookIntroState · window.__b36IntroButton(b) */
+(function(){
+ 'use strict';
+ if(window.__b36BookIntro)return;
+ window.__b36BookIntro=1;
+
+ var DATA_ID='b36BookIntros';
+ var DIALOG_ID='b36IntroDialog';
+ var books=null;
+
+ function data(){
+  if(books)return books;
+  var el=document.getElementById(DATA_ID);
+  if(!el){books=[];return books;}
+  try{ var v=JSON.parse(el.textContent||'[]'); books=Array.isArray(v)?v:[]; }
+  catch(e){ books=[]; }
+  return books;
+ }
+ function bookByNum(num){
+  var list=data(), n=Number(num);
+  for(var i=0;i<list.length;i++)if(Number(list[i].num)===n)return list[i];
+  return null;
+ }
+ function make(tag,cls,text){
+  var e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(text!=null)e.textContent=text;
+  return e;
+ }
+ function secLabel(s){
+  var st=Number(s&&s.s)||1, en=Number(s&&s.e)||st, vs=s&&s.vs?String(s.vs):'';
+  if(vs)return st+'\uC7A5 '+vs;
+  return st===en ? st+'\uC7A5' : st+'~'+en+'\uC7A5';
+ }
+
+ /* ── ③ 소개 창 만들기 ─────────────────────────────────────────────────────────── */
+ function ensureDialog(){
+  var d=document.getElementById(DIALOG_ID);
+  if(d)return d;
+  d=document.createElement('dialog');
+  d.id=DIALOG_ID;
+  d.className='book-dialog b36-intro-dialog';
+  d.setAttribute('aria-labelledby','b36IntroTitle');
+
+  var head=make('div','b36-intro-head');
+  head.appendChild(make('div','b36-intro-eyebrow','\uC131\uACBD 66\uAD8C \uC18C\uAC1C'));
+  var title=make('h2','b36-intro-title');
+  title.id='b36IntroTitle';
+  head.appendChild(title);
+  var meta=make('div','b36-intro-meta');
+  meta.id='b36IntroMeta';
+  head.appendChild(meta);
+
+  var body=make('div','b36-intro-body');
+  body.id='b36IntroBody';
+
+  var foot=make('div','b36-intro-foot');
+  var close=make('button','b36-intro-close','\uB2EB\uAE30');
+  close.type='button';
+  close.id='b36IntroClose';
+  close.setAttribute('aria-label','\uC18C\uAC1C \uCC3D \uB2EB\uAE30');
+  close.addEventListener('click',function(e){
+   try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+   closeDialog(d);
+  });
+  foot.appendChild(close);
+
+  d.appendChild(head);
+  d.appendChild(body);
+  d.appendChild(foot);
+  document.body.appendChild(d);
+  return d;
+ }
+ function closeDialog(d){
+  try{ if(d&&typeof d.close==='function'&&d.open)d.close(); else if(d)d.removeAttribute('open'); }catch(_){ try{d.removeAttribute('open');}catch(e){} }
+ }
+
+ function section(kind,title){
+  var s=make('section','b36-intro-sec b36-intro-sec-'+kind);
+  s.setAttribute('data-intro-section',kind);
+  var h=make('h3',null,title);
+  s.appendChild(h);
+  return s;
+ }
+
+ function fillDialog(d,b){
+  d.setAttribute('data-book-num',String(b.num));
+  var title=d.querySelector('#b36IntroTitle');
+  var meta=d.querySelector('#b36IntroMeta');
+  var body=d.querySelector('#b36IntroBody');
+  if(title)title.textContent=b.name+' ('+(b.eng||'')+') \u00B7 '+b.ch+'\uC7A5';
+  if(meta)meta.textContent=(Number(b.num)<=39?'\uAD6C\uC57D':'\uC2E0\uC57D')+' \u00B7 \uC131\uACBD '+b.num+'\uBC88\uC9F8 \uCC45';
+  if(!body)return;
+  body.replaceChildren();
+  body.scrollTop=0;
+
+  /* 1) 저자와 기록 배경 */
+  var s1=section('author','\uC800\uC790\uC640 \uAE30\uB85D \uBC30\uACBD');
+  if(b.author)s1.appendChild(make('p','b36-intro-author',String(b.author)));
+  if(b.bg)s1.appendChild(make('p',null,String(b.bg)));
+  body.appendChild(s1);
+
+  /* 2) 소개 및 핵심 — 소개 글 + 중심 주제 + 핵심 구절 (개요 없음) */
+  var s2=section('intro','\uC18C\uAC1C \uBC0F \uD575\uC2EC');
+  if(b.intro)s2.appendChild(make('p','b36-intro-intro',String(b.intro)));
+  var theme=make('div','b36-intro-block b36-intro-theme');
+  theme.appendChild(make('span','b36-intro-k','\uC911\uC2EC \uC8FC\uC81C'));
+  theme.appendChild(make('p',null,String(b.theme||'')));
+  s2.appendChild(theme);
+  var verse=make('div','b36-intro-block b36-intro-verse');
+  verse.appendChild(make('span','b36-intro-k','\uD575\uC2EC \uAD6C\uC808'));
+  verse.appendChild(make('p',null,String(b.verse||'')));
+  s2.appendChild(verse);
+  body.appendChild(s2);
+
+  /* 3) 문단 나눔 및 문단별 주제 — 두 칸 표 (구분 | 주제) */
+  var s3=section('sec','\uBB38\uB2E8 \uB098\uB214 \uBC0F \uBB38\uB2E8\uBCC4 \uC8FC\uC81C');
+  var wrap=make('div','b36-intro-tablewrap');
+  var table=make('table','b36-intro-table');
+  var thead=document.createElement('thead');
+  var hr=document.createElement('tr');
+  var th1=make('th',null,'\uAD6C\uBD84'); th1.scope='col';
+  var th2=make('th',null,'\uC8FC\uC81C'); th2.scope='col';
+  hr.appendChild(th1);hr.appendChild(th2);thead.appendChild(hr);table.appendChild(thead);
+  var tbody=document.createElement('tbody');
+  var secs=Array.isArray(b.sec)?b.sec:[];
+  for(var i=0;i<secs.length;i++){
+   var row=document.createElement('tr');
+   var rh=make('th',null,secLabel(secs[i])); rh.scope='row';
+   var td=make('td',null,String(secs[i].title||''));
+   row.appendChild(rh);row.appendChild(td);tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  s3.appendChild(wrap);
+  body.appendChild(s3);
+ }
+
+ function openIntro(num){
+  var b=bookByNum(num);
+  if(!b)return false;
+  var d=ensureDialog();
+  fillDialog(d,b);
+  try{
+   if(typeof d.showModal==='function')d.showModal();
+   else d.setAttribute('open','');
+  }catch(e){
+   try{ d.setAttribute('open',''); }catch(_){}
+   return false;
+  }
+  try{ var body=d.querySelector('#b36IntroBody'); if(body)body.scrollTop=0; }catch(_){}
+  return true;
+ }
+
+ /* ── ② 1장 1절 앞 소개 단추 ──────────────────────────────────────────────────── */
+ function introButton(num){
+  var b=bookByNum(num);
+  if(!b)return null;
+  var btn=document.createElement('button');
+  btn.type='button';
+  btn.className='b36-intro-btn';
+  btn.setAttribute('data-book',String(b.num));
+  btn.setAttribute('data-intro-btn','1');
+  btn.setAttribute('aria-haspopup','dialog');
+  btn.setAttribute('aria-label',b.name+' \uC18C\uAC1C \uBCF4\uAE30');
+  var ico=make('span','b36-intro-btn-ico','\uD83D\uDCD6');
+  ico.setAttribute('aria-hidden','true');
+  var tx=make('span','b36-intro-btn-tx');
+  tx.appendChild(make('strong','b36-intro-btn-title',b.name+' \uC18C\uAC1C'));
+  tx.appendChild(make('small','b36-intro-btn-sub','\uC800\uC790\uC640 \uAE30\uB85D \uBC30\uACBD \u00B7 \uC18C\uAC1C \uBC0F \uD575\uC2EC \u00B7 \uBB38\uB2E8 \uB098\uB214'));
+  var go=make('span','b36-intro-btn-go','\uBCF4\uAE30 \u203A');
+  go.setAttribute('aria-hidden','true');
+  btn.appendChild(ico);btn.appendChild(tx);btn.appendChild(go);
+  btn.addEventListener('click',function(e){
+   try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+   openIntro(b.num);
+  });
+  return btn;
+ }
+ window.__b36IntroButton=function(num){ return introButton(Number(num)); };
+
+ /* 처음 열 때의 기준 장이 1장이면(위 스크립트가 이미 그려 둔 #verses) 단추를 한 번 끼워 둡니다.
+    이후의 모든 다시 그리기는 renderChapter·buildVerses 가 단추를 직접 만듭니다. */
+ function ensureInitial(){
+  try{
+   var verses=document.getElementById('verses');
+   if(!verses||verses.querySelector('.b36-intro-btn'))return;
+   var bs=document.getElementById('book'), cs=document.getElementById('chapter');
+   if(!bs||!cs)return;
+   var b=Number(bs.value)||1, c=Number(cs.value)||1;
+   if(c!==1)return;
+   if(!verses.querySelector('.verse'))return;
+   var btn=introButton(b);
+   if(btn)verses.insertBefore(btn,verses.firstChild);
+  }catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureInitial,{once:true});
+ else ensureInitial();
+ window.addEventListener('load',ensureInitial,{once:true});
+
+ /* ── 검증용 상태 ─────────────────────────────────────────────────────────────── */
+ window.__b36BookIntroState={
+  version:function(){return 36;},
+  count:function(){return data().length;},
+  has:function(n){return !!bookByNum(n);},
+  book:function(n){return bookByNum(n);},
+  fields:function(n){var b=bookByNum(n);return b?Object.keys(b).sort():null;},
+  button:function(){return document.querySelector('#verses .b36-intro-btn');},
+  buttons:function(){return [].slice.call(document.querySelectorAll('#verses .b36-intro-btn'));},
+  dialog:ensureDialog,
+  open:openIntro,
+  isOpen:function(){var d=document.getElementById(DIALOG_ID);return !!(d&&d.open);},
+  title:function(){var d=document.getElementById(DIALOG_ID);var t=d&&d.querySelector('#b36IntroTitle');return t?t.textContent:'';},
+  close:function(){var d=document.getElementById(DIALOG_ID);if(!d||!d.open)return false;closeDialog(d);return true;},
+  secLabel:secLabel
  };
 })();
 </script>

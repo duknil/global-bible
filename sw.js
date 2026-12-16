@@ -20,9 +20,13 @@
  *
  * 35판(뒤로 가기 — 이정표 대신 CloseWatcher 로 받아 설치 앱에서도 종료 질문이 뜨게
  * · 번역 칸에 손잡이 [≡] 를 두어 곧바로 끌어 순서 바꾸기)에서 v5 → v6 으로 올렸습니다.
+ *
+ * 36판(뒤로 가기 — 종료 질문이 저절로 사라지지 않고 화면을 누를 때까지 유지 · 번역 끌기
+ * 열 잠금(좌우 36px 경계) · 성경 66권 소개(1장 1절 앞 소개 단추·소개 창·문단 표))에서
+ * v6 → v7 로 올렸습니다.
  */
 
-const CACHE = 'global-bible-pwa-v6';
+const CACHE = 'global-bible-pwa-v7';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 const PRECACHE = [
