@@ -1678,7 +1678,7 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
   <p id="bibleEditLocation" class="bible-edit-location"></p>
   <p class="bible-edit-help">각 절의 글자를 직접 수정한 뒤 <b>수정 내용 저장</b>을 누르세요. 저장한 내용은 이 기기에 보관됩니다.</p>
   <div id="bibleEditRows" class="bible-edit-rows"></div>
-  <p class="bible-edit-help" id="bibleEditExportHelp">저장한 수정 내용으로 <b>.bdb</b> 파일을 새로 만들어 내려받습니다. 원본 파일은 그대로 두고, 저장할 때마다 <b>(수정1)</b>, <b>(수정2)</b> 처럼 번호가 붙습니다.</p>
+  <p class="bible-edit-help" id="bibleEditExportHelp">저장한 수정 내용으로 <b>.bdb</b> 파일을 새로 만듭니다. 저장 폴더를 고를 수 있는 브라우저에서는 <b>원본을 불러온 폴더</b>가 열린 채로 뜨고, 휴대폰 브라우저처럼 폴더를 고를 수 없으면 <b>내려받기</b> 폴더에 저장됩니다. 원본 파일은 그대로 두고, 저장할 때마다 <b>(수정1)</b>, <b>(수정2)</b> 처럼 번호가 붙습니다.</p>
   <div class="bible-edit-actions">
    <button type="button" class="btn secondary" id="bibleEditSave">수정 내용 저장</button>
    <button type="button" class="btn" id="bibleEditExport">수정본 저장</button>
@@ -2360,7 +2360,7 @@ let sqlPromise=null;
 async function parseBdb(file){if(!sqlPromise)sqlPromise=ensureSqlJs().then(init=>init({locateFile:f=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+f}));const SQL=await sqlPromise;const db=new SQL.Database(new Uint8Array(await file.arrayBuffer()));try{const info=db.exec("SELECT book, chapter, verse, btext FROM Bible ORDER BY book, chapter, verse");if(!info.length||!info[0].values.length)throw new Error("Bible 테이블에 본문이 없습니다.");return info[0].values.map(row=>({b:Number(row[0]),c:Number(row[1]),v:Number(row[2]),t:String(row[3]??"")})).filter(r=>r.b>=1&&r.b<=66&&r.c>0&&r.v>0&&r.t)}finally{db.close()}}
 function refreshTranslationOptions(){const currentValue=translationSel.value;document.querySelectorAll("option[data-custom='1']").forEach(o=>o.remove());customTranslations.forEach(t=>{const o=document.createElement("option");o.value=t.id;o.textContent=t.name;o.dataset.custom="1";translationSel.append(o)});if([...translationSel.options].some(o=>o.value===currentValue))translationSel.value=currentValue;updateTranslationPicker();const list=$("customTranslationList");list.innerHTML="";if(!customTranslations.length){list.textContent="추가 등록된 번역본이 없습니다.";return}customTranslations.forEach(t=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #edf0eb";const label=document.createElement("span");label.textContent=`${t.name} · ${t.verses.length.toLocaleString("ko-KR")}절`;const del=document.createElement("button");del.type="button";del.className="btn secondary";del.style.padding="6px 10px";del.textContent="삭제";del.onclick=async()=>{if(!confirm(`'${t.name}' 번역본을 삭제할까요?`))return;await deleteCustomTranslation(t.id);customTranslations=customTranslations.filter(x=>x.id!==t.id);refreshTranslationOptions();if(translationSel.value===t.id){translationSel.value="KRV";translationSel.dispatchEvent(new Event("change"))}};row.append(label,del);list.append(row)})}
 async function importBdbFiles(files){const bdbs=[...files].filter(f=>/\.bdb$/i.test(f.name));if(!bdbs.length){$("uploadStatus").textContent="선택한 폴더에서 .bdb 파일을 찾지 못했습니다.";return}const status=$("uploadStatus");let added=0,failed=[];status.textContent=`${bdbs.length}개 BDB 파일을 확인하고 있습니다…`;for(let i=0;i<bdbs.length;i++){const f=bdbs[i];status.textContent=`(${i+1}/${bdbs.length}) ${f.name} 읽는 중…`;try{const verses=await parseBdb(f);const id="custom_"+btoa(unescape(encodeURIComponent(f.webkitRelativePath||f.name))).replace(/[^a-zA-Z0-9]/g,"").slice(0,40);const name=f.name.replace(/\.bdb$/i,"").replace(/^\d+[_ -]*/,"")||f.name;const item={id,name,sourceName:f.name,verses};await saveCustomTranslation(item);customTranslations=customTranslations.filter(x=>x.id!==id);customTranslations.push(item);added++}catch(err){failed.push(f.name+": "+err.message)}}refreshTranslationOptions();if($("translationDialog").open)buildTranslationChoices();if(typeof buildCompareTranslationChoices==="function")buildCompareTranslationChoices();status.textContent=`등록 완료: ${added}개 번역본${failed.length?` · 실패 ${failed.length}개 (${failed.join(" / ")})`:""}. 본문은 이 기기 안에 저장되었습니다.`;}
-$("folderPickerBtn").onclick=async()=>{if(window.showDirectoryPicker){try{const handle=await window.showDirectoryPicker({mode:"read"});const files=[];async function walk(dir){for await(const entry of dir.values()){if(entry.kind==="directory")await walk(entry);else if(entry.kind==="file"&&entry.name.toLowerCase().endsWith(".bdb"))files.push(await entry.getFile())}}await walk(handle);await importBdbFiles(files);return}catch(e){if(e.name==="AbortError")return;$("uploadStatus").textContent="폴더 선택을 지원하지 않아 파일 선택 방식으로 전환합니다."}}$("bibleFolderInput").click()};
+$("folderPickerBtn").onclick=async()=>{if(window.showDirectoryPicker){try{const handle=await window.showDirectoryPicker({mode:"read"});try{window.__bibleSourceDir={handle:handle,at:Date.now()};}catch(e){}try{if(window.__b38BdbSaveState)window.__b38BdbSaveState.setSourceDir(handle);}catch(e){}const files=[];async function walk(dir){for await(const entry of dir.values()){if(entry.kind==="directory")await walk(entry);else if(entry.kind==="file"&&entry.name.toLowerCase().endsWith(".bdb"))files.push(await entry.getFile())}}await walk(handle);await importBdbFiles(files);return}catch(e){if(e.name==="AbortError")return;$("uploadStatus").textContent="폴더 선택을 지원하지 않아 파일 선택 방식으로 전환합니다."}}$("bibleFolderInput").click()};
 $("bibleFolderInput").onchange=async e=>{await importBdbFiles(e.target.files);e.target.value=""};
 async function initializeCustomTranslations(){
  try{
@@ -3025,13 +3025,13 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  if(!synth)setStatus('현재 브라우저에서 음성 듣기를 지원하지 않습니다.');
 })();
 </script>
-<style id="book37-exit-banner">
-/* ── 37판 — 뒤로 가기 종료 질문 (단추 없는 한 줄) ─────────────────────────────────
+<style id="book38-exit-banner">
+/* ── 38판 — 뒤로 가기 종료 질문 (단추 없는 한 줄) ─────────────────────────────────
    화면 아래(하단 단추 줄 위)에 손가락으로 화면을 누를 때까지 그대로 떠 있습니다.
-   36판과 같은 모양이고, id·class 이름만 b37 로 바꿨습니다.
+   36·37판과 같은 모양이고, id·class 이름만 b38 로 바꿨습니다.
    누를 것이 없으므로 pointer-events:none — 뒤의 본문을 그대로 만질 수 있고,
    화면 아무 곳이나 누르면 종료 질문이 사라집니다. */
-.b37-exit-banner{
+.b38-exit-banner{
   position:fixed;
   left:50%;
   bottom:calc(78px + env(safe-area-inset-bottom,0px));
@@ -3054,18 +3054,18 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   -webkit-user-select:none;
   user-select:none;
 }
-.b37-exit-banner.show{
+.b38-exit-banner.show{
   opacity:1;
   transform:translate(-50%,0);
 }
-.b37-exit-banner strong{
+.b38-exit-banner strong{
   display:block;
   font-size:13.5px;
   font-weight:800;
   letter-spacing:-.2px;
   line-height:1.3;
 }
-.b37-exit-banner span{
+.b38-exit-banner span{
   display:block;
   font-size:11.5px;
   font-weight:500;
@@ -3073,87 +3073,73 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   color:#d7e6da;
 }
 @media (prefers-reduced-motion:reduce){
-  .b37-exit-banner{transition:none}
+  .b38-exit-banner{transition:none}
 }
 </style>
-<script id="book37-back-exit-js">
-/* ── 37판 — 폰의 뒤로 가기 (CloseWatcher) · 종료 질문은 누를 때까지 유지 ────────────
-   사용자(2026-12-16, 36판 실기기 시험)
-     · "이곳저곳 누르고 뒤로가기 눌러도 종료창이 안떠"
-     · 35판에서는 종료창이 떴는데 36판에서는 한 번도 안 떴습니다.
+<script id="book38-back-exit-js">
+/* ── 38판 — 폰의 뒤로 가기 (history.pushState + popstate) · 종료 질문은 누를 때까지 유지 ─
+   사용자(2026-12-16, 37판 실기기 시험)
+     · "지금도 여전히 종료창이 안뜨고 다른창들도 연 상태에서 뒤로가기 하면 꺼지네"
 
-   ── 왜 36판에서 종료창이 안 떴나 (원인) ───────────────────────────────────────────
-   36판의 뒤로가기 블록은 35판과 '2.5초 자동 숨김'만 다른 같은 코드였습니다. 그런데
-   실기기에서는 35판에서 떴던 종료창이 36판에서는 아예 뜨지 않았습니다. 남은 차이는
-   그때의 손가락 차례였습니다 — 크롬은 **사용자 손짓 하나에 뒤로 가기를 딱 한 번만**
-   막아 줍니다(닫기 요청 하나를 막는 권한은 손짓마다 새로 생기고, 한 번 쓰면 그 감시기로는
-   다시 막을 수 없습니다). 그런데 36판은 감시기를 **한 번 세우면 그대로 두었습니다**:
-     · 창(성경·장·번역·읽기표·소개 …)을 뒤로 가기로 닫으면, 그 닫기 요청이 손짓의 권한을
-       쓰고, 남아 있던 우리 감시기의 다음 요청은 '막을 수 없음'이 됩니다.
-     · 탭(설정·검색·저장)에서 뒤로 가기로 읽기 화면에 돌아온 뒤에도 같은 일이 됩니다.
-     · 그래서 "이곳저곳 눌러 보고" 뒤로 가기를 누르면, 감시기는 서 있는데 막을 수 없어
-       종료 질문 없이 앱이 꺼졌습니다. (35판 시험은 앱을 열고 바로 눌러 봐서 이 차례를
-       지나가지 않았습니다.)
-   36판의 다른 구멍 하나 — 탭/창을 닫은 걸음(step) 뒤에는 needWatcher=true 만 세우고
-   감시기는 그대로 두었습니다. 그래서 armWatcher 가 '이미 서 있음'으로 돌아와, 쓸 수 없는
-   감시기가 계속 남았습니다.
-   그리고 실기기에서 "번역 선택 창에서도 뒤로 가기를 누르면 창은 안 닫히고 앱이 꺼진다"는
-   말이 있었습니다 — 창을 여는 손짓에서 우리 감시기까지 세우면, 같은 손짓으로 열린 창의
-   닫기 요청은 '막을 수 없음'이 되어 뒤로 가기가 창을 닫지 않고 앱을 닫아 버립니다.
-   (크롬은 사용자 손짓 하나에 닫기 요청 하나만 막아 줍니다.)
+   ── 왜 37판(CloseWatcher)이 실기기에서 안 됐나 ────────────────────────────────────
+   35~37판은 크롬의 CloseWatcher 로 뒤로 가기를 받았습니다. 그런데 그 폰의 설치 앱
+   (WebAPK)에서 시스템 뒤로 가기는 CloseWatcher 에도 <dialog>.showModal() 에도 닿지
+   않고 **곧바로 앱을 닫아** 버렸습니다 — 앱의 history 에 되돌아갈 항목이 하나도 없어서
+   (history.length 가 1) 뒤로 가기가 '앱 종료'로 처리된 것입니다. 감시기를 아무리 새로
+   세워도 받을 자리가 없었던 셈입니다.
 
-   ── 37판의 규칙 ──────────────────────────────────────────────────────────────────
-   가. 손가락(click·touchend)이 올 때마다 감시기를 **새로 세웁니다**. 방금 세운 것(0.4초 안)만
-      그대로 두어 한 번의 탭에 감시기가 여러 개 생기지 않게 합니다. 세우는 일은 그 손가락의
-      click 처리가 끝난 뒤(60ms)로 미룹니다 — 그 손가락이 창을 여는 손짓이면 세우지 않습니다
-      (아래 사).
-        · 쓰인 감시기(뒤로 가기 한 번을 처리한 것)는 곧바로 놓고, 다음 손가락에서 새로 세웁니다.
-        · 그래서 창이나 탭을 뒤로 가기로 닫은 **뒤에 화면을 한 번 누르면**, 그 손짓의 권한으로
-          새 감시기가 서고, 다음 뒤로 가기는 다시 종료 질문을 먼저 띄웁니다.
-   나. 닫기 요청 한 번의 뜻 — 34·35·36판과 같습니다. 맨 위 창부터.
-      ① 읽기표 안의 판(월 선택·예외일) → 그 판만 닫기
-      ② 앱의 창(<dialog>) → 그 창 닫기
-      ③ 검색·저장·설정 탭 → 읽기 화면
-      ④ 읽기 화면 → 화면 아래 "종료하시겠습니까? / 뒤로 가기를 한 번 더 누르면 꺼집니다."
-         한 줄(단추 없음). 36판처럼 화면을 누를 때까지 그대로 떠 있습니다.
-   사. **창을 여는 손짓에서는 우리 감시기를 세우지 않습니다.** showModal 이 불리는 순간 그
-      손짓에서 방금 세운 감시기가 있으면 놓고(drop-for-dialog), 60ms 뒤로 미뤄 둔 세우기도
-      건너뜁니다. 그래야 창이 자기 닫기 요청(뒤로 가기)을 온전히 받아 **창만 닫힙니다.**
-      창이 열려 있는 동안 화면을 누르면(그 뒤의 손짓) 그때는 감시기를 세웁니다 — 창이 닫힌
-      뒤의 뒤로 가기가 종료 질문을 띄울 수 있게.
-   다. ④(종료 질문)를 띄운 뒤에는 감시기를 놓습니다(destroy). 질문이 떠 있는 동안에는 막을
-      감시기가 없으므로 한 번 더 누른 뒤로 가기가 곧바로 앱을 닫습니다. 화면을 누르면 질문이
-      사라지고, 그 손가락에서 새 감시기가 서서 다음 뒤로 가기는 다시 질문을 먼저 띄웁니다.
-   라. 막을 수 없는(forced) 닫기 요청에서도 질문은 띄웁니다 — 크롬이 앱을 닫지 않고 기록만
-      되돌리는 경우에도 화면에 안내가 남습니다.
-   마. CloseWatcher 가 없는 브라우저(옛 사파리 등)는 34판의 이정표 방식 그대로입니다.
-   바. 월 선택·예외일 판은 <dialog> 안의 .rp-sheet 이라 뒤로 가기가 읽기표 창을 통째로 닫아
-      버립니다. 그래서 창의 cancel 을 가로채(capture) 판이 열려 있으면 판만 닫습니다. */
+   ── 38판의 규칙 — 이정표(pushState)를 1순위로 ────────────────────────────────────
+   가. 손가락(click·touchend·pointerup·Esc 아닌 keydown)이 올 때마다, 아직 이정표가
+      없으면 history.pushState 로 **같은 주소의 항목 하나**를 위에 올려 둡니다.
+        · 그러면 뒤로 가기가 '앱 종료'가 아니라 '한 항목 되돌아가기'가 되어 우리에게
+          popstate 로 옵니다. 그때 우리가 화면을 처리합니다.
+        · 항목은 하나만: 이미 이정표가 있으면(history.state[KEY]===true) 다시 올리지
+          않습니다. 한 번의 탭에 click·touchend·pointerup 이 잇달아 와도 하나입니다.
+        · 올린 뒤 history.state 를 다시 읽어 확인하고, 크롬이 받아 주지 않았으면
+          (push-lost) 올렸다고 착각하지 않습니다.
+   나. 뒤로 가기 한 번의 뜻 — 34~37판과 같습니다. 맨 위 것부터.
+      ① 듣기 줄(#bibleTtsPanel) → 줄 내리기
+      ② 읽기표 안의 판(월 선택·예외일) → 그 판만 닫기
+      ③ 앱의 창(<dialog>) → 그 창 닫기 (그리고 읽기 화면으로)
+      ④ 검색·저장·설정 탭 → 읽기 화면
+      ⑤ 읽기 화면 → 화면 아래 "종료하시겠습니까? / 뒤로 가기를 한 번 더 누르면 꺼집니다."
+         한 줄(단추 없음). 화면을 누를 때까지 그대로 떠 있습니다.
+   다. 창·탭·판을 닫은 뒤에는 **이정표를 다시 올립니다**(rearm). 그래야 다음 뒤로 가기도
+      앱을 닫지 않고 다음 것을 닫습니다. (37판에서 "이곳저곳 누르고 뒤로가기" 하면 앱이
+      꺼지던 자리입니다.)
+   라. ⑤(종료 질문)를 띄울 때는 이정표를 **올리지 않습니다.** 남은 항목이 없으므로
+      그 상태에서 한 번 더 누른 뒤로 가기가 곧 앱을 닫습니다. 화면을 누르면 질문이
+      사라지고 그 손가락에서 이정표가 다시 섭니다.
+   마. 창은 뒤로 가기에서 스스로 닫힐 수도 있습니다(Esc·크롬의 닫기 요청 → cancel).
+      그때는 history 가 움직이지 않으니 이정표가 그대로 남습니다 — 그대로 두면 됩니다.
+      크롬이 cancel 과 popstate 를 **둘 다** 보내는 경우에는 한 걸음으로 봅니다
+      (cancel 을 처리한 뒤 150ms 안에 온 popstate 는 화면을 건드리지 않고 이정표만 다시).
+   바. 창을 여는 자리(showModal·showTab)에서도 이정표가 없으면 올려 둡니다 — 손가락
+      없이 스크립트로 연 창에서도 뒤로 가기가 앱을 닫지 않게.
+   사. 종료 질문은 36·37판처럼 저절로 사라지지 않습니다(타이머 없음).
+
+   ※ CloseWatcher 감시기는 더 만들지 않습니다. 실기기에서 뒤로 가기를 받지 못했고,
+     무엇보다 "손짓 하나에 닫기 요청 하나"라서 창을 여는 손짓과 겹치면 오히려 앱이
+     꺼졌습니다. 이 파일은 이정표 하나로만 뒤로 가기를 받습니다.
+*/
 (function(){
  'use strict';
- if(window.__b37ExitGuard)return;
- window.__b37ExitGuard=1;
+ if(window.__b38ExitGuard)return;
+ window.__b38ExitGuard=1;
 
+ var MODE='history';                       /* 38판은 history 방식 하나입니다 */
  var HAS_CW=(typeof window.CloseWatcher==='function');
- var FORCE=(typeof window.__b37ForceStrategy==='string')?window.__b37ForceStrategy
-          :((typeof window.__b36ForceStrategy==='string')?window.__b36ForceStrategy
-          :((typeof window.__b35ForceStrategy==='string')?window.__b35ForceStrategy:''));
- var MODE=(FORCE==='history'||!HAS_CW)?'history':'closewatcher';
- var KEY='__bibleGuard37';
- var BANNER_ID='b37ExitBanner';
- var ARM_HOLD=400;               /* 방금 세운 감시기를 그대로 두는 시간(ms) */
+ var KEY='__bibleGuard38';
+ var BANNER_ID='b38ExitBanner';
+ var CANCEL_WINDOW=150;                    /* 창이 스스로 닫힌 직후의 popstate 는 겹친 것 */
 
  /* ── 상태 ───────────────────────────────────────────────────────────────────── */
- var watcher=null;               /* 지금 살아 있는 CloseWatcher */
- var watcherUsed=false;          /* 이 감시기로 뒤로 가기를 한 번 처리했는가(권한을 썼는가) */
- var armAt=0;                    /* 마지막으로 감시기를 세운 때 */
- var needWatcher=true;           /* 다음 손가락에서 새로 세워야 한다 */
- var lastCancelable=null;        /* 마지막 닫기 요청을 막을 수 있었는가 */
- var armed=false;                /* (이정표 방식) 이 문서가 넣은 이정표가 자리 위에 서 있다 */
- var guardActivated=false;
+ var armed=false;              /* 지금 항목 위에 우리 이정표가 서 있다(=뒤로 가기 한 번을 받는다) */
+ var needArm=false;            /* 이정표를 올리려 했으나 아직 못 올렸다 */
+ var lastCancelAt=0;           /* 창이 스스로 닫힌(cancel) 때 */
  var gestureSeen=false;
  var banner=null, order=0;
- var trace=[];                   /* 검증용 기록(최근 40개) */
+ var trace=[];                 /* 검증용 기록(최근 40개) */
 
  function isObj(v){return !!v&&typeof v==='object';}
  function hstate(){try{return history.state;}catch(e){return null;}}
@@ -3162,12 +3148,11 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  function act(){try{return navigator.userActivation||null;}catch(e){return null;}}
  /* userActivation 이 없는 브라우저(옛 사파리 등)는 늘 활성화로 봅니다. */
  function isActive(){var u=act();return u?!!u.isActive:true;}
- function alive(){return watcher?1:0;}
  function note(tag){
   try{
-   trace.push({tag:tag,at:Date.now(),mode:MODE,len:hlen(),active:isActive(),
-               armed:armed,watchers:alive(),used:watcherUsed,open:isOpen()});
-   if(trace.length>40)trace.shift();
+   trace.push({tag:tag,at:Date.now(),armed:armed,len:hlen(),active:isActive(),
+               guarded:hasKey(),open:isOpen(),tab:currentTab(),dialogs:openDialogs().length});
+   if(trace.length>60)trace.shift();
   }catch(e){}
  }
  function isGuardKey(k){return k===KEY||/^__bibleGuard\d+$/.test(k);}
@@ -3190,7 +3175,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(banner&&banner.isConnected)return banner;
   banner=document.createElement('div');
   banner.id=BANNER_ID;
-  banner.className='b37-exit-banner';
+  banner.className='b38-exit-banner';
   banner.setAttribute('role','status');
   banner.setAttribute('aria-live','polite');
   banner.innerHTML='<strong>종료하시겠습니까?</strong>'
@@ -3211,19 +3196,41 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   note('hide');
  }
 
+ /* ── 이정표 올리기 — pushState 는 이 한 곳에서만 ──────────────────────────────── */
+ function pushGuard(tag){
+  if(hasKey()){ armed=true; needArm=false; note('push-skip:'+tag); return true; }
+  var st=stripped()||{};
+  st[KEY]=true;
+  try{ history.pushState(st,'',location.href); }
+  catch(e){ armed=false; needArm=true; note('push-fail:'+tag); return false; }
+  /* 크롬이 받아 주지 않으면(스로틀 등) state 가 그대로입니다 — 올렸다고 보지 않습니다. */
+  if(!hasKey()){ armed=false; needArm=true; note('push-lost:'+tag); return false; }
+  armed=true; needArm=false;
+  note('push:'+tag);
+  return true;
+ }
+ /* 손가락이 없는 자리(창·탭을 여는 코드)에서도 올려 둡니다. */
+ function ensureArm(tag){
+  if(hasKey()){ armed=true; needArm=false; return true; }
+  return pushGuard(tag);
+ }
+ function armOnGesture(){
+  if(!isActive()){ needArm=true; note('arm-wait'); return false; }
+  return ensureArm('gesture');
+ }
+
  /* ── ② 앱의 창 닫기 ───────────────────────────────────────────────────────────── */
  /* 창을 연 차례를 기억해 '맨 위 창'을 고릅니다(문서 차례와 다를 수 있음). */
- var openAt=0;                     /* 마지막으로 <dialog> 가 열린 때 */
+ var openAt=0;
  try{
   if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal){
    var origShow=HTMLDialogElement.prototype.showModal;
    HTMLDialogElement.prototype.showModal=function(){
-    try{this.__b37Order=++order;}catch(e){}
+    try{this.__b38Order=++order;}catch(e){}
     openAt=Date.now();
-    /* 37판 — 창을 여는 손짓에서 방금 세운 우리 감시기는 창의 닫기 요청과 겹칩니다.
-       (크롬은 손짓 하나에 닫기 요청 하나만 막아 줍니다 → 창이 막을 수 없게 되어
-        뒤로 가기가 창을 닫지 않고 앱을 닫아 버립니다.) 그래서 놓습니다. */
-    if(watcher&&(Date.now()-armAt)<200){ dropWatcher(); note('drop-for-dialog'); }
+    /* 38판 — 창이 열려 있는 동안에는 이정표가 반드시 있어야 합니다.
+       (없으면 그 창에서 뒤로 가기가 앱을 닫습니다.) */
+    ensureArm('showModal');
     return origShow.apply(this,arguments);
    };
   }
@@ -3242,7 +3249,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(!list.length)return null;
   var top=list[list.length-1], best=-1, i;
   for(i=0;i<list.length;i++){
-   var o=list[i].__b37Order||0;
+   var o=list[i].__b38Order||0;
    if(o>=best){best=o;top=list[i];}
   }
   try{
@@ -3254,10 +3261,13 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   }catch(e){}
   return top;
  }
+ var syntheticCancel=false;
  function closeDialog(d){
   if(!d)return false;
   /* 앱의 '취소(Esc)' 처리를 먼저 불러 줍니다 — 색상 창은 고른 색을 버리고 닫습니다. */
+  syntheticCancel=true;
   try{ d.dispatchEvent(new Event('cancel',{cancelable:true,bubbles:false})); }catch(e){}
+  syntheticCancel=false;
   try{
    if(d.open){ if(typeof d.close==='function')d.close(); else d.removeAttribute('open'); }
   }catch(e){ try{d.removeAttribute('open');}catch(_){} }
@@ -3341,117 +3351,83 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   return 'exit';
  }
 
- /* ── ④ CloseWatcher — 닫기 요청으로 받기 ───────────────────────────────────────── */
- function dropWatcher(){
-  var w=watcher;
-  watcher=null;
-  watcherUsed=false;
-  if(!w)return;
-  try{ if(typeof w.destroy==='function')w.destroy(); }catch(e){}
-  note('cw-dropped');
- }
-
- function armWatcher(tag){
-  if(MODE!=='closewatcher')return false;
-  if(watcher)return true;                                  /* 이미 서 있음 */
-  if(!isActive()){ needWatcher=true; note('arm-wait:'+tag); return false; }
-  var w;
-  try{ w=new CloseWatcher(); }
-  catch(e){ watcher=null; note('cw-fail:'+tag); return false; }
-  watcher=w; watcherUsed=false; needWatcher=false; armAt=Date.now();
-  try{
-   w.addEventListener('cancel',onCloseRequest);
-   w.addEventListener('close',onWatcherClose);
-  }catch(e){}
-  note('cw-created:'+tag);
-  return true;
- }
-
- /* 37판 — 그 손가락의 click 처리가 끝난 뒤에 세웁니다(창을 여는 손짓이면 건너뜁니다). */
- var armTimer=0;
- function deferArm(tag){
-  if(MODE!=='closewatcher')return armHistory(tag);
-  if(armTimer){try{clearTimeout(armTimer);}catch(e){}}
-  armTimer=setTimeout(function(){
-   armTimer=0;
-   if(openAt&&(Date.now()-openAt)<250&&topDialog()){
-    needWatcher=true;
-    note('arm-skip-dialog');
-    return;
-   }
-   armFresh(tag);
-  },60);
-  return true;
- }
-
- /* 37판 — 손가락마다 새 감시기.
-   · 방금(0.4초 안) 세운 감시기가 아직 안 쓰였으면 그대로 둡니다(touchend → click 이 잇달아 옵니다).
-   · 그 밖에는 놓고 새로 세웁니다 — 쓸 수 없게 된 감시기를 남기지 않습니다. */
- function armFresh(tag){
-  if(MODE!=='closewatcher')return false;
-  if(!isActive()){ needWatcher=true; note('arm-wait:'+tag); return false; }
-  if(watcher&&!watcherUsed&&(Date.now()-armAt)<ARM_HOLD)return true;
-  if(watcher){ dropWatcher(); }
-  return armWatcher(tag);
- }
-
- function onCloseRequest(e){
-  watcherUsed=true;
-  var preventable=false;
-  try{ preventable=!!e.cancelable; }catch(_){}
-  lastCancelable=preventable;
+ /* ── ④ popstate — 뒤로 가기 한 번을 여기서 받습니다 ─────────────────────────────── */
+ function onPop(){
+  var had=armed;
+  armed=hasKey();
+  note('pop:'+(had?'guarded':'plain'));
   if(isOpen()){
-   /* 37판 — 종료 질문이 떠 있는 상태의 뒤로 가기. 막지 않고 그대로 앱이 닫히게 둡니다.
-      (질문을 띄울 때 감시기를 이미 놓으므로 보통은 여기 오지 않습니다.) */
+   /* 종료 질문이 떠 있는 상태의 뒤로 가기 — 이정표를 다시 올리지 않습니다.
+      남은 항목이 없으므로 이 뒤로 가기가 곧 앱을 닫습니다. */
    hideExit();
-   watcher=null;watcherUsed=false;needWatcher=false;
-   note('cw-exit-now:'+(preventable?'cancelable':'forced'));
+   needArm=false;
+   note('pop-exit-now');
    return;
   }
-  if(preventable){ try{ e.preventDefault(); }catch(_){} }   /* 막을 수 있으면 막고 우리가 처리 */
-  note('cw-request:'+(preventable?'prevent':'forced'));
+  if(lastCancelAt&&(Date.now()-lastCancelAt)<CANCEL_WINDOW){
+   /* 창이 cancel 로 스스로 닫힌 것과 겹쳐 온 popstate — 한 걸음으로 봅니다. */
+   ensureArm('after-cancel');
+   note('pop-after-cancel');
+   return;
+  }
   var what=goBackStep();
-  note('cw-step:'+what);
-  if(!preventable){
-   /* 크롬이 이 요청을 그냥 닫아 버립니다 — 감시기는 이미 없습니다. 다음 손가락에서 새로. */
-   watcher=null;watcherUsed=false;needWatcher=true;
-   return;
-  }
-  if(what==='exit'){
-   /* 질문이 떠 있는 동안 한 번 더 누르면 곧바로 꺼지도록 감시기를 남기지 않습니다.
-      질문은 화면을 누를 때까지 그대로 떠 있습니다(타이머 없음). */
-   dropWatcher();
-   needWatcher=false;
-   note('cw-disarmed');
-  }else{
-   /* 창·탭을 닫은 걸음 — 남은 감시기는 다음 손가락(armFresh)에서 새것으로 바뀝니다. */
-   needWatcher=true;
-   if(watcher){ watcherUsed=true; }
-   if(isActive())armFresh('after:'+what);
-  }
- }
- function onWatcherClose(){
-  watcher=null;watcherUsed=false;
-  note('cw-closed');
-  needWatcher=true;                                        /* 다음 손가락에서 다시 세웁니다 */
+  note('pop-step:'+what);
+  if(what==='exit'){ needArm=false; return; }   /* 질문 뒤에는 이정표 없음 → 다음에 앱 종료 */
+  ensureArm('after:'+what);                     /* 닫은 뒤 다음 뒤로 가기를 받을 이정표 */
  }
 
+ /* ── ⑤ 손가락 — click · touchend · pointerup · Esc 아닌 keydown ───────────────── */
+ function onGesture(e){
+  gestureSeen=true;
+  if(isOpen())hideExit();                  /* 화면을 누르면 질문은 사라집니다 */
+  if(hasKey()){ armed=true; return; }      /* 이미 이정표가 있으면 그대로 */
+  armOnGesture();                          /* 그 손가락의 활성화로 이정표를 올립니다 */
+ }
+ function onKey(e){
+  /* Esc 는 그 자체가 창 닫기(닫기 요청)입니다 — 이정표를 새로 올리면 그 Esc 가
+     창을 닫는 대신 이정표만 되돌릴 수 있습니다. 그래서 건너뜁니다. */
+  var k=e&&e.key;
+  if(k==='Escape'||k==='Esc'||(e&&e.keyCode===27))return;
+  onGesture(e);
+ }
+ ['click','touchend','pointerup'].forEach(function(type){
+  document.addEventListener(type,onGesture,{capture:true,passive:true});
+ });
+ document.addEventListener('keydown',onKey,{capture:true,passive:true});
+
+ window.addEventListener('popstate',onPop,true);
+ window.addEventListener('pageshow',function(e){
+  armed=hasKey();
+  if(!armed)needArm=true;
+  note('pageshow:'+(e&&e.persisted?'restored':'load'));
+ },true);
+
+ /* 이미 이정표 위에 있으면(새로 고침·세션 복원) 그대로 받습니다 — 지우지 않습니다. */
+ armed=hasKey();
+ note('boot:'+MODE);
+
+ /* ── ⑥ 창이 스스로 닫히는 자리(Esc·크롬의 닫기 요청) ───────────────────────────── */
  /* 창 안의 판(월 선택·예외일)이 열려 있으면 창을 통째로 닫지 않고 판만 닫습니다. */
  document.addEventListener('cancel',function(e){
+  if(syntheticCancel)return;
   if(!openSheetEl())return;
   try{ e.preventDefault(); }catch(_){}
   try{ e.stopPropagation(); }catch(_){}
   closeTopSheet();
-  note('cw-sheet-first');
+  lastCancelAt=Date.now();
+  note('sheet-first');
  },true);
 
- /* 창이 **뒤로 가기(Esc)** 로 닫히면 그 창은 크롬이 스스로 닫습니다(우리 감시기까지 오지
-    않습니다). 그래도 사용자 요청대로 읽기 화면으로 돌아오도록, 창의 cancel 을 지켜보다가
+ /* 창이 뒤로 가기(Esc)로 닫히면 그 창은 크롬이 스스로 닫습니다(history 는 그대로).
+    그래도 사용자 요청대로 읽기 화면으로 돌아오도록, 창의 cancel 을 지켜보다가
     창이 닫힌 뒤 다른 탭에 있으면 읽기 화면으로 옮깁니다. */
  document.addEventListener('cancel',function(e){
+  if(syntheticCancel)return;
   var t=e.target;
   if(!t||!t.tagName||t.tagName!=='DIALOG')return;
   if(openSheetEl())return;                     /* 읽기표 판은 바로 위 가로채기가 처리 */
+  lastCancelAt=Date.now();
+  note('dialog-cancel:'+(t.id||'?'));
   setTimeout(function(){
    try{
     if(currentTab()!=='read'&&!topDialog()){
@@ -3462,93 +3438,22 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   },80);
  },true);
 
- /* ── ⑤ 이정표 방식(CloseWatcher 가 없을 때) ─────────────────────────────────────── */
- /* pushState 는 pushGuard() 한 곳에서만, 손가락 활성화가 살아 있을 때만. */
- function pushGuard(tag){
-  var st=stripped()||{};
-  st[KEY]=true;
-  try{ history.pushState(st,'',location.href); }
-  catch(e){ armed=false; guardActivated=false; needWatcher=true; note('push-fail:'+tag); return false; }
-  armed=true; guardActivated=isActive(); needWatcher=false;
-  note('push:'+tag);
-  return true;
- }
- function armHistory(tag){
-  if(MODE!=='history')return false;
-  if(armed&&hasKey()){guardActivated=true;needWatcher=false;return true;}
-  if(!isActive()){needWatcher=true;note('arm-wait:'+tag);return false;}
-  return pushGuard(tag);
- }
- function onPop(){
-  if(MODE!=='history')return;
-  armed=false; guardActivated=false;
-  if(isOpen()){
-   /* 질문이 떠 있는 상태의 뒤로 가기 — 막지 않고 앱을 떠납니다. */
-   hideExit();
-   note('popstate-exit-now');
-   needWatcher=false;
-   return;
-  }
-  var what=goBackStep();
-  note('popstate:'+what);
-  needWatcher=(what!=='exit');
- }
-
- /* ── ⑥ 손가락 — click · touchend · keydown 에서만 ──────────────────────────────── */
- function onGesture(e){
-  gestureSeen=true;
-  hideExit();                              /* 화면을 누르면 질문은 사라집니다 */
-  if(!isActive())return;                   /* pointerdown·touchstart 단계에서는 만들지 않습니다 */
-  if(MODE==='closewatcher'){ deferArm('gesture'); return; }   /* 그 손가락 처리 뒤에 새 감시기가 섭니다 */
-  armHistory('gesture');
- }
- function onKey(e){
-  /* Esc 는 그 자체가 닫기 요청입니다 — 감시기를 새로 세우면 두 번째 뒤로 가기가
-     또 막혀 앱이 안 꺼집니다. 그래서 활성화 여부와 상관없이 건너뜁니다. */
-  var k=e&&e.key;
-  if(k==='Escape'||k==='Esc'||(e&&e.keyCode===27))return;
-  onGesture(e);
- }
- ['click','touchend'].forEach(function(type){
-  document.addEventListener(type,onGesture,{capture:true,passive:true});
- });
- document.addEventListener('keydown',onKey,{capture:true,passive:true});
-
- window.addEventListener('popstate',onPop,true);
- window.addEventListener('pageshow',function(){
-  if(MODE!=='history')return;
-  if(!armed&&hasKey()){ armed=true; guardActivated=false; }
-  if(!armed)needWatcher=true;
- },true);
-
- /* 열 때 남아 있는 옛 표시는 지웁니다(설치 앱의 세션 복원 — 항목은 없는데 표시만 남는 경우). */
- if(MODE==='history'){
-  (function scrubStale(){
-   if(!hasAnyGuard())return;
-   try{ history.replaceState(stripped(),'',location.href); note('scrub'); }catch(e){}
-  })();
- }
- note('boot:'+MODE);
-
  /* ── 검증용 ──────────────────────────────────────────────────────────────────── */
- window.__b37ExitGuardState={
+ window.__b38ExitGuardState={
   mode:function(){return MODE;},
-  version:function(){return '37';},
+  version:function(){return '38';},
+  strategy:function(){return MODE;},
   persistent:function(){return true;},        /* 저절로 사라지지 않는다 */
   hasCloseWatcher:function(){return HAS_CW;},
-  watchers:alive,
-  used:function(){return watcherUsed;},
-  createdAgo:function(){return armAt?Date.now()-armAt:null;},
-  hold:function(){return ARM_HOLD;},
-  needWatcher:function(){return needWatcher;},
-  needArm:function(){return needWatcher;},          /* 34판 이름 그대로 */
-  lastCancelable:function(){return lastCancelable;},
   armed:function(){return armed;},
   guarded:hasKey,
-  activated:function(){return guardActivated;},
-  gestureArmed:function(){return gestureSeen;},
-  onlyOneDoc:function(){return hlen()<=1;},
+  needArm:function(){return needArm;},
   length:hlen,
+  onlyOneDoc:function(){return hlen()<=1;},
+  lastCancelAt:function(){return lastCancelAt||0;},
+  cancelWindow:function(){return CANCEL_WINDOW;},
+  gestureArmed:function(){return gestureSeen;},
+  isActive:isActive,
   isOpen:isOpen,
   message:message,
   bannerId:BANNER_ID,
@@ -3564,21 +3469,18 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   show:showExit,
   hide:hideExit,
   cancel:hideExit,
-  arm:function(){return armWatcher('manual')||armHistory('manual');},
-  armFresh:function(){return armFresh('manual');},
-  deferArm:function(){return deferArm('manual');},
-  pendingArm:function(){return !!armTimer;},
-  openedAgo:function(){return openAt?Date.now()-openAt:null;},
-  step:goBackStep
-};
- /* 31~36판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게).
-    36판 검증은 감시기·질문 요소의 36판 id 를 따로 보므로 '37판'에서 실패하는 것이
-    정상입니다 — 이 별칭은 스크립트가 오류로 멈추지 않게 하는 용도입니다. */
- window.__b36ExitGuardState=window.__b37ExitGuardState;
- window.__b35ExitGuardState=window.__b37ExitGuardState;
- window.__b34ExitGuardState=window.__b37ExitGuardState;
- window.__b33ExitGuardState=window.__b37ExitGuardState;
- window.__b32ExitGuardState=window.__b37ExitGuardState;
+  arm:function(){return ensureArm('manual');},
+  push:function(){return pushGuard('manual');},
+  step:goBackStep,
+  openedAgo:function(){return openAt?Date.now()-openAt:null;}
+ };
+ /* 31~37판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게). */
+ window.__b37ExitGuardState=window.__b38ExitGuardState;
+ window.__b36ExitGuardState=window.__b38ExitGuardState;
+ window.__b35ExitGuardState=window.__b38ExitGuardState;
+ window.__b34ExitGuardState=window.__b38ExitGuardState;
+ window.__b33ExitGuardState=window.__b38ExitGuardState;
+ window.__b32ExitGuardState=window.__b38ExitGuardState;
 })();
 </script>
 
@@ -12281,27 +12183,43 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
  };
 })();
 </script>
-<script id="book34-bdb-export-js">
-/* ── 34판 — '본문 수정' 창의 [수정본 저장] ──────────────────────────────────────────
+<script id="book38-bdb-export-js">
+/* ── 38판 — '본문 수정' 창의 [수정본 저장] · 원본을 불러온 폴더로 저장 ────────────────
    사용자(2026-12-16)
-     · "원본 선택부분을 없애고 수정본저장 으로 버튼수정이 필요하겠어."
-     · "저장할때마다 원본이름(수정1) 이렇게 번호가 바뀌면서 저장되고 어떤이름으로 저장되었는지도 알려줘."
+     · "원본 선택부분을 없애고 수정본저장 으로 버튼수정이 필요하겠어."            (34판)
+     · "저장할때마다 원본이름(수정1) 이렇게 번호가 바뀌면서 저장되고
+        어떤이름으로 저장되었는지도 알려줘."                                     (34판)
+     · "글구 수정본 저장폴더는 원래 불러온 폴더로 저장되야지"                      (38판)
 
-   원본 .bdb 파일을 고르던 부분은 창에서 없앴습니다. 대신 지금 읽는 번역본의 본문(수정 내용이
-   이미 메모리에 반영되어 있음)으로 SQLite 파일을 새로 만들어 내려받습니다.
-     · 표 — CREATE TABLE Bible (book INTEGER, chapter INTEGER, verse INTEGER, btext TEXT)
-     · 31,102절을 한 트랜잭션으로 넣습니다.
-     · 이름 — '{원본이름}(수정N).bdb'. N 은 번역본마다 localStorage 에 1,2,3… 으로 쌓입니다
-       (이미 '(수정3)' 이 붙은 이름에서 번호를 떼고 다시 셉니다).
-     · 저장한 뒤 상태 줄에 "'개역한글(수정1).bdb' 이름으로 수정본을 저장했습니다. (총 31,102절)" 처럼
-       어떤 이름으로 저장했는지 그대로 알려 줍니다. */
+   ── 무엇을 바꿨나 ───────────────────────────────────────────────────────────────
+   34판은 언제나 <a download> 로 내려받아, 폰의 '내려받기(Download)' 폴더에만
+   저장되었습니다. 38판은 저장할 자리를 이렇게 고릅니다.
+     ① 브라우저가 저장 폴더 고르기(showSaveFilePicker)를 지원하면 **먼저** 그것을
+        부릅니다. '성경 폴더 연결'에서 고른 폴더 핸들(window.__bibleSourceDir)이 있으면
+        startIn 에 그 폴더를 주어 **원본을 불러온 바로 그 폴더**가 열린 채로 뜨게 합니다.
+        (핸들이 없으면 startIn:'downloads' — 사용자가 폴더를 고를 수 있습니다.)
+     ② 사용자가 그 창에서 취소하면(AbortError) **내려받기로 넘어가지 않고** 깔끔하게
+        멈춥니다. 취소했는데 Downloads 에 파일이 생기면 안 되니까요.
+     ③ 저장 폴더 고르기가 없는 브라우저(안드로이드 크롬·삼성 인터넷 등 휴대폰 브라우저는
+        아직 이 기능이 없습니다)에서는 34판처럼 <a download> 로 내려받고, 상태 줄에
+        "'내려받기' 폴더에 저장되었습니다 — 폰 브라우저는 앱이 폴더를 직접 고를 수
+        없습니다" 라고 분명히 알려 줍니다.
+   이름은 34판 그대로 '{원본이름}(수정N).bdb' 이고, 번호는 **저장에 성공했을 때만**
+   하나 올립니다(취소하거나 실패하면 같은 번호로 다시 시도).
+
+   · 표 — CREATE TABLE Bible (book INTEGER, chapter INTEGER, verse INTEGER, btext TEXT)
+   · 31,102절을 한 트랜잭션으로 넣습니다.
+   · 저장한 뒤 상태 줄에 "'개역한글(수정1).bdb' 을(를) 원본을 불러온 폴더에 저장했습니다.
+     (총 31,102절)" 처럼 어디에 어떤 이름으로 저장했는지 그대로 알려 줍니다. */
 (function(){
  'use strict';
- if(window.__b34BdbExport)return;
- window.__b34BdbExport=1;
+ if(window.__b38BdbSave)return;
+ window.__b38BdbSave=1;
 
  var COUNT_KEY='globalBibleBdbExportCountV1';
  var BUTTON_ID='bibleEditExport';
+ var MIME='application/x-sqlite3';
+ var lastSave=null;
 
  function $(id){return document.getElementById(id);}
  function say(text){var s=$('bibleEditStatus');if(s)s.textContent=text;}
@@ -12320,10 +12238,20 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   name=name.replace(/[\\/:*?"<>|]/g,'_');
   return name;
  }
- function nextName(id){
+ /* 이름만 미리 봅니다 — 번호는 저장에 성공한 뒤에 올립니다(취소해도 번호가 새지 않게). */
+ function peekName(id){
   var c=counts(), n=(Number(c[id])||0)+1;
+  return {name:baseName(id)+'(수정'+n+').bdb', n:n};
+ }
+ function commitName(id,n){
+  var c=counts();
+  if((Number(c[id])||0)>=n)return;
   c[id]=n; saveCounts(c);
-  return baseName(id)+'(수정'+n+').bdb';
+ }
+ function nextName(id){
+  var p=peekName(id);
+  commitName(id,p.n);
+  return p.name;
  }
  function versesOf(id){
   var arr=null;
@@ -12357,14 +12285,89 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    return db.export();
   }finally{db.close();}
  }
- function download(bytes,name){
-  var blob=new Blob([bytes],{type:'application/x-sqlite3'});
+
+ /* ── 원본을 불러온 폴더 ──────────────────────────────────────────────────────── */
+ /* '성경 폴더 연결'에서 폴더 고르기(showDirectoryPicker)로 열었다면 그 폴더 핸들이
+    window.__bibleSourceDir 에 남아 있습니다(아래 setSourceDir 는 폴더 연결 코드가 부름). */
+ function sourceDir(){
+  try{
+   var s=window.__bibleSourceDir;
+   if(s&&s.handle&&s.handle.kind==='directory')return s.handle;
+  }catch(e){}
+  return null;
+ }
+ function sourceDirName(){
+  var d=sourceDir();
+  return d?(d.name||''):'';
+ }
+ function setSourceDir(handle){
+  try{
+   if(handle&&handle.kind==='directory'){window.__bibleSourceDir={handle:handle,at:Date.now()};return true;}
+  }catch(e){}
+  return false;
+ }
+
+ /* ── 저장 — 폴더 고르기가 있으면 먼저, 없으면 내려받기 ──────────────────────────── */
+ function pickerOptions(name,dir){
+  var opts={suggestedName:name, types:[{description:'성경 BDB 파일', accept:{}}]};
+  opts.types[0].accept[MIME]=['.bdb'];
+  opts.startIn=dir||'downloads';
+  return opts;
+ }
+ async function openSavePicker(name,dir){
+  var pick=window.showSaveFilePicker;
+  var opts=pickerOptions(name,dir);
+  try{ return await pick(opts); }
+  catch(e){
+   if(e&&e.name==='AbortError')throw e;
+   /* startIn 핸들을 못 쓰거나 types 가 거부되면 한 번 더(핸들·types 없이) */
+   if(!(e&&(e.name==='TypeError'||e.name==='NotAllowedError'||e.name==='SecurityError')))throw e;
+   var plain={suggestedName:name};
+   if(dir&&e.name!=='NotAllowedError')plain.startIn=dir;
+   return await pick(plain);
+  }
+ }
+ function download(blob,name){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
   a.href=url;a.download=name;
+  a.setAttribute('data-b38-download','1');
   document.body.append(a);a.click();a.remove();
   setTimeout(function(){try{URL.revokeObjectURL(url);}catch(e){}},30000);
  }
+
+ /* bytes 를 name 으로 저장합니다.
+      → {ok:true, where:'folder'|'picker'|'download', name, dirName, bytes}
+      → {ok:false, canceled:true}
+    ★ 폴더 고르기에서 취소하면 내려받기로 넘어가지 않습니다. */
+ async function saveFile(bytes,name){
+  var blob=new Blob([bytes],{type:MIME});
+  var pick=(typeof window.showSaveFilePicker==='function');
+  if(pick){
+   var dir=sourceDir();
+   var handle;
+   try{ handle=await openSavePicker(name,dir); }
+   catch(e){
+    if(e&&e.name==='AbortError'){
+     lastSave={ok:false,canceled:true,name:name};
+     return lastSave;
+    }
+    /* 폴더 고르기가 열리지 않는 브라우저 — 내려받기로 */
+    download(blob,name);
+    lastSave={ok:true,where:'download',name:name,dirName:'',bytes:blob.size,error:String(e&&e.message||e)};
+    return lastSave;
+   }
+   var w=await handle.createWritable();
+   try{ await w.write(blob); }finally{ await w.close(); }
+   lastSave={ok:true,where:dir?'folder':'picker',name:(handle.name||name),dirName:dir?(dir.name||''):'',
+             bytes:blob.size,asked:name};
+   return lastSave;
+  }
+  download(blob,name);
+  lastSave={ok:true,where:'download',name:name,dirName:'',bytes:blob.size};
+  return lastSave;
+ }
+
  async function run(){
   var id='KRV';
   try{ id=(typeof getBibleEditTranslationId==='function')?getBibleEditTranslationId():'KRV'; }catch(e){}
@@ -12374,10 +12377,24 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    var verses=versesOf(id);
    say('수정본 파일을 만들고 있습니다… ('+verses.length.toLocaleString('ko-KR')+'절)');
    var bytes=await buildBdb(verses);
-   var name=nextName(id);
-   download(bytes,name);
-   say("'"+name+"' 이름으로 수정본을 저장했습니다. (총 "+verses.length.toLocaleString('ko-KR')+"절)");
-   return {name:name,count:verses.length};
+   var pick=peekName(id);
+   var res=await saveFile(bytes,pick.name);
+   if(res&&res.canceled){
+    say('수정본 저장을 취소했습니다. (파일을 만들지 않았습니다)');
+    return res;
+   }
+   commitName(id,pick.n);                                            /* 성공했을 때만 번호를 올립니다 */
+   var total='(총 '+verses.length.toLocaleString('ko-KR')+'절)';
+   var shown=res&&res.asked?res.asked:pick.name;
+   if(res&&res.where==='folder'){
+    say("'"+shown+"' 을(를) 원본을 불러온 폴더("+res.dirName+")에 저장했습니다. "+total);
+   }else if(res&&res.where==='picker'){
+    say("'"+shown+"' 이름으로 저장했습니다. "+total);
+   }else{
+    say("'"+shown+"' 이름으로 내려받았습니다. "+total
+        +' 폰 브라우저(안드로이드 크롬 등)는 앱이 저장 폴더를 직접 고를 수 없어 내려받기 폴더에 들어갑니다.');
+   }
+   return res;
   }catch(e){
    say('수정본 저장 실패: '+(e&&e.message?e.message:e));
    return null;
@@ -12385,8 +12402,8 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
  }
  function attach(){
   var b=$(BUTTON_ID);
-  if(!b||b.__b34Export)return;
-  b.__b34Export=1;
+  if(!b||b.__b38Export)return;
+  b.__b38Export=1;
   b.textContent='수정본 저장';
   b.addEventListener('click',function(e){
    e.preventDefault();e.stopPropagation();
@@ -12399,13 +12416,24 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
  window.addEventListener('load',boot,{once:true});
  [0,300,1200,2500].forEach(function(ms){setTimeout(boot,ms);});
 
- window.__b34BdbExportState={
+ window.__b38BdbSaveState={
+  version:function(){return 38;},
   run:run,
+  saveFile:saveFile,
+  peekName:peekName,
+  commitName:commitName,
   nextName:nextName,
   baseName:baseName,
   counts:counts,
+  sourceDir:sourceDir,
+  sourceDirName:sourceDirName,
+  setSourceDir:setSourceDir,
+  pickerSupported:function(){return typeof window.showSaveFilePicker==='function';},
+  last:function(){return lastSave;},
   buttonLabel:function(){var b=$(BUTTON_ID);return b?b.textContent:'';}
  };
+ /* 34판 검증·다른 판이 보던 이름 (없으면 오류로 멈추지 않게). */
+ window.__b34BdbExportState=window.__b38BdbSaveState;
 })();
 </script>
 <style id="book34-month-btn">

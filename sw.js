@@ -30,9 +30,13 @@
  * 뒤로 가기에서 닫히고 읽기 화면으로 · 번역 끌기가 같은 열 안에서만 위아래로 움직이게 ·
  * 번역 칸 [이름][맨위][≡] 와 큰 손잡이 · 장 선택 창 1장 앞 '소개' 단추)에서
  * v7 → v8 로 올렸습니다.
+ *
+ * 38판(뒤로 가기 — CloseWatcher 대신 history.pushState + popstate 로 바꿔 설치 앱에서도
+ * 종료 질문이 뜨고 창·탭을 닫은 뒤에도 앱이 꺼지지 않게 · [수정본 저장]이 원본을 불러온
+ * 폴더로 저장(폴더 고르기가 있는 브라우저))에서 v8 → v9 로 올렸습니다.
  */
 
-const CACHE = 'global-bible-pwa-v8';
+const CACHE = 'global-bible-pwa-v9';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 const PRECACHE = [
