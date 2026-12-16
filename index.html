@@ -1234,80 +1234,126 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
 }
 </style>
 
-<style id="book39-font-faces">
-/* ── 39판 — 본문 글씨체 5종 ─────────────────────────────────────────────────────────
-   읽기 화면의 본문(#verses 안의 절 글씨·대조 번역 글씨)에만 씁니다. 앱의 단추·탭·창은
-   지금까지의 글씨(system-ui) 그대로입니다. 고른 글씨체는 --reader-font-family 하나로
-   전해지므로, 절을 다시 그리거나 책장을 넘길 때 따로 손볼 것이 없습니다.
+<style id="book40-font-faces">
+/* ── 40판 — 본문 글씨체 6종 + 글씨 굵기 3단계 ─────────────────────────────────────
+   읽기 화면의 본문(#verses 안의 절 글씨·절 번호·대조 번역 글씨)에만 씁니다. 앱의
+   단추·탭·창은 지금까지의 글씨(system-ui) 그대로입니다. 고른 글씨체와 굵기는
+   --reader-* 변수 하나로 전해지므로, 절을 다시 그리거나 책장을 넘길 때 따로 손볼 것이 없습니다.
 
    글꼴 파일은 이 HTML 옆의 fonts/ 폴더에 있습니다(PWA 배포본과 같은 파일).
      · PWA(설치 앱)  → fonts/ 의 파일을 서비스 워커가 미리 받아 두어 망이 없어도 그대로.
      · 단일 HTML     → fonts/ 가 없으면 아래 <link> 의 CDN 글꼴로 넘어갑니다.
    둘 다 없으면 마지막 글꼴(Noto Serif KR·system-ui 등)로 읽히므로 글씨가 깨지지 않습니다.
+   (src 에 같은 파일을 './fonts/…' 와 './…' 두 곳으로 적어 둔 것은, 저장소에 fonts 폴더를
+    만들지 못하고 맨 위에 올린 경우에도 글씨체가 서게 하기 위해서입니다.)
 
-   5종 (사용자 요청: "본문에 글씨체도 바꿀수 있게 5가지 추천해줘. 가독성 좋은.")
+   6종 (39판 다섯 + 40판 바른돋움)
      프리텐다드 Pretendard    — 45~920 굵기를 한 파일에 담은 가변 글꼴
      본고딕     Noto Sans KR  — 기본값. 안드로이드 기본 글꼴과 같은 결
      리디바탕   RIDIBatang    — 전자책용 바탕체
      고운바탕   Gowun Batang  — 둥글고 따뜻한 바탕체
-     마루 부리  MaruBuri      — 화면용으로 다듬은 현대적 명조 */
+     마루 부리  MaruBuri      — 화면용으로 다듬은 현대적 명조
+     바른돋움   Hakgyoansim Bareondotum — 윤고딕 320·340 계열을 KERIS 가 무료(OFL)로 공개한
+                '학교안심 바른돋움'(R 400 · B 700). 사용자가 말한 '윤고딕 230' 대신 넣은 글꼴.
+
+   굵기 3단계 (사용자 요청: "앱에서 폰트를 조금 진하게 해주는 버튼" · "3단계로")
+     보통       — 지금까지의 본문 그대로(굵기 400, 테두리 없음)
+     약간 진하게 — 굵은 글꼴이 따로 있는 글씨체는 실제 중간 굵기(프리텐다드 550)를 쓰고,
+                 Regular 만 있는 글씨체는 같은 굵기에 가는 테두리(-webkit-text-stroke)를 더해
+                 획을 조금 두껍게 합니다(0.28~0.30px — 헤드리스 크롬에서 세 단계가 고르게
+                 갈리는 것을 픽셀 잉크량으로 재어 고른 값).
+     진하게     — 실제 굵은 글꼴(700). 굵은 글꼴이 없는 리디바탕·본고딕은 브라우저가
+                 합성 굵기로 그립니다(안드로이드 크롬도 같습니다). */
 
 @font-face{
   font-family:'Pretendard';
-  src:url('./PretendardVariable.woff2') format('woff2');
+  src:url('./fonts/PretendardVariable.woff2') format('woff2'),url('./PretendardVariable.woff2') format('woff2');
   font-weight:45 920;font-style:normal;font-display:swap;
 }
 @font-face{
   font-family:'Noto Sans KR';
-  src:url('./NotoSansKR-Regular.woff2') format('woff2');
+  src:url('./fonts/NotoSansKR-Regular.woff2') format('woff2'),url('./NotoSansKR-Regular.woff2') format('woff2');
   font-weight:400;font-style:normal;font-display:swap;
 }
 @font-face{
   font-family:'RIDIBatang';
-  src:url('./RIDIBatang.woff2') format('woff2');
+  src:url('./fonts/RIDIBatang.woff2') format('woff2'),url('./RIDIBatang.woff2') format('woff2');
   font-weight:400;font-style:normal;font-display:swap;
 }
 @font-face{
   font-family:'Gowun Batang';
-  src:url('./GowunBatang-Regular.woff2') format('woff2');
+  src:url('./fonts/GowunBatang-Regular.woff2') format('woff2'),url('./GowunBatang-Regular.woff2') format('woff2');
   font-weight:400;font-style:normal;font-display:swap;
 }
 @font-face{
   font-family:'Gowun Batang';
-  src:url('./GowunBatang-Bold.woff2') format('woff2');
+  src:url('./fonts/GowunBatang-Bold.woff2') format('woff2'),url('./GowunBatang-Bold.woff2') format('woff2');
   font-weight:700;font-style:normal;font-display:swap;
 }
 @font-face{
   font-family:'MaruBuri';
-  src:url('./MaruBuri-Regular.woff2') format('woff2');
+  src:url('./fonts/MaruBuri-Regular.woff2') format('woff2'),url('./MaruBuri-Regular.woff2') format('woff2');
   font-weight:400;font-style:normal;font-display:swap;
 }
 @font-face{
   font-family:'MaruBuri';
-  src:url('./MaruBuri-Bold.woff2') format('woff2');
+  src:url('./fonts/MaruBuri-Bold.woff2') format('woff2'),url('./MaruBuri-Bold.woff2') format('woff2');
+  font-weight:700;font-style:normal;font-display:swap;
+}
+/* 40판 — 학교안심 바른돋움 (KERIS · 윤디자인 제작 · OFL 1.1) */
+@font-face{
+  font-family:'Hakgyoansim Bareondotum';
+  src:url('./fonts/Bareundotum-Regular.woff2') format('woff2'),url('./Bareundotum-Regular.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'Hakgyoansim Bareondotum';
+  src:url('./fonts/Bareundotum-Bold.woff2') format('woff2'),url('./Bareundotum-Bold.woff2') format('woff2');
   font-weight:700;font-style:normal;font-display:swap;
 }
 
 :root{
   --reader-font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,-apple-system,sans-serif;
+  --reader-weight:400;          /* 본문 굵기 — 글씨 굵기 '보통' */
+  --reader-stroke:0px;          /* 본문 획 테두리 — '약간 진하게'에서만 */
+  --reader-num-weight:750;      /* 절 번호 굵기(앱이 원래 쓰던 750 에서 시작) */
+  --reader-num-stroke:0px;
+  --reader-badge-stroke:0px;    /* 대조 번호표(이름표) 테두리 */
 }
 
-/* 본문 — 절 글씨·절 번호·대조 번역 글씨·대조 이름표.
-   책장 넘김 미리보기(#biblePageTurnOverlay)는 #verses 를 그대로 복사한 것이라 같은 규칙이
-   함께 걸립니다(뒷면에 비치는 인쇄까지 같은 글씨). */
+/* 본문 — 절 글씨·대조 번역 글씨. 책장 넘김 미리보기(#biblePageTurnOverlay)와
+   책장 말림 판(#interactivePageCurlOverlay)은 #verses 를 그대로 복사한 것이라 같은 규칙이
+   함께 걸립니다(뒷면에 비치는 인쇄까지 같은 글씨·같은 굵기). */
 #verses .vtext,
-#verses .vnum,
 #verses .compare-text,
-#verses .compare-label,
 #biblePageTurnOverlay .vtext,
-#biblePageTurnOverlay .vnum,
 #biblePageTurnOverlay .compare-text,
-#biblePageTurnOverlay .compare-label{
+#interactivePageCurlOverlay .vtext,
+#interactivePageCurlOverlay .compare-text{
   font-family:var(--reader-font-family)!important;
+  font-weight:var(--reader-weight)!important;
+  -webkit-text-stroke:var(--reader-stroke) currentColor;
+}
+
+/* 절 번호 — 앱이 원래 굵게(750) 쓰던 번호라 '보통'에서도 750 입니다. */
+#verses .vnum,
+#biblePageTurnOverlay .vnum,
+#interactivePageCurlOverlay .vnum{
+  font-family:var(--reader-font-family)!important;
+  font-weight:var(--reader-num-weight)!important;
+  -webkit-text-stroke:var(--reader-num-stroke) currentColor;
+}
+
+/* 대조 번호표 — 굵기(800)는 그대로 두고 굵기 단계에 따라 획만 조금 더합니다. */
+#verses .compare-label,
+#biblePageTurnOverlay .compare-label,
+#interactivePageCurlOverlay .compare-label{
+  font-family:var(--reader-font-family)!important;
+  -webkit-text-stroke:var(--reader-badge-stroke) currentColor;
 }
 </style>
-<style id="book39-font-choices">
-/* ── 39판 — 설정 > 글씨체 고르기 ───────────────────────────────────────────────── */
+<style id="book40-font-choices">
+/* ── 40판 — 설정 > 글씨체 여섯 칸(2×3) + 글씨 굵기 3단계 ───────────────────────── */
 .setting-row.font-family-row{grid-template-columns:1fr!important;gap:0;padding:10px 0 12px}
 .font-family-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;min-width:0}
 .font-family-head .font-family-label{font-size:14px;color:var(--ink);font-weight:600}
@@ -1315,6 +1361,7 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
   font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;
   color:#2E5B4A;background:#EAF3EE;border:1px solid #C9DDD1;border-radius:999px;padding:3px 10px;
 }
+/* 40판 — 다섯 칸(2+2+1) → 여섯 칸(2×3). 마루 부리가 두 칸을 차지하던 규칙을 없앴습니다. */
 .font-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
 .font-choice{
   display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
@@ -1337,15 +1384,347 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
 .font-choice.active{background:#3E7C66;border-color:#3E7C66;color:#FFFFFF;box-shadow:0 2px 9px rgba(62,124,102,.24)}
 .font-choice.active .font-choice-sample{color:#D8EADF}
 .font-choice:focus-visible{outline:2px solid #3E7C66;outline-offset:2px}
-.font-choice[data-font="maru"]{grid-column:span 2}
+
+/* 글씨체 아래 한 줄 안내 — 바른돋움이 어떤 글씨체인지 */
+.font-family-note{
+  margin:9px 2px 0;font-size:11.5px;line-height:1.45;color:#7E8D85;
+}
+
+/* ── 글씨 굵기 — 세 칸(보통 · 약간 진하게 · 진하게) ─────────────────────────── */
+.setting-row.font-weight-row{
+  grid-template-columns:1fr!important;gap:0;padding:14px 0 12px;margin-top:4px;
+  border-top:1px solid #E7EEE9;
+}
+.font-weight-row .font-family-head{margin-bottom:9px}
+.weight-choice-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:0;min-width:0;
+  border:1px solid #D9E5DC;border-radius:12px;background:#F1F6F2;padding:3px;
+}
+.weight-choice{
+  display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;
+  padding:6px 2px;border:0;border-radius:9px;background:transparent;color:#44554E;
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  font-size:12.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .16s ease,color .16s ease,box-shadow .16s ease;
+}
+.weight-choice:active{background:#E4EEE7}
+.weight-choice.active{background:#3E7C66;color:#FFFFFF;box-shadow:0 2px 8px rgba(62,124,102,.24)}
+.weight-choice:focus-visible{outline:2px solid #3E7C66;outline-offset:2px}
 @media(max-width:360px){
   .font-choice{min-height:50px;padding:8px 9px}
   .font-choice .font-choice-name{font-size:14px}
   .font-choice .font-choice-sample{font-size:11px}
+  .weight-choice{font-size:11.5px;min-height:36px}
 }
 </style>
 
-<style id="book39-scroll-overlay-guard">
+<style id="book40-verse-runs">
+/* ── 40판 — 이어서 고른 절은 '바깥 테두리 하나'로 ────────────────────────────────
+   사용자(2026-12-16): "여러구절을 이어서 터치했을때 중간에 경계선이 없이 테두리만 보이게 해줘."
+
+   지금까지는 고른 절마다 2px 테두리(outline)와 모서리 7px 를 따로 둘렀습니다. 그래서
+   붙어 있는 절을 이어서 고르면 그 사이에 테두리 두 줄과 둥근 모서리가 겹쳐 보였습니다.
+   40판은 이어진 묶음마다
+     · 바깥 둘레에만 테두리를 긋고(위·아래는 묶음의 처음·끝에만, 좌우는 모든 줄에)
+     · 묶음의 바깥 모서리만 7px 로 둥글리고
+     · 묶음 안쪽 줄의 아래 구분선(.verse 의 border-bottom)은 투명하게 지웁니다.
+   떨어진 절(1절과 3절)은 각각 다른 묶음이라 저마다 바깥 테두리를 갖습니다.
+
+   테두리는 outline 대신 안쪽 box-shadow 로 긋습니다 — outline 은 줄 밖으로 나가 다음 줄의
+   배경에 가려질 수 있고, 이웃한 두 줄의 outline 이 겹쳐 '경계선 두 줄'로 보이기 때문입니다.
+   안쪽 그림자는 줄 높이·줄 간격을 흔들지 않습니다(border 를 더하지 않음). */
+
+/* 이어진 묶음의 모든 줄 — 좌우 테두리만 */
+#verses .verse.verse-highlighted.vh-run{
+  --vh-edge:var(--reader-verse-highlight-border,#c7a93b);
+  outline:0!important;
+  outline-offset:0!important;
+  border-radius:0!important;
+  box-shadow:inset 2px 0 0 var(--vh-edge),inset -2px 0 0 var(--vh-edge);
+}
+/* 묶음의 첫 줄 — 위 테두리 + 위쪽 모서리만 둥글게 */
+#verses .verse.verse-highlighted.vh-run.vh-first{
+  border-top-left-radius:7px!important;
+  border-top-right-radius:7px!important;
+  box-shadow:inset 2px 0 0 var(--vh-edge),inset -2px 0 0 var(--vh-edge),inset 0 2px 0 var(--vh-edge);
+}
+/* 묶음의 마지막 줄 — 아래 테두리 + 아래쪽 모서리만 둥글게 */
+#verses .verse.verse-highlighted.vh-run.vh-last{
+  border-bottom-left-radius:7px!important;
+  border-bottom-right-radius:7px!important;
+  box-shadow:inset 2px 0 0 var(--vh-edge),inset -2px 0 0 var(--vh-edge),inset 0 -2px 0 var(--vh-edge);
+}
+/* 묶음 안쪽 줄의 구분선은 지웁니다(자리 높이는 그대로 — transparent) */
+#verses .verse.verse-highlighted.vh-run:not(.vh-last){
+  border-bottom-color:transparent!important;
+}
+/* 이어 붙은 다음 장 복제(#interactivePageCurlOverlay)도 같은 규칙을 씁니다 */
+#interactivePageCurlOverlay .verse.verse-highlighted.vh-run{
+  outline:0!important;
+  border-radius:0!important;
+}
+</style>
+<style id="book40-verse-copy">
+/* ── 40판 — 절 번호 밑의 [복사] 단추와 복사 창 ─────────────────────────────────
+   사용자(2026-12-16): "터치했을때 절숫자밑에 복사버튼이 생기게 해줘서 그걸 눌러서
+                       복사창이 뜨게해줘"
+
+   · 절을 누르면 그 절이 골라지고(강조), 고른 절이 있으면 번호 밑에 작은 [복사] 단추가 뜹니다.
+     단추는 절 줄 안에서 position:absolute 로 놓입니다 — 줄 높이·줄 간격·글자 자리가
+     흔들리지 않습니다(단추가 생겨도 본문이 밀리지 않음).
+   · [복사] 를 누르면 고른 절 전체가 담긴 복사 창이 뜹니다. 뒤로 가기는 이 창을 먼저 닫습니다. */
+
+#verses .verse{position:relative}
+
+#verses .verse .v-copy-btn{
+  position:absolute;
+  left:3px;
+  top:24px;
+  width:26px;
+  height:18px;
+  padding:0;
+  border:0;
+  border-radius:6px;
+  background:#3E7C66;
+  color:#FFFFFF;
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:-.3px;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:3;
+  box-shadow:0 1px 4px rgba(62,124,102,.28);
+  -webkit-tap-highlight-color:transparent;
+}
+#verses .verse .v-copy-btn:active{background:#336954}
+#verses .verse .v-copy-btn:focus-visible{outline:2px solid #3E7C66;outline-offset:1px}
+
+/* 아주 작은 글씨(12px)에서 줄이 짧아도 번호를 가리지 않도록 조금 올립니다 */
+@media(max-height:640px){
+  #verses .verse .v-copy-btn{top:22px;height:17px}
+}
+
+/* ── 복사 창 ─────────────────────────────────────────────────────────────── */
+dialog#verseCopyDialog{
+  width:min(100% - 28px,520px);
+  max-height:85dvh;
+  padding:18px;
+  border:0;
+  border-radius:16px;
+  background:#FFFFFF;
+  color:#20312d;
+  box-shadow:0 12px 40px rgba(0,0,0,.28);
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+}
+dialog#verseCopyDialog::backdrop{background:rgba(18,32,26,.42)}
+dialog#verseCopyDialog h3{margin:0 0 4px;color:#173d35;font-size:16px;font-weight:800;letter-spacing:-.3px}
+dialog#verseCopyDialog .vcd-ref{
+  margin:0 0 10px;font-size:12px;font-weight:700;color:#5E7269;letter-spacing:-.2px;
+}
+dialog#verseCopyDialog textarea{
+  width:100%;height:38dvh;min-height:150px;box-sizing:border-box;
+  border:1px solid #ccd7d0;border-radius:9px;padding:10px;
+  font:14px/1.6 inherit;color:#20312d;background:#FBFCFB;resize:none;
+}
+dialog#verseCopyDialog .vcd-actions{display:flex;gap:8px;margin-top:12px}
+dialog#verseCopyDialog .vcd-actions button{
+  min-height:44px;border:0;border-radius:9px;cursor:pointer;
+  font:800 14px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+dialog#verseCopyDialog .vcd-copy{flex:1;background:#3E7C66;color:#FFFFFF}
+dialog#verseCopyDialog .vcd-copy:active{background:#336954}
+dialog#verseCopyDialog .vcd-close{padding:0 16px;background:#FFFFFF;border:1px solid #dce2dc!important;color:#46564f}
+
+/* ── '복사했습니다' 한 줄 ─────────────────────────────────────────────────── */
+#verseCopyToast{
+  position:fixed;left:50%;bottom:calc(126px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:10000;
+  background:#173d35;color:#fff;padding:11px 16px;border-radius:24px;
+  font:700 13.5px/1.3 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  letter-spacing:-.2px;box-shadow:0 3px 12px rgba(0,0,0,.2);
+  max-width:calc(100vw - 32px);text-align:center;
+}
+#verseCopyToast[hidden]{display:none}
+</style>
+<style id="book40-voice">
+/* ── 40판 — 설정 > 목소리 고르기 (무료 TTS 음성) ──────────────────────────────── */
+.tts-voice-block{
+  margin:10px 0 0;padding:12px 12px 10px;
+  border:1px solid #DCE7DF;border-radius:12px;background:#F7FAF8;
+}
+.tts-voice-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.tts-voice-label{font-size:13px;font-weight:700;color:var(--ink,#20312d);letter-spacing:-.2px}
+.tts-voice-count{
+  flex:none;font-size:11px;font-weight:800;line-height:1.2;white-space:nowrap;
+  color:#2E5B4A;background:#EAF3EE;border:1px solid #C9DDD1;border-radius:999px;padding:3px 9px;
+}
+.tts-voice-row{display:flex;gap:8px;align-items:stretch;min-width:0}
+.tts-voice-select{
+  flex:1;min-width:0;min-height:42px;padding:6px 8px;
+  border:1px solid #CFDDD5;border-radius:10px;background:#FFFFFF;color:#20312d;
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  font-size:12.5px;font-weight:600;letter-spacing:-.2px;
+}
+.tts-voice-preview{
+  flex:none;min-height:42px;padding:0 13px;border-radius:10px;
+  font-size:12.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;
+}
+.tts-voice-preview.is-playing{background:#3E7C66;border-color:#3E7C66;color:#FFFFFF}
+.tts-voice-hint{margin:9px 0 0;font-size:11.5px;line-height:1.5;color:#75857D}
+.tts-voice-status{margin-top:5px;font-size:11.5px;line-height:1.45;color:#2E5B4A;min-height:0}
+.tts-voice-status:empty{display:none}
+@media(max-width:360px){
+  .tts-voice-row{flex-wrap:wrap}
+  .tts-voice-select{flex:1 1 100%}
+  .tts-voice-preview{flex:1 1 100%}
+}
+</style>
+<style id="book40-memory">
+/* ── 40판 — '메모리': 보던 곳을 세 자리에 기억했다가 다시 그 자리로 ─────────────────
+   사용자(2026-12-16): "성경 보던곳을 기억했다가 다시 이동하는 기능 … 장 넘기는 화살표 위에
+   메모리 버튼을 만들어 줘서 그것을 누르면 작은 창이 열리고 기억과 이동버튼을 3개씩 …
+   기억을 눌렀을 때 어디 몇 장 몇 절인지도 기록되고. 해제 버튼도 있어야겠다."
+
+   ① 장 넘기는 화살표(◀ ▶) 위에 작은 [메모리] 단추 — 화살표 두 칸을 그대로 두고 그 위 한 줄.
+      (설정이 아니라 읽기 화면의 붙박이 줄 안이라, 어느 자리에서든 늘 손 닿는 곳에 있습니다.)
+   ② 누르면 작은 창(#memoryDialog) — 1·2·3번 세 자리.
+      각 자리: 번호 · 기억한 곳(예: 창세기 1장 12절 / 비어 있음) · [기억] [이동] [해제].
+      자리가 비어 있으면 [이동]·[해제]는 흐리게 눌리지 않습니다.
+   ③ [기억] — 지금 읽는 성경·장과 '화면 맨 위에 보이는 절'을 그 자리에 적습니다.
+      적은 값은 localStorage 'globalBibleMemorySlotsV1' 에 남아, 앱을 껐다 켜도 그대로입니다.
+   ④ [이동] — 창을 닫고 그 성경·장으로 가서 그 절을 화면 맨 위에 맞춥니다.
+   ⑤ [해제] — 그 자리를 지웁니다(비어 있음).
+   ⑥ 뒤로 가기는 이 창을 먼저 닫습니다(앱의 다른 창과 같은 규칙 — back-exit.js 가 처리). */
+
+/* ── 화살표 위의 [메모리] 단추 ────────────────────────────────────────────────
+   사용자(2026-12-16): "메모리버튼은 하얀 부분에 두 화살표 폭만큼만. 하얀부분 안에만 들어갈 크기로"
+
+   읽기 화면 붙박이 줄(#read > .controls)은 흰 카드이고, 그 안 4번째 칸(54px)에 화살표 두 개가
+   나란히 있습니다. 화살표 위에는 '번역·성경·장' 이름표가 놓이는 12px strip 이 비어 있습니다.
+   그래서 화살표 칸을 2줄 격자로 바꿔
+     · 윗줄(12px) — [메모리] 단추 (두 화살표를 합친 폭 = 54px, 흰 카드 안)
+     · 아랫줄(34px) — ◀ ▶ (지금까지와 같은 크기·자리)
+   로 두었습니다. 카드 높이(48px)는 그대로라 본문이 밀리지 않고, 단추도 흰 카드 밖으로 나가지 않습니다. */
+#read .controls.compact-controls .chapter-nav.compact-nav{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  grid-template-rows:12px 34px!important;
+  gap:1px!important;
+  height:auto!important;
+  align-self:end!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  min-width:0!important;
+}
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn{
+  grid-column:1 / 3!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  height:12px!important;
+  min-height:0!important;
+  padding:0 2px!important;
+  margin:0!important;
+  border:1px solid #CFDDD5;
+  border-radius:5px;
+  background:#EEF4EF;
+  color:#2E5B4A;
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:-.4px;
+  line-height:1;
+  white-space:nowrap;
+  overflow:hidden;
+  cursor:pointer;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn:active{background:#DDEBE2}
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn[aria-expanded="true"]{background:#3E7C66;border-color:#3E7C66;color:#FFFFFF}
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn:focus-visible{outline:2px solid #3E7C66;outline-offset:1px}
+#read .controls.compact-controls .chapter-nav.compact-nav .navicon{
+  width:100%!important;
+  min-width:0!important;
+  height:34px!important;
+  min-height:34px!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:360px){
+  #read .controls.compact-controls .chapter-nav.compact-nav{
+    grid-template-rows:11px 34px!important;
+  }
+  #read .controls.compact-controls .chapter-nav.compact-nav .memory-btn{
+    height:11px!important;font-size:7.5px;
+  }
+}
+
+/* ── 메모리 창 ───────────────────────────────────────────────────────────── */
+dialog#memoryDialog{
+  width:min(100% - 26px,430px);
+  max-height:86dvh;
+  padding:16px 16px 14px;
+  border:0;
+  border-radius:16px;
+  background:#FFFFFF;
+  color:#20312d;
+  box-shadow:0 12px 40px rgba(0,0,0,.28);
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+}
+dialog#memoryDialog::backdrop{background:rgba(18,32,26,.42)}
+dialog#memoryDialog .mem-title{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px;
+}
+dialog#memoryDialog h3{margin:0;color:#173d35;font-size:16px;font-weight:800;letter-spacing:-.3px}
+dialog#memoryDialog .mem-help{margin:0 0 11px;font-size:11.5px;line-height:1.5;color:#75857D}
+dialog#memoryDialog .mem-slot{
+  border:1px solid #DCE7DF;border-radius:12px;background:#F7FAF8;
+  padding:9px 10px 10px;margin:0 0 8px;
+}
+dialog#memoryDialog .mem-slot.is-filled{background:#F2F8F4;border-color:#C9DDD1}
+dialog#memoryDialog .mem-head{display:flex;align-items:baseline;gap:7px;margin:0 0 7px;min-width:0}
+dialog#memoryDialog .mem-no{
+  flex:none;font-size:11px;font-weight:800;color:#2E5B4A;background:#E4EFE8;
+  border-radius:999px;padding:2px 7px;letter-spacing:-.2px;
+}
+dialog#memoryDialog .mem-ref{
+  min-width:0;font-size:12.5px;font-weight:700;color:#20312d;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+dialog#memoryDialog .mem-slot:not(.is-filled) .mem-ref{color:#98A69F;font-weight:600}
+dialog#memoryDialog .mem-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+dialog#memoryDialog .mem-btn{
+  min-height:36px;border-radius:9px;border:1px solid #D9E5DC;background:#FFFFFF;
+  color:#2E5B4A;font:800 12.5px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  letter-spacing:-.2px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+dialog#memoryDialog .mem-btn.mem-save{background:#3E7C66;border-color:#3E7C66;color:#FFFFFF}
+dialog#memoryDialog .mem-btn.mem-save:active{background:#336954}
+dialog#memoryDialog .mem-btn:disabled{opacity:.42;cursor:default;background:#FFFFFF;color:#8C9A93}
+dialog#memoryDialog .mem-done{
+  width:100%;min-height:42px;margin-top:2px;border:0;border-radius:10px;background:#EEF4EF;
+  color:#2E5B4A;font:800 13.5px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+#memoryToast{
+  position:fixed;left:50%;bottom:calc(126px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:10000;
+  background:#173d35;color:#fff;padding:11px 16px;border-radius:24px;
+  font:700 13px/1.3 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  letter-spacing:-.2px;box-shadow:0 3px 12px rgba(0,0,0,.2);
+  max-width:calc(100vw - 32px);text-align:center;
+}
+#memoryToast[hidden]{display:none}
+</style>
+<style id="book40-scroll-overlay-guard">
 /* 39판 — 내리다 보면 다른 판이 순간적으로 겹쳐 보이는 현상 막기
    ("화면은 내리다 보면 다른 이미지가 순간적으로 겹치고 사라지는 현상이 있어")
 
@@ -1672,7 +2051,7 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
  <div class="field compact-field"><label for="translationPickerBtn">번역</label><button class="book-picker-btn translation-picker-btn" id="translationPickerBtn" type="button">개역개정 <span aria-hidden="true">▾</span></button><select id="translation" class="visually-hidden" aria-label="성경 번역 선택" tabindex="-1"><option value="KRV">개역개정</option><option value="KRV_OLD">개역한글</option><option value="NRSV" disabled>새번역</option><option value="EASY" disabled>쉬운성경</option></select></div>
  <div class="field compact-field"><label for="bookPickerBtn">성경</label><button class="book-picker-btn" id="bookPickerBtn" type="button">창세기 <span aria-hidden="true">▾</span></button><select id="book" class="visually-hidden" aria-hidden="true" tabindex="-1"></select></div>
  <div class="field compact-field"><label for="chapterPickerBtn">장</label><button class="book-picker-btn chapter-picker-btn" id="chapterPickerBtn" type="button">1장 <span aria-hidden="true">▦</span></button><select id="chapter" class="visually-hidden" aria-hidden="true" tabindex="-1"></select></div>
- <div class="chapter-nav compact-nav"><button class="btn secondary navicon" id="prev" type="button" title="이전 장" aria-label="이전 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="btn secondary navicon" id="next" type="button" title="다음 장" aria-label="다음 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
+ <div class="chapter-nav compact-nav"><button type="button" class="memory-btn" id="memoryBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="보던 곳 기억하기">메모리</button><button class="btn secondary navicon" id="prev" type="button" title="이전 장" aria-label="이전 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="btn secondary navicon" id="next" type="button" title="다음 장" aria-label="다음 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
 </div>
 <dialog id="translationDialog" class="book-dialog">
  <div class="book-dialog-head"><h3>번역 선택</h3><button type="button" id="closeTranslationDialog" class="dialog-done">완료</button></div>
@@ -1729,7 +2108,8 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
  <div class="setting-row"><label for="fontSize">본문 글자 크기 <strong id="fontSizeValue">16px</strong></label><input id="fontSize" type="range" min="12" max="40" value="16"></div>
  <div class="setting-row"><label for="textColor">글자 색</label><input id="textColor" type="color" value="#20312d"></div>
  <div class="setting-row"><label for="lineSpacing">줄 간격 <strong id="lineSpacingValue">1.9</strong></label><input id="lineSpacing" type="range" min="1.2" max="2.8" step="0.1" value="1.9"></div>
- <div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="font-family-label" id="fontFamilyLabel">글씨체</span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div></div></div>
+
+ <div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="font-family-label" id="fontFamilyLabel">글씨체</span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="bareun" style="font-family:'Hakgyoansim Bareondotum','Hakgyoansim Bareondotum Web','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">바른돋움</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div><p class="font-family-note">바른돋움은 윤고딕 320·340 계열을 교육부·KERIS 가 무료(OFL)로 공개한 ‘학교안심 바른돋움’입니다.</p></div></div><div class="setting-row font-weight-row"><div class="font-family-head"><span class="font-family-label" id="fontWeightLabel">글씨 굵기</span><span class="font-family-current" id="fontWeightValue" aria-live="polite">보통</span></div><div class="weight-choice-grid" id="fontWeightChoices" role="radiogroup" aria-labelledby="fontWeightLabel"><button type="button" class="weight-choice" role="radio" aria-checked="true" data-weight="normal">보통</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="medium">약간 진하게</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="bold">진하게</button></div></div>
  <div class="setting-divider setting-divider-thin" aria-hidden="true"></div>
  <div class="setting-row"><label for="compareFontSize">대조 번역 글자 크기 <strong id="compareFontSizeValue">14px</strong></label><input id="compareFontSize" type="range" min="10" max="30" value="14"></div>
  <div class="setting-color-pair">
@@ -1756,13 +2136,25 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
  </div>
 </div>
 <div class="setting-group" id="ttsSettingsGroup">
- <h3>성경 음성 읽기</h3>
- <p class="setting-help">휴대폰의 글자 읽어주기(TTS)에서 제공하는 설치된 음성과 읽기 속도를 선택합니다. 선택한 음성의 실제 언어로 낭독합니다.</p>
+ <h3>목소리 고르기</h3>
+ <p class="setting-help">휴대폰의 글자 읽어주기(TTS)가 무료로 제공하는 음성 가운데 듣기 목소리를 고릅니다. 고른 목소리는 듣기(▶)에 바로 쓰입니다.</p>
+ <div class="tts-voice-block">
+  <div class="tts-voice-head">
+   <label class="tts-voice-label" for="ttsVoicePick">음성 목소리</label>
+   <span class="tts-voice-count" id="ttsVoiceCount" aria-live="polite">목소리를 찾는 중…</span>
+  </div>
+  <div class="tts-voice-row">
+   <select id="ttsVoicePick" class="tts-voice-select" aria-label="음성 목소리"><option value="">기본 목소리 (자동)</option></select>
+   <button type="button" class="btn secondary tts-voice-preview" id="ttsVoicePreviewBtn" aria-pressed="false">▶ 미리 듣기</button>
+  </div>
+  <p class="setting-help tts-voice-hint" id="ttsVoiceHint">폰 설정 → 글자 읽어주기(TTS)에서 고품질 한국어 음성을 내려받으면 더 자연스러운 목소리를 고를 수 있어요.</p>
+  <div class="tts-voice-status" id="ttsVoiceStatus" aria-live="polite"></div>
+ </div>
  <div class="bible-tts-options tts-settings-options">
-  <label for="bibleTtsVoice">음성 선택 <select id="bibleTtsVoice" aria-label="음성 선택"><option value="">기기 기본 음성</option></select></label>
   <label for="bibleTtsRate">읽기 속도 <select id="bibleTtsRate" aria-label="읽기 속도">
    <option value="0.8">느리게</option><option value="1" selected>보통</option><option value="1.15">조금 빠르게</option><option value="1.3">빠르게</option>
   </select></label>
+  <select id="bibleTtsVoice" hidden aria-hidden="true" tabindex="-1"><option value="">기기 기본 음성</option></select>
  </div>
 </div>
 
@@ -2568,38 +2960,7 @@ $("verses").addEventListener("click",e=>{
  const verseNumber=row.querySelector(".vnum");if(verseNumber)verseNumber.style.color=row.classList.contains("verse-highlighted")?"var(--reader-verse-highlight-text,#20312d)":(row.classList.contains("even-verse")?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");
  saveVerseHighlights();
 });
-// 선택한 여러 절 중 한 절을 1초간 누르면 성경 제목·장절·본문을 함께 복사합니다.
-(()=>{
- const area=$("verses");let downAt=0,downRow=null,startX=0,startY=0,suppressClick=false;
- function selectedVerseText(){
-  const selected=[...highlightedVerses].map(key=>{
-   const [b,c,v]=key.split(":").map(Number);const verse=BIBLE.find(r=>r.b===b&&r.c===c&&r.v===v);
-   return verse?{b,c,v,t:verse.t}:null;
-  }).filter(Boolean).sort((a,b)=>a.b-b.b||a.c-b.c||a.v-b.v);
-  return selected.map(r=>`${BOOKS[r.b-1]} ${r.c}:${r.v} ${r.t}`).join("\n");
- }
- function toast(message){let el=document.getElementById("verseCopyToast");if(!el){el=document.createElement("div");el.id="verseCopyToast";el.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:#173d35;color:#fff;padding:11px 16px;border-radius:24px;font-size:14px;box-shadow:0 3px 12px #0003";document.body.append(el)}el.textContent=message;el.hidden=false;clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.hidden=true,1800)}
- function fallback(text){
-  let box=document.getElementById("verseCopyFallback");
-  if(!box){box=document.createElement("div");box.id="verseCopyFallback";box.style.cssText="position:fixed;inset:0;z-index:10001;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px";box.innerHTML='<div style="width:min(100%,520px);max-height:85dvh;overflow:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 12px 40px #0004"><h3 style="margin:0 0 10px;color:#173d35">선택한 절 복사</h3><textarea id="verseCopyText" readonly style="width:100%;height:38dvh;min-height:150px;box-sizing:border-box;border:1px solid #ccd7d0;border-radius:9px;padding:10px;font:14px/1.55 inherit;color:#20312d"></textarea><div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="verseCopyNow" style="flex:1;padding:11px 6px;border:0;border-radius:9px;background:#3E7C66;color:white;font-weight:700">복사</button><button type="button" id="verseCopyClose" style="padding:11px 12px;border:1px solid #dce2dc;border-radius:9px;background:white;color:#46564f">닫기</button></div></div>';
-   document.body.append(box);
-   box.addEventListener("click",e=>{if(e.target===box)box.remove()});
-   
-   box.querySelector("#verseCopyNow").onclick=()=>{const ta=box.querySelector("#verseCopyText");ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);try{if(document.execCommand("copy")){box.remove();}else toast("휴대폰의 복사 메뉴를 눌러 주세요.")}catch(e){toast("휴대폰의 복사 메뉴를 눌러 주세요.")}};
-   box.querySelector("#verseCopyClose").onclick=()=>box.remove();
-  }
-  box.querySelector("#verseCopyText").value=text;
- }
- async function copySelected(){
-  const text=selectedVerseText();if(!text){alert("먼저 복사할 절을 터치해 선택해 주세요.");return;}
-  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}else{const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw Error("copy failed")};}catch(e){fallback(text)}
- }
- area.addEventListener("pointerdown",e=>{const row=e.target.closest(".verse");if(!row||e.target.closest("button"))return;downAt=Date.now();downRow=row;startX=e.clientX;startY=e.clientY;},{passive:true});
- area.addEventListener("pointerup",e=>{if(!downRow)return;const elapsed=Date.now()-downAt;const moved=Math.hypot(e.clientX-startX,e.clientY-startY)>12;downRow=null;if(elapsed>=500&&!moved){suppressClick=true;setTimeout(()=>suppressClick=false,700);copySelected()}},{passive:true});
- ["pointercancel","pointerleave"].forEach(name=>area.addEventListener(name,()=>{downRow=null},{passive:true}));
- area.addEventListener("click",e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;}},true);
- area.addEventListener("contextmenu",e=>{if(e.target.closest(".verse"))e.preventDefault()});
-})();
+// 40판 — 절 복사는 book40-verse-copy-js 가 맡습니다(절 번호 밑 [복사] 단추).
 
 // 두 손가락을 벌리거나 모으면 본문 글씨 크기를 조절합니다.
 (()=>{
@@ -3172,7 +3533,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  if(!synth)setStatus('현재 브라우저에서 음성 듣기를 지원하지 않습니다.');
 })();
 </script>
-<style id="book39-exit-banner">
+<style id="book40-exit-banner">
 /* ── 38판 — 뒤로 가기 종료 질문 (단추 없는 한 줄) ─────────────────────────────────
    화면 아래(하단 단추 줄 위)에 손가락으로 화면을 누를 때까지 그대로 떠 있습니다.
    36·37판과 같은 모양이고, id·class 이름만 b38 로 바꿨습니다.
@@ -3223,8 +3584,39 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   .b39-exit-banner{transition:none}
 }
 </style>
-<script id="book39-back-exit-js">
-/* ── 39판 — 폰의 뒤로 가기 (history.pushState + popstate) · 종료 질문은 누를 때까지 유지 ─
+<script id="book40-back-exit-js">
+/* ── 40판 — 39판 이정표 규칙 그대로 + '뒤로 가기가 안 뜨고 꺼지는' 자리 세 곳을 막음 ────────
+   사용자(2026-12-16): "아직도 종료창 뜨는 게 불완전해. 어떨 때는 뜨고 어떨 땐 안 뜨고 꺼져."
+
+   왜 '어떨 때는 안 뜨고' 꺼졌나 — 이정표는 손가락 이벤트(click·touchend·pointerup)에서만
+   세워졌습니다. 그래서
+     ① 본문을 손가락으로 쓸어 내리기만 하고(스크롤은 click·touchend 뒤 pointercancel 로
+        끝나는 일이 잦음) 바로 뒤로 가기를 누르면 이정표가 없어 앱이 그대로 꺼졌습니다.
+     ② 창을 뒤로 가기로 닫은 직후(popstate 뒤에는 활성화가 없어 다시 세울 수 없음) 손대지
+        않고 뒤로 가기를 한 번 더 누르면 이정표가 없어 꺼졌습니다.
+     ③ 가로 책장 넘김처럼 손짓을 브라우저가 가져가는 경우 touchend·pointerup 이 오지 않아
+        이정표가 서지 않았습니다.
+   40판이 더한 것 — 손가락이 '닿는 순간'(pointerdown·touchstart)에도 이정표를 세웁니다.
+   크롬은 pointerdown 에서 이미 손가락 활성화(isActive()===true)를 켜 두므로(헤드리스
+   크롬에서 확인), 39판의 '활성화가 살아 있을 때만 pushState' 규칙을 그대로 지키면서
+   스크롤·넘김 손짓에서도 이정표가 서게 됩니다. popstate 안에서 올리는 일은 여전히 없습니다
+   (활성화가 살아 있는 드문 경우에만 한 번 시도하고, 아니면 다음 손가락을 기다립니다).
+
+   그리고 이정표 state 에 차례 번호(__bibleGuard40Seq)를 남겨, 새로 선 이정표인지 검사에서
+   확인할 수 있게 했습니다. 같은 state 로 여러 번 올리는 일은 없습니다(hasRealGuard 먼저 확인).
+
+   ── 40판 — 뒤로 가기에서 화면이 튀는 것 ────────────────────────────────────────────
+   사용자(2026-12-16): "종료창이 뜰때도 화면이 이동하는 경향이 생기기도해."
+   크롬은 history.scrollRestoration 기본값이 'auto' 라, 뒤로 가기(popstate)에서 그 항목을
+   pushState 하던 때의 스크롤 위치로 화면을 되돌립니다 — 읽던 자리가 튀었습니다.
+   40판은
+     · history.scrollRestoration='manual' 로 크롬의 자동 되돌림을 끄고,
+     · popstate 를 처리하는 동안의 스크롤 위치를 기억해 두었다가(0·한 프레임·60ms·180ms)
+       달라졌으면 그 자리로 되돌립니다.
+     · 종료 질문(#b39ExitBanner)은 position:fixed 이고 초점을 받지 않아 스크롤을 끌지 않습니다.
+     · 주소에 #hash 를 붙이지 않습니다(pushState 의 세 번째 인자 = location.href 그대로).
+
+   ── 39판 — 폰의 뒤로 가기 (history.pushState + popstate) · 종료 질문은 누를 때까지 유지 ─
    사용자(2026-12-16, 38판 실기기 시험)
      · "근데 창 열었다가 뒤로가기하면 앱이 꺼지는 경우가 종종 생겨"
 
@@ -3287,13 +3679,31 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
 */
 (function(){
  'use strict';
- if(window.__b39ExitGuard)return;
- window.__b39ExitGuard=1;
+ if(window.__b40ExitGuard)return;
+ window.__b40ExitGuard=1;
 
- var MODE='history';                       /* 39판은 history 방식 하나입니다 */
+ /* 40판 — 크롬의 자동 스크롤 되돌림을 끕니다(뒤로 가기에서 읽던 자리가 튀지 않게). */
+ try{ if('scrollRestoration' in history)history.scrollRestoration='manual'; }catch(e){}
+
+ function posY(){try{return window.pageYOffset||document.documentElement.scrollTop||0;}catch(e){return 0;}}
+ /* 뒤로 가기 처리 동안 스크롤이 달라졌으면 읽던 자리로 되돌립니다(한 번이 아니라 몇 번 확인). */
+ function holdScroll(y){
+  if(y==null)return;
+  var apply=function(){try{if(Math.abs(posY()-y)>0.5)window.scrollTo(0,y);}catch(e){}};
+  apply();
+  try{if(typeof requestAnimationFrame==='function')requestAnimationFrame(apply);}catch(e){}
+  setTimeout(apply,0);
+  setTimeout(apply,60);
+  setTimeout(apply,180);
+ }
+
+ var MODE='history';                       /* 39·40판은 history 방식 하나입니다 */
  var HAS_CW=(typeof window.CloseWatcher==='function');
- var KEY='__bibleGuard39';
+ var KEY='__bibleGuard40';
  var ON=KEY+'On';                          /* 이 항목을 '활성화 상태에서' 올렸다는 표시 */
+ var SEQ=KEY+'Seq';                        /* 이정표를 세운 차례(검사용) */
+ var armSeq=0;                             /* 지금까지 세운 이정표 수 */
+ var counters={push:0,blocked:0,lost:0,skip:0,gesture:0};
  var BANNER_ID='b39ExitBanner';
  var CANCEL_WINDOW=150;                    /* 창이 스스로 닫힌 직후의 popstate 는 겹친 것 */
 
@@ -3320,7 +3730,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    if(trace.length>60)trace.shift();
   }catch(e){}
  }
- function isGuardKey(k){return k===KEY||/^__bibleGuard\d+On?$/.test(k);}
+ function isGuardKey(k){return k===KEY||/^__bibleGuard\d+(On|Seq)?$/.test(k);}
  /* 진짜 이정표인가 — 우리 키가 있고, 그 항목을 활성화 상태에서 올렸다는 표시도 있어야. */
  function stateActivated(){
   var s=hstate();
@@ -3379,25 +3789,29 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
     (38판의 '창 열었다가 뒤로 가기 → 앱 종료'). 그래서 활성화가 없으면 needArm 만 세워 두고,
     다음 손가락이 올 때 그 손가락의 활성화로 올립니다. */
  function pushGuard(tag){
-  if(hasRealGuard()){ armed=true; needArm=false; note('push-skip:'+tag); return true; }
+  if(hasRealGuard()){ armed=true; needArm=false; counters.skip++; note('push-skip:'+tag); return true; }
   if(!isActive()){
    armed=false; guardActivated=false; needArm=true;
+   counters.blocked++;
    note('push-blocked:'+tag);            /* 활성화 없음 — 올리지 않는다 */
    return false;
   }
   var st=stripped()||{};
   st[KEY]=true;
   st[ON]=1;                              /* 활성화 상태에서 올렸다는 표시 */
+  st[SEQ]=++armSeq;                      /* 이정표 차례 — 늘 새 번호 */
   try{ history.pushState(st,'',location.href); }
-  catch(e){ armed=false; guardActivated=false; needArm=true; note('push-fail:'+tag); return false; }
+  catch(e){ armed=false; guardActivated=false; needArm=true; counters.lost++; note('push-fail:'+tag); return false; }
   /* 크롬이 받아 주지 않으면(스로틀 등) state 가 그대로입니다 — 올렸다고 보지 않습니다. */
   if(!stateActivated()){
    armed=false; guardActivated=false; needArm=true;
+   counters.lost++;
    note('push-lost:'+tag);
    return false;
   }
   armed=true; guardActivated=true; needArm=false;
-  note('push:'+tag);
+  counters.push++;
+  note('push:'+tag+':'+armSeq);
   return true;
  }
  /* 창·탭을 여는 자리에서도 '활성화가 살아 있을 때만' 올려 둡니다. */
@@ -3547,7 +3961,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  }
 
  /* ── ④ popstate — 뒤로 가기 한 번을 여기서 받습니다 ─────────────────────────────── */
- function onPop(){
+ function handlePop(){
   var had=armed;
   armed=hasKey();
   note('pop:'+(had?'guarded':'plain'));
@@ -3575,13 +3989,18 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   armed=false;
   needArm=(what!=='exit');    /* 종료 질문 뒤에는 이정표 없음 → 다음에 앱 종료 */
   note('pop-disarm:'+what);
+  /* popstate 안에서는 이정표를 올리지 않습니다 — 39판 규칙 그대로.
+     (활성화가 남아 있어도 크롬이 popstate 에서 올린 항목을 '건너뛸 수 있는 항목'으로
+      표시할 수 있어, 38판의 '창 닫고 뒤로 가기 → 앱 종료'가 되살아납니다.
+      다음 손가락(pointerdown·touchstart·click…)에서 그 손가락의 활성화로 올립니다.) */
  }
 
  /* ── ⑤ 손가락 — click · touchend · pointerup · Esc 아닌 keydown ───────────────── */
  function onGesture(e){
   gestureSeen=true;
+  counters.gesture++;
   if(isOpen())hideExit();                  /* 화면을 누르면 질문은 사라집니다 */
-  if(hasRealGuard()){ armed=true; return; } /* 활성화로 올린 이정표가 있으면 그대로 */
+  if(hasRealGuard()){ armed=true; needArm=false; return; } /* 활성화로 올린 이정표가 있으면 그대로 */
   armOnGesture();                          /* 그 손가락의 활성화로 이정표를 올립니다 */
  }
  function onKey(e){
@@ -3591,11 +4010,21 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(k==='Escape'||k==='Esc'||(e&&e.keyCode===27))return;
   onGesture(e);
  }
- ['click','touchend','pointerup'].forEach(function(type){
+ /* 40판 — 손가락이 '닿는 순간'(pointerdown·touchstart)에도 이정표를 세웁니다.
+    스크롤·가로 넘김은 touchend·pointerup 없이 pointercancel 로 끝나는 일이 있어,
+    39판처럼 뗄 때만 세우면 그 손짓 뒤에 이정표가 비어 있었습니다.
+    (크롬은 pointerdown 에서 이미 손가락 활성화를 켭니다 — isActive() 검사는 그대로 둡니다.) */
+ ['pointerdown','touchstart','click','touchend','pointerup'].forEach(function(type){
   document.addEventListener(type,onGesture,{capture:true,passive:true});
  });
  document.addEventListener('keydown',onKey,{capture:true,passive:true});
 
+ /* 40판 — popstate 를 받는 동안 읽던 스크롤 자리를 지킵니다. */
+ function onPop(){
+  var y=posY();
+  try{ handlePop(); }
+  finally{ holdScroll(y); }
+ }
  window.addEventListener('popstate',onPop,true);
  window.addEventListener('pageshow',function(e){
   syncGuard();
@@ -3642,14 +4071,19 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  },true);
 
  /* ── 검증용 ──────────────────────────────────────────────────────────────────── */
- window.__b39ExitGuardState={
+ window.__b40ExitGuardState={
   mode:function(){return MODE;},
-  version:function(){return '39';},
+  version:function(){return '40';},
   strategy:function(){return MODE;},
   persistent:function(){return true;},        /* 저절로 사라지지 않는다 */
   hasCloseWatcher:function(){return HAS_CW;},
   armed:function(){return armed;},
   guarded:hasKey,
+  seq:function(){try{var st=hstate();return (isObj(st)&&st[SEQ])||0;}catch(e){return 0;}},
+  scrollRestoration:function(){try{return history.scrollRestoration||'';}catch(e){return '';}},
+  scrollY:posY,
+  armSeq:function(){return armSeq;},
+  counters:function(){var o={},k;for(k in counters)if(Object.prototype.hasOwnProperty.call(counters,k))o[k]=counters[k];return o;},
   guardActivated:function(){return guardActivated;},
   realGuard:hasRealGuard,
   needArm:function(){return needArm;},
@@ -3680,14 +4114,17 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   disarm:function(){armed=false;guardActivated=false;needArm=true;},
   openedAgo:function(){return openAt?Date.now()-openAt:null;}
  };
- /* 31~38판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게). */
- window.__b38ExitGuardState=window.__b39ExitGuardState;
- window.__b37ExitGuardState=window.__b39ExitGuardState;
- window.__b36ExitGuardState=window.__b39ExitGuardState;
- window.__b35ExitGuardState=window.__b39ExitGuardState;
- window.__b34ExitGuardState=window.__b39ExitGuardState;
- window.__b33ExitGuardState=window.__b39ExitGuardState;
- window.__b32ExitGuardState=window.__b39ExitGuardState;
+ /* 30~39판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게). */
+ window.__b39ExitGuardState=window.__b40ExitGuardState;
+ window.__b38ExitGuardState=window.__b40ExitGuardState;
+ window.__b37ExitGuardState=window.__b40ExitGuardState;
+ window.__b36ExitGuardState=window.__b40ExitGuardState;
+ window.__b35ExitGuardState=window.__b40ExitGuardState;
+ window.__b34ExitGuardState=window.__b40ExitGuardState;
+ window.__b33ExitGuardState=window.__b40ExitGuardState;
+ window.__b32ExitGuardState=window.__b40ExitGuardState;
+ window.__b31ExitGuardState=window.__b40ExitGuardState;
+ window.__b30ExitGuardState=window.__b40ExitGuardState;
 })();
 </script>
 
@@ -13596,95 +14033,1195 @@ html.b34-dragging body{
 })();
 </script>
 
-<script id="book39-font-family-js">
-/* ── 39판 — 본문 글씨체 고르기 ────────────────────────────────────────────────────
-   사용자 요청(2026-12-16): "본문에 글씨체도 바꿀수 있게 5가지 추천해줘. 가독성 좋은."
-   → 설정 > 글자, 문단 모양 안 '글씨체' 다섯 칸. 고르면 읽기 화면 본문이 곧바로 바뀌고,
-     고른 값은 이 브라우저에 남습니다(localStorage 'globalBibleFontFamilyV1').
+<script id="book40-font-family-js">
+/* ── 40판 — 본문 글씨체 여섯 가지 + 글씨 굵기 세 단계 고르기 ──────────────────────
+   사용자 요청(2026-12-16)
+     · "앱에서 폰트를 조금 진하게 해주는 버튼 기능이 가능해?"
+     · "3단계로 해주고 폰트중에서 윤고딕230체도 추가해줄수 있나?"
+   → 설정 > 글자, 문단 모양 안
+       '글씨체' 여섯 칸(프리텐다드·본고딕·리디바탕·고운바탕·마루 부리·바른돋움)
+       '글씨 굵기' 세 칸(보통·약간 진하게·진하게)
+     고르면 읽기 화면 본문이 곧바로 바뀌고, 고른 값은 이 브라우저에 남습니다
+     (글씨체 globalBibleFontFamilyV1 · 굵기 globalBibleFontWeightV1).
 
    · 색·크기 설정(globalBibleReadingSettingsV1)과 따로 저장합니다 — '설정 초기화'는
-     색·크기만 처음으로 되돌리고 글씨체는 그대로 둡니다(읽던 글씨가 갑자기 바뀌지 않게).
-     처음 값은 본고딕입니다.
-   · 글씨체는 --reader-font-family 하나로 전합니다. 그래서 절을 다시 그리거나
-     책장을 넘겨도(미리보기 시트는 #verses 를 복사합니다) 저절로 따라옵니다. */
+     색·크기만 처음으로 되돌리고 글씨체·굵기는 그대로 둡니다(읽던 글씨가 갑자기 바뀌지 않게).
+     처음 값은 본고딕 · 보통입니다.
+   · 글씨체와 굵기는 --reader-* 변수 하나로 전합니다. 그래서 절을 다시 그리거나
+     책장을 넘겨도(미리보기 시트는 #verses 를 복사합니다) 저절로 따라옵니다.
+
+   굵기 세 단계를 어떻게 만들었나 (헤드리스 크롬에서 픽셀 잉크량을 재어 고른 값)
+     · 프리텐다드 — 가변 글꼴이라 실제 400 · 550 · 700 을 씁니다.
+     · 본고딕·리디바탕 — Regular(400) 한 벌뿐이라, '약간 진하게'는 같은 굵기에 가는
+       테두리(-webkit-text-stroke 0.24~0.28px)를 더하고, '진하게'는 브라우저가 그리는
+       합성 굵기(700)를 씁니다. 세 단계 잉크량이 100% → 114% → 138% 로 갈립니다.
+     · 고운바탕·마루 부리·바른돋움 — 실제 Bold(700)가 있어 '진하게'는 그 글꼴을 씁니다.
+       '약간 진하게'는 400 + 테두리 0.28px.
+   테두리 값은 글씨체마다 다르게 둡니다(획이 가는 바탕체와 굵은 고딕체가 같은 정도로
+   보이도록). 아래 FONTS 의 weight 표가 그 값입니다. */
 (function(){
  'use strict';
- if(window.__b39FontFamily)return;
- window.__b39FontFamily=1;
+ if(window.__b40FontStyle)return;
+ window.__b40FontStyle=1;
 
- var KEY='globalBibleFontFamilyV1';
- var DEFAULT_ID='noto';
- var FONTS=[
-  {id:'pretendard',label:'프리텐다드',
-   stack:"'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"},
-  {id:'noto',label:'본고딕',
-   stack:"'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,-apple-system,sans-serif"},
-  {id:'ridi',label:'리디바탕',
-   stack:"'RIDIBatang','리디바탕','Noto Serif KR',serif"},
-  {id:'gowun',label:'고운바탕',
-   stack:"'Gowun Batang','고운바탕','Noto Serif KR',serif"},
-  {id:'maru',label:'마루 부리',
-   stack:"'MaruBuri','마루 부리','Noto Serif KR',serif"}
+ var FONT_KEY='globalBibleFontFamilyV1';
+ var WEIGHT_KEY='globalBibleFontWeightV1';
+ var DEFAULT_FONT='noto';
+ var DEFAULT_WEIGHT='normal';
+
+ var LEVELS=[
+  {id:'normal',label:'보통',        numWeight:750,numStroke:0,    badgeStroke:0},
+  {id:'medium',label:'약간 진하게',numWeight:800,numStroke:0.14, badgeStroke:0.10},
+  {id:'bold',  label:'진하게',     numWeight:850,numStroke:0.22, badgeStroke:0.18}
  ];
 
- function byId(id){
+ /* w:[글꼴 굵기, 테두리(px)] — 단계별 */
+ var FONTS=[
+  {id:'pretendard',label:'프리텐다드',
+   stack:"'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif",
+   w:{normal:[400,0],medium:[550,0],bold:[700,0]}},
+  {id:'noto',label:'본고딕',
+   stack:"'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,-apple-system,sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'ridi',label:'리디바탕',
+   stack:"'RIDIBatang','리디바탕','Noto Serif KR',serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'gowun',label:'고운바탕',
+   stack:"'Gowun Batang','고운바탕','Noto Serif KR',serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'maru',label:'마루 부리',
+   stack:"'MaruBuri','마루 부리','Noto Serif KR',serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'bareun',label:'바른돋움',
+   stack:"'Hakgyoansim Bareondotum','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}}
+ ];
+
+ function fontById(id){
   for(var i=0;i<FONTS.length;i++)if(FONTS[i].id===id)return FONTS[i];
   return null;
  }
- function stored(){
-  try{
-   var v=localStorage.getItem(KEY);
-   return byId(v)?v:DEFAULT_ID;
-  }catch(e){ return DEFAULT_ID; }
+ function levelById(id){
+  for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];
+  return null;
  }
- function apply(id,save){
-  var f=byId(id)||byId(DEFAULT_ID);
-  try{ document.documentElement.style.setProperty('--reader-font-family',f.stack); }catch(e){}
+ function readStored(key,valid,fallback){
+  try{
+   var v=localStorage.getItem(key);
+   return valid(v)?v:fallback;
+  }catch(e){ return fallback; }
+ }
+ function storedFont(){return readStored(FONT_KEY,function(v){return !!fontById(v);},DEFAULT_FONT);}
+ function storedWeight(){return readStored(WEIGHT_KEY,function(v){return !!levelById(v);},DEFAULT_WEIGHT);}
+
+ var state={font:storedFont(),weight:storedWeight()};
+
+ function root(){return document.documentElement;}
+ function setVar(name,value){try{root().style.setProperty(name,value);}catch(e){}}
+
+ function spec(fontId,levelId){
+  var f=fontById(fontId)||fontById(DEFAULT_FONT);
+  var pair=(f.w&&f.w[levelId])||f.w.normal;
+  var lv=levelById(levelId)||levelById(DEFAULT_WEIGHT);
+  return {weight:pair[0],stroke:pair[1],numWeight:lv.numWeight,numStroke:lv.numStroke,
+          badgeStroke:lv.badgeStroke,stack:f.stack,level:lv.id,font:f.id};
+ }
+
+ function paint(save){
+  var s=spec(state.font,state.weight);
+  setVar('--reader-font-family',s.stack);
+  setVar('--reader-weight',String(s.weight));
+  setVar('--reader-stroke',s.stroke+'px');
+  setVar('--reader-num-weight',String(s.numWeight));
+  setVar('--reader-num-stroke',s.numStroke+'px');
+  setVar('--reader-badge-stroke',s.badgeStroke+'px');
+
   var box=document.getElementById('fontFamilyChoices');
   if(box){
    var btns=box.querySelectorAll('.font-choice');
    for(var i=0;i<btns.length;i++){
-    var on=btns[i].getAttribute('data-font')===f.id;
+    var on=btns[i].getAttribute('data-font')===s.font;
     if(on)btns[i].classList.add('active');else btns[i].classList.remove('active');
     btns[i].setAttribute('aria-checked',on?'true':'false');
    }
   }
   var cur=document.getElementById('fontFamilyValue');
-  if(cur)cur.textContent=f.label;
-  if(save){
-   try{ localStorage.setItem(KEY,f.id); }catch(e){}
+  if(cur)cur.textContent=(fontById(s.font)||{}).label||'';
+
+  var wbox=document.getElementById('fontWeightChoices');
+  if(wbox){
+   var wbtns=wbox.querySelectorAll('.weight-choice');
+   for(var j=0;j<wbtns.length;j++){
+    var won=wbtns[j].getAttribute('data-weight')===s.level;
+    if(won)wbtns[j].classList.add('active');else wbtns[j].classList.remove('active');
+    wbtns[j].setAttribute('aria-checked',won?'true':'false');
+   }
   }
-  if(window.__b39FontFamilyState)window.__b39FontFamilyState.current=f.id;
-  return f.id;
+  var wcur=document.getElementById('fontWeightValue');
+  if(wcur)wcur.textContent=(levelById(s.level)||{}).label||'';
+
+  if(save){
+   try{
+    localStorage.setItem(FONT_KEY,s.font);
+    localStorage.setItem(WEIGHT_KEY,s.level);
+   }catch(e){}
+  }
+  if(window.__b40FontStyleState){
+   window.__b40FontStyleState.current=s.font;
+   window.__b40FontStyleState.currentWeight=s.level;
+  }
+  return s;
  }
 
- /* 손가락이든 키보드든, 다섯 칸 중 하나를 누르면 그 글씨체로 */
+ /* 손가락이든 키보드든, 칸을 누르면 그 값으로 */
  document.addEventListener('click',function(e){
   var t=e.target;
   if(!t||!t.closest)return;
-  var btn=t.closest('.font-choice[data-font]');
-  if(!btn)return;
-  if(!document.getElementById('settings').contains(btn))return;
-  apply(btn.getAttribute('data-font'),true);
+  var settings=document.getElementById('settings');
+  if(!settings||!settings.contains(t))return;
+  var fb=t.closest('.font-choice[data-font]');
+  if(fb){
+   var id=fb.getAttribute('data-font');
+   if(fontById(id)){state.font=id;paint(true);}
+   return;
+  }
+  var wb=t.closest('.weight-choice[data-weight]');
+  if(wb){
+   var wid=wb.getAttribute('data-weight');
+   if(levelById(wid)){state.weight=wid;paint(true);}
+  }
  },true);
 
  /* 처음 그리기 — 이 스크립트는 </html> 앞이라 설정 칸이 이미 화면에 있습니다. */
- apply(stored(),false);
+ paint(false);
 
- window.__b39FontFamilyState={
-  key:KEY,
-  defaultId:DEFAULT_ID,
+ window.__b40FontStyleState={
+  fontKey:FONT_KEY,
+  weightKey:WEIGHT_KEY,
+  defaultFont:DEFAULT_FONT,
+  defaultWeight:DEFAULT_WEIGHT,
   fonts:function(){return FONTS.map(function(f){return f.id;});},
-  stackOf:function(id){var f=byId(id);return f?f.stack:null;},
-  current:stored(),
-  stored:stored,
-  apply:function(id){return apply(id,true);},
-  reset:function(){return apply(DEFAULT_ID,true);},
-  label:function(id){var f=byId(id);return f?f.label:null;},
+  labels:function(){return FONTS.map(function(f){return f.label;});},
+  levels:function(){return LEVELS.map(function(l){return l.id;});},
+  levelLabels:function(){return LEVELS.map(function(l){return l.label;});},
+  stackOf:function(id){var f=fontById(id);return f?f.stack:null;},
+  specOf:function(fontId,levelId){return spec(fontId||state.font,levelId||state.weight);},
+  current:state.font,
+  currentWeight:state.weight,
+  storedFont:storedFont,
+  storedWeight:storedWeight,
+  setFont:function(id){if(!fontById(id))return null;state.font=id;return paint(true).font;},
+  setWeight:function(id){if(!levelById(id))return null;state.weight=id;return paint(true).level;},
+  apply:function(fontId,levelId){
+   if(fontId&&fontById(fontId))state.font=fontId;
+   if(levelId&&levelById(levelId))state.weight=levelId;
+   return paint(true);
+  },
+  reset:function(){state.font=DEFAULT_FONT;state.weight=DEFAULT_WEIGHT;return paint(true);},
   buttons:function(){
    var box=document.getElementById('fontFamilyChoices');
    return box?box.querySelectorAll('.font-choice').length:0;
+  },
+  weightButtons:function(){
+   var box=document.getElementById('fontWeightChoices');
+   return box?box.querySelectorAll('.weight-choice').length:0;
   }
+ };
+ /* 39판 검증 이름도 그대로(없으면 오류로 멈추지 않게). */
+ window.__b39FontFamilyState=window.__b40FontStyleState;
+})();
+</script>
+
+<script id="book40-verse-runs-js">
+/* ── 40판 — 이어서 고른 절에 '묶음' 표시를 붙입니다 ───────────────────────────────
+   사용자(2026-12-16): "여러구절을 이어서 터치했을때 중간에 경계선이 없이 테두리만 보이게 해줘."
+
+   #verses 의 절 줄(.verse)을 차례로 보며, 고른 절(.verse-highlighted)이 붙어 있는 구간마다
+     vh-run   (묶음에 속함 — 좌우 테두리)
+     vh-first (묶음의 첫 줄 — 위 테두리·위 모서리)
+     vh-last  (묶음의 마지막 줄 — 아래 테두리·아래 모서리)
+     vh-mid   (묶음 안쪽 줄)
+   를 붙입니다. 떨어져 고른 절은 서로 다른 묶음이 되어 각각 바깥 테두리를 갖습니다.
+
+   언제 다시 계산하나 — 절을 누르거나(강조가 바뀜) 본문을 다시 그리거나 책장을 넘겨
+   #verses 의 class/자식이 바뀔 때마다. 화면을 그리는 도중에 도는 것을 피하려고
+   requestAnimationFrame 으로 한 번만 미뤄서 계산하고, 이미 맞는 줄은 건드리지 않습니다
+   (그래서 감시기가 자기 변화에 다시 반응해 끝없이 도는 일이 없습니다). */
+(function(){
+ 'use strict';
+ if(window.__b40VerseRuns)return;
+ window.__b40VerseRuns=1;
+
+ var CLS=['vh-run','vh-first','vh-last','vh-mid'];
+ var verses=document.getElementById('verses');
+ if(!verses)return;
+
+ var queued=false;
+ var lastCount=0;
+
+ function want(){
+  /* [{el, marks:Set}] — 지금 상태에서 각 줄에 있어야 할 표시 */
+  var rows=verses.querySelectorAll('.verse');
+  var plan=[],i,j,k;
+  i=0;
+  while(i<rows.length){
+   if(!rows[i].classList.contains('verse-highlighted')){plan.push([rows[i],null]);i++;continue;}
+   j=i;
+   while(j+1<rows.length&&rows[j+1].classList.contains('verse-highlighted'))j++;
+   var runLength=j-i+1;
+   for(k=i;k<=j;k++){
+    var marks=null;
+    if(runLength>=2){                       /* 한 절만 골랐을 때는 지금까지의 모양 그대로 */
+     marks=[];
+     marks.push('vh-run');
+     if(k===i)marks.push('vh-first');
+     if(k===j)marks.push('vh-last');
+     if(k>i&&k<j)marks.push('vh-mid');
+    }
+    plan.push([rows[k],marks]);
+   }
+   i=j+1;
+  }
+  return plan;
+ }
+
+ function mark(){
+  queued=false;
+  var plan=want(),changed=0,runs=0;
+  for(var n=0;n<plan.length;n++){
+   var el=plan[n][0],marks=plan[n][1];
+   var hasRun=el.classList.contains('vh-run');
+   var needRun=!!marks;
+   if(needRun&&!hasRun){
+    for(var m=0;m<marks.length;m++)if(!el.classList.contains(marks[m]))el.classList.add(marks[m]);
+    changed++;runs++;
+    continue;
+   }
+   if(!needRun&&hasRun){
+    for(var d=0;d<CLS.length;d++)el.classList.remove(CLS[d]);
+    changed++;
+    continue;
+   }
+   if(needRun&&hasRun){
+    /* 이미 묶음이면 표시가 달라졌는지만 확인 */
+    for(var a=0;a<marks.length;a++){
+     if(!el.classList.contains(marks[a])){el.classList.add(marks[a]);changed++;}
+    }
+    for(var b=0;b<CLS.length;b++){
+     if(marks.indexOf(CLS[b])<0&&el.classList.contains(CLS[b])){el.classList.remove(CLS[b]);changed++;}
+    }
+   }
+  }
+  lastCount=runs;
+  if(changed)window.__b40VerseRunsChanged=(window.__b40VerseRunsChanged||0)+1;
+  return changed;
+ }
+
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(mark);
+  else setTimeout(mark,16);
+ }
+
+ try{
+  var mo=new MutationObserver(function(){schedule();});
+  mo.observe(verses,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
+ }catch(e){}
+
+ /* 절을 누른 뒤·본문을 다시 그린 뒤 한 번 더(감시기가 못 잡는 경우 대비) */
+ verses.addEventListener('click',function(){setTimeout(schedule,0);},true);
+
+ mark();
+
+ window.__b40VerseRunsState={
+  key:'vh-run',
+  rerun:mark,
+  classes:function(){
+   /* 검사용 — 지금 #verses 의 각 줄 표시를 그대로 */
+   return Array.prototype.map.call(verses.querySelectorAll('.verse'),function(r){
+    return {v:r.dataset.verseKey||'',on:r.classList.contains('verse-highlighted'),
+            run:r.classList.contains('vh-run'),first:r.classList.contains('vh-first'),
+            last:r.classList.contains('vh-last'),mid:r.classList.contains('vh-mid')};
+   });
+  },
+  runs:function(){
+   /* 검사용 — 묶음 목록 [{first,last,count}] */
+   var rows=[];var out=[];var cur=null;
+   Array.prototype.forEach.call(verses.querySelectorAll('.verse'),function(r){
+    if(r.classList.contains('vh-run')){
+     if(!cur)cur={first:r.dataset.verseKey||'',last:r.dataset.verseKey||'',count:0};
+     cur.last=r.dataset.verseKey||'';cur.count++;
+    }else if(cur){out.push(cur);cur=null;}
+   });
+   if(cur)out.push(cur);
+   return out;
+  },
+  changed:function(){return window.__b40VerseRunsChanged||0;}
+ };
+})();
+</script>
+<script id="book40-verse-copy-js">
+/* ── 40판 — 절을 고르면 절 번호 밑에 '복사' 단추, 누르면 복사 창 ──────────────────
+   사용자(2026-12-16)
+     · "글구 구절 누르면 복사창이 떴는데 지금은 안떠"
+     · "터치했을때 절숫자밑에 복사버튼이 생기게 해줘서 그걸 눌러서 복사창이 뜨게해줘"
+
+   39판까지의 복사(20판부터)는 '고른 절을 0.5초 꾹 누르기'로만 됐고, 그때 뜨는 창은
+   휴대폰이 클립보드 복사를 거절했을 때만 나오는 대비용 창이었습니다. 설치 앱(https)에서는
+   복사가 조용히 성공해 아무 창도 뜨지 않았습니다("복사창이 안 뜬다"고 느낀 까닭).
+   또 손을 뗄 때(pointerup)에만 동작해, 안드로이드가 손짓을 가져가면 실행되지 않았습니다.
+
+   40판은 이렇게 바꿉니다.
+     ① 절을 누르면 그 절이 골라집니다(지금까지처럼 강조 — 배경색+테두리).
+        이어진 절을 이어서 고르면 바깥 테두리 하나로 이어집니다(verse-runs.css).
+        절을 누를 때 창이 저절로 뜨지 않습니다 — 1·2·3절을 이어서 고르기 좋게.
+     ② 고른 절이 있으면 **맨 아래 고른 절의 번호 밑에만 작은 [복사] 단추**가 하나 생깁니다.
+        (한 절만 골랐으면 그 절 번호 밑. 여러 절을 위에서 아래로 골랐든 아래에서 위로 골랐든
+         하나뿐이며, 늘 이어진 순서에서 맨 아래 절 번호 밑에 붙습니다.)
+        단추는 절 줄 안에서 absolute 로 놓여 줄 높이·줄 간격을 흔들지 않습니다.
+     ③ [복사] 단추를 누르면 **고른 절 전체**가 담긴 복사 창이 뜹니다.
+        창의 [복사] 로 클립보드에 넣고, 복사가 막히는 브라우저에서는 글자를 직접 골라
+        복사할 수 있습니다. 뒤로 가기는 이 창을 먼저 닫습니다(앱의 다른 창과 같은 규칙).
+     ④ 고른 절을 다시 누르면 풀리고, 하나도 남지 않으면 [복사] 단추도 사라집니다.
+   alert() 은 쓰지 않습니다(폰 화면을 가로막고, 뒤로 가기와 겹치면 앱이 꺼질 수 있음). */
+(function(){
+ 'use strict';
+ if(window.__b40VerseCopy)return;
+ window.__b40VerseCopy=1;
+
+ var verses=document.getElementById('verses');
+ if(!verses)return;
+
+ var BTN_CLASS='v-copy-btn';
+ var btn=null;
+ var dialog=null,ta=null,dialogRef=null,toastEl=null;
+
+ /* ── 작은 도구들 ─────────────────────────────────────────────────────────── */
+ function toast(message){
+  if(!toastEl){
+   toastEl=document.createElement('div');
+   toastEl.id='verseCopyToast';
+   toastEl.hidden=true;
+   document.body.appendChild(toastEl);
+  }
+  toastEl.textContent=message;
+  toastEl.hidden=false;
+  clearTimeout(toastEl.__hide);
+  toastEl.__hide=setTimeout(function(){toastEl.hidden=true;},1900);
+ }
+ function keyParts(key){
+  var p=String(key||'').split(':');
+  if(p.length<3)return null;
+  var b=Number(p[0]),c=Number(p[1]),v=Number(p[2]);
+  if(!isFinite(b)||!isFinite(c)||!isFinite(v))return null;
+  return {b:b,c:c,v:v};
+ }
+ function bookName(b){
+  try{
+   if(typeof BOOKS!=='undefined'&&BOOKS&&BOOKS[b-1])return BOOKS[b-1];
+  }catch(e){}
+  return '성경';
+ }
+ function refOf(p){return bookName(p.b)+' '+p.c+':'+p.v;}
+ function rowText(row){
+  var el=row.querySelector('.vtext');
+  return el?String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim():'';
+ }
+ function selectedRows(){
+  return Array.prototype.slice.call(verses.querySelectorAll('.verse.verse-highlighted'));
+ }
+ function selectionText(rows){
+  var groups=[],last=null;
+  rows.forEach(function(row){
+   var parts=keyParts(row.dataset.verseKey);
+   var text=rowText(row);
+   if(!parts||!text)return;
+   if(last&&last.b===parts.b&&last.c===parts.c&&last.v+1===parts.v&&groups.length){
+    var head=groups[groups.length-1];
+    head.lastV=parts.v;head.lines.push(text);last=parts;return;
+   }
+   groups.push({b:parts.b,c:parts.c,v:parts.v,lastV:parts.v,lines:[text]});
+   last=parts;
+  });
+  return groups.map(function(g){
+   var ref=bookName(g.b)+' '+g.c+':'+g.v+(g.lastV!==g.v?'-'+g.lastV:'');
+   return ref+' '+g.lines.join(' ');
+  }).join('\n');
+ }
+ function selectionLabel(rows){
+  if(!rows.length)return '';
+  var first=keyParts(rows[0].dataset.verseKey);
+  if(!first)return '';
+  if(rows.length===1)return refOf(first);
+  var lastParts=keyParts(rows[rows.length-1].dataset.verseKey);
+  var contiguous=!!lastParts&&lastParts.b===first.b&&lastParts.c===first.c
+    &&lastParts.v-first.v===rows.length-1;
+  if(contiguous)return bookName(first.b)+' '+first.c+':'+first.v+'-'+lastParts.v;
+  return rows.length+'개 절 · '+refOf(first)+' 외';
+ }
+
+ /* ── 복사 ────────────────────────────────────────────────────────────────── */
+ function legacyCopy(text){
+  try{
+   var el=document.createElement('textarea');
+   el.value=text;
+   el.setAttribute('readonly','');
+   el.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+   document.body.appendChild(el);
+   el.select();
+   el.setSelectionRange(0,el.value.length);
+   var ok=document.execCommand('copy');
+   el.remove();
+   return !!ok;
+  }catch(e){return false;}
+ }
+ function copyText(text){
+  var p;
+  try{
+   if(navigator.clipboard&&window.isSecureContext&&navigator.clipboard.writeText){
+    p=navigator.clipboard.writeText(text);
+   }else{
+    return Promise.resolve(legacyCopy(text));
+   }
+  }catch(e){return Promise.resolve(legacyCopy(text));}
+  return Promise.resolve(p).then(function(){return true;},function(){return legacyCopy(text);});
+ }
+
+ /* ── 복사 단추 ───────────────────────────────────────────────────────────── */
+ function makeButton(){
+  var b=document.createElement('button');
+  b.type='button';
+  b.className=BTN_CLASS;
+  b.id='verseCopyBtn';
+  b.textContent='복사';
+  b.setAttribute('aria-label','선택한 절 복사');
+  b.title='선택한 절 복사';
+  b.addEventListener('click',function(e){
+   /* 절 누르기(강조 토글)로 번지지 않게 막고, 복사 창을 엽니다. */
+   e.preventDefault();
+   e.stopPropagation();
+   openDialog();
+  });
+  b.addEventListener('pointerdown',function(e){e.stopPropagation();});
+  return b;
+ }
+ function removeButton(){
+  if(btn&&btn.parentNode)btn.parentNode.removeChild(btn);
+ }
+ /* 고른 절이 있으면 '맨 아래 고른 절'(문서 차례 마지막) 번호 밑에 단추 하나만 둡니다.
+   40판 사용자 요청(2026-12-16): "여러절 누르면 맨 밑에 절 숫자 밑에만 생기게." */
+ function placeButton(){
+  var rows=selectedRows();
+  if(!rows.length){removeButton();return 0;}
+  var anchor=rows[rows.length-1];
+  if(!btn)btn=makeButton();
+  if(btn.parentNode!==anchor)anchor.appendChild(btn);
+  btn.setAttribute('aria-label','선택한 '+rows.length+'개 절 복사');
+  if(window.__b40VerseCopyState)window.__b40VerseCopyState.buttonOn=anchor.dataset.verseKey||'';
+  return rows.length;
+ }
+
+ /* ── 복사 창 ─────────────────────────────────────────────────────────────── */
+ function buildDialog(){
+  if(dialog&&dialog.isConnected)return dialog;
+  dialog=document.createElement('dialog');
+  dialog.id='verseCopyDialog';
+  dialog.innerHTML='<h3>구절 복사</h3>'
+    +'<p class="vcd-ref" id="verseCopyDialogRef"></p>'
+    +'<textarea id="verseCopyText" readonly aria-label="복사할 구절"></textarea>'
+    +'<div class="vcd-actions">'
+    +'<button type="button" class="vcd-copy" id="verseCopyNow">복사</button>'
+    +'<button type="button" class="vcd-close" id="verseCopyClose">닫기</button>'
+    +'</div>';
+  document.body.appendChild(dialog);
+  ta=dialog.querySelector('#verseCopyText');
+  dialogRef=dialog.querySelector('#verseCopyDialogRef');
+  dialog.querySelector('#verseCopyNow').addEventListener('click',function(e){
+   e.preventDefault();
+   e.stopPropagation();
+   copySelection();
+  });
+  dialog.querySelector('#verseCopyClose').addEventListener('click',function(e){
+   e.preventDefault();
+   e.stopPropagation();
+   closeDialog();
+  });
+  dialog.addEventListener('cancel',function(){window.__b40VerseCopyState.dialogOpen=false;});
+  dialog.addEventListener('close',function(){window.__b40VerseCopyState.dialogOpen=false;});
+  return dialog;
+ }
+ function openDialog(){
+  var rows=selectedRows();
+  if(!rows.length)return false;
+  buildDialog();
+  var text=selectionText(rows);
+  ta.value=text;
+  dialogRef.textContent=selectionLabel(rows)+' · '+rows.length+'절';
+  if(typeof dialog.showModal==='function'){
+   try{ if(!dialog.open)dialog.showModal(); }catch(e){ try{dialog.setAttribute('open','');}catch(_){} }
+  }else{
+   try{dialog.setAttribute('open','');}catch(e){}
+  }
+  window.__b40VerseCopyState.dialogOpen=true;
+  window.__b40VerseCopyState.dialogText=text;
+  window.__b40VerseCopyState.dialogRows=rows.length;
+  return true;
+ }
+ function closeDialog(){
+  if(!dialog)return false;
+  try{
+   if(dialog.open&&typeof dialog.close==='function')dialog.close();
+   else dialog.removeAttribute('open');
+  }catch(e){}
+  window.__b40VerseCopyState.dialogOpen=false;
+  return true;
+ }
+ function dialogOpen(){return !!(dialog&&dialog.open);}
+
+ function copySelection(){
+  var rows=selectedRows();
+  var text=selectionText(rows);
+  if(!text){toast('복사할 절이 없습니다.');return Promise.resolve(false);}
+  return copyText(text).then(function(ok){
+   if(ok){
+    window.__b40VerseCopyState.lastCopied=text;
+    window.__b40VerseCopyState.copiedAt=Date.now();
+    toast('복사했습니다 · '+selectionLabel(rows));
+    setTimeout(closeDialog,320);
+    return true;
+   }
+   window.__b40VerseCopyState.failAt=Date.now();
+   toast('복사가 막혔습니다 — 창의 글자를 길게 눌러 복사해 주세요.');
+   return false;
+  });
+ }
+
+ /* ── 절 누르기 — 강조가 바뀐 뒤에 단추 자리를 다시 잡습니다 ─────────────────── */
+ verses.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest('button'))return;                 /* ★·대조·복사 단추는 그대로 */
+  var row=t.closest('.verse');
+  if(!row)return;
+  setTimeout(placeButton,0);
+ },false);
+
+ /* 본문을 다시 그리거나 장을 넘기면 단추도 다시 자리를 잡습니다.
+   (단추를 넣고 빼는 것도 DOM 변화라 감시기가 다시 돌지만, 자리가 같으면 아무 것도 바꾸지
+    않으므로 끝없이 돌지 않습니다.) */
+ var queued=false;
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  var run=function(){queued=false;placeButton();};
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);
+  else setTimeout(run,16);
+ }
+ try{
+  new MutationObserver(function(){schedule();})
+    .observe(verses,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+ }catch(e){}
+
+ placeButton();
+
+ /* ── 검사용 ──────────────────────────────────────────────────────────────── */
+ window.__b40VerseCopyState={
+  buttonClass:BTN_CLASS,
+  dialogId:'verseCopyDialog',
+  buttonOn:'',
+  dialogOpen:false,
+  dialogText:'',
+  dialogRows:0,
+  lastCopied:null,
+  copiedAt:0,
+  failAt:0,
+  selectedCount:function(){return selectedRows().length;},
+  selectedKeys:function(){return selectedRows().map(function(r){return r.dataset.verseKey||'';});},
+  place:placeButton,
+  button:function(){return document.getElementById('verseCopyBtn');},
+  buttonRect:function(){
+   var b=document.getElementById('verseCopyBtn');
+   if(!b)return null;
+   var r=b.getBoundingClientRect();
+   return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),
+           cx:r.x+r.width/2,cy:r.y+r.height/2,under:!!b.parentNode&&b.parentNode.classList.contains('verse')};
+  },
+  openDialog:openDialog,
+  closeDialog:closeDialog,
+  isDialogOpen:dialogOpen,
+  text:selectionText,
+  label:function(){return selectionLabel(selectedRows());},
+  copy:copySelection,
+  copyText:copyText
+ };
+})();
+</script>
+<script id="book40-voice-js">
+/* ── 40판 — 설정 > 목소리 고르기 (휴대폰의 무료 TTS 음성 고르기) ──────────────────
+   사용자(2026-12-16): "무료로 목소리 고르기 추가로"
+
+   앱의 듣기(▶)는 이미 휴대폰의 글자 읽어주기(TTS) 음성을 씁니다(bible-tts-engine).
+   그 엔진은 설정의 '음성 선택'(#bibleTtsVoice) 하나를 읽어 낭독하고, 고른 값은
+   globalBibleTtsVoiceV1 에 'voiceURI|이름|언어' 로 저장합니다. 40판은 그 자리에
+   사람이 읽기 쉬운 '목소리 고르기' 칸을 새로 두었습니다.
+
+   · 목록 — speechSynthesis.getVoices(). 안드로이드 크롬은 음성 목록을 늦게 채우므로
+     voiceschanged 를 듣고, 처음 몇 초 동안은 몇 번 더 다시 읽습니다(0·0.3·1.2·3초).
+     설정 탭을 열 때도 다시 읽습니다.
+   · 차례 — '기본 목소리 (자동)' → 한국어 음성(ko-*) → 그 밖의 언어(optgroup 으로 묶음).
+     이름 뒤에 (ko-KR) 같은 언어와 '기기에 설치'/'인터넷 음성' 표시를 붙입니다.
+   · 고른 값은 엔진과 같은 키(globalBibleTtsVoiceV1)에 같은 형식으로 저장하고,
+     엔진의 #bibleTtsVoice 값도 함께 맞춰 두어 다음 듣기부터 그 목소리로 읽습니다.
+     다른 기기에서 그 목소리가 없으면 '기본 목소리 (자동)'으로 조용히 물러납니다.
+   · 미리 듣기 — 지금 고른 목소리로 '태초에 하나님이 천지를 창조하시니라'를 읽어 봅니다.
+     듣던 본문이 있으면 먼저 멈춥니다(엔진의 [정지] 단추를 누른 것과 같음). */
+(function(){
+ 'use strict';
+ if(window.__b40Voice)return;
+ window.__b40Voice=1;
+
+ var KEY='globalBibleTtsVoiceV1';
+ var SAMPLE='태초에 하나님이 천지를 창조하시니라';
+
+ var pick=document.getElementById('ttsVoicePick');
+ var previewBtn=document.getElementById('ttsVoicePreviewBtn');
+ var countEl=document.getElementById('ttsVoiceCount');
+ var statusEl=document.getElementById('ttsVoiceStatus');
+ var legacy=document.getElementById('bibleTtsVoice');
+ var rateEl=document.getElementById('bibleTtsRate');
+ if(!pick)return;
+
+ var synth=window.speechSynthesis||null;
+ var sample=null;
+ var watching=false;
+
+ function keyOf(v){return String(v.voiceURI||'')+'|'+String(v.name||'')+'|'+String(v.lang||'');}
+ function isKo(v){return /^ko(\b|-)/i.test(String(v.lang||''));}
+ function readSaved(){try{return localStorage.getItem(KEY)||'';}catch(e){return '';}}
+ function writeSaved(key){try{ if(key)localStorage.setItem(KEY,key); else localStorage.removeItem(KEY); }catch(e){}}
+ function voices(){
+  try{return (synth&&synth.getVoices)?(synth.getVoices()||[]):[];}catch(e){return [];}
+ }
+ function findVoice(key){
+  if(!key)return null;
+  var list=voices();
+  for(var i=0;i<list.length;i++)if(keyOf(list[i])===key)return list[i];
+  /* 예전에 이름만 저장한 값이 있으면 이름으로 한 번 더 찾습니다. */
+  for(var j=0;j<list.length;j++)if(String(list[j].name||'')===String(key).split('|')[1])return list[j];
+  return null;
+}
+ function labelOf(v){
+  var name=String(v.name||'').trim()||'이름 없는 음성';
+  var lang=String(v.lang||'');
+  var where=(v.localService===false)?'인터넷 음성':(v.localService===true?'기기에 설치':'');
+  return name+' ('+(lang||'언어 미정')+')'+(where?' · '+where:'');
+ }
+ function setStatus(message){if(statusEl)statusEl.textContent=message||'';}
+
+ function selectedKey(){
+  return pick.value||'';
+ }
+
+ /* 목록 만들기 — 기본(자동) → 한국어 → 그 밖의 언어 */
+ function build(){
+  var list=voices();
+  var ko=[],other=[],i;
+  for(i=0;i<list.length;i++)(isKo(list[i])?ko:other).push(list[i]);
+  var saved=readSaved();
+  var current=selectedKey();
+  pick.replaceChildren();
+
+  var auto=document.createElement('option');
+  auto.value='';
+  auto.textContent='기본 목소리 (자동)';
+  pick.appendChild(auto);
+
+  if(ko.length){
+   var gk=document.createElement('optgroup');
+   gk.label='한국어 음성 '+ko.length+'개';
+   for(i=0;i<ko.length;i++){
+    var ok=document.createElement('option');
+    ok.value=keyOf(ko[i]);
+    ok.textContent=labelOf(ko[i]);
+    gk.appendChild(ok);
+   }
+   pick.appendChild(gk);
+  }
+  if(other.length){
+   var go=document.createElement('optgroup');
+   go.label='다른 언어 '+other.length+'개';
+   for(i=0;i<other.length;i++){
+    var oo=document.createElement('option');
+    oo.value=keyOf(other[i]);
+    oo.textContent=labelOf(other[i]);
+    go.appendChild(oo);
+   }
+   pick.appendChild(go);
+  }
+
+  if(countEl){
+   countEl.textContent=list.length
+     ?('한국어 '+ko.length+' · 모두 '+list.length)
+     :'목소리 없음';
+  }
+
+  /* 고른 값 — 방금 고른 것 → 저장한 것 → 자동 */
+  var wanted=current||saved;
+  if(wanted&&Array.prototype.some.call(pick.options,function(o){return o.value===wanted;})){
+   pick.value=wanted;
+  }else if(saved){
+   pick.value='';
+   setStatus('저장해 둔 목소리가 이 기기에 없어 기본 목소리로 듣습니다.');
+  }
+  mirrorLegacy();
+
+  if(list.length){
+   var v=findVoice(pick.value);
+   setStatus(v?'이 목소리로 듣습니다: '+v.name:'기본 목소리로 듣습니다.');
+  }else{
+   setStatus('이 브라우저에서 음성 목록을 받지 못했습니다. 폰 설정 → 글자 읽어주기(TTS)에서 음성을 확인해 주세요.');
+  }
+  window.__b40VoiceState.count=list.length;
+  window.__b40VoiceState.koreanCount=ko.length;
+  window.__b40VoiceState.otherCount=other.length;
+ }
+
+ /* 엔진(#bibleTtsVoice)의 값을 우리 목록과 맞춥니다. */
+ function mirrorLegacy(){
+  if(!legacy)return;
+  var want=selectedKey();
+  if(legacy.value!==want){
+   try{
+    legacy.value=want;
+    legacy.dispatchEvent(new Event('change',{bubbles:true}));
+   }catch(e){}
+  }
+ }
+
+ /* 엔진이 목록을 다시 만들며 값을 바꾸면(음성이 늦게 도착한 경우) 우리 칸도 따라갑니다. */
+ function adoptLegacy(){
+  if(!legacy)return;
+  var v=legacy.value||'';
+  if(!v)return;
+  if(v===selectedKey())return;
+  if(!Array.prototype.some.call(pick.options,function(o){return o.value===v;}))return;
+  pick.value=v;
+  writeSaved(v);
+  setStatus('이 목소리로 듣습니다: '+((findVoice(v)||{}).name||'선택한 목소리'));
+ }
+
+ pick.addEventListener('change',function(){
+  var key=selectedKey();
+  writeSaved(key);
+  mirrorLegacy();
+  var v=findVoice(key);
+  if(!key)setStatus('기본 목소리로 듣습니다.');
+  else if(v)setStatus('이 목소리로 듣습니다: '+v.name);
+  else setStatus('이 기기에서 찾을 수 없는 목소리입니다. 기본 목소리로 듣습니다.');
+  window.__b40VoiceState.selected=key;
+ });
+
+ if(legacy){
+  legacy.addEventListener('change',adoptLegacy);
+  try{
+   new MutationObserver(function(){adoptLegacy();}).observe(legacy,{childList:true});
+  }catch(e){}
+ }
+
+ /* ── 미리 듣기 ──────────────────────────────────────────────────────────── */
+ function stopSample(){
+  if(sample){try{sample.onend=null;sample.onerror=null;}catch(e){} sample=null;}
+  if(previewBtn){previewBtn.classList.remove('is-playing');previewBtn.setAttribute('aria-pressed','false');}
+ }
+ function stopReading(){
+  var stop=document.getElementById('bibleTtsStop');
+  if(stop&&!stop.disabled){try{stop.click();}catch(e){}return true;}
+  return false;
+ }
+ function playSample(){
+  if(!synth||typeof window.SpeechSynthesisUtterance!=='function'){
+   setStatus('이 브라우저에서는 미리 듣기를 지원하지 않습니다.');
+   return false;
+  }
+  stopReading();
+  try{synth.cancel();}catch(e){}
+  stopSample();
+  var key=selectedKey();
+  var v=findVoice(key);
+  var u;
+  try{u=new SpeechSynthesisUtterance(SAMPLE);}catch(e){
+   setStatus('음성을 만들지 못했습니다.');return false;
+  }
+  if(v){
+   try{u.voice=v;}catch(e){}          /* 목소리 객체를 받지 못하는 브라우저도 있음 */
+   u.lang=v.lang||'ko-KR';
+  }else{u.lang='ko-KR';}
+  u.rate=rateEl?(Number(rateEl.value)||1):1;
+  sample=u;
+  if(previewBtn){previewBtn.classList.add('is-playing');previewBtn.setAttribute('aria-pressed','true');}
+  setStatus(v?('미리 듣는 중 — '+v.name):'미리 듣는 중 — 기본 목소리');
+  u.onend=function(){
+   stopSample();
+   setStatus('미리 듣기를 마쳤습니다.');
+   window.__b40VoiceState.sampleEnded=Date.now();
+  };
+  u.onerror=function(e){
+   stopSample();
+   var why=(e&&e.error)||'';
+   setStatus(why==='canceled'?'미리 듣기를 멈췄습니다.':'미리 듣지 못했습니다('+(why||'음성 엔진 확인')+').');
+   window.__b40VoiceState.sampleError=why||'error';
+  };
+  try{synth.speak(u);}
+  catch(e){stopSample();setStatus('미리 듣기를 시작하지 못했습니다.');return false;}
+  window.__b40VoiceState.sampleText=SAMPLE;
+  window.__b40VoiceState.sampleVoice=v?v.name:null;
+  window.__b40VoiceState.sampleAt=Date.now();
+  return true;
+ }
+ if(previewBtn){
+  previewBtn.addEventListener('click',function(e){
+   e.preventDefault();
+   e.stopPropagation();
+   playSample();
+  });
+ }
+
+ /* ── 목록 새로 읽기 ─────────────────────────────────────────────────────── */
+ function rebuild(){
+  build();
+ }
+ if(synth){
+  if(typeof synth.addEventListener==='function')synth.addEventListener('voiceschanged',rebuild);
+  else synth.onvoiceschanged=rebuild;
+  /* 안드로이드 크롬은 음성이 늦게 도착합니다 — 처음 몇 초는 몇 번 더 읽습니다. */
+  [0,300,1200,3000].forEach(function(ms){setTimeout(rebuild,ms);});
+ }
+ /* 검사용 상태 — build() 가 채우므로 먼저 만들어 둡니다. */
+ window.__b40VoiceState={
+  key:KEY,
+  sampleText:SAMPLE,
+  count:0,
+  koreanCount:0,
+  otherCount:0,
+  selected:selectedKey(),
+  sampleAt:0,
+  sampleEnded:0,
+  sampleError:null,
+  sampleVoice:null,
+  rebuild:rebuild,
+  voices:function(){
+   return Array.prototype.map.call(pick.options,function(o){
+    return {value:o.value,label:o.textContent,group:o.parentNode&&o.parentNode.tagName==='OPTGROUP'?(o.parentNode.label||''):''};
+   });
+  },
+  koreanFirst:function(){
+   var opts=Array.prototype.slice.call(pick.options).slice(1);
+   var seenOther=false,ok=true;
+   opts.forEach(function(o){
+    var inKo=o.parentNode&&o.parentNode.tagName==='OPTGROUP'&&/한국어/.test(o.parentNode.label||'');
+    if(!inKo&&o.parentNode&&o.parentNode.tagName==='OPTGROUP')seenOther=true;
+    if(seenOther&&inKo)ok=false;
+   });
+   return ok;
+  },
+  selectedKey:selectedKey,
+  saved:readSaved,
+  find:findVoice,
+  playSample:playSample,
+  stopSample:stopSample,
+  status:function(){return statusEl?statusEl.textContent:'';}
+ };
+/* 설정 탭으로 들어올 때 한 번 더(그 사이 음성이 추가됐을 수 있음) */
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest('.tab[data-tab="settings"]'))setTimeout(rebuild,120);
+ },true);
+ document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)setTimeout(rebuild,200);
+ });
+
+ build();
+
+})();
+</script>
+<script id="book40-memory-js">
+/* ── 40판 — 메모리: 보던 곳 세 자리 기억/이동 ────────────────────────────────────
+   화살표 위 [메모리] → 작은 창(1·2·3번) → [기억] [이동] [해제].
+   적은 값은 localStorage 'globalBibleMemorySlotsV1' 에 남아 앱을 껐다 켜도 그대로입니다.
+   (README: memory.css 맨 위 주석에 사용자 요청과 동작을 적어 두었습니다.) */
+(function(){
+ 'use strict';
+ if(window.__b40Memory)return;
+ window.__b40Memory=1;
+
+ var KEY='globalBibleMemorySlotsV1';
+ var SLOTS=[1,2,3];
+ var btn=document.getElementById('memoryBtn');
+ if(!btn)return;
+
+ var dialog=null,listEl=null,toastEl=null;
+ var openPos=null;
+
+ function read(){
+  try{
+   var raw=localStorage.getItem(KEY);
+   var obj=raw?JSON.parse(raw):{};
+   if(!obj||typeof obj!=='object')obj={};
+   var out={};
+   SLOTS.forEach(function(n){
+    var s=obj[String(n)];
+    if(s&&typeof s==='object'&&isFinite(s.b)&&isFinite(s.c)&&isFinite(s.v))out[String(n)]=s;
+   });
+   return out;
+  }catch(e){return {};}
+ }
+ function write(obj){
+  try{localStorage.setItem(KEY,JSON.stringify(obj));}catch(e){}
+ }
+
+ function bookName(b){
+  try{
+   if(typeof BOOKS!=='undefined'&&BOOKS&&BOOKS[b-1])return BOOKS[b-1];
+  }catch(e){}
+  return '성경';
+ }
+ function labelOf(s){
+  if(!s)return '';
+  return (s.name||bookName(s.b))+' '+s.c+'장 '+s.v+'절';
+ }
+ function toast(msg){
+  if(!toastEl){
+   toastEl=document.createElement('div');
+   toastEl.id='memoryToast';
+   toastEl.hidden=true;
+   document.body.appendChild(toastEl);
+  }
+  toastEl.textContent=msg;
+  toastEl.hidden=false;
+  clearTimeout(toastEl.__hide);
+  toastEl.__hide=setTimeout(function(){toastEl.hidden=true;},1900);
+ }
+
+ /* 지금 읽는 자리 — 성경·장은 앱의 고르기 칸에서, 절은 화면 맨 위에 보이는 절에서. */
+ function keyParts(key){
+  var p=String(key||'').split(':');
+  if(p.length<3)return null;
+  var b=Number(p[0]),c=Number(p[1]),v=Number(p[2]);
+  if(!isFinite(b)||!isFinite(c)||!isFinite(v))return null;
+  return {b:b,c:c,v:v};
+ }
+ function controlsBottom(){
+  var bar=document.querySelector('#read > .controls');
+  return bar?bar.getBoundingClientRect().bottom:0;
+ }
+ function currentPosition(){
+  var out={b:1,c:1,v:1,at:Date.now()};
+  try{
+   var b=document.getElementById('book'),c=document.getElementById('chapter');
+   if(b&&b.value)out.b=Number(b.value)||1;
+   if(c&&c.value)out.c=Number(c.value)||1;
+  }catch(e){}
+  var top=controlsBottom()+2;
+  var rows=document.querySelectorAll('#verses .verse');
+  for(var i=0;i<rows.length;i++){
+   var r=rows[i].getBoundingClientRect();
+   var parts=keyParts(rows[i].dataset.verseKey);
+   if(!parts)continue;
+   if(r.bottom>top){                       /* 화면 맨 위에 걸친 절 */
+    out.b=parts.b;out.c=parts.c;out.v=parts.v;
+    break;
+   }
+  }
+  out.name=bookName(out.b);
+  return out;
+ }
+
+ /* ── 창 만들기 ─────────────────────────────────────────────────────────── */
+ function build(){
+  if(dialog&&dialog.isConnected)return dialog;
+  dialog=document.createElement('dialog');
+  dialog.id='memoryDialog';
+  dialog.innerHTML='<div class="mem-title"><h3>메모리</h3></div>'
+    +'<p class="mem-help">지금 보는 곳을 1·2·3번에 기억해 두면, 앱을 껐다 켠 뒤에도 [이동]으로 그 자리로 갑니다.</p>'
+    +'<div id="memorySlots"></div>'
+    +'<button type="button" class="mem-done" id="memoryClose">닫기</button>';
+  document.body.appendChild(dialog);
+  listEl=dialog.querySelector('#memorySlots');
+  dialog.querySelector('#memoryClose').addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();close();
+  });
+  dialog.addEventListener('close',function(){btn.setAttribute('aria-expanded','false');});
+  dialog.addEventListener('cancel',function(){btn.setAttribute('aria-expanded','false');});
+  return dialog;
+ }
+
+ function render(){
+  build();
+  var saved=read();
+  listEl.innerHTML='';
+  SLOTS.forEach(function(n){
+   var s=saved[String(n)]||null;
+   var row=document.createElement('div');
+   row.className='mem-slot'+(s?' is-filled':'');
+   row.id='memorySlot'+n;
+   row.dataset.slot=String(n);
+   row.innerHTML='<div class="mem-head">'
+     +'<span class="mem-no">'+n+'번</span>'
+     +'<span class="mem-ref" id="memoryRef'+n+'">'+(s?labelOf(s):'비어 있음')+'</span>'
+     +'</div>'
+     +'<div class="mem-actions">'
+     +'<button type="button" class="mem-btn mem-save" id="memorySave'+n+'" data-slot="'+n+'">기억</button>'
+     +'<button type="button" class="mem-btn mem-go" id="memoryGo'+n+'" data-slot="'+n+'"'
+     +(s?'':' disabled')+'>이동</button>'
+     +'<button type="button" class="mem-btn mem-clear" id="memoryClear'+n+'" data-slot="'+n+'"'
+     +(s?'':' disabled')+'>해제</button>'
+     +'</div>';
+   listEl.appendChild(row);
+  });
+  window.__b40MemoryState.filled=Object.keys(saved).length;
+  return saved;
+ }
+
+ function open(){
+  build();
+  render();
+  /* 창이 열리면서 브라우저가 화면을 밀 수 있어, 열기 전 자리를 먼저 기억해 둡니다.
+     [기억]은 '창을 열 때 보던 자리'를 적습니다(창 안에서 스크롤해도 흔들리지 않게). */
+  openPos=currentPosition();
+  var keepY=window.scrollY||0;
+  if(typeof dialog.showModal==='function'){
+   try{ if(!dialog.open)dialog.showModal(); }catch(e){ try{dialog.setAttribute('open','');}catch(_){} }
+  }else{
+   try{dialog.setAttribute('open','');}catch(e){}
+  }
+  btn.setAttribute('aria-expanded','true');
+  var restore=function(){try{if(Math.abs((window.scrollY||0)-keepY)>1)window.scrollTo(0,keepY);}catch(e){}};
+  restore();
+  try{if(typeof requestAnimationFrame==='function')requestAnimationFrame(restore);}catch(e){}
+  setTimeout(restore,0);setTimeout(restore,80);
+ }
+ function close(){
+  if(!dialog)return;
+  try{
+   if(dialog.open&&typeof dialog.close==='function')dialog.close();
+   else dialog.removeAttribute('open');
+  }catch(e){}
+  btn.setAttribute('aria-expanded','false');
+ }
+
+ /* ── 기억 / 이동 / 해제 ────────────────────────────────────────────────── */
+ function save(slot){
+  var pos=openPos||currentPosition();
+  var saved=read();
+  saved[String(slot)]={b:pos.b,c:pos.c,v:pos.v,name:pos.name,at:Date.now()};
+  write(saved);
+  render();
+  toast(slot+'번에 기억했습니다 · '+labelOf(saved[String(slot)]));
+  window.__b40MemoryState.lastSaved=saved[String(slot)];
+  return saved[String(slot)];
+ }
+ function clear(slot){
+  var saved=read();
+  delete saved[String(slot)];
+  write(saved);
+  render();
+  toast(slot+'번을 지웠습니다.');
+  window.__b40MemoryState.lastCleared=slot;
+  return true;
+ }
+ function goTo(slot){
+  var saved=read();
+  var s=saved[String(slot)];
+  if(!s)return false;
+  close();
+  try{
+   if(typeof window.__bibleJumpToChapter==='function')window.__bibleJumpToChapter(s.b,s.c);
+  }catch(e){}
+  var tries=[120,320,640,1000];
+  tries.forEach(function(ms){
+   setTimeout(function(){alignTo(s);},ms);
+  });
+  window.__b40MemoryState.lastMoved=s;
+  return true;
+ }
+ function alignTo(s){
+  var key=s.b+':'+s.c+':'+s.v;
+  var row=document.querySelector('#verses .verse[data-verse-key="'+key+'"]');
+  if(!row)return false;
+  var top=controlsBottom();
+  var r=row.getBoundingClientRect();
+  var target=window.scrollY+r.top-top-8;
+  if(!isFinite(target)||target<0)target=0;
+  try{window.scrollTo(0,target);}catch(e){}
+  window.__b40MemoryState.alignedTo=key;
+  return true;
+ }
+
+ /* ── 잇기 ──────────────────────────────────────────────────────────────── */
+ btn.addEventListener('click',function(e){
+  e.preventDefault();
+  e.stopPropagation();
+  if(dialog&&dialog.open)close();else open();
+ });
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var saveBtn=t.closest('.mem-btn.mem-save');
+  if(saveBtn){e.preventDefault();e.stopPropagation();save(Number(saveBtn.dataset.slot));return;}
+  var goBtn=t.closest('.mem-btn.mem-go');
+  if(goBtn){e.preventDefault();e.stopPropagation();if(!goBtn.disabled)goTo(Number(goBtn.dataset.slot));return;}
+  var clearBtn=t.closest('.mem-btn.mem-clear');
+  if(clearBtn){e.preventDefault();e.stopPropagation();if(!clearBtn.disabled)clear(Number(clearBtn.dataset.slot));return;}
+ },true);
+
+ /* ── 검사용 ────────────────────────────────────────────────────────────── */
+ window.__b40MemoryState={
+  key:KEY,
+  filled:0,
+  lastSaved:null,
+  lastCleared:null,
+  lastMoved:null,
+  alignedTo:null,
+  buttonRect:function(){
+   var r=btn.getBoundingClientRect();
+   return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),
+           aboveArrows:(function(){
+            var p=document.getElementById('prev');
+            if(!p)return false;
+            return r.bottom<=p.getBoundingClientRect().top+1;
+           })()};
+  },
+  arrowRect:function(){
+   var a=document.getElementById('prev'),b=document.getElementById('next');
+   if(!a||!b)return null;
+   var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+   return {y:Math.round(ra.y),h:Math.round(ra.height),w:Math.round(rb.right-ra.left)};
+  },
+  openDialog:open,
+  close:close,
+  isOpen:function(){return !!(dialog&&dialog.open);},
+  slots:function(){
+   var saved=read();
+   return SLOTS.map(function(n){
+    var s=saved[String(n)]||null;
+    var refEl=document.getElementById('memoryRef'+n);
+    var goEl=document.getElementById('memoryGo'+n);
+    var clearEl=document.getElementById('memoryClear'+n);
+    return {n:n,text:refEl?refEl.textContent.trim():null,empty:!s,
+            go:goEl?!goEl.disabled:null,clear:clearEl?!clearEl.disabled:null,
+            value:s};
+   });
+  },
+  read:read,
+  current:currentPosition,
+  openPos:function(){return openPos;},
+  label:labelOf,
+  save:save,
+  goTo:goTo,
+  clear:clear,
+  alignTo:alignTo
  };
 })();
 </script>

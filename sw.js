@@ -39,9 +39,14 @@
  * 글꼴 fonts/*.woff2 일곱 파일을 앱 안에 넣고 설정에서 고르기)에서 v9 → v10 으로 올렸습니다
  * — 글꼴까지 PRECACHE 에 넣어 망이 끊긴 곳에서도 다섯 글씨체가 그대로 서고,
  * 이미 앱을 설치해 둔 기기도 새 껍데기·글꼴을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ *
+ * 40판(본문 글씨체 여섯 가지 — 39판 다섯 + 학교안심 바른돋움(윤고딕 계열 무료),
+ * 글씨 굵기 세 단계, 설정의 목소리 고르기)에서 v10 → v11 로 올렸습니다
+ * — 글꼴 두 파일(Bareundotum R·B)을 PRECACHE 에 더했고, 이미 앱을 설치해 둔 기기도
+ * 새 껍데기·글꼴을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  */
 
-const CACHE = 'global-bible-pwa-v10';
+const CACHE = 'global-bible-pwa-v11';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 const PRECACHE = [
@@ -51,14 +56,17 @@ const PRECACHE = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  // 39판 — 본문 글씨체 다섯 가지가 오프라인에서도 그대로 서도록 글꼴을 함께 받아 둡니다.
+  // 39·40판 — 본문 글씨체가 오프라인에서도 그대로 서도록 글꼴을 함께 받아 둡니다.
   './fonts/PretendardVariable.woff2',
   './fonts/NotoSansKR-Regular.woff2',
   './fonts/RIDIBatang.woff2',
   './fonts/GowunBatang-Regular.woff2',
   './fonts/GowunBatang-Bold.woff2',
   './fonts/MaruBuri-Regular.woff2',
-  './fonts/MaruBuri-Bold.woff2'
+  './fonts/MaruBuri-Bold.woff2',
+  // 40판 — 학교안심 바른돋움(윤고딕 계열 무료 글꼴) R·B
+  './fonts/Bareundotum-Regular.woff2',
+  './fonts/Bareundotum-Bold.woff2'
 ];
 
 /* ── 설치: 앱 껍데기를 미리 받아 둡니다 ───────────────────────────────── */
