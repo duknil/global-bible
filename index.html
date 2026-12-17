@@ -153,7 +153,7 @@ header .brand p{display:none!important}
 /* 번역 대조 보기 */
 .compare-verse{display:block;margin-top:6px;padding:7px 9px;border-left:3px solid #9ab6a5;background:#f4f8f4;border-radius:0 8px 8px 0}
 .compare-label{display:block;margin-bottom:3px;font-size:11px;font-weight:800;color:#527363}
-.compare-text{display:block;font-size:14px;line-height:1.55;white-space:pre-wrap}.compare-text.compare-text-1{color:var(--reader-compare-1-color,#43564d)}.compare-text.compare-text-2{color:var(--reader-compare-2-color,#527363)}.compare-label.compare-label-1{color:var(--reader-compare-1-color,#43564d)}.compare-label.compare-label-2{color:var(--reader-compare-2-color,#527363)}
+.compare-text{display:block;font-size:14px;line-height:var(--reader-line-spacing,1.9);white-space:pre-wrap}.compare-text.compare-text-1{color:var(--reader-compare-1-color,#43564d)}.compare-text.compare-text-2{color:var(--reader-compare-2-color,#527363)}.compare-label.compare-label-1{color:var(--reader-compare-1-color,#43564d)}.compare-label.compare-label-2{color:var(--reader-compare-2-color,#527363)}
 #compareTranslationBtn.active{background:var(--green);border-color:var(--green);color:#fff}
 .compare-choice-group{display:flex;flex-direction:column;gap:5px;min-width:0}.compare-choice-group label{font-size:12px;font-weight:800;color:var(--ink);}.compare-choice-group select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:7px 9px;font-size:13px}.compare-choice-group select:focus{outline:2px solid var(--green);outline-offset:1px}
 .compare-dialog{box-sizing:border-box;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min( calc(100vw - 24px), 420px ) !important;max-width:calc(100vw - 24px) !important;min-width:0 !important;max-height:calc(100dvh - 32px);margin:0;padding:12px;overflow:hidden;border-radius:14px}
@@ -2921,7 +2921,7 @@ const {b,c}=current(),chapterKey=b+":"+c,list=byChapter.get(chapterKey)||[];try{
  updatePreviousBodyButton();
  animateBiblePageTurn(lastRenderedChapterKey,chapterKey);highlightedVerses.clear();saveVerseHighlights();expandedCompareVerses.clear();}lastRenderedChapterKey=chapterKey;$("chapterTitle").textContent=BOOKS[b-1]+" "+c+"장 · "+getDisplayedTranslationName(b,c,list);$("chapterInfo").textContent=list.length+"절";updateChapterPicker();updateBookPicker();$("prev").disabled=(b===1&&c===1);$("next").disabled=(b===66&&c===chapterCounts[66]);
 const compareBible1=getCompareBible(compareTranslation1);const compareBible2=getCompareBible(compareTranslation2);const compareMap1=compareBible1?new Map(compareBible1.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareMap2=compareBible2?new Map(compareBible2.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareName1=getTranslationName(compareTranslation1);const compareName2=getTranslationName(compareTranslation2);
-$("verses").innerHTML="";if(c===1&&typeof window.__b36IntroButton==="function"){const ib=window.__b36IntroButton(b);if(ib)$("verses").append(ib);}for(const r of list){const key=verseKey(r);const row=document.createElement("div");row.className="verse"+(highlightedVerses.has(key)?" verse-highlighted":"")+(r.v%2===0?" even-verse":"");row.dataset.verseKey=key;const n=document.createElement("div");n.className="vnum";n.textContent=r.v;n.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");const t=document.createElement("div");t.className="vtext";t.textContent=r.t;const other1=compareMap1?.get(r.v);const other2=compareMap2?.get(r.v);const isExpanded=compareVisible||expandedCompareVerses.has(key);if(isExpanded&&other1){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-1";label.textContent="번역본1 · "+compareName1;const text=document.createElement("span");text.className="compare-text compare-text-1";text.textContent=other1.t;comparison.append(label,text);t.append(comparison);}if(isExpanded&&other2){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-2";label.textContent="번역본2 · "+compareName2;const text=document.createElement("span");text.className="compare-text compare-text-2";text.textContent=other2.t;comparison.append(label,text);t.append(comparison);}const actions=document.createElement("div");actions.className="verse-actions";const btn=document.createElement("button");btn.className="iconbtn"+(saved[r.b+":"+r.c+":"+r.v]?.favorite?" saved":"");btn.title="즐겨찾기";btn.setAttribute("aria-label",r.v+"절 즐겨찾기");btn.textContent="★";btn.onclick=()=>toggleFavorite(r,btn);actions.append(btn);const compareBtnSmall=document.createElement("button");compareBtnSmall.type="button";compareBtnSmall.className="verse-compare-toggle"+(isExpanded&&(other1||other2)?" active":"");compareBtnSmall.textContent="대조";compareBtnSmall.title=(compareTranslation1||compareTranslation2)?"선택한 대조 번역 본문 보기":"대조 번역 선택";compareBtnSmall.onclick=()=>{if(!compareTranslation1&&!compareTranslation2){buildCompareTranslationChoices();$("compareDialog").showModal();return;}if(!other1&&!other2){compareBtnSmall.disabled=true;compareBtnSmall.title="선택한 번역에 해당 절이 없습니다.";return;}if(expandedCompareVerses.has(key))expandedCompareVerses.delete(key);else expandedCompareVerses.add(key);renderChapter();};actions.append(compareBtnSmall);row.append(n,t,actions);$("verses").append(row);t.style.fontSize="var(--reader-font-size,16px)";t.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");row.style.backgroundColor=(!highlightedVerses.has(key)&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";t.style.lineHeight="var(--reader-line-spacing,1.9)";}$("verses").style.background="var(--reader-background,#fff)";}
+$("verses").innerHTML="";if(c===1&&typeof window.__b36IntroButton==="function"){const ib=window.__b36IntroButton(b);if(ib)$("verses").append(ib);}for(const r of list){const key=verseKey(r);const row=document.createElement("div");row.className="verse"+(highlightedVerses.has(key)?" verse-highlighted":"")+(r.v%2===0?" even-verse":"");row.dataset.verseKey=key;const n=document.createElement("div");n.className="vnum";n.textContent=r.v;n.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");const t=document.createElement("div");t.className="vtext";t.textContent=r.t;const other1=compareMap1?.get(r.v);const other2=compareMap2?.get(r.v);const isExpanded=compareVisible||expandedCompareVerses.has(key);if(isExpanded&&other1){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-1";label.textContent=(compareName1||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-1";text.textContent=other1.t;if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}if(isExpanded&&other2){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-2";label.textContent=(compareName2||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-2";text.textContent=other2.t;if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}const actions=document.createElement("div");actions.className="verse-actions";const btn=document.createElement("button");btn.className="iconbtn"+(saved[r.b+":"+r.c+":"+r.v]?.favorite?" saved":"");btn.title="즐겨찾기";btn.setAttribute("aria-label",r.v+"절 즐겨찾기");btn.textContent="★";btn.onclick=()=>toggleFavorite(r,btn);actions.append(btn);const compareBtnSmall=document.createElement("button");compareBtnSmall.type="button";compareBtnSmall.className="verse-compare-toggle"+(isExpanded&&(other1||other2)?" active":"");compareBtnSmall.textContent="대조";compareBtnSmall.title=(compareTranslation1||compareTranslation2)?"선택한 대조 번역 본문 보기":"대조 번역 선택";compareBtnSmall.onclick=()=>{if(!compareTranslation1&&!compareTranslation2){buildCompareTranslationChoices();$("compareDialog").showModal();return;}if(!other1&&!other2){compareBtnSmall.disabled=true;compareBtnSmall.title="선택한 번역에 해당 절이 없습니다.";return;}if(expandedCompareVerses.has(key))expandedCompareVerses.delete(key);else expandedCompareVerses.add(key);renderChapter();};actions.append(compareBtnSmall);row.append(n,t,actions);$("verses").append(row);t.style.fontSize="var(--reader-font-size,16px)";t.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");row.style.backgroundColor=(!highlightedVerses.has(key)&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";t.style.lineHeight="var(--reader-line-spacing,1.9)";}$("verses").style.background="var(--reader-background,#fff)";}
 function toggleFavorite(r,btn){const k=r.b+":"+r.c+":"+r.v;saved[k]??={};saved[k].favorite=!saved[k].favorite;if(!saved[k].favorite&&!saved[k].note)delete saved[k];persist();btn.classList.toggle("saved",!!saved[k]?.favorite);if(!$("saved").classList.contains("hidden"))renderSaved();}
 function scrollToChapterBeginning(){requestAnimationFrame(()=>{
  const first=$("verses")?.querySelector(".b36-intro-btn, .verse");
@@ -5794,11 +5794,12 @@ html,body{overscroll-behavior-y:contain}
   box.className="compare-verse";
   var label=document.createElement("div");
   label.className="compare-label compare-label-"+which;
-  label.textContent=(which===1?"번역본1 · ":"번역본2 · ")+(name||"");
+  label.textContent=(name||"").trim();          /* 46판 — `번역본N · ` 없이 번역 이름만 */
   var text=document.createElement("span");
   text.className="compare-text compare-text-"+which;
   text.textContent=other.t;
-  box.appendChild(label);box.appendChild(text);
+  if(label.textContent)box.appendChild(label);  /* 이름을 모르면 이름표를 만들지 않음 */
+  box.appendChild(text);
   return box;
  }
  function makeVerseRow(r,b,c,ctx){
@@ -7541,11 +7542,11 @@ html,body{overscroll-behavior-y:contain}
     c1.className="compare-verse";
     var l1=document.createElement("div");
     l1.className="compare-label compare-label-1";
-    l1.textContent="번역본1 · "+compareName1;
+    l1.textContent=(compareName1||"").trim();   /* 46판 — 번역 이름만 */
     var t1=document.createElement("span");
     t1.className="compare-text compare-text-1";
     t1.textContent=compareMap1.get(r.v).t;
-    c1.append(l1,t1);
+    if(l1.textContent)c1.append(l1);c1.append(t1);
     t.appendChild(c1);
    }
    if(showCompare&&other2){
@@ -7553,11 +7554,11 @@ html,body{overscroll-behavior-y:contain}
     c2.className="compare-verse";
     var l2=document.createElement("div");
     l2.className="compare-label compare-label-2";
-    l2.textContent="번역본2 · "+compareName2;
+    l2.textContent=(compareName2||"").trim();   /* 46판 — 번역 이름만 */
     var t2=document.createElement("span");
     t2.className="compare-text compare-text-2";
     t2.textContent=compareMap2.get(r.v).t;
-    c2.append(l2,t2);
+    if(l2.textContent)c2.append(l2);c2.append(t2);
     t.appendChild(c2);
    }
    row.append(n,t,verseActions(r,key,showCompare&&!!(other1||other2)));
@@ -10029,11 +10030,11 @@ html #bookDialog .book-groups > section:nth-of-type(2) .book-option.active{
   d.className="compare-verse";
   var l=document.createElement("div");
   l.className="compare-label compare-label-"+which;
-  l.textContent="번역본"+which+" · "+name;
+  l.textContent=(name||"").trim();              /* 46판 — `번역본N · ` 없이 번역 이름만 */
   var s=document.createElement("span");
   s.className="compare-text compare-text-"+which;
   s.textContent=r.t;
-  d.appendChild(l);
+  if(l.textContent)d.appendChild(l);            /* 이름을 모르면 이름표를 만들지 않음 */
   d.appendChild(s);
   return d;
  }
@@ -16704,22 +16705,45 @@ html.b34-dragging body{
  setTimeout(schedule,30);
 })();
 </script>
+<style id="book46-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   46판 ① — 번역대조 줄간격을 본문 줄간격과 똑같이
+   사용자(2026-12-17): "번역대조본 줄간격은 본문 줄간격과 일치"
+
+   본문(#verses .vtext)은 설정의 `줄 간격`(1.2~2.8)을 --reader-line-spacing 으로 받아 쓰는데,
+   대조 번역 글(.compare-text)만 line-height:1.55 로 굳어 있어 설정을 올려도 대조 글만
+   촘촘했습니다. 이제 대조 글도 같은 변수를 씁니다.
+     · 값은 글자 크기에 대한 배수라, 본문 16px·대조 14px 이라도 '줄과 줄의 비율'이 같습니다
+       (본문 lineHeight/fontSize == 대조 lineHeight/fontSize).
+     · 가로 책장 넘김 판(#biblePageTurnOverlay·#interactivePageCurlOverlay)은 #verses 를 그대로
+       복제해 쓰므로, 세 곳 모두에 같은 규칙을 겁니다(넘기는 종이 위에서도 같은 줄간격).
+   ══════════════════════════════════════════════════════════════════════════════ */
+#verses .compare-text,
+#biblePageTurnOverlay .compare-text,
+#interactivePageCurlOverlay .compare-text{
+  line-height:var(--reader-line-spacing,1.9)!important;
+}
+/* 46판 ② — 이름이 없어 빈 이름표가 되면 자리(3px)도 남기지 않습니다(안전망). */
+.compare-label:empty{display:none!important}
+</style>
 <style id="book44-style">
 /* ══════════════════════════════════════════════════════════════════════════════
-   44판 ① — 즐겨찾기 별: 켜지면 형광 빨강
+   44판 ① — 즐겨찾기 별: 켜지면 눈에 띄는 형광색
    사용자(2026-12-17): "우측에 별을 누르면 빨간색 형광느낌으로 눈에 잘 띄게 바꿔줘."
-   · 절 오른쪽 ★ 가 켜졌을 때(.saved)만 형광 빨강입니다. 꺼진 별은 연한 회색 그대로.
-   · 종이 바탕 위에서도 눈에 띄도록 붉은 빛무리(text-shadow)를 둘레에 둡니다.
+   46판 ① — 그 형광색을 빨강에서 형광 주황으로
+   사용자(2026-12-17): "글구 별표는 빨간색 말고 형광 주황색으로 바꿔줘."
+   · 절 오른쪽 ★ 가 켜졌을 때(.saved)만 형광 주황(#FF6D00)입니다. 꺼진 별은 연한 회색 그대로.
+   · 종이 바탕(흰색·베이지) 위에서도 눈에 띄도록 주황 빛무리(text-shadow)를 둘레에 둡니다.
    ══════════════════════════════════════════════════════════════════════════════ */
 .iconbtn.saved{
-  color:#FF1744!important;
-  text-shadow:0 0 2px rgba(255,23,68,.90),0 0 6px rgba(255,23,68,.55),0 0 12px rgba(255,42,85,.30)!important;
-  filter:drop-shadow(0 0 2px rgba(255,23,68,.35));
+  color:#FF6D00!important;
+  text-shadow:0 0 2px rgba(255,109,0,.92),0 0 6px rgba(255,109,0,.55),0 0 12px rgba(255,85,0,.35)!important;
+  filter:drop-shadow(0 0 2px rgba(255,109,0,.40));
 }
 .verse-actions .iconbtn.saved{
-  color:#FF1744!important;
-  text-shadow:0 0 2px rgba(255,23,68,.90),0 0 6px rgba(255,23,68,.55),0 0 12px rgba(255,42,85,.30)!important;
-  filter:drop-shadow(0 0 2px rgba(255,23,68,.35));
+  color:#FF6D00!important;
+  text-shadow:0 0 2px rgba(255,109,0,.92),0 0 6px rgba(255,109,0,.55),0 0 12px rgba(255,85,0,.35)!important;
+  filter:drop-shadow(0 0 2px rgba(255,109,0,.40));
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
