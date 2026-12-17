@@ -907,7 +907,8 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
 .saved-color-dialog::backdrop{background:#14251f99}
 .saved-color-dialog h3{font-size:17px;margin:0 0 7px}
 .saved-color-dialog p{font-size:12px;color:#6f7d78;margin:0 0 13px;line-height:1.5}
-.saved-color-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+/* 50판 — 저장된 색 12칸 → 18칸(6열 × 3줄) */
+.saved-color-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0 16px}
 .saved-color-slot{min-width:0;min-height:58px;border:1px solid #dce2dc;border-radius:10px;background:#f8faf8;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#52635b;font-size:10px}
 .saved-color-slot .swatch{width:34px;height:28px;border:1px solid #0003;border-radius:6px;display:block}
 .saved-color-slot.empty .swatch{background:repeating-linear-gradient(135deg,#fff 0 5px,#e9eeea 5px 10px);border:1px dashed #b8c2bb}
@@ -2610,6 +2611,22 @@ dialog#memoryDialog .mem-done{
   <div class="rp-card rp-exception-card" role="dialog" aria-modal="true" aria-labelledby="rpExceptionTitle">
    <div class="rp-card-head"><strong id="rpExceptionTitle">예외일</strong><span class="rpx-count" id="rpExceptionCount">0일</span><button type="button" class="rp-close" id="rpExceptionClose" aria-label="예외일 닫기">✕</button></div>
    <p class="rpx-note">쉬고 싶은 날을 눌러 고르세요. 고른 날은 읽기표에서 빠지고, 남은 날에 읽을 분량을 다시 나눕니다.</p>
+   <!-- 50판 ③ — 달을 눌러 고르기 (1월~12월) -->
+   <div class="rpx-month-head"><span>월 선택</span><strong id="rpExceptionYear">2027년</strong></div>
+   <div class="rpx-months" id="rpExceptionMonths" role="group" aria-label="예외일을 고를 달">
+    <button type="button" class="rpx-mo" data-rpx-mo="0" aria-pressed="false">1월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="1" aria-pressed="false">2월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="2" aria-pressed="false">3월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="3" aria-pressed="false">4월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="4" aria-pressed="false">5월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="5" aria-pressed="false">6월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="6" aria-pressed="false">7월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="7" aria-pressed="false">8월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="8" aria-pressed="false">9월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="9" aria-pressed="false">10월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="10" aria-pressed="false">11월</button>
+    <button type="button" class="rpx-mo" data-rpx-mo="11" aria-pressed="false">12월</button>
+   </div>
    <div class="rpx-cal" id="rpExceptionCal"></div>
    <div class="rpx-chips" id="rpExceptionChips"></div>
    <div class="rpx-sum" id="rpExceptionSum"></div>
@@ -2818,8 +2835,14 @@ $("closeChapterDialog").onclick=()=>{$("chapterDialog").close();syncPickerToLast
 $("chapterDialog").addEventListener("cancel",()=>syncPickerToLastRendered());
 function ref(r){return `${BOOKS[r.b-1]} ${r.c}:${r.v}`}
 const verseHighlightStorageKey="globalBibleVerseHighlightsV1";
+/* 50판 ① — 앱을 껐다 켜면 터치한 절이 남지 않습니다.
+   사용자(2026-12-17): "터치했어도 껐다 켜면 터치가 사라져야해."
+   49판까지는 이 자리에서 저장해 둔 선택을 되살려, 앱을 완전히 닫았다 다시 열어도
+   지난번에 누른 절이 그대로 강조되고 [복사] 단추까지 떠 있었습니다. 이제는 앱이
+   열릴 때 늘 빈 선택으로 시작하고, 예전 판이 남긴 값도 함께 지웁니다. 한 번 연 뒤
+   절을 누르는 동안의 강조·[복사]·`터치절로`는 그대로입니다. */
 let highlightedVerses=new Set();
-try{highlightedVerses=new Set(JSON.parse(localStorage.getItem(verseHighlightStorageKey)||"[]"))}catch(e){highlightedVerses=new Set()}
+try{localStorage.removeItem(verseHighlightStorageKey)}catch(e){}
 function verseKey(r){return r.b+":"+r.c+":"+r.v}
 function saveVerseHighlights(){try{localStorage.setItem(verseHighlightStorageKey,JSON.stringify([...highlightedVerses]))}catch(e){}}
 let lastRenderedChapterKey=null;
@@ -3087,9 +3110,9 @@ $("resetEvenVerseTextColor").onclick=()=>{readingSettings.evenVerseTextColor="";
 $("lineSpacing").oninput=e=>{readingSettings.lineSpacing=+e.target.value;$("lineSpacingValue").textContent=readingSettings.lineSpacing.toFixed(1);saveReadingSettings()};
 $("backgroundColor").oninput=e=>{readingSettings.backgroundColor=e.target.value;saveReadingSettings()};
 document.querySelectorAll(".bg-choice").forEach(b=>b.onclick=()=>{readingSettings.backgroundColor=b.dataset.bg;rememberColor(b.dataset.bg);saveReadingSettings()});
-// 모든 색상 선택창에서 공통으로 사용하는 최근 색상 12칸
+// 모든 색상 선택창에서 공통으로 사용하는 최근 색상 18칸 (50판 — 12칸에서 6칸 늘림)
 // 초기에는 검정·흰색만 채우고, 새 색상은 빈 칸부터 저장합니다.
-// 12칸이 모두 차면 가장 먼저 저장된 색을 제거하고 새 색을 마지막 칸에 추가합니다.
+// 18칸이 모두 차면 가장 먼저 저장된 색을 제거하고 새 색을 마지막 칸에 추가합니다.
 const colorSettingMap={
  textColor:"textColor",
  compareTranslation1Color:"compareTranslation1Color",
@@ -3107,10 +3130,10 @@ function loadColorHistory(){
  if(!Array.isArray(list))list=["#000000","#ffffff"];
  list=list.map(v=>String(v||"").toLowerCase()).filter(v=>/^#[0-9a-f]{6}$/.test(v));
  const unique=[];
- list.forEach(v=>{if(!unique.includes(v)&&unique.length<12)unique.push(v)});
+ list.forEach(v=>{if(!unique.includes(v)&&unique.length<18)unique.push(v)});   /* 50판: 18칸 */
  if(!unique.includes("#000000"))unique.unshift("#000000");
  if(!unique.includes("#ffffff"))unique.splice(1,0,"#ffffff");
- return unique.slice(0,12);
+ return unique.slice(0,18);
 }
 let savedColorHistory=loadColorHistory();
 function persistColorHistory(){try{localStorage.setItem(colorHistoryKey,JSON.stringify(savedColorHistory))}catch(e){}}
@@ -3118,7 +3141,7 @@ function rememberColor(value){
  const color=String(value||"").toLowerCase();
  if(!/^#[0-9a-f]{6}$/.test(color))return;
  if(savedColorHistory.includes(color))return;
- if(savedColorHistory.length>=12)savedColorHistory.shift();
+ if(savedColorHistory.length>=18)savedColorHistory.shift();   /* 50판: 18칸이 다 차면 가장 오래된 색부터 */
  savedColorHistory.push(color);
  persistColorHistory();
 }
@@ -3140,7 +3163,7 @@ function ensureColorDialog(){
  colorDialog=document.createElement("dialog");
  colorDialog.className="saved-color-dialog";
  colorDialog.id="savedColorDialog";
- colorDialog.innerHTML='<h3>색상 선택</h3><p>저장된 색상을 다시 선택하거나 새 색상을 추가할 수 있습니다. 최근 선택한 색상 12개가 저장됩니다.</p><div class="saved-color-grid" id="savedColorGrid"></div><div class="saved-color-dialog-actions"><button type="button" class="saved-color-new" id="savedColorNewButton">＋ 새 색상 선택</button><input id="savedColorNative" type="color" value="#000000" aria-label="새 색상 직접 선택" style="position:fixed;left:-10000px;width:1px;height:1px;opacity:0"><button type="button" class="saved-color-close" id="savedColorClose">닫기</button></div>';
+ colorDialog.innerHTML='<h3>색상 선택</h3><p>저장된 색상을 다시 선택하거나 새 색상을 추가할 수 있습니다. 최근 선택한 색상 18개가 저장됩니다.</p><div class="saved-color-grid" id="savedColorGrid"></div><div class="saved-color-dialog-actions"><button type="button" class="saved-color-new" id="savedColorNewButton">＋ 새 색상 선택</button><input id="savedColorNative" type="color" value="#000000" aria-label="새 색상 직접 선택" style="position:fixed;left:-10000px;width:1px;height:1px;opacity:0"><button type="button" class="saved-color-close" id="savedColorClose">닫기</button></div>';
  document.body.append(colorDialog);
  colorDialog.querySelector("#savedColorClose").addEventListener("click",closeSavedColorDialog);
  const nativePicker=colorDialog.querySelector("#savedColorNative");
@@ -3193,7 +3216,7 @@ function applyChosenColor(input,color){
 function renderSavedColorSlots(){
  const grid=document.getElementById("savedColorGrid");if(!grid)return;
  grid.replaceChildren();
- for(let i=0;i<12;i++){
+ for(let i=0;i<18;i++){   /* 50판: 18칸 */
   const color=savedColorHistory[i]||"";
   const button=document.createElement("button");
   button.type="button";button.className="saved-color-slot"+(color?"":" empty");
@@ -4964,9 +4987,33 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(badge){badge.textContent=String(count);badge.hidden=count===0;}
   const btn=$rp('rpExceptionBtn');if(btn)btn.setAttribute('aria-expanded',exceptionSheetOpen()?'true':'false');
   const cnt=$rp('rpExceptionCount');if(cnt)cnt.textContent=count+'일';
+  syncExceptionMonths();   /* 50판 ③ — 예외일 창의 1~12월 단추 칠하기 */
   buildExceptionCalendar();
   buildExceptionChips();
   syncExceptionSummary();
+ }
+ /* ── 50판 ③ — 예외일 창의 1~12월 단추 ────────────────────────────────────────
+    사용자(2026-12-17): "읽기표 예외일 창에서도 월을 눌러서 선택할 수 있게 해 줘."
+    · 단추 12개는 창 안에 늘 있고(다시 그리지 않음), 지금 상태만 칠합니다.
+    · active = 지금 보고 있는 달, cur = 이번 달(오늘 줄과 같은 노랑).
+    · 누르면 state.month 만 바뀌고 render('month') 가 달력·뒤의 읽기표를 함께 그 달로
+      그립니다. 예외일 창은 그대로 열려 있어 바로 그 달의 날을 고를 수 있습니다. */
+ function syncExceptionMonths(){
+  const yr=$rp('rpExceptionYear');if(yr)yr.textContent=state.year+'년';
+  const wrap=$rp('rpExceptionMonths');if(!wrap)return;
+  const now=new Date(),thisMonth=(state.year===now.getFullYear())?now.getMonth():-1;
+  wrap.querySelectorAll('[data-rpx-mo]').forEach(b=>{
+   const m=Number(b.dataset.rpxMo);
+   b.classList.toggle('active',m===state.month);
+   b.classList.toggle('cur',m===thisMonth);
+   b.setAttribute('aria-pressed',m===state.month?'true':'false');
+   b.setAttribute('aria-label',state.year+'년 '+(m+1)+'월'+(m===thisMonth?' (이번 달)':''));
+  });
+ }
+ function pickExceptionMonth(m){
+  if(!isFinite(m)||m<0||m>11)return;
+  if(m!==state.month){state.month=m;render('month');}   /* 창은 그대로 열려 있습니다 */
+  else syncMonthAndExceptionUI();
  }
  function buildExceptionCalendar(){
   const cal=$rp('rpExceptionCal');if(!cal)return;
@@ -5065,6 +5112,8 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   const sheet=e.currentTarget;
   const card=sheet.querySelector('.rp-card');
   if(card&&card.contains(e.target)){
+   const mo=e.target.closest?e.target.closest('[data-rpx-mo]'):null;
+   if(mo){pickExceptionMonth(Number(mo.dataset.rpxMo));return;}   /* 50판 ③: 달 단추 */
    const nav=e.target.closest?e.target.closest('[data-rpx-month]'):null;
    if(nav){movePlanMonth(Number(nav.dataset.rpxMonth));return;}
    const day=e.target.closest?e.target.closest('[data-rpx-day]'):null;
@@ -10657,6 +10706,42 @@ html #bookDialog .book-groups > section:nth-of-type(2) .book-option.active{
 }
 </style>
 
+<style id="book50-exception-months-style">
+/* ── 50판 ③ — 읽기표 '예외일' 창에서도 달을 눌러 고르기 ──────────────────────────
+   2026-12-17 사용자: "읽기표 예외일 창에서도 월을 눌러서 선택할 수 있게 해 줘."
+   · 창 안 달력 위에 1월~12월 단추를 6열 × 2줄로 둡니다(세로 390·360px, 가로 844·800px
+     모두 창 폭 344px 안에 고르게 들어갑니다 — 가로 화면에서는 창이 위아래로 넘겨집니다).
+   · 지금 보는 달(.active) — 진한 숲색(#194c3c), 바깥 '월 선택' 창의 고른 달과 같은 색.
+   · 이번 달(.cur) — 오늘 줄과 같은 노랑(#fff8d8 · 테두리 #e3b83c).
+   · 지금 보는 달이 이번 달이면 숲색 바탕에 노란 테두리를 둘러 둘 다 알아보게 합니다. */
+#readingPlanDialog .rpx-month-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;margin:10px 0 5px!important;
+}
+#readingPlanDialog .rpx-month-head span{font-size:11.5px!important;font-weight:800!important;letter-spacing:-.1px!important;color:#65776e!important}
+#readingPlanDialog .rpx-month-head strong{font-size:12px!important;font-weight:800!important;color:#4c6559!important}
+#readingPlanDialog .rpx-months{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;
+}
+#readingPlanDialog .rpx-mo{
+  min-width:0!important;box-sizing:border-box!important;
+  padding:9px 0!important;border:1px solid #d4dfd8!important;border-radius:9px!important;
+  background:#f5f8f6!important;color:#2c4a3d!important;
+  font-family:inherit!important;font-size:12px!important;font-weight:800!important;line-height:1!important;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+#readingPlanDialog .rpx-mo:active{background:#e6efe9!important;transform:scale(.97)}
+#readingPlanDialog .rpx-mo.cur{background:#fff8d8!important;border-color:#e3b83c!important;color:#7b5a10!important}
+#readingPlanDialog .rpx-mo.active{background:#194c3c!important;border-color:#194c3c!important;color:#ffffff!important;box-shadow:0 2px 8px #194c3c33!important}
+#readingPlanDialog .rpx-mo.active.cur{
+  background:#194c3c!important;border-color:#194c3c!important;color:#fff4bd!important;
+  box-shadow:inset 0 0 0 2px #e3b83c,0 2px 8px #194c3c33!important;
+}
+@media(max-width:420px){
+  #readingPlanDialog .rpx-mo{font-size:11.5px!important;padding:8px 0!important}
+}
+</style>
+
 <style id="book25-today-range-and-colors">
 /* ── 25판 — [오늘] 단추 · 두 줄 범위 · 가운데 정렬 연두 단추 · 베이지 달 · 진녹색 정리 ─────────
    2026-12-15 사용자 요청
@@ -11499,7 +11584,7 @@ dialog.b28-frozen[open] [data-b28-body]{
    그밑이 입력창, 그밑이 색고르기가 다보이게 해줘. 넣기 버튼을 저장으로 바꿔줘서 그걸 눌러야
    색상이 저장되고 그중에서 선택한후 적용버튼을 눌러야 창이 닫혀야해."
 
-   ① 위에서 아래로 세 칸 — ⑴ 저장된 색상 12칸 ⑵ 색코드 입력([견본][색코드][저장])
+   ① 위에서 아래로 세 칸 — ⑴ 저장된 색상 18칸(50판) ⑵ 색코드 입력([견본][색코드][저장])
       ⑶ 색고르기(색조·채도·명도). 32판의 접힘(<details>)을 없애 늘 보이게 했습니다.
    ② 창을 크게 — 폭 min(440px, 100vw-16px) · 높이 min(560px, 100dvh-12px)까지. 세 칸이 한 화면에
       들어오고, 넘치면(키보드가 올라올 때) 창 안에서만 스크롤합니다. 머리와 [취소][적용] 줄은
@@ -11557,7 +11642,7 @@ dialog.b33-color-dialog .b33c-label::before{
   border-radius:2px!important;background:#8fb6a1!important;flex:0 0 auto!important;
 }
 
-/* ── ⑴ 저장된 색상 12칸 ──────────────────────────────────────────────────────── */
+/* ── ⑴ 저장된 색상 18칸 (50판 — 6열 × 3줄) ─────────────────────────────────── */
 dialog.b33-color-dialog .b33c-grid{
   display:grid!important;
   grid-template-columns:repeat(6,minmax(0,1fr))!important;
@@ -11721,7 +11806,7 @@ dialog.b33-color-dialog .b33c-apply:active{background:#356B58!important;border-c
    그밑이 입력창, 그밑이 색고르기가 다보이게 해줘. 넣기 버튼을 저장으로 바꿔줘서 그걸 눌러야
    색상이 저장되고 그중에서 선택한후 적용버튼을 눌러야 창이 닫혀야해."
 
-   ① 창 안의 차례 — ⑴ 저장된 색상 12칸(누르면 고르기 · 0.48초 길게 누르면 지우기)
+   ① 창 안의 차례 — ⑴ 저장된 색상 18칸(50판 · 누르면 고르기 · 0.48초 길게 누르면 지우기)
       ⑵ 색코드 입력([견본][색코드][저장]) ⑶ 색고르기(색조·채도·명도) — 셋 다 늘 보입니다.
    ② 누르고 치고 미는 동안에는 '고른 색(후보)'만 바뀝니다 — 견본·색코드·슬라이더가 서로
       따라 움직일 뿐 설정에는 아직 들어가지 않습니다.
@@ -11900,14 +11985,14 @@ dialog.b33-color-dialog .b33c-apply:active{background:#356B58!important;border-c
   list=list.map(function(v){return String(v||'').toLowerCase();})
            .filter(function(v){return /^#[0-9a-f]{6}$/.test(v)&&removed.indexOf(v)<0;});
   if(!list.length)list=['#000000','#ffffff'].filter(function(v){return removed.indexOf(v)<0;});
-  return list.slice(0,12);
+  return list.slice(0,18);   /* 50판: 저장된 색 18칸 */
  }
  function renderGrid(){
   var grid=$('b33Grid');
   if(!grid)return;
   var list=paletteList();
   grid.replaceChildren();
-  for(var i=0;i<12;i++){
+  for(var i=0;i<18;i++){   /* 50판: 18칸(6열 × 3줄) */
    var color=list[i]||'';
    var b=document.createElement('button');
    b.type='button';
@@ -11994,7 +12079,7 @@ dialog.b33-color-dialog .b33c-apply:active{background:#356B58!important;border-c
   renderGrid();
   setMsg(color.toUpperCase()+' 색을 지웠습니다.','ok');
   try{
-   /* 앱의 다른 색 목록(설정 창의 12칸)도 같은 목록을 쓰므로 함께 새로 그립니다. */
+   /* 앱의 다른 색 목록(설정 창의 18칸)도 같은 목록을 쓰므로 함께 새로 그립니다. */
    if(typeof renderSavedColorSlots==='function')renderSavedColorSlots();
   }catch(e){}
  }
@@ -12058,7 +12143,7 @@ dialog.b33-color-dialog .b33c-apply:active{background:#356B58!important;border-c
    if(typeof rememberColor==='function'){ rememberColor(c); }
    else if(typeof savedColorHistory!=='undefined'&&Array.isArray(savedColorHistory)){
     if(savedColorHistory.indexOf(c)<0){
-     if(savedColorHistory.length>=12)savedColorHistory.shift();
+     if(savedColorHistory.length>=18)savedColorHistory.shift();   /* 50판: 18칸 */
      savedColorHistory.push(c);
     }
     if(typeof persistColorHistory==='function')persistColorHistory();
