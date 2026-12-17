@@ -24,7 +24,7 @@ header{background:linear-gradient(120deg,#173d35,#285c4e);color:#fff;padding:20p
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .footer{font-size:12px;color:#87918b;text-align:center;margin-top:20px;line-height:1.7}
 .hidden{display:none!important}
-@media(max-width:650px){header{padding:17px 16px}.wrap{padding:14px 12px 36px}.panel{padding:15px}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px 40px;gap:8px}.controls .field:first-child{grid-column:span 2}.controls .field:nth-child(2),.controls .field:nth-child(3){grid-column:span 1}.controls .navicon{width:40px;height:40px}.chapterhead h2{font-size:20px}.vtext{font-size:15px}.verse{grid-template-columns:27px 1fr 30px;gap:7px}}
+@media (max-width:650px),(max-height:520px){header{padding:17px 16px}.wrap{padding:14px 12px 36px}.panel{padding:15px}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px 40px;gap:8px}.controls .field:first-child{grid-column:span 2}.controls .field:nth-child(2),.controls .field:nth-child(3){grid-column:span 1}.controls .navicon{width:40px;height:40px}.chapterhead h2{font-size:20px}.vtext{font-size:15px}.verse{grid-template-columns:27px 1fr 30px;gap:7px}}
 
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .book-picker-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-weight:700;text-align:left;white-space:normal;overflow-wrap:anywhere}
@@ -40,11 +40,11 @@ header{background:linear-gradient(120deg,#173d35,#285c4e);color:#fff;padding:20p
 .book-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:15px}
 .book-option{padding:10px 5px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px;white-space:normal;overflow-wrap:anywhere}
 .book-option.active{background:#e8f1eb;border-color:#6e9b82;color:#204b39;font-weight:800}
-@media(max-width:650px){.book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.book-dialog{padding:14px}.book-option{min-height:40px}}
+@media (max-width:650px),(max-height:520px){.book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.book-dialog{padding:14px}.book-option{min-height:40px}}
 
 .translation-book-field .book-label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
 .controls{grid-template-columns:minmax(0,1.25fr) minmax(80px,.65fr) 42px 42px}
-@media(max-width:650px){.controls{grid-template-columns:minmax(0,1fr) minmax(70px,.42fr);gap:7px}.controls .translation-book-field{grid-column:1}.controls .field:nth-child(2){grid-column:2}.chapterhead h2{font-size:19px}.chapterhead{margin-top:12px}.verse{grid-template-columns:25px 1fr 28px;gap:6px;padding:6px 2px}.vtext{font-size:15px;line-height:1.5}}
+@media (max-width:650px),(max-height:520px){.controls{grid-template-columns:minmax(0,1fr) minmax(70px,.42fr);gap:7px}.controls .translation-book-field{grid-column:1}.controls .field:nth-child(2){grid-column:2}.chapterhead h2{font-size:19px}.chapterhead{margin-top:12px}.verse{grid-template-columns:25px 1fr 28px;gap:6px;padding:6px 2px}.vtext{font-size:15px;line-height:1.5}}
 .settings-title{margin:0 0 6px;font-size:22px}
 .settings-intro{margin:0 0 18px;color:#77837c;font-size:13px;line-height:1.6}
 .setting-group{padding:16px 0;border-top:1px solid var(--line)}
@@ -74,7 +74,7 @@ header{background:linear-gradient(120deg,#173d35,#285c4e);color:#fff;padding:20p
 .chapter-nav .navicon{width:34px;height:34px;padding:0}
 .verse{padding:6px 3px;gap:7px}
 .vtext{line-height:1.5}
-@media(max-width:650px){.controls{grid-template-columns:minmax(0,1fr) minmax(70px,.42fr);gap:7px}.controls .translation-book-field{grid-column:1}.controls .field:nth-child(2){grid-column:2}.chapterhead h2{font-size:18px}.chapterhead{gap:6px}.chapterhead span{font-size:11px}.chapter-nav{gap:3px}.chapter-nav .navicon{width:31px;height:31px}.verse{grid-template-columns:25px 1fr 28px;gap:6px;padding:5px 2px}.vtext{font-size:15px;line-height:1.45}}
+@media (max-width:650px),(max-height:520px){.controls{grid-template-columns:minmax(0,1fr) minmax(70px,.42fr);gap:7px}.controls .translation-book-field{grid-column:1}.controls .field:nth-child(2){grid-column:2}.chapterhead h2{font-size:18px}.chapterhead{gap:6px}.chapterhead span{font-size:11px}.chapter-nav{gap:3px}.chapter-nav .navicon{width:31px;height:31px}.verse{grid-template-columns:25px 1fr 28px;gap:6px;padding:5px 2px}.vtext{font-size:15px;line-height:1.45}}
 
 
 /* Compact single-line Bible navigation */
@@ -88,7 +88,7 @@ header{background:linear-gradient(120deg,#173d35,#285c4e);color:#fff;padding:20p
 .compact-nav .navicon{width:32px!important;height:34px!important;min-width:0!important;padding:5px!important;border-radius:7px!important}
 .compact-hidden-title{display:none!important}
 #verses{margin-top:0!important}
-@media(max-width:650px){.compact-controls{grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr) minmax(48px,.55fr) 64px!important;gap:4px!important}.compact-field label{font-size:9px!important}.compact-field select,.compact-field .book-picker-btn{font-size:11px!important;padding:4px 5px!important}.compact-nav .navicon{width:30px!important;height:33px!important}.panel{padding:11px!important}}
+@media (max-width:650px),(max-height:520px){.compact-controls{grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr) minmax(48px,.55fr) 64px!important;gap:4px!important}.compact-field label{font-size:9px!important}.compact-field select,.compact-field .book-picker-btn{font-size:11px!important;padding:4px 5px!important}.compact-nav .navicon{width:30px!important;height:33px!important}.panel{padding:11px!important}}
 
 
 /* 안전한 화면 정리: DOM 요소는 유지하고 보이는 안내만 숨김 */
@@ -169,7 +169,7 @@ header .brand p{display:none!important}
 .compare-translation-option input{flex:0 0 auto;margin:0;accent-color:var(--green)}
 .compare-translation-option:has(input:checked){border-color:var(--green);background:#edf5ef;font-weight:700}
 @media(max-width:480px){.compare-dialog{left:50%;top:50%;width:calc(100vw - 24px) !important;max-width:calc(100vw - 24px) !important;padding:10px}.compare-dialog .book-dialog-head{gap:6px}.compare-dialog .book-dialog-head h3{font-size:16px;min-width:0}.compare-translation-choices{grid-template-columns:minmax(0,1fr);gap:5px;max-height:calc(100dvh - 170px);overflow-y:auto;overflow-x:hidden}.compare-translation-option{box-sizing:border-box;width:100%;font-size:13px;padding:7px 8px;min-height:38px}}
-@media(max-width:650px){.compare-text{font-size:13px}.compare-verse{margin-top:5px;padding:6px 8px}}
+@media (max-width:650px),(max-height:520px){.compare-text{font-size:13px}.compare-verse{margin-top:5px;padding:6px 8px}}
 #verses .compare-text{font-size:var(--reader-compare-font-size,14px)!important}
 
 /* 기존 장 제목 박스 안에 총 절수를 작은 글씨로 함께 표시 */
@@ -442,7 +442,7 @@ input,select,textarea,button{max-width:100%}
 
 <style id="mobile-content-only-scroll">
 /* 모바일에서는 상단 UI를 고정하고 성경 본문 영역만 스크롤 */
-@media (max-width:650px) {
+@media (max-width:650px),(max-height:520px) {
   html, body { height:100%; min-height:0; overflow:hidden !important; }
   body { height:100dvh; display:flex; flex-direction:column; }
   body > header { flex:0 0 auto; }
@@ -474,7 +474,7 @@ input,select,textarea,button{max-width:100%}
 
 <style id="read-scroll-and-empty-compare-default">
 /* 상단 조작부와 장 제목만 고정하고 본문 및 본문 아래 영역은 함께 스크롤 */
-@media (max-width:650px) {
+@media (max-width:650px),(max-height:520px) {
   #read.panel:not(.hidden) {
     display:block !important;
     height:auto !important;
@@ -500,7 +500,7 @@ input,select,textarea,button{max-width:100%}
 
 <style id="natural-scroll-below-verses">
 /* 본문 아래쪽(푸터 포함)은 화면에 붙어 있지 않고 문서 흐름에 따라 함께 스크롤 */
-@media (max-width:650px) {
+@media (max-width:650px),(max-height:520px) {
   html, body {
     height:auto !important;
     min-height:100% !important;
@@ -557,7 +557,7 @@ input,select,textarea,button{max-width:100%}
 
 <style id="sticky-through-bible-title">
 /* 상단은 번역·성경·장 선택 줄과 성경 제목 줄까지만 고정하고, 본문부터는 자연스럽게 스크롤 */
-@media (max-width:650px) {
+@media (max-width:650px),(max-height:520px) {
   #read > .controls {
     position:sticky !important;
     top:0 !important;
@@ -581,7 +581,7 @@ input,select,textarea,button{max-width:100%}
 
 <style id="only-bible-title-sticky-final">
 /* 스크롤 시 번역·성경·장 선택 줄은 함께 올라가고, 성경 제목 줄만 화면 위에 남김 */
-@media (max-width:650px) {
+@media (max-width:650px),(max-height:520px) {
   #read > .controls {
     position:static !important;
     top:auto !important;
@@ -597,7 +597,7 @@ input,select,textarea,button{max-width:100%}
 
 <style id="final-title-only-document-scroll">
 /* 최종 모바일 스크롤: 문서 전체가 스크롤되고 성경 제목 줄만 상단에 붙어 있음 */
-@media (max-width:650px) {
+@media (max-width:650px),(max-height:520px) {
   html, body {
     height:auto !important; min-height:100% !important;
     overflow-x:hidden !important; overflow-y:auto !important;
@@ -631,7 +631,7 @@ input,select,textarea,button{max-width:100%}
 
 <style id="sticky-controls-and-title-final">
 /* 모바일 본문 스크롤 시 번역·성경·장 선택 줄과 성경 제목 줄을 함께 고정 */
-@media (max-width:650px) {
+@media (max-width:650px),(max-height:520px) {
   html, body { height:auto !important; min-height:100% !important; overflow-x:hidden !important; overflow-y:auto !important; }
   body { display:block !important; min-height:100dvh !important; }
   body > header { position:static !important; }
@@ -676,7 +676,7 @@ input,select,textarea,button{max-width:100%}
 
 <style id="mobile-sticky-controls-final-fix">
 /* 모바일에서는 페이지 전체를 스크롤하고, 선택 줄과 성경 제목 줄은 화면 위에 유지 */
-@media (max-width:650px) {
+@media (max-width:650px),(max-height:520px) {
   html, body {
     height:auto !important;
     min-height:100% !important;
@@ -824,7 +824,7 @@ input,select,textarea,button{max-width:100%}
 .chapter-option{min-height:45px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer}
 .chapter-option:active{transform:scale(.97)}
 .chapter-option.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:800;box-shadow:0 2px 7px #173d352b}
-@media(max-width:650px){.chapter-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.chapter-option{min-height:43px}.chapter-dialog{padding:15px}}
+@media (max-width:650px),(max-height:520px){.chapter-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.chapter-option{min-height:43px}.chapter-dialog{padding:15px}}
 </style>
 
 
@@ -834,7 +834,7 @@ header .brand{display:flex;align-items:center;justify-content:space-between;gap:
 header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
 .header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}.header-read-btn{flex:0 0 auto;border:1px solid #ffffff66!important;background:#ffffff!important;color:#173d35!important;border-radius:10px!important;padding:9px 12px!important;font-size:13px!important;font-weight:750!important;white-space:nowrap}.header-settings-btn{flex:0 0 auto;border:1px solid #ffffff66!important;background:#ffffff18!important;color:#fff!important;border-radius:10px!important;padding:9px 12px!important;font-size:13px!important;white-space:nowrap}
 .header-settings-btn.active{background:#fff!important;color:#173d35!important;border-color:#fff!important}.header-read-btn.is-reading{background:#ffd54f!important;border-color:#ffd54f!important;color:#263321!important;box-shadow:0 0 0 2px #ffd54f55!important}
-@media(max-width:650px){
+@media (max-width:650px),(max-height:520px){
  header{padding:10px 12px!important}
  header .brand{gap:7px}
  header .brand-main{gap:8px}
@@ -1778,7 +1778,7 @@ dialog#memoryDialog .mem-done{
 }
 
 /* 세로 여백도 조금만 — 카드 위쪽 9px 중 3px을 줄여 첫 절이 조금 더 올라옵니다. */
-@media(max-width:650px){
+@media (max-width:650px),(max-height:520px){
   #read.panel:not(.hidden){padding-top:6px!important}
 }
 </style>
@@ -3050,8 +3050,9 @@ function applyReadingSettings(){
  root.style.setProperty("--reader-verse-highlight-border",verseBorderShade2(readingSettings.verseHighlightColor||"#fff0b8"));
  root.style.setProperty("--reader-line-spacing",readingSettings.lineSpacing);
  root.style.setProperty("--reader-background",readingSettings.backgroundColor);
- root.style.setProperty("--reader-even-verse-bg",readingSettings.evenVerseBackgroundColor||"#f3f6f2");
- root.style.setProperty("--reader-even-verse-text",readingSettings.evenVerseTextColor||"#20312d");
+ /* 47판 — [해제]는 '짝수절만의 색 없음'. 빈 값이면 지금 바탕색·글자색을 그대로 따라갑니다. */
+ root.style.setProperty("--reader-even-verse-bg",readingSettings.evenVerseBackgroundColor||"transparent");
+ root.style.setProperty("--reader-even-verse-text",readingSettings.evenVerseTextColor?readingSettings.evenVerseTextColor:"var(--reader-text-color,var(--ink,#20312d))");
  document.querySelectorAll(".verse").forEach(row=>{const el=row.querySelector(".vtext");if(el){el.style.fontSize="var(--reader-font-size)";el.style.color=row.classList.contains("verse-highlighted")?"var(--reader-verse-highlight-text)":(row.classList.contains("even-verse")?"var(--reader-even-verse-text)":"var(--reader-text-color)");el.style.lineHeight="var(--reader-line-spacing)";const vn=row.querySelector(".vnum");if(vn)vn.style.color=row.classList.contains("verse-highlighted")?"var(--reader-verse-highlight-text)":(row.classList.contains("even-verse")?"var(--reader-even-verse-text)":"");row.style.backgroundColor=(!row.classList.contains("verse-highlighted")&&row.classList.contains("even-verse"))?"var(--reader-even-verse-bg)":""}});
  $("verses").style.background="var(--reader-background)";
  $("fontSize").value=readingSettings.fontSize;$("fontSizeValue").textContent=readingSettings.fontSize+"px";
@@ -3063,8 +3064,9 @@ function applyReadingSettings(){
  $("verseHighlightTextColor").value=readingSettings.verseHighlightTextColor||"#20312d";
  $("lineSpacing").value=readingSettings.lineSpacing;$("lineSpacingValue").textContent=Number(readingSettings.lineSpacing).toFixed(1);
  $("backgroundColor").value=readingSettings.backgroundColor;
- $("evenVerseBackgroundColor").value=readingSettings.evenVerseBackgroundColor||"#f3f6f2";
- $("evenVerseTextColor").value=readingSettings.evenVerseTextColor||"#20312d";
+ /* 47판 — 색을 고르지 않았으면(해제) 지금 바탕색·글자색을 견본으로 보여 줍니다. */
+ $("evenVerseBackgroundColor").value=readingSettings.evenVerseBackgroundColor||readingSettings.backgroundColor||"#ffffff";
+ $("evenVerseTextColor").value=readingSettings.evenVerseTextColor||readingSettings.textColor||"#20312d";
  document.querySelectorAll('#settings input[type="color"]').forEach(input=>{const swatch=input._savedColorTrigger&&input._savedColorTrigger.querySelector("span");if(swatch)swatch.style.backgroundColor=input.value;});
  document.querySelectorAll(".bg-choice").forEach(b=>b.classList.toggle("active",b.dataset.bg.toLowerCase()===readingSettings.backgroundColor.toLowerCase()));
 }
@@ -3078,8 +3080,10 @@ $("verseHighlightColor").oninput=e=>{readingSettings.verseHighlightColor=e.targe
 $("verseHighlightTextColor").oninput=e=>{readingSettings.verseHighlightTextColor=e.target.value;saveReadingSettings()};
 $("evenVerseBackgroundColor").oninput=e=>{readingSettings.evenVerseBackgroundColor=e.target.value;saveReadingSettings()};
 $("evenVerseTextColor").oninput=e=>{readingSettings.evenVerseTextColor=e.target.value;saveReadingSettings()};
-$("resetEvenVerseBackgroundColor").onclick=()=>{readingSettings.evenVerseBackgroundColor=defaultSettings.evenVerseBackgroundColor;saveReadingSettings()};
-$("resetEvenVerseTextColor").onclick=()=>{readingSettings.evenVerseTextColor=defaultSettings.evenVerseTextColor;saveReadingSettings()};
+/* 47판 ③④ — [해제]는 굳은 기본색으로 되돌리지 않고 '짝수절만의 색 없음'으로 둡니다.
+   그래야 지금 바탕색(흰색·크림·어두운 색…)과 지금 글자색을 짝수절이 그대로 따라갑니다. */
+$("resetEvenVerseBackgroundColor").onclick=()=>{readingSettings.evenVerseBackgroundColor="";saveReadingSettings()};
+$("resetEvenVerseTextColor").onclick=()=>{readingSettings.evenVerseTextColor="";saveReadingSettings()};
 $("lineSpacing").oninput=e=>{readingSettings.lineSpacing=+e.target.value;$("lineSpacingValue").textContent=readingSettings.lineSpacing.toFixed(1);saveReadingSettings()};
 $("backgroundColor").oninput=e=>{readingSettings.backgroundColor=e.target.value;saveReadingSettings()};
 document.querySelectorAll(".bg-choice").forEach(b=>b.onclick=()=>{readingSettings.backgroundColor=b.dataset.bg;rememberColor(b.dataset.bg);saveReadingSettings()});
@@ -9921,7 +9925,7 @@ html #bookDialog .book-groups > section:nth-of-type(2) .book-option.active{
   font-weight:700;
   color:#6B5A33;
 }
-@media(max-width:650px){
+@media (max-width:650px),(max-height:520px){
   #verses .compare-note{margin-top:4px;padding:5px 8px;font-size:12px}
 }
 </style>
@@ -16804,7 +16808,7 @@ html.b34-dragging body{
      · 고정된 동안에만 칠하므로, 카드 위 모서리가 보이는 스크롤 0 근처에서 넓은 화면
        밖으로 삐져나오는 일이 없습니다(book45-pinned-bar-js 가 #read 에 b45-pinned 를 답니다).
    ══════════════════════════════════════════════════════════════════════════════ */
-@media (max-width:650px){
+@media (max-width:650px),(max-height:520px){
   /* 줄을 화면 맨 위에서 4px 내려 둡니다 — 그 4px 이 위쪽 흰 테두리입니다. */
   #read > .controls{ top:4px!important; }
 
@@ -17007,4 +17011,202 @@ html.b34-dragging body{
  try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){schedule();});}catch(_){}
 })();
 </script>
+<style id="book47-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   47판 ① — 가로 화면에서도 세로로 밀립니다
+   사용자(2026-12-17): "화면을 가로로 볼때는 기능이 작동을 잘 안하는거 같아.
+                         위아래로 밀리지도 않고. 가로로 볼때도 기능이 모두 정상 작동하도록"
+
+   46판의 `strict-phone-width-fix` 는 html·body 에 overflow-x:hidden!important 를 걸어 가로 넘침을
+   막았습니다. 폰 배치(폭 650px 이하)에서는 뒤에 오는 규칙이 overflow-x:clip / overflow-y:visible 로
+   덮어써 문서 스크롤이 살아 있었지만, 가로로 돌려 폭이 844px 이 되면 그 규칙들이 꺼져
+   overflow-x:hidden 만 남고, 문서가 스크롤 상자가 되어 **휠도 손가락도 scrollY 를 1px 도 못 옮겼습니다.**
+
+   · overflow-x:clip — 가로 넘침은 그대로 잘라 내면서 문서 스크롤은 그대로 둡니다.
+   · 세로 화면은 이미 clip 이라 모습·손맛이 바뀌지 않습니다(390·360px 확인).
+   ══════════════════════════════════════════════════════════════════════════════ */
+html,body{
+  overflow-x:clip!important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   47판 ② — 장을 옆으로 넘기는 동안 복제한 줄의 [메모리] 단추가 커 보이던 것
+   사용자(2026-12-17): "장을 옆으로 넘길때 메모리가 커졌다가 작아지는 현상이 있는데"
+
+   가로 책장 넘김 판(#interactivePageCurlOverlay)과 옛 넘김 판(#biblePageTurnOverlay)은
+   `#read` 의 줄을 복제해 종이 위에 그립니다. 그런데 [메모리] 단추·화살표 칸의 모양은
+   `#read .controls…` 로만 걸려 있어 복제본에는 닿지 않았고, 복제본은 브라우저 기본 단추
+   (13.3px·40px 높이·두 줄)로 그려져 넘기는 동안에만 커 보였습니다.
+
+   아래 값은 40·41판이 정한 본줄의 값과 **한 글자도 다르지 않게** 복제본에도 겁니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+#interactivePageCurlOverlay .controls.compact-controls .chapter-nav.compact-nav,
+#biblePageTurnOverlay .controls.compact-controls .chapter-nav.compact-nav{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  grid-template-rows:20px 34px!important;
+  gap:1px!important;
+  height:auto!important;
+  align-self:end!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  min-width:0!important;
+}
+#interactivePageCurlOverlay .controls.compact-controls .chapter-nav.compact-nav .memory-btn,
+#biblePageTurnOverlay .controls.compact-controls .chapter-nav.compact-nav .memory-btn{
+  grid-column:1 / 3!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  height:20px!important;
+  min-height:20px!important;
+  max-height:20px!important;
+  padding:0 3px!important;
+  margin:0!important;
+  border:1px solid #F0B27C!important;
+  border-radius:6px!important;
+  background:#FDE8D2!important;
+  color:#9A470A!important;
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+  font-size:10.5px!important;
+  font-weight:800!important;
+  letter-spacing:-.3px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  box-shadow:0 1px 1px rgba(140,90,25,.12)!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#interactivePageCurlOverlay .controls.compact-controls .chapter-nav.compact-nav .navicon,
+#biblePageTurnOverlay .controls.compact-controls .chapter-nav.compact-nav .navicon{
+  width:100%!important;
+  min-width:0!important;
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+/* 넘김 판의 줄 격자도 본줄과 같은 비율로 — 마지막 칸(화살표·메모리)은 54px 그대로 */
+#interactivePageCurlOverlay .controls.compact-controls,
+#biblePageTurnOverlay .controls.compact-controls{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1.05fr) minmax(0,.58fr) 54px!important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   47판 ①-2 — 낮은 화면(가로 390·360·412px)에서 메모리 창의 `닫기` 가 화면 밖으로
+   밀려나던 것. 세 자리 목록(#memorySlots)만 창 안에서 스크롤하고, 머리·도움말·닫기는
+   제자리에 남깁니다(28판의 창 고정 방식과 같은 결).
+   ══════════════════════════════════════════════════════════════════════════════ */
+dialog#memoryDialog[open]{
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+}
+dialog#memoryDialog .mem-title,
+dialog#memoryDialog .mem-help,
+dialog#memoryDialog .mem-done{flex:0 0 auto!important}
+/* 목록이 창 안에서 스크롤되면 크롬이 그 상자에 초점을 주고 검은 테두리를 그립니다 —
+   앱의 다른 창과 같은 결(연한 세이지)로 바꿉니다. */
+dialog#memoryDialog #memorySlots:focus,
+dialog#memoryDialog #memorySlots:focus-visible{
+  outline:2px solid #D6E4DA!important;
+  outline-offset:-2px!important;
+  border-radius:12px;
+}
+dialog#memoryDialog #memorySlots{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  touch-action:pan-y!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   47판 ⑤ — 색고르기 막대: 손가락을 스크롤에 빼앗기지 않게 + 손잡이를 조금 크게
+   (동작은 book47-color-touch-js 가 맡습니다 — 누른 자리로 값이 옮겨 가고 그대로 끌립니다)
+   ══════════════════════════════════════════════════════════════════════════════ */
+dialog.b33-color-dialog .b33-ctl input[type=range],
+dialog.hsv-color-dialog .hsv-control input[type=range]{
+  touch-action:none!important;
+  height:22px!important;
+  cursor:pointer;
+}
+/* 47판 ⑤-2 — 색조·채도·명도 세 줄 사이를 넉넉히 (손가락이 옆 줄을 잘못 짚지 않게)
+   사용자(2026-12-17): "세줄 간격을 조금 띄워줘야 할듯.... 색조채도명도 간격" ("조금만") */
+dialog.b33-color-dialog .b33-ctl{
+  margin:12px 0!important;
+  row-gap:12px!important;
+}
+dialog.hsv-color-dialog .hsv-control{margin:0 0 13px!important}
+dialog.b33-color-dialog .b33-ctl input[type=range]::-webkit-slider-thumb,
+dialog.hsv-color-dialog .hsv-control input[type=range]::-webkit-slider-thumb{
+  width:24px!important;height:24px!important;
+  -webkit-appearance:none!important;border-radius:50%!important;
+  background:#fff!important;border:2px solid #356b55!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
+}
+dialog.b33-color-dialog .b33-ctl input[type=range]::-moz-range-thumb,
+dialog.hsv-color-dialog .hsv-control input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #356b55;
+}
+</style>
+<script id="book47-color-touch-js">
+/* ── 47판 ⑤ — 색고르기(색조·채도·명도) 막대를 손가락으로 ────────────────────────────
+   사용자(2026-12-17): "색고르기에서 동그란 것을 눌러서 쉽게 이동이 안돼."
+
+   색상 창 안쪽은 스크롤 영역(touch-action:pan-y)입니다. 그 안의 <input type=range> 를
+   끌면 손가락이 조금만 비뚤어져도 브라우저가 그 손짓을 '창 스크롤'로 가져가
+   pointercancel 을 보내고, 동그란 손잡이를 끌던 손짓이 그 자리에서 끊겼습니다.
+   이 스크립트는
+     · 막대를 누른 자리로 값을 곧바로 옮기고(탭), 그 손가락을 setPointerCapture 로 붙잡아
+       좌우로 끌면 그대로 따라옵니다(엄지 반지름 12px 만큼 안쪽을 여백으로 둡니다).
+     · 값을 바꿀 때는 input 이벤트를 보내 앱의 색 계산(onSlider)이 그대로 돌아갑니다.
+   CSS(touch-action:none)는 아래 book47-style 에 있습니다. */
+(function(){
+ if(window.__b47ColorTouchInstalled)return;
+ window.__b47ColorTouchInstalled=true;
+ var SEL='dialog.b33-color-dialog .b33-ctl input[type=range],dialog.hsv-color-dialog .hsv-control input[type=range]';
+ var drag=null;
+ function setFromX(el,x){
+  var r=el.getBoundingClientRect();
+  if(!(r.width>4))return;
+  var min=parseFloat(el.min);if(isNaN(min))min=0;
+  var max=parseFloat(el.max);if(isNaN(max))max=100;
+  var pad=12;
+  var usable=r.width-pad*2;
+  if(usable<8){pad=0;usable=r.width;}
+  var t=(x-r.left-pad)/usable;
+  t=t<0?0:(t>1?1:t);
+  var v=min+Math.round(t*(max-min));
+  if(String(v)===String(el.value))return;
+  el.value=String(v);
+  try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(_){ }
+ }
+ document.addEventListener('pointerdown',function(e){
+  var el=e.target&&e.target.closest?e.target.closest(SEL):null;
+  if(!el)return;
+  drag={el:el,id:e.pointerId};
+  try{ if(el.setPointerCapture&&e.pointerId!=null)el.setPointerCapture(e.pointerId); }catch(_){ }
+  setFromX(el,e.clientX);
+  if(e.cancelable){try{e.preventDefault();}catch(_){ }}
+ },true);
+ document.addEventListener('pointermove',function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(e.cancelable){try{e.preventDefault();}catch(_){ }}
+  setFromX(drag.el,e.clientX);
+ },{passive:false,capture:true});
+ function end(e){ if(drag&&(e.pointerId==null||e.pointerId===drag.id))drag=null; }
+ document.addEventListener('pointerup',end,true);
+ document.addEventListener('pointercancel',end,true);
+})();
+</script>
+
 </html>
+
