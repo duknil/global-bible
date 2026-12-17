@@ -16351,4 +16351,328 @@ html.b34-dragging body{
  window.__b41ResumeState.pending=function(){return restorePending;};
 })();
 </script>
+<style id="book43-fit-text-style">
+/* ── 43판 ② 읽기표 '성경 읽기 범위' 왼쪽 정렬 ──────────────────────────────────────
+   두 줄이 된 범위도 첫 줄·둘째 줄의 왼쪽 시작이 같도록 왼쪽으로 정렬합니다.
+   (25판의 가운데 정렬을 이 판에서 왼쪽으로 바꿉니다. 글씨 크기·줄 높이·두 줄 접힘 규칙은 그대로.) */
+#readingPlanDialog .rp-range{text-align:left!important}
+#readingPlanDialog .rp-range-fit{text-align:left!important}
+#readingPlanDialog .rp-range .rp-extra-range{text-align:left!important}
+
+/* ── 43판 ①③ 자동 글씨 축소에 딸린 규칙 ──────────────────────────────────────────── */
+/* 설정의 추가 번역본 목록 이름 칸 — 줄지 않고 한 줄 안에서 글씨만 줄어들게 */
+#customTranslationList > div > span:first-child{min-width:0;flex:1 1 auto;white-space:nowrap!important}
+/* 번역대조 탭 이름 — 긴 이름은 단추 안에서 줄을 접어 밖으로 넘치지 않게 */
+#compareTranslationBtn .cb-name{white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important}
+</style>
+<script id="book43-fit-text-js">
+/* ── 43판 ① — 칸 맞춤 자동 글씨 축소 ────────────────────────────────────────────────
+   사용자(2026-12-17): "그리고 어떤 칸이든지 글씨가 많아지면 자동으로 글씨크기가 칸에 맞춰지도록 해줘."
+
+   · 한 줄 칸(단추·탭·칸·머리말)이 글씨 때문에 칸 밖으로 넘치면, 본래 CSS 글씨 크기에서
+     0.5px 씩 줄여 칸 안에 들어가게 합니다(기본 최소 8px).
+   · 위 고정 줄의 번역·성경·장 단추(.book-picker-btn)처럼 좁은 칸은 한 줄로 10px 아래까지
+     내려가야 하면 두 줄로 접어 보고, 칸의 폭·높이 안에 들어가는 가장 큰 크기를 찾습니다(최소 6px).
+   · 번역 선택·대조 번역 카드처럼 원래 두 줄까지 접히는 칸은 두 줄을 넘지 않는 크기로 줄입니다.
+   · 성경 본문(#verses) 글씨와 읽기표의 '성경 읽기 범위'(.rp-range)는 건드리지 않습니다.
+   · 글씨가 바뀌거나(내용·DOM 변화) 칸/창 크기가 바뀌면 다시 맞춥니다.
+     지난번과 결과 서명(글자 해시·칸 폭/높이·창 폭)이 같으면 건너뜁니다.
+   · 우리가 쓰는 inline style 은 감시하지 않아 스스로를 다시 부르지 않습니다. */
+(function(){
+ 'use strict';
+ if(window.__b43Fit) return;
+
+ var LINE_MIN=8, WRAP_SWITCH=10, ABS_MIN=6, CARD_MIN=8, CARD_LINES=2;
+
+ /* 한 줄 칸 — 글이 칸 폭을 넘으면 글씨를 줄입니다. */
+ var LINE_SEL=[
+  'header .header-actions button',
+  '.tabs > .tab:not(#compareTranslationBtn)',
+  '.book-picker-btn',
+  '#bookDialog .book-option',
+  '#chapterDialog .chapter-option',
+  '.dialog-done',
+  '#translationDialog .translation-move',
+  '#readingPlanDialog .rp-today-btn',
+  '#readingPlanDialog .rp-close',
+  '#readingPlanDialog .rp-btn',
+  '#readingPlanDialog .rp-month-label',
+  '#readingPlanDialog .rp-month-opt',
+  '#readingPlanDialog .rp-done',
+  '#readingPlanDialog .rp-jump',
+  '#readingPlanDialog .rp-exception-btn',
+  '#readingPlanDialog .rpx-chip',
+  '#readTodayBar .rtb-done',
+  '#readTodayBar .rtb-jump',
+  '#memoryDialog .mem-ref',
+  '#memoryDialog .mem-btn',
+  '#settings .sg-head > h3',
+  '#settings .sg-head > .sg-desc',
+  '#settings .font-choice-name',
+  '#settings .weight-choice',
+  '#settings .upload-label',
+  '#settings .font-family-current',
+  '#settings .btn',
+  '#customTranslationList > div > span:first-child',
+  '#bibleTtsPanel .btn',
+  '#bibleEditDialog .bible-edit-actions button',
+  '#bibleEditDialog .bible-edit-head button',
+  '.b34-rename-dialog .btn',
+  '.b35-panel-head .b35-panel-close',
+  '.b35-panel-title'
+ ].join(',');
+
+ /* 두 줄까지 접히는 칸 — 본래 두 줄을 넘으면 두 줄 안으로 들어오게 글씨를 줄입니다. */
+ var CARD_SEL=[
+  '#translationDialog .translation-choice',
+  '#compareDialog .compare-translation-list .translation-choice',
+  '#compareDialog .compare-selected-name'
+ ].join(',');
+
+ function px(v){var n=parseFloat(v);return isFinite(n)?n:0}
+ function tidy(s){return String(s||'').replace(/\s+/g,' ').trim()}
+ function textLen(el){return tidy(el.textContent).length}
+ function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return h}
+ function sigOf(el){return window.innerWidth+'|'+el.clientWidth+'x'+el.clientHeight+'|'+textLen(el)+'|'+hash(tidy(el.textContent))}
+
+ function isVisible(el){
+  if(!el||!el.isConnected)return false;
+  var cs;try{cs=getComputedStyle(el)}catch(e){return false}
+  if(cs.display==='none'||cs.visibility==='hidden')return false;
+  var r=el.getBoundingClientRect();
+  return r.width>0.5&&r.height>0.5;
+ }
+
+ /* 절대 위치로 오른쪽에 얹힌 화살표(▾·▦)의 왼쪽 끝 — 글씨가 여기까지 오면 겹칩니다. */
+ function absArrow(el){
+  var kids=el.children;
+  for(var i=0;i<kids.length;i++){
+   var k=kids[i];
+   if(k.getAttribute&&k.getAttribute('aria-hidden')==='true'){
+    var cs;try{cs=getComputedStyle(k)}catch(e){continue}
+    if(cs.position==='absolute')return k;
+   }
+  }
+  return null;
+ }
+ function textRightExcept(el,skip){
+  var maxR=-Infinity;
+  function walk(node){
+   for(var n=node.firstChild;n;n=n.nextSibling){
+    if(n===skip)continue;
+    if(n.nodeType===3){
+     if(!/\S/.test(n.nodeValue||''))continue;
+     var rg=document.createRange();
+     try{rg.selectNodeContents(n)}catch(e){continue}
+     var rects=rg.getClientRects();
+     for(var i=0;i<rects.length;i++){var rc=rects[i];if(rc.width>0.1)maxR=Math.max(maxR,rc.right)}
+    }else if(n.nodeType===1){
+     var cs;try{cs=getComputedStyle(n)}catch(e){continue}
+     if(cs.display==='none'||cs.visibility==='hidden')continue;
+     if(cs.position==='absolute'||cs.position==='fixed')continue;
+     var r=n.getBoundingClientRect();
+     if(r.width>0.1)maxR=Math.max(maxR,r.right);
+     walk(n);
+    }
+   }
+  }
+  walk(el);
+  return maxR;
+ }
+ function lineOverflows(el){
+  if(el.scrollWidth>el.clientWidth+0.5)return true;
+  var arrow=absArrow(el);
+  if(arrow){
+   var ar=arrow.getBoundingClientRect();
+   var tr=textRightExcept(el,arrow);
+   if(tr>ar.left-1)return true;
+  }
+  return false;
+ }
+ function heightOverflows(el){return el.scrollHeight>el.clientHeight+0.5}
+ /* 두 줄로 접어도 모양이 무너지지 않는 단추 — 글자 + (오른쪽에 얹힌) 화살표만 있는 단추.
+    장 단추처럼 <small> 절수 같은 자식이 따로 있는 단추는 한 줄 안에서 줄이기만 합니다. */
+ function canWrapBox(el){
+  if(!el.matches||!el.matches('.book-picker-btn'))return false;
+  var kids=el.children;
+  for(var i=0;i<kids.length;i++){
+   var k=kids[i];
+   if(k.getAttribute&&k.getAttribute('aria-hidden')==='true')continue;
+   return false;
+  }
+  return true;
+ }
+
+ function clearWrap(el){
+  el.style.removeProperty('white-space');
+  el.style.removeProperty('overflow-wrap');
+  el.style.removeProperty('line-height');
+  el.style.removeProperty('text-overflow');
+  el.style.removeProperty('padding-right');
+ }
+
+ function fitLine(el){
+  el.style.removeProperty('font-size');
+  el.style.removeProperty('text-overflow');
+  clearWrap(el);
+  if(!isVisible(el)||textLen(el)===0)return true;
+  var base=px(getComputedStyle(el).fontSize);
+  if(!(base>0))return true;
+  if(!lineOverflows(el))return true;          /* 본래 CSS 크기로 들어감 */
+
+  /* 설정의 추가 번역본 이름 줄은 아주 긴 이름도 한 줄에 들어가도록 7px 까지 허용 */
+  var floor=(el.closest&&el.closest('#customTranslationList'))?7:LINE_MIN;
+  var min=Math.min(floor,base), size=base, guard=0;
+  while(lineOverflows(el)&&size>min+0.001&&guard++<60){
+   size=Math.max(min,size-0.5);
+   el.style.setProperty('font-size',size+'px','important');
+  }
+  if(!lineOverflows(el)){
+   /* 한 줄로는 10px 아래까지 내려가야 들어가면(좁은 단추) — 두 줄로 접었을 때
+      더 큰 글씨로 들어가는지 견주어 본다. */
+   if(!(size<WRAP_SWITCH&&canWrapBox(el)))return true;
+   var singleSize=size;
+   /* 오른쪽에 얹힌 화살표(▾·▦)와 글씨가 겹치지 않게 그만큼 오른쪽 여백을 둡니다. */
+   var arrow=absArrow(el);
+   if(arrow){
+    var er=el.getBoundingClientRect(),ar2=arrow.getBoundingClientRect();
+    var br=px(getComputedStyle(el).borderRightWidth);
+    var padR=Math.max(3,Math.ceil(er.right-br-ar2.left)+2);
+    el.style.setProperty('padding-right',padR+'px','important');
+   }
+   el.style.setProperty('white-space','normal','important');
+   el.style.setProperty('overflow-wrap','anywhere','important');
+   el.style.setProperty('line-height','1.05','important');
+   var bestW=0,v;
+   for(var s=base;s>=ABS_MIN-0.001;s-=0.5){
+    v=Math.max(ABS_MIN,s);
+    el.style.setProperty('font-size',v+'px','important');
+    if(!lineOverflows(el)&&!heightOverflows(el)){bestW=v;break}
+    if(v===ABS_MIN)break;
+   }
+   if(bestW>singleSize){el.style.setProperty('font-size',bestW+'px','important');return true}
+   /* 두 줄이 더 낫지 않으면 한 줄로 되돌립니다. */
+   clearWrap(el);
+   el.style.setProperty('font-size',singleSize+'px','important');
+   return true;
+  }
+
+  /* 한 줄이 10px 아래까지 내려가야 하는데 한 줄로는 맞지 않으면: 위 고정 줄 단추는 두 줄로 접어 본다. */
+  if(size<WRAP_SWITCH&&canWrapBox(el)){
+   el.style.setProperty('white-space','normal','important');
+   el.style.setProperty('overflow-wrap','anywhere','important');
+   el.style.setProperty('line-height','1.05','important');
+   /* 오른쪽에 얹힌 화살표(▾·▦)와 글씨가 겹치지 않게 그만큼 오른쪽 여백을 둡니다. */
+   var arrow2=absArrow(el);
+   if(arrow2){
+    var er2=el.getBoundingClientRect(),ar3=arrow2.getBoundingClientRect();
+    var br2=px(getComputedStyle(el).borderRightWidth);
+    var padR2=Math.max(3,Math.ceil(er2.right-br2-ar3.left)+2);
+    el.style.setProperty('padding-right',padR2+'px','important');
+   }
+   var best=0,v2;
+   for(var s2=base;s2>=ABS_MIN-0.001;s2-=0.5){
+    v2=Math.max(ABS_MIN,s2);
+    el.style.setProperty('font-size',v2+'px','important');
+    if(!lineOverflows(el)&&!heightOverflows(el)){best=v2;break}
+    if(v2===ABS_MIN)break;
+   }
+   if(best>0){el.style.setProperty('font-size',best+'px','important');return true}
+   el.style.setProperty('font-size',ABS_MIN+'px','important');
+   el.style.setProperty('text-overflow','ellipsis','important');
+   return false;
+  }
+
+  /* 두 줄로 접을 수 없는 칸: 최소 크기로 두고 넘치면 말줄임으로 정리 */
+  el.style.setProperty('font-size',min+'px','important');
+  el.style.setProperty('text-overflow','ellipsis','important');
+  return false;
+ }
+
+ /* 글자가 실제로 몇 줄인지 (Range 의 줄 조각들을 위쪽 좌표로 묶어 셈) */
+ function lineCount(el){
+  var rg=document.createRange();
+  try{rg.selectNodeContents(el)}catch(e){return 1}
+  var rects=rg.getClientRects(),tops=[];
+  for(var i=0;i<rects.length;i++){
+   var rc=rects[i];
+   if(rc.width<0.5||rc.height<0.5)continue;
+   var y=rc.top,found=false;
+   for(var j=0;j<tops.length;j++){if(Math.abs(tops[j]-y)<Math.max(2,rc.height*0.5)){found=true;break}}
+   if(!found)tops.push(y);
+  }
+  return Math.max(1,tops.length);
+ }
+ function fitCard(el){
+  el.style.removeProperty('font-size');
+  if(!isVisible(el)||textLen(el)===0)return true;
+  var base=px(getComputedStyle(el).fontSize);
+  if(!(base>0))return true;
+  var lines=lineCount(el),over=el.scrollWidth>el.clientWidth+0.5;
+  if(lines<=CARD_LINES&&!over)return true;
+  var min=Math.min(CARD_MIN,base),size=base,guard=0;
+  while((lines>CARD_LINES||over)&&size>min+0.001&&guard++<40){
+   size=Math.max(min,size-0.5);
+   el.style.setProperty('font-size',size+'px','important');
+   lines=lineCount(el);over=el.scrollWidth>el.clientWidth+0.5;
+  }
+  return lines<=CARD_LINES&&!over;
+ }
+
+ var scheduled=false,running=false;
+ function run(){
+  if(running)return;
+  running=true;
+  try{
+   var els=document.querySelectorAll(LINE_SEL);
+   for(var i=0;i<els.length;i++){
+    var el=els[i];
+    if(el.closest('.rp-range')||el.closest('#compareTranslationBtn'))continue;
+    if(el.closest('#verses')&&!el.closest('.contin-chapter-header,.pull-prev-boundary'))continue;
+    if(el.closest('#customTranslationList')&&el.querySelector('.dup-note'))continue;
+    if(!isVisible(el))continue;
+    var sig=sigOf(el);
+    if(el.__b43Sig===sig)continue;
+    var ok=true;try{ok=fitLine(el)}catch(e){}
+    el.__b43Sig=sigOf(el);el.__b43Ok=ok;
+   }
+   var cards=document.querySelectorAll(CARD_SEL);
+   for(var j=0;j<cards.length;j++){
+    var c=cards[j];
+    if(c.closest('.rp-range'))continue;
+    if(!isVisible(c))continue;
+    var csig=sigOf(c);
+    if(c.__b43Sig===csig)continue;
+    var cok=true;try{cok=fitCard(c)}catch(e){}
+    c.__b43Sig=sigOf(c);c.__b43Ok=cok;
+   }
+  }catch(e){}
+  running=false;
+ }
+ function schedule(){
+  if(scheduled)return;
+  scheduled=true;
+  var raf=window.requestAnimationFrame||function(fn){return setTimeout(fn,16)};
+  raf(function(){scheduled=false;run()});
+ }
+
+ try{
+  var mo=new MutationObserver(function(){schedule()});
+  mo.observe(document.body,{
+   childList:true,subtree:true,characterData:true,attributes:true,
+   attributeFilter:['class','open','hidden','aria-expanded','aria-pressed']
+  });
+  window.__b43Observer=mo;
+ }catch(e){}
+ window.addEventListener('resize',schedule,{passive:true});
+ window.addEventListener('orientationchange',schedule,{passive:true});
+ window.addEventListener('load',schedule);
+ document.addEventListener('change',schedule,true);
+ try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule)}catch(e){}
+ [0,80,300,800,1600,3000,5000,8000].forEach(function(ms){setTimeout(schedule,ms)});
+
+ window.__b43Fit={run:run,schedule:schedule,fitLine:fitLine,fitCard:fitCard,lineCount:lineCount,lineOverflows:lineOverflows};
+ setTimeout(schedule,30);
+})();
+</script>
 </html>
