@@ -4574,7 +4574,11 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  const $rp=id=>document.getElementById(id);
  const dlg=$rp('readingPlanDialog'); if(!dlg||typeof BIBLE_KRV_OLD==='undefined')return;
  const holidayMap={"2026":["2026-01-01","2026-02-16","2026-02-17","2026-02-18","2026-03-01","2026-03-02","2026-05-01","2026-05-05","2026-05-24","2026-05-25","2026-06-03","2026-06-06","2026-07-17","2026-08-15","2026-08-17","2026-09-24","2026-09-25","2026-09-26","2026-10-03","2026-10-05","2026-10-09","2026-12-25"],"2027":["2027-01-01","2027-02-07","2027-02-08","2027-02-09","2027-02-10","2027-03-01","2027-05-05","2027-05-13","2027-06-06","2027-06-07","2027-08-15","2027-08-16","2027-09-14","2027-09-15","2027-09-16","2027-10-03","2027-10-04","2027-10-09","2027-10-11","2027-12-25","2027-12-27"],"2028":["2028-01-01","2028-01-27","2028-01-28","2028-01-29","2028-01-31","2028-03-01","2028-05-02","2028-05-05","2028-06-06","2028-08-15","2028-10-02","2028-10-03","2028-10-04","2028-10-09","2028-12-25"],"2029":["2029-01-01","2029-02-13","2029-02-14","2029-02-15","2029-03-01","2029-05-05","2029-05-07","2029-05-20","2029-05-21","2029-06-06","2029-08-15","2029-09-21","2029-09-22","2029-09-23","2029-09-24","2029-09-25","2029-10-03","2029-10-09","2029-12-25"],"2030":["2030-01-01","2030-02-03","2030-02-04","2030-02-05","2030-02-06","2030-03-01","2030-05-05","2030-05-06","2030-05-09","2030-06-06","2030-08-15","2030-09-11","2030-09-12","2030-09-13","2030-10-03","2030-10-09","2030-12-25"],"2031":["2031-01-01","2031-01-23","2031-01-24","2031-01-25","2031-01-27","2031-03-01","2031-03-03","2031-05-05","2031-05-28","2031-06-06","2031-08-15","2031-09-30","2031-10-01","2031-10-02","2031-10-03","2031-10-09","2031-12-25"],"2032":["2032-01-01","2032-02-11","2032-02-12","2032-02-13","2032-03-01","2032-05-05","2032-05-16","2032-05-17","2032-06-06","2032-06-07","2032-08-15","2032-08-16","2032-09-18","2032-09-19","2032-09-20","2032-09-21","2032-09-22","2032-10-03","2032-10-04","2032-10-09","2032-10-11","2032-12-25","2032-12-27"],"2033":["2033-01-01","2033-01-31","2033-02-01","2033-02-02","2033-03-01","2033-05-05","2033-05-06","2033-06-06","2033-08-15","2033-09-07","2033-09-08","2033-09-09","2033-10-03","2033-10-09","2033-10-10","2033-12-25","2033-12-26"],"2034":["2034-01-01","2034-02-19","2034-02-20","2034-02-21","2034-02-22","2034-03-01","2034-05-05","2034-05-25","2034-06-06","2034-08-15","2034-09-26","2034-09-27","2034-09-28","2034-10-03","2034-10-09","2034-12-25"],"2035":["2035-01-01","2035-02-08","2035-02-09","2035-02-10","2035-02-12","2035-03-01","2035-05-05","2035-05-07","2035-05-15","2035-06-06","2035-08-15","2035-09-15","2035-09-16","2035-09-17","2035-09-18","2035-09-19","2035-10-03","2035-10-09","2035-12-25"],"2036":["2036-01-01","2036-01-28","2036-01-29","2036-01-30","2036-03-01","2036-03-03","2036-05-03","2036-05-05","2036-05-06","2036-06-06","2036-08-15","2036-10-03","2036-10-04","2036-10-05","2036-10-06","2036-10-07","2036-10-09","2036-12-25"],"2037":["2037-01-01","2037-02-15","2037-02-16","2037-02-17","2037-02-18","2037-03-01","2037-03-02","2037-05-05","2037-05-22","2037-06-06","2037-06-08","2037-08-15","2037-08-17","2037-09-23","2037-09-24","2037-09-25","2037-10-03","2037-10-05","2037-10-09","2037-12-25"],"2038":["2038-01-01","2038-02-04","2038-02-05","2038-02-06","2038-02-08","2038-03-01","2038-05-05","2038-05-11","2038-06-06","2038-06-07","2038-08-15","2038-08-16","2038-09-12","2038-09-13","2038-09-14","2038-09-15","2038-10-03","2038-10-04","2038-10-09","2038-10-11","2038-12-25","2038-12-27"],"2039":["2039-01-01","2039-01-24","2039-01-25","2039-01-26","2039-03-01","2039-04-30","2039-05-02","2039-05-05","2039-06-06","2039-08-15","2039-10-01","2039-10-02","2039-10-03","2039-10-04","2039-10-05","2039-10-09","2039-10-10","2039-12-25","2039-12-26"],"2040":["2040-01-01","2040-02-12","2040-02-13","2040-02-14","2040-02-15","2040-03-01","2040-05-05","2040-05-07","2040-05-18","2040-06-06","2040-08-15","2040-09-20","2040-09-21","2040-09-22","2040-09-24","2040-10-03","2040-10-09","2040-12-25"],"2041":["2041-01-01","2041-02-01","2041-02-02","2041-02-03","2041-02-04","2041-02-05","2041-03-01","2041-05-05","2041-05-06","2041-05-07","2041-06-06","2041-08-15","2041-09-09","2041-09-10","2041-09-11","2041-10-03","2041-10-09","2041-12-25"],"2042":["2042-01-01","2042-01-22","2042-01-23","2042-01-24","2042-03-01","2042-03-03","2042-05-05","2042-05-26","2042-06-06","2042-08-15","2042-09-27","2042-09-28","2042-09-29","2042-09-30","2042-10-01","2042-10-03","2042-10-09","2042-12-25"],"2043":["2043-01-01","2043-02-10","2043-02-11","2043-02-12","2043-03-01","2043-03-02","2043-05-05","2043-05-16","2043-05-18","2043-06-06","2043-06-08","2043-08-15","2043-08-17","2043-09-16","2043-09-17","2043-09-18","2043-10-03","2043-10-05","2043-10-09","2043-12-25"],"2044":["2044-01-01","2044-01-30","2044-01-31","2044-02-01","2044-02-02","2044-02-03","2044-03-01","2044-05-05","2044-06-06","2044-08-15","2044-10-03","2044-10-04","2044-10-05","2044-10-06","2044-10-09","2044-10-10","2044-12-25","2044-12-26"],"2045":["2045-01-01","2045-02-17","2045-02-18","2045-02-19","2045-02-20","2045-02-21","2045-03-01","2045-05-05","2045-05-24","2045-06-06","2045-08-15","2045-09-24","2045-09-25","2045-09-26","2045-09-27","2045-10-03","2045-10-09","2045-12-25"],"2046":["2046-01-01","2046-02-06","2046-02-07","2046-02-08","2046-03-01","2046-05-05","2046-05-07","2046-05-13","2046-05-14","2046-06-06","2046-08-15","2046-09-14","2046-09-15","2046-09-16","2046-09-17","2046-09-18","2046-10-03","2046-10-09","2046-12-25"],"2047":["2047-01-01","2047-01-26","2047-01-27","2047-01-28","2047-01-29","2047-01-30","2047-03-01","2047-05-02","2047-05-05","2047-05-06","2047-06-06","2047-08-15","2047-10-03","2047-10-04","2047-10-05","2047-10-07","2047-10-09","2047-12-25"],"2048":["2048-01-01","2048-02-14","2048-02-15","2048-02-16","2048-02-17","2048-02-18","2048-03-01","2048-03-02","2048-05-05","2048-05-20","2048-06-06","2048-06-08","2048-08-15","2048-08-17","2048-09-21","2048-09-22","2048-09-23","2048-10-03","2048-10-05","2048-10-09","2048-12-25"],"2049":["2049-01-01","2049-02-02","2049-02-03","2049-02-04","2049-03-01","2049-05-05","2049-05-09","2049-05-10","2049-06-06","2049-06-07","2049-08-15","2049-08-16","2049-09-10","2049-09-11","2049-09-12","2049-09-13","2049-09-14","2049-10-03","2049-10-04","2049-10-09","2049-10-11","2049-12-25","2049-12-27"],"2050":["2050-01-01","2050-01-23","2050-01-24","2050-01-25","2050-01-26","2050-03-01","2050-05-05","2050-05-28","2050-05-30","2050-06-06","2050-08-15","2050-09-29","2050-09-30","2050-10-01","2050-10-03","2050-10-04","2050-10-09","2050-10-10","2050-12-25","2050-12-26"]};
- const state={year:2027,month:0,mode:1,plans:{}};
+ /* 44판 ④ — 고른 독수(1독·2독)를 앱을 껐다 켜도 그대로 두기 위해 localStorage 에 남깁니다.
+    (그동안은 앱을 다시 열 때마다 늘 1독으로 돌아갔습니다.) */
+ const modeKey='globalBibleReadingPlanModeV1';
+ let savedMode=1;try{savedMode=Number(localStorage.getItem(modeKey))===2?2:1}catch(e){savedMode=1}
+ const state={year:2027,month:0,mode:savedMode,plans:{}};
  const doneKey='globalBibleReadingPlanDoneV1';
  let done={};try{done=JSON.parse(localStorage.getItem(doneKey)||'{}')}catch(e){done={}}
  const exKey='globalBibleReadingPlanExceptionsV1';
@@ -4741,6 +4745,8 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
     s.classList.remove('rp-seg-wrap');
     if(s.getBoundingClientRect().width>el.clientWidth+1)s.classList.add('rp-seg-wrap');
    });
+   /* 44판 ③ — 글씨가 정해진 뒤 이 칸의 범위를 진행중·이동 사이 가운데로 맞춥니다. */
+   try{ if(window.__b44AlignRange)window.__b44AlignRange(el); }catch(_){}
   }));
   body.querySelectorAll('[data-rp-done]').forEach(btn=>btn.addEventListener('click',()=>{const k=btn.dataset.rpDone;done[k]=!done[k];try{localStorage.setItem(doneKey,JSON.stringify(done))}catch(e){}render()}));
   /* 24판: 다시 그린 뒤의 스크롤은 부르는 쪽이 정합니다.
@@ -4774,7 +4780,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  $rp('rpExtraStart').innerHTML=monthOptions;$rp('rpExtraEnd').innerHTML=monthOptions;
  $rp('rpExtraStart').value='0';$rp('rpExtraEnd').value='11';
  $rp('rpAddNewTestament').addEventListener('click',()=>{
-  if(state.mode!==1){state.mode=1;render();}
+  if(state.mode!==1){state.mode=1;try{localStorage.setItem(modeKey,'1')}catch(e){}render();}
   const cfg=extraByYear[String(state.year)]||{start:0,end:11};
   $rp('rpExtraStart').value=String(cfg.start);$rp('rpExtraEnd').value=String(cfg.end);
   $rp('rpExtraPanel').classList.add('open');
@@ -4829,7 +4835,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  $rp('readingPlanCloseBtn').addEventListener('click',()=>dlg.close());
  $rp('rpPrevYear').addEventListener('click',()=>setYear(state.year-1));$rp('rpNextYear').addEventListener('click',()=>setYear(state.year+1));
  $rp('rpYear').addEventListener('change',e=>setYear(Number(e.target.value)));
- document.querySelectorAll('[data-rp-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=Number(b.dataset.rpMode);render()}));
+ document.querySelectorAll('[data-rp-mode]').forEach(b=>b.addEventListener('click',()=>{state.mode=Number(b.dataset.rpMode);try{localStorage.setItem(modeKey,String(state.mode))}catch(e){}render()}));
  $rp('rpPrevMonth').addEventListener('click',()=>{if(state.month===0&&state.year===2026)return;state.month--;if(state.month<0){state.month=11;setYear(state.year-1)}else render('month')});
  $rp('rpNextMonth').addEventListener('click',()=>{if(state.month===11&&state.year===2050)return;state.month++;if(state.month>11){state.month=0;setYear(state.year+1)}else render('month')});
  // Keep year/month selectors in sync when the dialog opens.
@@ -5543,6 +5549,8 @@ html,body{overscroll-behavior-y:contain}
  var FADE_DROP=30;           // 흐려지는 동안 복제본이 아래로 살짝 내려가는 거리(px)
  var PRUNE_GAP=2;            // 붙인 장의 머리말이 이만큼(px) 화면 아래로 내려가면 붙였던 장을 뗍니다.
  var REVERSE_TOL=10;         // 한 손짓 안에서 손가락이 이만큼(px) 되돌아서면, 그 손짓으로는 다음 장을 잇지 않습니다.
+ var HOLD_MS=500;            // 44판: 장 끝에서 손가락을 이만큼(ms) 누르고 있어야 다음/이전 장이 열립니다.
+ var HOLD_SLOP=10;           // 44판: 누르고 있는 동안 이만큼(px) 넘게 움직이면 '누르기'가 취소됩니다(곧바로 미는 손짓).
  var PROMOTE_Y=3;            // 붙인 장의 머리말 윗변이 이 높이(px) 위로 오면 그 장을 기준 장으로 다시 그립니다.
  var PROMOTE_BAND=200;       // 빠른 손짓으로 한 프레임에 지나가도 놓치지 않도록 이만큼(px) 안이면 잡습니다.
  var AT_TOP_TOL=1.5;         // 이만큼(px) 안이면 '맨 위'(첫 화면)로 봅니다.
@@ -6747,6 +6755,9 @@ html,body{overscroll-behavior-y:contain}
    startAtTop:info.top<=AT_TOP_TOL,
    decided:false,vertical:false,consuming:false,
    mode:null,committed:false,
+   /* 44판 ② — 손가락이 닿은 때(startAt)부터 0.5초를 채웠는지(holdOk),
+      채우기 전에 10px 넘게 움직여 취소됐는지(holdDead), 그동안 가장 크게 움직인 거리(maxMove) */
+   startAt:Date.now(),holdOk:false,holdDead:false,maxMove:0,
    target:target
   };
   /* 첫 화면(맨 위)에서 한 번 더 내리면 이전 장 — 이전 장이 있을 때만 */
@@ -6767,6 +6778,19 @@ html,body{overscroll-behavior-y:contain}
   if(!e.touches||e.touches.length!==1){dropGesture();return;}
   var t=e.touches[0];
   var dx=t.clientX-g.startX, dy=t.clientY-g.startY;
+  /* 44판 ② — 0.5초 누르기 판정. 손가락이 닿은 뒤 HOLD_SLOP(10px) 안에서 HOLD_MS(500ms)를
+     채우면 holdOk, 채우기 전에 그보다 크게 움직이면 holdDead(그 손짓은 끝까지 스크롤).
+     움직임은 '이번 move 이전까지'의 최대값으로 봅니다 — 오래 누르고 있다가 한 번에 크게
+     미는 손짓도 누르기로 인정하고, 곧바로 미는 손짓은 첫 움직임에서 취소되게 하기 위해서입니다. */
+  if(!g.holdOk&&!g.holdDead){
+   if(g.maxMove>HOLD_SLOP){g.holdDead=true;}
+   else if(Date.now()-g.startAt>=HOLD_MS){g.holdOk=true;}
+  }
+  if(!g.holdOk&&!g.holdDead){
+   var mvx=Math.abs(t.clientX-g.startX),mvy=Math.abs(t.clientY-g.startY);
+   if(mvx>g.maxMove)g.maxMove=mvx;
+   if(mvy>g.maxMove)g.maxMove=mvy;
+  }
   if(!g.decided){
    var ax=Math.abs(dx),ay=Math.abs(dy);
    if(ax<DIR_LOCK&&ay<DIR_LOCK)return;
@@ -6801,6 +6825,8 @@ html,body{overscroll-behavior-y:contain}
     }
     return;
    }
+   /* 44판 ② — 장 끝에서 0.5초를 채우지 않은 손짓은 다음 장을 잇지 않습니다(그냥 스크롤). */
+   if(!g.holdOk){g.lastY=t.clientY;return;}
    g.consuming=true;
   }
   var blocked=false;
@@ -6878,6 +6904,8 @@ html,body{overscroll-behavior-y:contain}
  function onPrevMove(e,g){
   if(!e.touches||e.touches.length!==1){dropGesture();return;}
   var t=e.touches[0];
+  /* 44판 ② — 내릴 때도 같습니다. 첫 화면에서 0.5초를 채우지 않은 손짓은 이전 장을 붙이지 않습니다. */
+  if(!g.committed&&!g.holdOk){g.lastY=t.clientY;return;}
   var blocked=false;
   if(e.cancelable){try{e.preventDefault();blocked=true;}catch(_){blocked=false;}}
   if(!g.committed){
@@ -16673,6 +16701,222 @@ html.b34-dragging body{
 
  window.__b43Fit={run:run,schedule:schedule,fitLine:fitLine,fitCard:fitCard,lineCount:lineCount,lineOverflows:lineOverflows};
  setTimeout(schedule,30);
+})();
+</script>
+<style id="book44-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   44판 ① — 즐겨찾기 별: 켜지면 형광 빨강
+   사용자(2026-12-17): "우측에 별을 누르면 빨간색 형광느낌으로 눈에 잘 띄게 바꿔줘."
+   · 절 오른쪽 ★ 가 켜졌을 때(.saved)만 형광 빨강입니다. 꺼진 별은 연한 회색 그대로.
+   · 종이 바탕 위에서도 눈에 띄도록 붉은 빛무리(text-shadow)를 둘레에 둡니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+.iconbtn.saved{
+  color:#FF1744!important;
+  text-shadow:0 0 2px rgba(255,23,68,.90),0 0 6px rgba(255,23,68,.55),0 0 12px rgba(255,42,85,.30)!important;
+  filter:drop-shadow(0 0 2px rgba(255,23,68,.35));
+}
+.verse-actions .iconbtn.saved{
+  color:#FF1744!important;
+  text-shadow:0 0 2px rgba(255,23,68,.90),0 0 6px rgba(255,23,68,.55),0 0 12px rgba(255,42,85,.30)!important;
+  filter:drop-shadow(0 0 2px rgba(255,23,68,.35));
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   44판 ③ — 읽기표 '성경 읽기 범위' 가운데 정렬
+   가운데 = 왼쪽 '진행중/날짜' 칸과 오른쪽 '이동' 단추 사이의 한가운데.
+   · 한 줄(rp-fit-1l) : 칸 폭을 그대로 두고 글을 가운데로.
+   · 두 줄 이상(rp-fit-2l): 덩이 폭을 가장 넓은 줄 폭(--rpw)으로 줄여 margin auto 로 가운데,
+     글은 왼쪽 정렬이라 둘째 줄이 첫 줄의 앞자리에 맞습니다.
+   · 재는 동안(rp-meas) : 칸 폭을 가득 채운 채 왼쪽 정렬로 두고 줄마다 실제 폭을 잽니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+#readingPlanDialog .rp-range{text-align:center!important}
+#readingPlanDialog .rp-range-fit.rp-meas{
+  text-align:left!important;
+  width:100%!important;
+  margin-left:0!important;margin-right:0!important;
+  box-sizing:border-box!important;
+}
+#readingPlanDialog .rp-range-fit.rp-fit-1l{
+  text-align:center!important;
+  width:100%!important;
+  margin-left:0!important;margin-right:0!important;
+}
+#readingPlanDialog .rp-range-fit.rp-fit-2l{
+  text-align:left!important;
+  width:var(--rpw,auto)!important;
+  margin-left:auto!important;margin-right:auto!important;
+}
+#readingPlanDialog .rp-range-fit.rp-fit-2l .rp-extra-range{text-align:left!important}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   44판 ②에 딸린 규칙 — 본문 글자를 길게 눌러도 브라우저의 '글자 고르기'가 열리지 않게
+   · 장 끝에서 0.5초를 누르고 있어야 다음 장이 열리므로, 안드로이드 크롬이 그 0.5초에
+     글자 고르기·돋보기를 띄우고 손짓을 끊어( touchcancel ) 누르기가 성립하지 못합니다.
+   · 그래서 읽기 화면 본문(#verses)에서만 글자 고르기를 끕니다.
+     절 복사는 앱의 복사 단추·복사 창으로 그대로 됩니다(창 안 글자는 그대로 골라집니다).
+   ══════════════════════════════════════════════════════════════════════════════ */
+#verses{
+  -webkit-user-select:none!important;user-select:none!important;
+  -webkit-touch-callout:none!important;
+}
+#verses .verse .vtext,#verses .verse .vnum{-webkit-user-select:none!important;user-select:none!important}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   44판 ⑤ — 본문을 올려 번역·성경·장 줄이 화면 위에 고정될 때도 얇은 흰 테두리
+   사용자(2026-12-17): "본문을 올릴때 번역성경장이 고정될때 하얀 테두리까지 얇게
+                        남아서 고정되면 좋겠어."
+   · 지금은 줄이 화면 맨 위(top:0)에 딱 붙어, 본문 글씨가 단추 바로 아래까지 올라와
+     닿습니다(줄 양옆의 흰 여백만 남고 위·아래는 없음).
+   · 그래서 고정될 때 줄을 화면 맨 위에서 4px 내려 두고, 그 4px(위)와 줄 아래 4px을
+     줄과 같은 흰색으로 칠해 — 카드의 얇은 흰 테두리(41판 4px)가 줄 둘레에 이어지게 합니다.
+   · 흰 띠는 줄의 ::before/::after 이고 position:absolute 라 그리드 칸을 차지하지 않습니다
+     (줄의 크기·자리·칸 배치가 바뀌지 않고, 줄 높이도 55px 그대로 → 다른 계산 영향 없음).
+   · 가로 책장 넘김 판은 줄을 지금 화면 좌표로 복제해 놓으므로 4px 내려간 자리를 그대로 따릅니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (max-width:650px){
+  #read > .controls{ top:4px!important; }
+  #read > .controls::before,
+  #read > .controls::after{
+    content:"";
+    position:absolute;
+    left:-10px;right:-10px;height:4px;
+    background:inherit;
+    pointer-events:none;
+  }
+  #read > .controls::before{ top:-4px; }
+  #read > .controls::after{ bottom:-4px; }
+  /* 장 제목 줄이 보이는 경우(소개·넓은 화면)에는 4px 내려간 줄 아래에 서게 */
+  #read > .chapterhead{ top:calc(var(--controls-sticky-height,55px) + 4px)!important; }
+}
+</style>
+<script id="book44-plan-center-js">
+/* ── 44판 ③ — 읽기표 '성경 읽기 범위'를 진행중과 이동 사이 가운데로 ─────────────────
+   사용자(2026-12-17): "성경읽기표에서 범위를 기본적으로 가운데 정렬로 해주되
+                        2줄일때만 가운데 정렬이면서 윗줄 앞자리에 맞추게 해줘."
+   (덧붙임) "가운데 정렬이라는 말은 진행중과 이동 버튼의 가운데로 오게 해달라는 뜻"
+
+   방법 — 칸 폭을 가득 채운 채 왼쪽 정렬로 한 번 그려, 줄마다 실제 글 폭을 잽니다.
+     · 한 줄이면 그대로 두고 글만 가운데로(rp-fit-1l).
+     · 두 줄 이상이면 가장 넓은 줄 폭만큼 덩이 폭을 줄여(--rpw) margin auto 로 가운데에 놓고,
+       글은 왼쪽 정렬이라 둘째 줄이 첫 줄의 왼쪽 시작과 같아집니다(rp-fit-2l).
+     · 폭을 줄여 줄이 바뀌지 않았는지 다시 재어 보고, 바뀌었으면 0.5px 씩 넓혀 다시 봅니다.
+   칸(td.rp-range)의 안쪽 폭이 왼쪽 '진행중/날짜' 칸과 오른쪽 '이동' 단추 사이와 같아,
+   칸 안에서 가운데면 그 둘 사이의 한가운데입니다. */
+(function(){
+ 'use strict';
+ if(window.__b44RangeCenterInstalled)return;
+ window.__b44RangeCenterInstalled=true;
+ var MIN_W=40;      /* 이보다 좁으면 잴 수 없는 상태(창이 닫혀 있음)로 봅니다 */
+ var TOL=0.5;       /* 폭 여유 — 반올림으로 줄이 바뀌지 않게 */
+
+ function lineBoxes(el){
+  var rects=[];
+  (function walk(node){
+   for(var c=node.firstChild;c;c=c.nextSibling){
+    if(c.nodeType===3){
+     if(!/\S/.test(c.nodeValue||''))continue;
+     var rg=document.createRange();
+     rg.selectNodeContents(c);
+     var rc=rg.getClientRects();
+     for(var i=0;i<rc.length;i++){
+      if(rc[i].width>0.3&&rc[i].height>0.3)rects.push({top:rc[i].top,left:rc[i].left,right:rc[i].right});
+     }
+    }else if(c.nodeType===1){
+     if(c.classList&&c.classList.contains('rp-char-count'))continue;   /* 글자수는 줄 폭에서 뺍니다 */
+     var cs=getComputedStyle(c);
+     if(cs.display==='none'||cs.visibility==='hidden')continue;
+     var r=c.getBoundingClientRect();
+     if(r.width>0.3&&r.height>0.3)rects.push({top:r.top,left:r.left,right:r.right});
+     walk(c);
+    }
+   }
+  })(el);
+  rects.sort(function(a,b){return a.top-b.top});
+  var lines=[];
+  for(var j=0;j<rects.length;j++){
+   var rc2=rects[j],l=null;
+   for(var k=0;k<lines.length;k++){if(Math.abs(lines[k].top-rc2.top)<3){l=lines[k];break;}}
+   if(!l){l={top:rc2.top,left:Infinity,right:-Infinity};lines.push(l);}
+   if(rc2.left<l.left)l.left=rc2.left;
+   if(rc2.right>l.right)l.right=rc2.right;
+  }
+  return lines;
+ }
+
+ function clear(el){
+  el.classList.remove('rp-meas');
+  el.classList.remove('rp-fit-1l');
+  el.classList.remove('rp-fit-2l');
+  try{el.style.removeProperty('--rpw')}catch(_){}
+ }
+
+ function align(el){
+  if(!el||!el.isConnected)return null;
+  clear(el);
+  el.classList.add('rp-meas');
+  var box=el.getBoundingClientRect();
+  if(!(box.width>MIN_W)||!(box.height>2)){
+   /* 창이 닫혀 있으면 잴 수 없습니다 — 창을 열 때 다시 맞춥니다. */
+   el.classList.remove('rp-meas');
+   return null;
+  }
+  var cs=getComputedStyle(el);
+  var base=box.left+(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.paddingLeft)||0);
+  var lines=lineBoxes(el);
+  var out={lines:lines.length,mode:'',w:0};
+  if(lines.length<=1){
+   el.classList.remove('rp-meas');
+   el.classList.add('rp-fit-1l');
+   out.mode='1l';
+   return out;
+  }
+  var widest=0;
+  for(var i=0;i<lines.length;i++){
+   var w=lines[i].right-base;
+   if(w>widest)widest=w;
+  }
+  var width=Math.ceil((widest+TOL)*2)/2;
+  var maxW=box.width-0.5;
+  if(width>maxW)width=maxW;
+  if(width<MIN_W)width=Math.min(maxW,MIN_W);
+  el.classList.remove('rp-meas');
+  el.classList.add('rp-fit-2l');
+  el.style.setProperty('--rpw',width+'px');
+  /* 폭을 줄여 줄이 늘었으면(아주 드문 반올림 사고) 0.5px 씩 넓혀 다시 봅니다. */
+  for(var guard=0;guard<4;guard++){
+   var after=lineBoxes(el);
+   if(after.length<=lines.length)break;
+   width+=0.5;
+   if(width>maxW)break;
+   el.style.setProperty('--rpw',width+'px');
+  }
+  out.mode='2l';
+  out.w=width;
+  return out;
+ }
+
+ function each(){
+  var dlg=document.getElementById('readingPlanDialog');
+  if(!dlg||!dlg.open)return 0;
+  var els=dlg.querySelectorAll('.rp-range-fit'),n=0,res=null;
+  for(var i=0;i<els.length;i++){res=align(els[i]);if(res)n++;}
+  return n;
+ }
+ var pending=false;
+ function schedule(){
+  if(pending)return;
+  pending=true;
+  var raf=window.requestAnimationFrame||function(fn){return setTimeout(fn,16)};
+  raf(function(){pending=false;each();});
+ }
+ window.__b44AlignRange=align;
+ window.__b44AlignAll=each;
+ window.__b44AlignSchedule=schedule;
+ /* 창 폭이 바뀌면(가로/세로 돌리기) 열려 있는 읽기표를 다시 맞춥니다. */
+ window.addEventListener('resize',function(){if(document.getElementById('readingPlanDialog')&&document.getElementById('readingPlanDialog').open)schedule();},{passive:true});
+ window.addEventListener('orientationchange',schedule,{passive:true});
+ /* 글꼴이 늦게 도착하면 글자 폭이 달라집니다 — 다 실린 뒤 한 번 더 맞춥니다. */
+ try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){schedule();});}catch(_){}
 })();
 </script>
 </html>
