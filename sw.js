@@ -111,9 +111,23 @@
  * v21 → v22 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 51판(① 홈 화면 앱이 새 판을 스스로 확인 — 앱을 열 때와 화면으로 돌아올 때마다
+ * sw.js 를 새로 받아 보고(등록은 updateViaCache:'none' 으로 HTTP 캐시 10분을 건너뜀)
+ * ② 새 판이 있으면 "새 버전이 있습니다 / 지금 업데이트 하시겠습니까?" 창 — [나중에]·뒤로 가기로
+ * 닫으면 이번 세션에서는 다시 묻지 않고, [업데이트]를 누르면 그 자리에서 새 판으로 바뀜
+ * ③ 설정 맨 아래 `앱 버전: 51판 (v23)` 과 [업데이트 확인])에서
+ * v22 → v23 으로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 51판에서 install 이 달라졌습니다 — 이미 앱을 쓰고 있는 기기(활성 워커가 있는 경우)에서는
+ * 곧바로 skipWaiting 하지 않고 **waiting** 에 서서 화면이 물어보기를 기다립니다.
+ * 화면이 [업데이트]를 누르면 'SKIP_WAITING' 메시지로 그때 활성화됩니다.
+ * (처음 설치라 활성 워커가 없으면 기다릴 화면도 없으니 곧바로 활성화합니다.)
  */
 
-const CACHE = 'global-bible-pwa-v22';
+const CACHE = 'global-bible-pwa-v23';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
@@ -187,7 +201,12 @@ self.addEventListener('install', (event) => {
       }
     }));
 
-    await self.skipWaiting();
+    /* 51판 — 새 판 알림 창이 물어본 뒤에 바꿉니다.
+       · 이미 활성 워커가 있는 기기(설치해 쓰던 앱) — 여기서 skipWaiting 하지 않고
+         waiting 에 서서, 화면이 보낸 'SKIP_WAITING' 메시지를 기다립니다.
+         (그동안 옛 화면은 그대로 돌아가고, 새 판은 미리 받아 둔 채 기다립니다.)
+       · 처음 설치(활성 워커 없음) — 기다릴 화면도 없으니 곧바로 활성화합니다. */
+    if (!self.registration.active) await self.skipWaiting();
   })());
 });
 
@@ -309,6 +328,8 @@ self.addEventListener('fetch', (event) => {
 });
 
 /* ── 판 확인용 (선택) ──────────────────────────────────────────────────── */
+/* 51판 — 화면의 [업데이트]가 보내는 'SKIP_WAITING' 으로 기다리던 새 판이 그때 활성화됩니다.
+   'VERSION' 은 화면이 '지금 어떤 캐시를 쓰는지' 물을 때 답합니다. */
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') self.skipWaiting();
   if (event.data === 'VERSION' && event.source) {
