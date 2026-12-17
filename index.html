@@ -14906,34 +14906,62 @@ html.b34-dragging body{
  function selectedRows(){
   return Array.prototype.slice.call(verses.querySelectorAll('.verse.verse-highlighted'));
  }
- function selectionText(rows){
-  var groups=[],last=null;
+ /* ── 49판 — 복사·공유 글: 맨 앞 한 줄에 `호세아 1:2-3,5-8,10`, 그 아래 절마다 한 줄 ──
+    사용자(2026-12-17): "응 중복되지 않고 몇절까지 다음 줄바꿈하고 여러절일때 절이 바뀔때마다
+    줄바꿈해줘. 맨 앞에 호세아 1:2-3,5-7,8,10 이런식으로. 나오고 줄바꿈."
+
+    40판은 고른 절마다 책이름·장:절을 되풀이해(`창세기 1:2 …` / `창세기 1:3 …`) 적었고,
+    이어지는 절은 본문을 한 줄에 붙여 썼습니다. 49판은
+      · 이어지는 절 번호는 `-` 로 묶고(2-3), 떨어진 절은 `,` 로 잇되 **띄어쓰기 없이**
+        (2-3,5-8,10) — 맨 앞 한 줄에 책이름·장과 함께 `호세아 1:2-3,5-8,10`
+      · 그 아래에 고른 절을 **절마다 한 줄씩**(절이 바뀔 때마다 줄바꿈)
+      · 이어 읽기로 두 장(또는 두 책)을 붙여 놓고 골랐으면 **장마다 머리줄 하나**씩
+      · 절 번호는 차례로(아래에서 위로 골랐어도 1·2·3 순), 겹쳐 들어온 절은 한 번만
+    로 적습니다. */
+
+ /* 절 번호 목록 → `2-3,5-8,10` (이어지면 `-`, 떨어지면 `,`, 띄어쓰기 없이) */
+ function verseRangeText(nums){
+  var out=[],i=0;
+  while(i<nums.length){
+   var s=nums[i],e=s;
+   while(i+1<nums.length&&nums[i+1]===e+1){i++;e=nums[i];}
+   out.push(s===e?String(s):s+'-'+e);
+   i++;
+  }
+  return out.join(',');
+ }
+ /* 고른 절을 책·장마다 묶고, 절 번호 차례로 정리합니다. */
+ function selectionBlocks(rows){
+  var groups=[];
   rows.forEach(function(row){
    var parts=keyParts(row.dataset.verseKey);
    var text=rowText(row);
    if(!parts||!text)return;
-   if(last&&last.b===parts.b&&last.c===parts.c&&last.v+1===parts.v&&groups.length){
-    var head=groups[groups.length-1];
-    head.lastV=parts.v;head.lines.push(text);last=parts;return;
-   }
-   groups.push({b:parts.b,c:parts.c,v:parts.v,lastV:parts.v,lines:[text]});
-   last=parts;
+   var g=groups[groups.length-1];
+   if(!g||g.b!==parts.b||g.c!==parts.c){g={b:parts.b,c:parts.c,pairs:[]};groups.push(g);}
+   g.pairs.push({v:parts.v,text:text});
   });
   return groups.map(function(g){
-   var ref=bookName(g.b)+' '+g.c+':'+g.v+(g.lastV!==g.v?'-'+g.lastV:'');
-   return ref+' '+g.lines.join(' ');
+   var pairs=g.pairs.slice().sort(function(a,b){return a.v-b.v;});
+   var nums=[],lines=[];
+   pairs.forEach(function(p){
+    if(nums.length&&nums[nums.length-1]===p.v)return;   /* 같은 절은 한 번만 */
+    nums.push(p.v);lines.push(p.text);
+   });
+   return {b:g.b,c:g.c,nums:nums,lines:lines,
+           head:bookName(g.b)+' '+g.c+':'+verseRangeText(nums)};
+  }).filter(function(g){return g.nums.length>0;});
+ }
+ function selectionText(rows){
+  return selectionBlocks(rows).map(function(g){
+   return [g.head].concat(g.lines).join('\n');
   }).join('\n');
  }
+ /* 이름표(창 위 작은 줄·`복사했습니다` 알림) — 같은 범위 글. 장이 여럿이면 `외`. */
  function selectionLabel(rows){
-  if(!rows.length)return '';
-  var first=keyParts(rows[0].dataset.verseKey);
-  if(!first)return '';
-  if(rows.length===1)return refOf(first);
-  var lastParts=keyParts(rows[rows.length-1].dataset.verseKey);
-  var contiguous=!!lastParts&&lastParts.b===first.b&&lastParts.c===first.c
-    &&lastParts.v-first.v===rows.length-1;
-  if(contiguous)return bookName(first.b)+' '+first.c+':'+first.v+'-'+lastParts.v;
-  return rows.length+'개 절 · '+refOf(first)+' 외';
+  var blocks=selectionBlocks(rows);
+  if(!blocks.length)return '';
+  return blocks[0].head+(blocks.length>1?' 외':'');
  }
 
  /* ── 복사 ────────────────────────────────────────────────────────────────── */
@@ -15039,6 +15067,10 @@ html.b34-dragging body{
   }else{
    try{dialog.setAttribute('open','');}catch(e){}
   }
+  /* 49판 — 창을 열면 글의 **맨 앞**(책이름·장:절 범위 줄)부터 보이게 합니다.
+     showModal 이 첫 칸인 글상자로 초점을 옮기며 캐럿(맨 끝)까지 스크롤해, 여러 절을
+     고르면 정작 맨 앞 줄이 가려지던 것을 없앱니다. */
+  try{ ta.scrollTop=0; ta.setSelectionRange(0,0); }catch(e){}
   window.__b40VerseCopyState.dialogOpen=true;
   window.__b40VerseCopyState.dialogText=text;
   window.__b40VerseCopyState.dialogRows=rows.length;
@@ -15057,7 +15089,9 @@ html.b34-dragging body{
 
  function copySelection(){
   var rows=selectedRows();
-  var text=selectionText(rows);
+  /* 49판 — 창이 열려 있으면 창의 글(#verseCopyText)을 그대로 복사합니다.
+     [공유]도 같은 글을 읽으므로 복사와 공유가 어긋날 수 없습니다. */
+  var text=(dialogOpen()&&ta&&ta.value)?ta.value:selectionText(rows);
   if(!text){toast('복사할 절이 없습니다.');return Promise.resolve(false);}
   return copyText(text).then(function(ok){
    if(ok){
@@ -17282,9 +17316,11 @@ dialog#memoryDialog .mem-close{order:2}
 
    [공유]는 복사와 **같은 글**을 나눕니다. 글을 다시 만들지 않고, 복사 창의 글상자
    (#verseCopyText)에 이미 들어 있는 글을 그대로 읽습니다 — 복사와 한 글자도 어긋나지 않고,
-   여러 절을 골랐을 때의 `창세기 1:1-3 …` 묶음도 그대로입니다.
+   49판이 바꾼 `호세아 1:2-3,5-8,10` + 절마다 한 줄짜리 글도 그대로입니다.
 
-   · navigator.share({title, text}) — 제목은 그 절의 이름표(창세기 1:1-3).
+   · navigator.share({text}) — 49판부터 **제목을 넘기지 않습니다**. 안드로이드 크롬이
+     공유 창에 `제목 - 글` 로 붙여, 글이 이미 `호세아 1:2-3` 으로 시작하는데 제목까지
+     같은 글이라 첫 줄이 두 번 나오던 것을 없앱니다.
    · 손님이 공유 창을 그냥 닫으면(AbortError) 아무 것도 띄우지 않고 창도 그대로 둡니다.
    · 공유를 마치면 `공유했습니다` 를 짧게 띄우고 복사 창을 닫습니다(복사와 같은 결).
    · navigator.share 가 없는 곳(데스크톱·file://)과 그 밖의 오류는 클립보드에 복사하고
@@ -17397,7 +17433,10 @@ dialog#memoryDialog .mem-close{order:2}
   }
   var p;
   try{
-   p=nav.share({title:title,text:text});
+   /* 49판 — title 없이 text 만 넘깁니다. 안드로이드 크롬은 공유 창에 `제목 - 글` 로
+      붙이므로, 글이 이미 `호세아 1:2-3` 으로 시작하는데 제목까지 같은 글을 넘기면
+      첫 줄이 두 번 나옵니다(`호세아 1:2-3 - 호세아 1:2-3 …`). */
+   p=nav.share({text:text});
   }catch(err){
    return handleError(err,text);
   }
