@@ -2521,10 +2521,10 @@ dialog#memoryDialog .mem-done{
   </div>
  </div>
 <div class="setting-group">
- <div class="sg-head"><h3>성경 폴더 연결</h3><p class="setting-help sg-desc">BDB 파일을 번역본으로 등록</p></div>
+ <div class="sg-head"><h3>성경 폴더 연결</h3><p class="setting-help sg-desc">BDB · LFA 파일을 번역본으로 등록</p></div>
  <button class="upload-label" id="folderPickerBtn" type="button">＋ 성경 폴더 연결</button>
- <input id="bibleFolderInput" type="file" webkitdirectory directory multiple accept=".bdb" class="hidden">
- <div id="uploadStatus" class="setting-help">폴더를 고르면 BDB 파일을 자동으로 읽습니다.</div>
+ <input id="bibleFolderInput" type="file" webkitdirectory directory multiple accept=".bdb,.lfa" class="hidden">
+ <div id="uploadStatus" class="setting-help">폴더를 고르면 BDB · LFA 파일을 자동으로 읽습니다.</div>
  <div id="customTranslationList" class="setting-help"></div>
 </div>
 <div class="actions"><button class="btn secondary" id="resetSettings" type="button">설정 초기화</button></div>
@@ -3242,8 +3242,105 @@ function ensureSqlJs(){if(window.initSqlJs)return Promise.resolve(window.initSql
 let sqlPromise=null;
 async function parseBdb(file){if(!sqlPromise)sqlPromise=ensureSqlJs().then(init=>init({locateFile:f=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+f}));const SQL=await sqlPromise;const db=new SQL.Database(new Uint8Array(await file.arrayBuffer()));try{const info=db.exec("SELECT book, chapter, verse, btext FROM Bible ORDER BY book, chapter, verse");if(!info.length||!info[0].values.length)throw new Error("Bible 테이블에 본문이 없습니다.");return info[0].values.map(row=>({b:Number(row[0]),c:Number(row[1]),v:Number(row[2]),t:String(row[3]??"")})).filter(r=>r.b>=1&&r.b<=66&&r.c>0&&r.v>0&&r.t)}finally{db.close()}}
 function refreshTranslationOptions(){const currentValue=translationSel.value;document.querySelectorAll("option[data-custom='1']").forEach(o=>o.remove());customTranslations.forEach(t=>{const o=document.createElement("option");o.value=t.id;o.textContent=t.name;o.dataset.custom="1";translationSel.append(o)});if([...translationSel.options].some(o=>o.value===currentValue))translationSel.value=currentValue;updateTranslationPicker();const list=$("customTranslationList");list.innerHTML="";if(!customTranslations.length){list.textContent="추가 등록된 번역본이 없습니다.";return}customTranslations.forEach(t=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #edf0eb";const label=document.createElement("span");label.textContent=`${t.name} · ${t.verses.length.toLocaleString("ko-KR")}절`;const del=document.createElement("button");del.type="button";del.className="btn secondary";del.style.padding="6px 10px";del.textContent="삭제";del.onclick=async()=>{if(!confirm(`'${t.name}' 번역본을 삭제할까요?`))return;await deleteCustomTranslation(t.id);customTranslations=customTranslations.filter(x=>x.id!==t.id);refreshTranslationOptions();if(translationSel.value===t.id){translationSel.value="KRV";translationSel.dispatchEvent(new Event("change"))}};row.append(label,del);list.append(row)})}
-async function importBdbFiles(files){const bdbs=[...files].filter(f=>/\.bdb$/i.test(f.name));if(!bdbs.length){$("uploadStatus").textContent="선택한 폴더에서 .bdb 파일을 찾지 못했습니다.";return}const status=$("uploadStatus");let added=0,failed=[];status.textContent=`${bdbs.length}개 BDB 파일을 확인하고 있습니다…`;for(let i=0;i<bdbs.length;i++){const f=bdbs[i];status.textContent=`(${i+1}/${bdbs.length}) ${f.name} 읽는 중…`;try{const verses=await parseBdb(f);const id="custom_"+btoa(unescape(encodeURIComponent(f.webkitRelativePath||f.name))).replace(/[^a-zA-Z0-9]/g,"").slice(0,40);const name=f.name.replace(/\.bdb$/i,"").replace(/^\d+[_ -]*/,"")||f.name;const item={id,name,sourceName:f.name,verses};await saveCustomTranslation(item);customTranslations=customTranslations.filter(x=>x.id!==id);customTranslations.push(item);added++}catch(err){failed.push(f.name+": "+err.message)}}refreshTranslationOptions();if($("translationDialog").open)buildTranslationChoices();if(typeof buildCompareTranslationChoices==="function")buildCompareTranslationChoices();status.textContent=`등록 완료: ${added}개 번역본${failed.length?` · 실패 ${failed.length}개 (${failed.join(" / ")})`:""}. 본문은 이 기기 안에 저장되었습니다.`;}
-$("folderPickerBtn").onclick=async()=>{if(window.showDirectoryPicker){try{const handle=await window.showDirectoryPicker({mode:"read"});try{window.__bibleSourceDir={handle:handle,at:Date.now()};}catch(e){}try{if(window.__b38BdbSaveState)window.__b38BdbSaveState.setSourceDir(handle);}catch(e){}const files=[];async function walk(dir){for await(const entry of dir.values()){if(entry.kind==="directory")await walk(entry);else if(entry.kind==="file"&&entry.name.toLowerCase().endsWith(".bdb"))files.push(await entry.getFile())}}await walk(handle);await importBdbFiles(files);return}catch(e){if(e.name==="AbortError")return;$("uploadStatus").textContent="폴더 선택을 지원하지 않아 파일 선택 방식으로 전환합니다."}}$("bibleFolderInput").click()};
+/* ── 42판 — .lfa(Lifove Bible) 번역본을 .bdb 와 함께 읽어 등록합니다 ────────────
+   .lfa 는 .lfb 조각(1189개)이 든 ZIP 입니다. 바깥 라이브러리 없이 브라우저의
+   DecompressionStream('deflate-raw') 로 풉니다. ZIP 끝의 중앙 디렉터리에서
+   압축 크기·방식·로컬 헤더 위치를 읽으므로 데이터 서술자(flag 0x0008) 파일도 됩니다. */
+function b42Fnv(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+function b42SourcePath(f){return f.webkitRelativePath||f.name}
+function b42BaseId(path){return "custom_"+btoa(unescape(encodeURIComponent(path))).replace(/[^a-zA-Z0-9]/g,"").slice(0,40)}
+function b42AltId(base,path){return base.slice(0,37)+"_"+b42Fnv(path).slice(0,6)}
+async function b42LfbEntries(buf){
+ const u8=new Uint8Array(buf),dv=new DataView(buf);
+ let eocd=-1;
+ for(let i=u8.length-22;i>=Math.max(0,u8.length-22-65535);i--){if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){eocd=i;break}}
+ if(eocd<0)throw new Error("ZIP 구조를 찾지 못했습니다(.lfa).");
+ const count=dv.getUint16(eocd+10,true);
+ let p=dv.getUint32(eocd+16,true);
+ const td=new TextDecoder("utf-8");
+ const out=[];
+ for(let i=0;i<count;i++){
+  if(dv.getUint32(p,true)!==0x02014b50)throw new Error("ZIP 중앙 디렉터리가 손상되었습니다(.lfa).");
+  const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true);
+  const nlen=dv.getUint16(p+28,true),elen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true);
+  const lho=dv.getUint32(p+42,true);
+  const name=td.decode(u8.subarray(p+46,p+46+nlen));
+  p+=46+nlen+elen+clen;
+  if(!/\.lfb$/i.test(name))continue;
+  if(dv.getUint32(lho,true)!==0x04034b50)throw new Error("ZIP 항목 머리가 손상되었습니다(.lfa).");
+  const ln=dv.getUint16(lho+26,true),le=dv.getUint16(lho+28,true);
+  const start=lho+30+ln+le;
+  const comp=u8.subarray(start,start+csize);
+  if(method===0)out.push({name:name,data:comp});
+  else if(method===8){
+   if(typeof DecompressionStream!=="function")throw new Error("이 브라우저에서는 .lfa 압축을 풀 수 없습니다.");
+   const ds=new DecompressionStream("deflate-raw");
+   const ab=await new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer();
+   out.push({name:name,data:new Uint8Array(ab)});
+  }else throw new Error("지원하지 않는 .lfa 압축 방식입니다("+method+").");
+ }
+ return out;
+}
+async function parseLfa(file){
+ const entries=await b42LfbEntries(await file.arrayBuffer());
+ const td=new TextDecoder("utf-8");
+ const map=new Map();
+ const re=/^(\d{2})[A-Za-z0-9]*\s+(\d+):(\d+)\s+(.*)$/;
+ for(const e of entries){
+  let text=td.decode(e.data);
+  if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+  let last=null;
+  for(const raw of text.split(/\r\n|\n|\r/)){
+   if(!raw.trim())continue;
+   const m=re.exec(raw);
+   if(m){
+    const b=Number(m[1]),c=Number(m[2]),v=Number(m[3]),t=m[4].trim();
+    if(b>=1&&b<=66&&c>0&&v>0&&t){last={b:b,c:c,v:v,t:t};map.set(b+":"+c+":"+v,last);}
+    else last=null;
+   }else if(last){last.t+=" "+raw.trim();}
+  }
+ }
+ const verses=[...map.values()].sort((a,b)=>a.b-b.b||a.c-b.c||a.v-b.v);
+ if(!verses.length)throw new Error("LFA 안에서 본문을 찾지 못했습니다. 다른 .lfa 파일인지 확인해 주세요.");
+ return verses;
+}
+async function importBdbFiles(files){
+ const list=[...files].filter(f=>/\.(bdb|lfa)$/i.test(f.name));
+ if(!list.length){$("uploadStatus").textContent="선택한 폴더에서 .bdb · .lfa 파일을 찾지 못했습니다.";return}
+ const status=$("uploadStatus");let added=0,failed=[];
+ status.textContent=`${list.length}개 파일을 확인하고 있습니다…`;
+ for(let i=0;i<list.length;i++){
+  const f=list[i];
+  status.textContent=`(${i+1}/${list.length}) ${f.name} 읽는 중…`;
+  try{
+   const verses=/\.lfa$/i.test(f.name)?await parseLfa(f):await parseBdb(f);
+   const key=b42SourcePath(f);
+   const same=(x)=>!!x&&(x.sourcePath?x.sourcePath===key:(x.sourceName||f.name)===f.name);
+   let id=b42BaseId(key);
+   const holder=customTranslations.find(x=>x.id===id);
+   if(holder&&!same(holder)){
+    id=b42AltId(id,key);
+    let n=2;
+    while(customTranslations.some(x=>x.id===id&&!same(x))){id=b42AltId(b42BaseId(key),key+"#"+n);n++;}
+   }
+   const prev=customTranslations.find(x=>x.id===id&&same(x));
+   const defaultName=f.name.replace(/\.(?:bdb|lfa)$/i,"").replace(/^\d+[_ -]*/,"")||f.name;
+   const name=(prev&&prev.name)?prev.name:defaultName;
+   const item={id:id,name:name,sourceName:f.name,sourcePath:key,verses:verses};
+   await saveCustomTranslation(item);
+   customTranslations=customTranslations.filter(x=>x.id!==id);
+   customTranslations.push(item);
+   added++;
+  }catch(err){failed.push(f.name+": "+err.message)}
+ }
+ refreshTranslationOptions();
+ if($("translationDialog").open)buildTranslationChoices();
+ if(typeof buildCompareTranslationChoices==="function")buildCompareTranslationChoices();
+ try{if(typeof applySavedBibleEdits==="function")await applySavedBibleEdits();}catch(e){}
+ try{if(typeof syncSelectedBibleData==="function"&&syncSelectedBibleData()&&translationSel.value.startsWith("custom_"))renderChapter();}catch(e){}
+ status.textContent=`등록 완료: ${added}개 번역본${failed.length?` · 실패 ${failed.length}개 (${failed.join(" / ")})`:""}. 본문은 이 기기 안에 저장되었습니다.`;
+}
+$("folderPickerBtn").onclick=async()=>{if(window.showDirectoryPicker){try{const handle=await window.showDirectoryPicker({mode:"read"});try{window.__bibleSourceDir={handle:handle,at:Date.now()};}catch(e){}try{if(window.__b38BdbSaveState)window.__b38BdbSaveState.setSourceDir(handle);}catch(e){}const files=[];async function walk(dir){for await(const entry of dir.values()){if(entry.kind==="directory")await walk(entry);else if(entry.kind==="file"&&/\.(bdb|lfa)$/i.test(entry.name))files.push(await entry.getFile())}}await walk(handle);await importBdbFiles(files);return}catch(e){if(e.name==="AbortError")return;$("uploadStatus").textContent="폴더 선택을 지원하지 않아 파일 선택 방식으로 전환합니다."}}$("bibleFolderInput").click()};
 $("bibleFolderInput").onchange=async e=>{await importBdbFiles(e.target.files);e.target.value=""};
 async function initializeCustomTranslations(){
  try{
@@ -3267,7 +3364,7 @@ async function initializeCustomTranslations(){
     compareTranslation="";localStorage.removeItem("globalBibleCompareTranslationV1");localStorage.removeItem("globalBibleCompareTranslationNameV1");compareVisible=false;
    }}
   updateCompareButton();buildCompareTranslationChoices();
-  $("uploadStatus").textContent=customTranslations.length?`저장된 추가 번역본 ${customTranslations.length}개를 불러왔습니다.`:"추가 등록된 번역본이 없습니다. BDB 폴더를 연결하면 등록할 수 있습니다.";
+  $("uploadStatus").textContent=customTranslations.length?`저장된 추가 번역본 ${customTranslations.length}개를 불러왔습니다.`:"추가 등록된 번역본이 없습니다. BDB · LFA 폴더를 연결하면 등록할 수 있습니다.";
  }catch(e){
   $("uploadStatus").textContent="추가 번역 저장공간을 읽지 못했습니다. 기본 번역 본문은 이 파일에 포함되어 있습니다.";
   if(!byChapter.size && BIBLE_KRV.length){BIBLE=BIBLE_KRV;rebuildBibleIndex();fillChapters(1);renderChapter();}

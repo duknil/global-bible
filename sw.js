@@ -57,9 +57,14 @@
  * 고른 절 테두리·복사 단추 색·듣기 판 가림·장반복·화면 꺼짐 방지)에서 v12 → v13 으로
  * 올렸습니다 — 껍데기(index.html)가 크게 바뀌었으니 이미 설치해 둔 기기도 새 판을
  * 확실히 받도록(옛 캐시는 activate 에서 지웁니다). 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 42판(성경 폴더 연결에서 .bdb 와 .lfa 번역본을 함께 읽기 · .lfa ZIP 안의 .lfb 조각을
+ * 브라우저 안에서 풀어 같은 저장소에 등록 · 다시 연결해도 중복 없이 이름·수정 유지)에서
+ * v13 → v14 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니 이미 설치해 둔 기기도 새 판을
+ * 확실히 받도록(옛 캐시는 activate 에서 지웁니다). 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v13';
+const CACHE = 'global-bible-pwa-v14';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
