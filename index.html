@@ -15007,6 +15007,7 @@ html.b34-dragging body{
     +'<textarea id="verseCopyText" readonly aria-label="복사할 구절"></textarea>'
     +'<div class="vcd-actions">'
     +'<button type="button" class="vcd-copy" id="verseCopyNow">복사</button>'
+    +'<button type="button" class="vcd-share" id="verseCopyShare" aria-label="선택한 구절 공유">공유</button>'
     +'<button type="button" class="vcd-close" id="verseCopyClose">닫기</button>'
     +'</div>';
   document.body.appendChild(dialog);
@@ -15561,10 +15562,12 @@ html.b34-dragging body{
   if(dialog&&dialog.isConnected)return dialog;
   dialog=document.createElement('dialog');
   dialog.id='memoryDialog';
-  dialog.innerHTML='<div class="mem-title"><h3>메모리</h3></div>'
+  /* 48판 — [닫기]는 창 머리 오른쪽 위(제목 맞은편). 본문 검색·즐겨찾기 창의 [닫기]와
+     같은 밝은 세이지 단추(.b35-panel-close)를 그대로 씁니다. 아래쪽 [닫기]는 없앴습니다. */
+  dialog.innerHTML='<div class="mem-title"><h3>메모리</h3>'
+    +'<button type="button" class="b35-panel-close mem-close" id="memoryClose" aria-label="메모리 창 닫기">닫기</button></div>'
     +'<p class="mem-help">지금 보는 곳을 1·2·3번에 기억해 두면, 앱을 껐다 켠 뒤에도 [이동]으로 그 자리로 갑니다.</p>'
-    +'<div id="memorySlots"></div>'
-    +'<button type="button" class="mem-done" id="memoryClose">닫기</button>';
+    +'<div id="memorySlots"></div>';
   document.body.appendChild(dialog);
   listEl=dialog.querySelector('#memorySlots');
   dialog.querySelector('#memoryClose').addEventListener('click',function(e){
@@ -17205,6 +17208,225 @@ dialog.hsv-color-dialog .hsv-control input[type=range]::-moz-range-thumb{
  function end(e){ if(drag&&(e.pointerId==null||e.pointerId===drag.id))drag=null; }
  document.addEventListener('pointerup',end,true);
  document.addEventListener('pointercancel',end,true);
+})();
+</script>
+
+<style id="book48-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   48판 ① — 복사 창의 [복사][공유][닫기] 한 줄
+   사용자(2026-12-17): "복사창에서 공유도 바로 할수 있나?"
+   · [복사]와 [공유]는 같은 너비로 나눠 갖고, [닫기]는 글자 폭만큼만.
+     360px 폭(창 안쪽 286px)에서도 세 단추가 한 줄에 고르게 들어갑니다.
+   · 색은 앱의 결대로 — 복사는 지금의 밝은 세이지 채움, 공유는 번역 선택·[닫기]와 같은
+     연한 세이지(#EEF4EF)에 세이지 테두리, 닫기는 흰 바탕.
+   ══════════════════════════════════════════════════════════════════════════════ */
+dialog#verseCopyDialog .vcd-actions{
+  gap:8px;
+  flex-wrap:nowrap;
+}
+dialog#verseCopyDialog .vcd-actions button{
+  min-width:0;
+  padding:0 6px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+dialog#verseCopyDialog .vcd-copy{flex:1 1 0}
+dialog#verseCopyDialog .vcd-share{
+  flex:1 1 0;
+  background:#EEF4EF;
+  border:1px solid #BBD3C4!important;
+  color:#265A46;
+}
+dialog#verseCopyDialog .vcd-share:active{background:#DFECDF}
+dialog#verseCopyDialog .vcd-copy:focus-visible,
+dialog#verseCopyDialog .vcd-share:focus-visible{outline:3px solid #9DBFAE;outline-offset:1px}
+dialog#verseCopyDialog .vcd-close{flex:0 0 auto;padding:0 15px;min-width:52px}
+
+/* 아주 좁은 화면(360px 이하)에서는 [닫기]를 조금 좁혀 복사·공유 자리를 지킵니다 */
+@media(max-width:380px){
+  dialog#verseCopyDialog .vcd-actions{gap:7px}
+  dialog#verseCopyDialog .vcd-close{padding:0 12px;min-width:50px}
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   48판 ② — 메모리 창의 [닫기]는 머리 오른쪽 위, 다른 창과 같은 녹색
+   사용자(2026-12-17): "메모리창 닫기버튼은 오른쪽 위에 만들어줘" → "다른창처럼 녹색으로"
+   단추 값은 본문 검색·즐겨찾기 창의 [닫기](.b35-panel-close)를 그대로 쓰므로 여기서는
+   머리 줄의 여백만 손봅니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+dialog#memoryDialog .mem-title{
+  align-items:center!important;
+  margin:0 0 7px!important;
+  min-width:0!important;
+}
+dialog#memoryDialog .mem-title h3{min-width:0!important}
+dialog#memoryDialog .mem-close{order:2}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   48판 ①-3 — [공유] 알림 한 줄 (복사 알림과 같은 모양·같은 자리)
+   ══════════════════════════════════════════════════════════════════════════════ */
+#verseShareToast{
+  position:fixed;left:50%;bottom:calc(126px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:10001;
+  background:#173d35;color:#fff;padding:11px 16px;border-radius:24px;
+  font:700 13.5px/1.3 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  letter-spacing:-.2px;box-shadow:0 3px 12px rgba(0,0,0,.2);
+  max-width:calc(100vw - 32px);text-align:center;
+}
+#verseShareToast[hidden]{display:none}
+</style>
+<script id="book48-share-js">
+/* ── 48판 ① — 복사 창의 [공유] ──────────────────────────────────────────────────────
+   사용자(2026-12-17): "복사창에서 공유도 바로 할수 있나?" → "오케이"
+
+   [공유]는 복사와 **같은 글**을 나눕니다. 글을 다시 만들지 않고, 복사 창의 글상자
+   (#verseCopyText)에 이미 들어 있는 글을 그대로 읽습니다 — 복사와 한 글자도 어긋나지 않고,
+   여러 절을 골랐을 때의 `창세기 1:1-3 …` 묶음도 그대로입니다.
+
+   · navigator.share({title, text}) — 제목은 그 절의 이름표(창세기 1:1-3).
+   · 손님이 공유 창을 그냥 닫으면(AbortError) 아무 것도 띄우지 않고 창도 그대로 둡니다.
+   · 공유를 마치면 `공유했습니다` 를 짧게 띄우고 복사 창을 닫습니다(복사와 같은 결).
+   · navigator.share 가 없는 곳(데스크톱·file://)과 그 밖의 오류는 클립보드에 복사하고
+     `이 환경에서는 공유 창이 지원되지 않아 클립보드에 복사했습니다.` 라고 알려 줍니다.
+
+   단추 자체는 40판 복사 창을 만드는 곳(#book40-verse-copy-js)에서 함께 그립니다 —
+   창은 처음 [복사]를 누를 때 만들어지므로, 이 스크립트는 문서 전체에서 누름을 받아 처리합니다. */
+(function(){
+ 'use strict';
+ if(window.__b48Share)return;
+ window.__b48Share=1;
+
+ var state={
+  buttonId:'verseCopyShare',
+  calls:[],
+  lastTitle:'',
+  lastText:'',
+  sharedAt:0,
+  abortedAt:0,
+  noApiAt:0,
+  failAt:0,
+  lastError:'',
+  fallbackAt:0,
+  fallbackText:'',
+  toastShown:''
+ };
+ window.__b48ShareState=state;
+
+ var toastEl=null;
+ function toast(message){
+  state.toastShown=String(message||'');
+  if(!toastEl||!toastEl.isConnected){
+   toastEl=document.createElement('div');
+   toastEl.id='verseShareToast';
+   toastEl.hidden=true;
+   document.body.appendChild(toastEl);
+  }
+  toastEl.textContent=message;
+  toastEl.hidden=false;
+  clearTimeout(toastEl.__hide);
+  toastEl.__hide=setTimeout(function(){toastEl.hidden=true;},2200);
+ }
+
+ function copyState(){return window.__b40VerseCopyState||null;}
+ function dialogEl(){return document.getElementById('verseCopyDialog');}
+ function dialogText(){
+  var ta=document.getElementById('verseCopyText');
+  if(ta&&ta.value)return ta.value;
+  var st=copyState();
+  return (st&&st.dialogText)||'';
+ }
+ function dialogTitle(){
+  var st=copyState();
+  try{ if(st&&typeof st.label==='function'){var l=st.label();if(l)return l;} }catch(e){}
+  var ref=document.getElementById('verseCopyDialogRef');
+  var t=ref?String(ref.textContent||'').split('·')[0].replace(/\s+$/,''):'';
+  return t||'성경 구절';
+ }
+ function closeDialog(){
+  var d=dialogEl();
+  if(!d)return;
+  try{
+   if(d.open&&typeof d.close==='function')d.close();
+   else d.removeAttribute('open');
+  }catch(e){}
+  var st=copyState();
+  if(st)st.dialogOpen=false;
+ }
+
+ /* 복사와 같은 길로 클립보드에 넣습니다(40판 copyText 를 그대로 씁니다). */
+ function copyFallback(text,message){
+  state.fallbackAt=Date.now();
+  state.fallbackText=text;
+  var st=copyState();
+  var p=st&&typeof st.copyText==='function'?st.copyText(text):Promise.resolve(false);
+  return Promise.resolve(p).then(function(ok){
+   if(ok){
+    if(st){st.lastCopied=text;st.copiedAt=Date.now();}
+    toast(message||'이 환경에서는 공유 창이 지원되지 않아 클립보드에 복사했습니다.');
+    setTimeout(closeDialog,320);
+    return true;
+   }
+   toast('복사가 막혔습니다 — 창의 글자를 길게 눌러 복사해 주세요.');
+   return false;
+  });
+ }
+
+ function handleError(err,text){
+  var name=(err&&err.name)?String(err.name):String(err||'');
+  state.lastError=name;
+  if(name==='AbortError'){                 /* 손님이 공유 창을 그냥 닫음 — 조용히 */
+   state.abortedAt=Date.now();
+   return false;
+  }
+  state.failAt=Date.now();
+  return copyFallback(text,'공유 창을 열 수 없어 클립보드에 복사했습니다.');
+ }
+
+ function share(){
+  var text=dialogText();
+  if(!text)return false;
+  var title=dialogTitle();
+  state.lastTitle=title;
+  state.lastText=text;
+  state.calls.push({title:title,text:text,at:Date.now()});
+  var nav=window.navigator||{};
+  if(typeof nav.share!=='function'){
+   state.noApiAt=Date.now();
+   return copyFallback(text,'이 환경에서는 공유 창이 지원되지 않아 클립보드에 복사했습니다.');
+  }
+  var p;
+  try{
+   p=nav.share({title:title,text:text});
+  }catch(err){
+   return handleError(err,text);
+  }
+  return Promise.resolve(p).then(function(){
+   state.sharedAt=Date.now();
+   toast('공유했습니다');
+   setTimeout(closeDialog,320);
+   return true;
+  },function(err){
+   return handleError(err,text);
+  });
+ }
+
+ /* 창은 [복사] 단추를 처음 누를 때 만들어집니다. 문서 전체에서 [공유] 누름을 받아
+    처리하므로 창이 언제 만들어져도 그대로 동작합니다. */
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var b=t.closest('#verseCopyShare');
+  if(!b)return;
+  e.preventDefault();
+  e.stopPropagation();
+  share();
+ },true);
+
+ window.__b48ShareState.share=share;
+ window.__b48ShareState.text=dialogText;
+ window.__b48ShareState.title=dialogTitle;
+ window.__b48ShareState.closeDialog=closeDialog;
 })();
 </script>
 
