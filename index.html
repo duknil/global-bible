@@ -2394,7 +2394,7 @@ dialog#memoryDialog .mem-done{
 </script>
 <section id="read" class="panel">
 <div class="controls compact-controls">
- <div class="field compact-field"><label for="translationPickerBtn">번역</label><button class="book-picker-btn translation-picker-btn" id="translationPickerBtn" type="button">개역개정 <span aria-hidden="true">▾</span></button><select id="translation" class="visually-hidden" aria-label="성경 번역 선택" tabindex="-1"><option value="KRV">개역개정</option><option value="KRV_OLD">개역한글</option><option value="NRSV" disabled>새번역</option><option value="EASY" disabled>쉬운성경</option></select></div>
+ <div class="field compact-field"><label for="translationPickerBtn">번역</label><button class="book-picker-btn translation-picker-btn" id="translationPickerBtn" type="button">개역개정 <span aria-hidden="true">▾</span></button><select id="translation" class="visually-hidden" aria-label="성경 번역 선택" tabindex="-1"><option value="KRV">개역개정</option><option value="KRV_OLD">개역한글</option><option value="NRSV" disabled>새번역</option><option value="EASY" disabled>쉬운성경</option></select><button type="button" id="hlToggleBtn" class="hl-toggle-btn" aria-pressed="false" aria-label="형광펜 밑줄" title="형광펜 밑줄 켜기">밑줄</button></div>
  <div class="field compact-field"><label for="bookPickerBtn">성경</label><button class="book-picker-btn" id="bookPickerBtn" type="button">창세기 <span aria-hidden="true">▾</span></button><select id="book" class="visually-hidden" aria-hidden="true" tabindex="-1"></select></div>
  <div class="field compact-field"><label for="chapterPickerBtn">장</label><button class="book-picker-btn chapter-picker-btn" id="chapterPickerBtn" type="button">1장 <span aria-hidden="true">▦</span></button><select id="chapter" class="visually-hidden" aria-hidden="true" tabindex="-1"></select></div>
  <div class="chapter-nav compact-nav"><button type="button" class="memory-btn" id="memoryBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="보던 곳 기억하기">메모리</button><button class="btn secondary navicon" id="prev" type="button" title="이전 장" aria-label="이전 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="btn secondary navicon" id="next" type="button" title="다음 장" aria-label="다음 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
@@ -2531,7 +2531,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 51판 (v23)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 52판 (v24)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -7472,6 +7472,12 @@ html,body{overscroll-behavior-y:contain}
    for(var i=0;i<boxes.length&&i<clones.length;i++){
     var r=boxes[i].getBoundingClientRect?boxes[i].getBoundingClientRect():null;
     if(!r||!srcRect||!(r.width>0))continue;
+    /* 52판 — 형광펜 색 막대는 격자 둘째 줄의 칸이라, 칸을 먼저 없애야 절대 위치의
+       기준이 줄의 안쪽 상자가 되어 진짜 줄과 같은 자리에 옵니다. */
+    if(clones[i].classList&&clones[i].classList.contains('hl-sticky-bar')){
+     clones[i].style.setProperty("grid-row","auto","important");
+     clones[i].style.setProperty("grid-column","auto","important");
+    }
     clones[i].style.setProperty("position","absolute","important");
     clones[i].style.setProperty("left",px(r.left-srcRect.left),"important");
     clones[i].style.setProperty("top",px(r.top-srcRect.top),"important");
@@ -17707,8 +17713,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='51판';
- var SW_VERSION='v23';
+ var APP_VERSION='52판';
+ var SW_VERSION='v24';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -18005,6 +18011,890 @@ dialog#memoryDialog .mem-close{order:2}
   },
   resetAsked:function(){asked=false;},
   wireNow:boot
+ };
+})();
+</script>
+
+<style id="book52-underline-style">
+/* ── 52판 — 형광펜 밑줄 ─────────────────────────────────────────────────────────
+   사용자(2026-12-17)
+     · "본문에서 좋은 어절이나 문장을 손으로 줄을 긋는 기능" — 글자와 겹치게 조금 두껍고
+       투명한 밑줄(보여 준 그림 1번).
+     · "밑줄 버튼이 번역버튼과 왼쪽라인이 일치하고 번역글자는 원래대로 밑의 버튼 중간에"
+     · "밑줄 버튼 활성화시켰을 때는 모든 테두리가 빨간색"
+     · "형광색 버튼 생기는 블럭은 노란색 테두리와 계열"
+     · "닫기 버튼 대신에 초기화 버튼 — 누르면 이전에 했던 모든 밑줄이 사라지도록"
+     · "밑줄 버튼을 한 번 더 누르면 형광펜 블록이 사라지고 비활성화 되도록. 그런데 밑줄은
+        남아 있도록. 밑줄이 남아 있는 상태에서 터치 효과가 적용될 수도 있나?"
+     · "모두 지울지 물어보는 것도 좋겠어."
+
+   ① [밑줄] 단추 — 번역 단추 위 흰 자리에, 왼쪽 선을 번역 단추와 똑같이 맞춥니다.
+      (번역·성경·장 단추는 격자의 첫 줄에 있고, 그 위 띠에 이 단추가 겹쳐 놓입니다.
+       단추 높이 17px·아래 38px 이라 줄 높이 55px 은 그대로입니다 — 붙박이 줄이 커지지
+       않으므로 본문이 내려오지 않습니다.)
+      · 평소 — 연한 노란 알약(#FFF6D9 · 테두리 #E8D79B · 글씨 #8A6A00)
+      · 켜짐 — 테두리 전체가 빨강(#E53935, 1.5px)
+   ② 형광펜 색 막대(.hl-sticky-bar) — 번역·성경·장 줄 바로 아래, 같은 붙박이 줄 안에 들어가
+      본문을 올려도 줄과 함께 화면 위에 붙습니다(45판의 흰 테두리·가림도 그대로 적용).
+      노란 테두리(#EAC94A)와 따뜻한 노란 바탕(#FFFBE6), 색 동그라미 네 개, 안내 글,
+      [초기화] 단추.
+   ③ 밑줄 — 글자의 아래 40%쯤에 걸치는 두껍고 반투명한 띠(그림 1번 모양).
+      `linear-gradient(transparent 56%, rgba(…,.55) 56%, rgba(…,.55) 94%, transparent 94%)`
+      이라 어떤 바탕색·글자색에서도 글씨가 비쳐 보입니다. 줄이 여러 줄에 걸쳐도
+      box-decoration-break:clone 으로 끊기지 않고 이어집니다.
+   ④ [초기화] 확인 창(#b52ResetDialog) — 앱의 다른 창과 같은 흰 바탕·둥근 모서리,
+      [취소] 와 [모두 지우기]. 뒤로 가기는 이 창만 닫습니다(<dialog> 라서 앱의 뒤로 가기
+      처리가 먼저 닫습니다).
+
+   ※ 아이디가 아니라 **클래스**로 적습니다 — 책장을 넘기거나 장 경계에 머리말을 세울 때
+     앱이 줄(.controls)을 복제하면서 복제본의 아이디를 떼기 때문입니다(stripIds).
+     클래스로 적어야 복제한 줄에서도 단추·막대 모양이 똑같고, 버튼 자리가 흔들리지 않습니다.
+*/
+
+/* ── ① [밑줄] 단추 ───────────────────────────────────────────────────────────── */
+.controls > .compact-field:first-child{ position:relative!important; }
+
+.hl-toggle-btn{
+  position:absolute!important;
+  left:0!important;                 /* 번역 단추와 왼쪽 선을 맞춤 */
+  bottom:38px!important;            /* 번역 단추(36px) 위 2px */
+  z-index:3;
+  display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  height:17px!important;min-height:17px!important;
+  padding:0 4px!important;
+  border:1px solid #E8D79B!important;
+  border-radius:9px!important;
+  background:#FFF6D9!important;
+  color:#8A6A00!important;
+  font:800 10px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 1px 1px rgba(140,110,20,.10);
+}
+.hl-toggle-btn:active{ background:#FDEFC6!important;border-color:#DCC57F!important; }
+.hl-toggle-btn[aria-pressed="true"]{
+  border:1.5px solid #E53935!important;      /* 켜지면 테두리 전체가 빨강 */
+  background:#FFF4F2!important;
+  color:#C62828!important;
+  padding:0 3.5px!important;
+  box-shadow:0 1px 3px rgba(229,57,53,.22);
+}
+.hl-toggle-btn:focus-visible{ outline:2px solid #3E7C66;outline-offset:1px; }
+@media(max-width:380px){
+  .hl-toggle-btn{ height:16px!important;min-height:16px!important;bottom:37px!important;
+                  font-size:9.5px!important;padding:0 3px!important; }
+  .hl-toggle-btn[aria-pressed="true"]{ padding:0 2.5px!important; }
+}
+
+/* ── ② 형광펜 색 막대 ────────────────────────────────────────────────────────── */
+.hl-sticky-bar{
+  display:none;
+  grid-column:1 / -1!important;
+  grid-row:2!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  margin:4px 0 0!important;
+  padding:3px 5px!important;
+  gap:6px!important;
+  align-items:center!important;
+  border:1px solid #EAC94A;
+  border-radius:9px;
+  background:#FFFBE6;
+  box-shadow:0 1px 2px rgba(150,120,20,.10);
+}
+.hl-sticky-bar.is-open{ display:flex!important; }
+
+.hl-sticky-bar .hl-bar-name{
+  flex:0 0 auto;
+  font:800 10.5px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  color:#8A6A00;letter-spacing:-.3px;
+  padding:0 1px;
+}
+.hl-sticky-bar .hl-bar-dots{ display:flex;align-items:center;gap:5px;flex:0 0 auto; }
+.hl-sticky-bar .hl-dot{
+  width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;
+  padding:0!important;
+  border:2px solid rgba(0,0,0,.12)!important;
+  border-radius:50%!important;
+  background:var(--hl-dot,#FFE033)!important;
+  box-sizing:border-box!important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .12s ease,border-color .12s ease;
+}
+.hl-sticky-bar .hl-dot[aria-pressed="true"]{
+  border:2.5px solid #3B2F00!important;
+  box-shadow:0 0 0 1.5px #FFFDF2;
+  transform:scale(1.06);
+}
+.hl-sticky-bar .hl-dot:active{ transform:scale(.94); }
+.hl-sticky-bar .hl-bar-hint{
+  flex:1 1 auto;min-width:0;
+  font:700 9.5px/1.2 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  color:#9A8A5E;letter-spacing:-.3px;
+  text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding-right:2px;
+}
+.hl-sticky-bar .hl-bar-reset{
+  flex:0 0 auto;
+  box-sizing:border-box!important;
+  height:22px!important;min-height:22px!important;
+  padding:0 8px!important;
+  border:1px solid #E0BE3E!important;
+  border-radius:11px!important;
+  background:#FFFFFF!important;
+  color:#7A5B00!important;
+  font:800 10.5px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+  letter-spacing:-.3px!important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.hl-sticky-bar .hl-bar-reset:active{ background:#FFF3C4!important;border-color:#D0AB2A!important; }
+.hl-sticky-bar .hl-bar-reset:focus-visible{ outline:2px solid #3E7C66;outline-offset:1px; }
+@media(max-width:380px){
+  .hl-sticky-bar{ gap:4px!important;padding:3px 4px!important; }
+  .hl-sticky-bar .hl-bar-name{ font-size:10px; }
+  .hl-sticky-bar .hl-dot{ width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important; }
+  .hl-sticky-bar .hl-bar-hint{ font-size:9px; }
+  .hl-sticky-bar .hl-bar-reset{ height:21px!important;min-height:21px!important;padding:0 6px!important;font-size:10px!important; }
+}
+
+/* ── ③ 밑줄 — 글자 아래 40%에 걸치는 두껍고 반투명한 띠 ─────────────────────────── */
+#verses .vtext .hl-w,
+#verses .vtext .hl-g,
+#interactivePageCurlOverlay .vtext .hl-w,
+#interactivePageCurlOverlay .vtext .hl-g,
+#biblePageTurnOverlay .vtext .hl-w,
+#biblePageTurnOverlay .vtext .hl-g{
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  border-radius:2px;
+}
+#verses .vtext .hl-w.hl-on,
+#verses .vtext .hl-g.hl-on,
+#interactivePageCurlOverlay .vtext .hl-w.hl-on,
+#interactivePageCurlOverlay .vtext .hl-g.hl-on,
+#biblePageTurnOverlay .vtext .hl-w.hl-on,
+#biblePageTurnOverlay .vtext .hl-g.hl-on{
+  background-image:linear-gradient(transparent 56%,
+    var(--hl-c,rgba(255,224,51,.55)) 56%,
+    var(--hl-c,rgba(255,224,51,.55)) 94%,transparent 94%);
+}
+/* 끌고 있는 동안 미리 보이는 띠 */
+#verses .vtext .hl-pv{
+  background-image:linear-gradient(transparent 56%,
+    var(--hl-c,rgba(255,224,51,.42)) 56%,
+    var(--hl-c,rgba(255,224,51,.42)) 94%,transparent 94%);
+  border-radius:2px;
+}
+/* 형광펜 모드에서 손가락으로 어절을 짚을 수 있게 */
+#verses .vtext .hl-w{ cursor:text; }
+@media (prefers-reduced-motion:reduce){
+  .hl-sticky-bar .hl-dot{ transition:none; }
+}
+
+/* ── ④ [초기화] 확인 창 ──────────────────────────────────────────────────────── */
+dialog#b52ResetDialog{
+  width:min(100% - 32px,392px);max-width:392px;max-height:calc(100dvh - 24px);
+  padding:0;border:0;border-radius:20px;background:#FFFFFF;color:#20312d;
+  box-shadow:0 16px 48px rgba(0,0,0,.30);overflow:auto;
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+}
+dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
+#b52ResetDialog .b52-wrap{ padding:20px 18px 16px;box-sizing:border-box;text-align:center; }
+#b52ResetDialog .b52-badge{
+  width:46px;height:46px;margin:0 auto 12px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;
+  background:#FDF0E6;color:#A75B18;font:800 13px/1 inherit;letter-spacing:-.3px;
+}
+#b52ResetDialog .b52-title{
+  margin:0 0 6px;font-size:17px;font-weight:800;line-height:1.3;
+  letter-spacing:-.4px;color:#173d35;
+}
+#b52ResetDialog .b52-text{ margin:0;font-size:13px;line-height:1.55;color:#5E7269;letter-spacing:-.2px; }
+#b52ResetDialog .b52-actions{ display:flex;gap:8px;margin-top:16px; }
+#b52ResetDialog .b52-actions button{
+  flex:1 1 0;min-width:0;min-height:46px;border:0;border-radius:11px;cursor:pointer;
+  font:800 14px/1 inherit;letter-spacing:-.3px;-webkit-tap-highlight-color:transparent;
+}
+#b52ResetDialog .b52-cancel{ background:#F2F6F3;color:#41584E;border:1px solid #DCE7DF!important; }
+#b52ResetDialog .b52-cancel:active{ background:#E6EFE9; }
+#b52ResetDialog .b52-danger{ background:#D14343;color:#FFFFFF;box-shadow:0 3px 12px rgba(209,67,67,.28); }
+#b52ResetDialog .b52-danger:active{ background:#B93838; }
+#b52ResetDialog .b52-actions button:focus-visible{ outline:2px solid #3E7C66;outline-offset:2px; }
+#b52ResetDialog:focus,#b52ResetDialog:focus-visible{ outline:none; }
+@media(max-width:380px){
+  #b52ResetDialog .b52-wrap{ padding:17px 14px 14px; }
+  #b52ResetDialog .b52-title{ font-size:16px; }
+  #b52ResetDialog .b52-text{ font-size:12.5px; }
+}
+@media(max-height:420px){
+  #b52ResetDialog .b52-wrap{ padding:13px 14px 11px; }
+  #b52ResetDialog .b52-badge{ width:38px;height:38px;margin-bottom:8px;font-size:12px; }
+  #b52ResetDialog .b52-title{ font-size:15.5px;margin-bottom:3px; }
+  #b52ResetDialog .b52-text{ font-size:12px;line-height:1.45; }
+  #b52ResetDialog .b52-actions{ margin-top:11px; }
+  #b52ResetDialog .b52-actions button{ min-height:42px; }
+}
+</style>
+<script id="book52-underline-js">
+/* ── 52판 — 형광펜 밑줄(어절·문장에 손으로 긋기) ────────────────────────────────
+   2026-12-17 사용자 요청
+     · "본문에서 좋은 어절이나 문장을 손으로 줄을 긋는 기능도 가능할까?
+        글자랑 겹쳐지게 조금 두껍고 투명한 밑줄을 긋는다든가"  → 보여 준 그림 1번
+     · "밑줄 버튼이 번역버튼과 왼쪽라인이 일치하고 번역글자는 원래대로 밑의 버튼 중간에
+        위치시켜줘. 밑줄 버튼 활성화시켰을 때는 모든 테두리가 빨간색으로 바뀌게 해줘.
+        형광색 버튼 생기는 블럭은 노란색 테두리와 계열로. 닫기 버튼 대신에 초기화 버튼
+        만들어서 초기화 누르면 이전에 했던 모든 밑줄이 사라지도록. 밑줄 버튼을 한 번 더
+        누르면 형광펜 블록이 사라지고 비활성화 되도록. 그런데 밑줄은 남아 있도록.
+        밑줄이 남아 있는 상태에서 터치 효과가 적용될 수도 있나?"
+     · "모두 지울지 물어보는 것도 좋겠어."
+
+   ── 어떻게 기억하나 ─────────────────────────────────────────────────────────
+   localStorage `globalBibleUnderlinesV1`:
+     { "KRV": { "1:1:1": [ {"s":0,"e":12,"c":"y"} ] }, "custom_…": { … } }
+   · 번역본 → 절(성경:장:절) → 글자 위치(start·end) + 색.
+     글자 위치로 적어 두므로 글씨 크기·글씨체·줄 간격·화면을 돌려도 그대로 붙습니다.
+
+   ── 어떻게 그리나 ───────────────────────────────────────────────────────────
+   절의 본문(.vtext)을 어절과 띄어쓰기마다 <span> 으로 나누고(글자 위치를 data-s/data-e
+   에 적음), 저장한 위치에 걸친 span 에 `hl-on` 과 색(--hl-c)을 답니다. 밑줄은
+   linear-gradient 로 글자 아래 40%만 칠하므로 어떤 바탕색·글자색에서도 글씨가 비쳐 보입니다.
+   · 형광펜 모드일 때만 어절 span 을 만듭니다(모드가 꺼져 있고 저장한 밑줄도 없으면
+     본문 DOM 을 건드리지 않아, 지금까지의 터치·복사·듣기 동작이 그대로입니다).
+   · 저장한 밑줄이 있는 절은 모드가 꺼져 있어도 그 밑줄만 다시 그립니다.
+
+   ── 어떻게 긋나 ─────────────────────────────────────────────────────────────
+   · 어절을 톡 누르면 그 어절, 옆으로 끌면 지나온 어절까지 한 번에.
+     (손가락이 위아래로 움직이면 브라우저 스크롤 — touch-action:pan-y 그대로)
+   · 이미 밑줄이 있는 곳을 누르면 그 밑줄이 지워집니다.
+   · 형광펜 모드에서는 절 누르기(초록 테두리·[복사])가 일어나지 않습니다(가로지르기
+     손짓이 책장 넘김으로도 가지 않습니다). 모드를 끄면 예전처럼 절이 골라집니다 —
+     그 밑줄은 그대로 보입니다.
+
+   ── 검사용 ──────────────────────────────────────────────────────────────────
+   window.__b52Hl — 모드·색·저장된 밑줄·초기화 창을 그대로 꺼내 쓸 수 있습니다.
+*/
+(function(){
+ 'use strict';
+ if(window.__b52Underline)return;
+ window.__b52Underline=1;
+
+ var STORE_KEY='globalBibleUnderlinesV1';
+ var COLORS={y:'#FFE033',g:'#78E08F',p:'#FF94B2',b:'#74C6FF'};
+ var COLOR_NAMES={y:'노랑',g:'연두',p:'분홍',b:'하늘'};
+ var COLOR_ORDER=['y','g','p','b'];
+ var ALPHA=0.55;
+
+ var on=false;              /* 형광펜 모드 */
+ var color='y';             /* 지금 고른 색 */
+ var store=loadStore();
+ var dialog=null;
+ var queued=false;
+
+ function $(id){return document.getElementById(id);}
+ function versesRoot(){return $('verses');}
+ function transId(){
+  var s=$('translation');
+  return (s&&s.value)||'KRV';
+ }
+ function vtextOf(row){
+  if(!row)return null;
+  for(var i=0;i<row.children.length;i++){
+   var c=row.children[i];
+   if(c.classList&&c.classList.contains('vtext'))return c;
+  }
+  return null;
+ }
+ function keyOf(row){
+  return (row&&(row.getAttribute('data-verse-key')||''))||'';
+ }
+ function rgba(hexOrId){
+  var hex=COLORS[hexOrId]||hexOrId||COLORS.y;
+  var m=/^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if(!m)return 'rgba(255,224,51,'+ALPHA+')';
+  var n=parseInt(m[1],16);
+  return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+ALPHA+')';
+ }
+
+ /* ── 저장소 ──────────────────────────────────────────────────────────────── */
+ function loadStore(){
+  try{
+   var raw=localStorage.getItem(STORE_KEY);
+   var o=raw?JSON.parse(raw):null;
+   if(o&&typeof o==='object'&&!Array.isArray(o))return o;
+  }catch(e){}
+  return {};
+ }
+ function saveStore(){
+  try{ localStorage.setItem(STORE_KEY,JSON.stringify(store)); }catch(e){}
+ }
+ function marksFor(key){
+  var t=store[transId()];
+  var a=t&&t[key];
+  return (a&&a.length)?a:[];
+ }
+ function setMarks(key,list){
+  var t=store[transId()];
+  if(!t){t={};store[transId()]=t;}
+  if(list&&list.length)t[key]=list;
+  else delete t[key];
+  saveStore();
+ }
+
+ /* ── 본문 글자 다루기 ────────────────────────────────────────────────────── */
+ function baseText(el){
+  var out='',n=el.firstChild;
+  while(n){
+   if(n.nodeType===3)out+=n.nodeValue;
+   else if(n.nodeType===1){
+    var c=n.classList;
+    if(c&&(c.contains('hl-w')||c.contains('hl-g')))out+=n.textContent;
+   }
+   n=n.nextSibling;
+  }
+  return out;
+ }
+ function rawOf(row){
+  var el=vtextOf(row);
+  return el?baseText(el):'';
+ }
+ function wordsOf(raw){
+  var out=[],re=/[^\s]+/g,m;
+  while((m=re.exec(raw)))out.push({s:m.index,e:m.index+m[0].length});
+  return out;
+ }
+ function wordIndexAt(ws,off){
+  for(var i=0;i<ws.length;i++)if(ws[i].s<=off&&off<ws[i].e)return i;
+  return -1;
+ }
+
+ function rebuild(el,raw,marks){
+  /* 본문 글자(원래 text node 와 지난번에 만든 span)만 걷어 냅니다 — 대조 상자 등은 그대로. */
+  var n=el.firstChild;
+  while(n){
+   var nx=n.nextSibling;
+   if(n.nodeType===3||(n.nodeType===1&&n.classList&&(n.classList.contains('hl-w')||n.classList.contains('hl-g')))){
+    el.removeChild(n);
+   }
+   n=nx;
+  }
+  if(!raw)return;
+
+  var cuts=[0,raw.length],i;
+  var ws=wordsOf(raw);
+  for(i=0;i<ws.length;i++){cuts.push(ws[i].s,ws[i].e);}
+  for(i=0;i<marks.length;i++){cuts.push(marks[i].s,marks[i].e);}
+  cuts.sort(function(a,b){return a-b;});
+
+  var frag=document.createDocumentFragment();
+  for(i=0;i<cuts.length-1;i++){
+   var a=cuts[i],b=cuts[i+1];
+   if(b<=a)continue;
+   var txt=raw.slice(a,b);
+   var sp=document.createElement('span');
+   sp.className=/^\s+$/.test(txt)?'hl-g':'hl-w';
+   sp.setAttribute('data-s',a);
+   sp.setAttribute('data-e',b);
+   sp.textContent=txt;
+   frag.appendChild(sp);
+  }
+  el.insertBefore(frag,el.firstChild);
+  paint(el,marks);
+ }
+
+ function paint(el,marks){
+  var spans=el.querySelectorAll('.hl-w,.hl-g');
+  for(var i=0;i<spans.length;i++){
+   var sp=spans[i];
+   var s=+sp.getAttribute('data-s'),e=+sp.getAttribute('data-e');
+   var col='';
+   for(var j=0;j<marks.length;j++){
+    var m=marks[j];
+    if(m.s<=s&&e<=m.e){col=rgba(m.c);break;}
+   }
+   if(col){sp.classList.add('hl-on');sp.style.setProperty('--hl-c',col);}
+   else {sp.classList.remove('hl-on');sp.style.removeProperty('--hl-c');}
+  }
+ }
+
+ function applyRow(row,force){
+  if(!row||!row.classList||!row.classList.contains('verse'))return 0;
+  var el=vtextOf(row);
+  if(!el)return 0;
+  var key=keyOf(row);
+  if(!key)return 0;
+  var marks=marksFor(key);
+  var sig=(on?'1':'0')+'|'+transId()+'|';
+  for(var i=0;i<marks.length;i++)sig+=marks[i].s+'-'+marks[i].e+'-'+marks[i].c+',';
+  if(!force&&row.getAttribute('data-hl-sig')===sig){
+   if(marks.length||on){ if(el.querySelector('.hl-w'))return 0; }
+   else return 0;
+  }
+  if(!on&&!marks.length){
+   /* 모드도 꺼져 있고 이 절에 밑줄도 없음 — 본문은 그대로 두고, 지워야 할 밑줄이
+      남아 있으면(초기화) 그 칠만 걷어 냅니다. */
+   if(el.querySelector('.hl-on'))rebuild(el,baseText(el),marks);
+   row.setAttribute('data-hl-sig',sig);
+   return 0;
+  }
+  rebuild(el,baseText(el),marks);
+  row.setAttribute('data-hl-sig',sig);
+  return 1;
+ }
+
+ function roots(){
+  var out=[];
+  var a=$('verses');if(a)out.push(a);
+  var b=$('interactivePageCurlOverlay');if(b)out.push(b);
+  var c=$('biblePageTurnOverlay');if(c)out.push(c);
+  return out;
+}
+
+ function applyAll(force){
+  var rs=roots(),count=0;
+  for(var i=0;i<rs.length;i++){
+   var rows=rs[i].querySelectorAll('.verse');
+   for(var j=0;j<rows.length;j++)count+=applyRow(rows[j],!!force);
+  }
+  return count;
+ }
+
+ function applyKey(key){
+  if(!key)return;
+  var rs=roots();
+  for(var i=0;i<rs.length;i++){
+   var rows=rs[i].querySelectorAll('.verse[data-verse-key="'+key.replace(/"/g,'\\"')+'"]');
+   for(var j=0;j<rows.length;j++)applyRow(rows[j],true);
+  }
+ }
+
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  var run=function(){queued=false;applyAll(false);};
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);
+  else setTimeout(run,16);
+ }
+
+ /* ── 밑줄 긋기·지우기 ────────────────────────────────────────────────────── */
+ function commit(row,idxA,idxB){
+  var key=keyOf(row);
+  if(!key)return false;
+  var raw=rawOf(row);
+  var ws=wordsOf(raw);
+  if(!ws.length)return false;
+  var lo=Math.min(idxA,idxB),hi=Math.max(idxA,idxB);
+  if(lo<0||hi>=ws.length)return false;
+  var s=ws[lo].s,e=ws[hi].e;
+  var list=marksFor(key).slice();
+  var covered=-1,i;
+  for(i=0;i<list.length;i++){
+   if(list[i].s<=s&&list[i].e>=e){covered=i;break;}
+  }
+  if(lo===hi&&covered>=0){
+   /* 이미 밑줄이 있는 어절을 다시 누르면 그 밑줄을 지웁니다. */
+   list.splice(covered,1);
+  }else if(lo!==hi&&covered>=0&&list[covered].s===s&&list[covered].e===e){
+   list.splice(covered,1);
+  }else{
+   /* 겹치는 옛 밑줄은 걷어 내고 새로 긋습니다. */
+   var keep=[];
+   for(i=0;i<list.length;i++){
+    if(list[i].e<=s||list[i].s>=e)keep.push(list[i]);
+   }
+   keep.push({s:s,e:e,c:color});
+   keep.sort(function(a,b){return a.s-b.s;});
+   list=keep;
+  }
+  setMarks(key,list);
+  applyKey(key);
+  return true;
+ }
+
+ function livePreview(row,idxA,idxB){
+  var el=vtextOf(row);
+  if(!el)return;
+  var raw=baseText(el);
+  var ws=wordsOf(raw);
+  var lo=Math.min(idxA,idxB),hi=Math.max(idxA,idxB);
+  if(!ws[lo]||!ws[hi])return;
+  var s=ws[lo].s,e=ws[hi].e;
+  var spans=el.querySelectorAll('.hl-w,.hl-g');
+  var col=rgba(color);
+  for(var i=0;i<spans.length;i++){
+   var sp=spans[i];
+   var ss=+sp.getAttribute('data-s'),ee=+sp.getAttribute('data-e');
+   if(ss>=s&&ee<=e){sp.classList.add('hl-pv');sp.style.setProperty('--hl-c',col);}
+   else if(sp.classList.contains('hl-pv')){sp.classList.remove('hl-pv');}
+  }
+ }
+ function clearPreview(row){
+  var el=row?vtextOf(row):null;
+  if(!el)return;
+  var pv=el.querySelectorAll('.hl-pv');
+  for(var i=0;i<pv.length;i++)pv[i].classList.remove('hl-pv');
+ }
+
+ /* ── 손가락 ──────────────────────────────────────────────────────────────── */
+ var g=null;
+
+ function hitAt(x,y){
+  var el=null;
+  try{el=document.elementFromPoint(x,y);}catch(e){}
+  if(!el||!el.closest)return null;
+  var sp=el.closest('#verses .hl-w');
+  if(!sp)return null;
+  var row=sp.closest('.verse');
+  if(!row)return null;
+  var ws=wordsOf(rawOf(row));
+  var idx=wordIndexAt(ws,+sp.getAttribute('data-s'));
+  if(idx<0)return null;
+  return {row:row,idx:idx,span:sp};
+ }
+
+ document.addEventListener('pointerdown',function(e){
+  if(!on)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  var hit=hitAt(e.clientX,e.clientY);
+  if(!hit)return;
+  g={row:hit.row,idx:hit.idx,bIdx:hit.idx,x0:e.clientX,y0:e.clientY,drag:false};
+ },true);
+
+ document.addEventListener('pointermove',function(e){
+  if(!g)return;
+  var dx=e.clientX-g.x0,dy=e.clientY-g.y0;
+  if(!g.drag){
+   if(Math.abs(dx)>7&&Math.abs(dx)>=Math.abs(dy))g.drag=true;
+   else return;
+  }
+  var hit=hitAt(e.clientX,e.clientY);
+  if(hit&&hit.row===g.row)g.bIdx=hit.idx;
+  livePreview(g.row,g.idx,g.bIdx);
+ },true);
+
+ document.addEventListener('pointerup',function(e){
+  if(!g)return;
+  var gg=g;g=null;
+  clearPreview(gg.row);
+  commit(gg.row,gg.idx,gg.drag?gg.bIdx:gg.idx);
+ },true);
+
+ document.addEventListener('pointercancel',function(){
+  if(!g)return;
+  var gg=g;g=null;
+  clearPreview(gg.row);
+ },true);
+
+ /* 형광펜 모드에서는 절 누르기(초록 테두리·[복사])가 일어나지 않게 합니다. */
+ document.addEventListener('click',function(e){
+  if(!on)return;
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest('#verses .vtext')){
+   e.preventDefault();
+   e.stopPropagation();
+  }
+ },true);
+
+ /* 가로지르기 손짓이 책장 넘김으로 가지 않게 — 세로(스크롤·장 이어 올리기)는 그대로 둡니다. */
+ var tg={on:false,blocked:false,x:0,y:0};
+ document.addEventListener('touchstart',function(e){
+  tg.on=false;tg.blocked=false;
+  if(!on||!e.touches||e.touches.length!==1)return;
+  var t=e.target;
+  if(!t||!t.closest||!t.closest('#verses .hl-w'))return;
+  tg.on=true;tg.x=e.touches[0].clientX;tg.y=e.touches[0].clientY;
+ },true);
+ document.addEventListener('touchmove',function(e){
+  if(!tg.on||!e.touches||!e.touches[0])return;
+  var dx=Math.abs(e.touches[0].clientX-tg.x),dy=Math.abs(e.touches[0].clientY-tg.y);
+  if(!tg.blocked&&dx>8&&dx>dy)tg.blocked=true;
+  if(tg.blocked)e.stopPropagation();
+ },true);
+ document.addEventListener('touchend',function(e){
+  if(tg.blocked)e.stopPropagation();
+  tg.on=false;tg.blocked=false;
+ },true);
+ document.addEventListener('touchcancel',function(){tg.on=false;tg.blocked=false;},true);
+
+ /* ── 화면 — [밑줄] 단추 · 색 막대 · 확인 창 ──────────────────────────────── */
+ function buildBar(){
+  if($('hlStickyBar'))return;
+  var controls=document.querySelector('#read > .controls');
+  if(!controls)return;
+  var bar=document.createElement('div');
+  bar.id='hlStickyBar';
+  bar.className='hl-sticky-bar';
+  bar.setAttribute('role','group');
+  bar.setAttribute('aria-label','형광펜 색 고르기');
+  bar.setAttribute('aria-hidden','true');
+  var html='<span class="hl-bar-name">형광펜</span><span class="hl-bar-dots">';
+  for(var i=0;i<COLOR_ORDER.length;i++){
+   var id=COLOR_ORDER[i];
+   html+='<button type="button" class="hl-dot" data-hl-color="'+id+'" aria-label="'+COLOR_NAMES[id]+'"'
+     +' aria-pressed="'+(id===color?'true':'false')+'" style="--hl-dot:'+COLORS[id]+'"></button>';
+  }
+  html+='</span><span class="hl-bar-hint">다시 누르면 지움</span>'
+   +'<button type="button" class="hl-bar-reset" id="hlResetBtn">초기화</button>';
+  bar.innerHTML=html;
+  controls.appendChild(bar);
+ }
+
+ /* 장 경계에 복제된 머리말(.contin-chapter-header)의 [밑줄]·색 동그라미·[초기화]도
+    눌리게, 문서 하나에서 받습니다(복제본은 단추마다 리스너를 달 수 없습니다). */
+ function cloneArea(el){
+  return !!(el&&el.closest&&el.closest('#interactivePageCurlOverlay,#biblePageTurnOverlay'));
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var toggleBtn=t.closest('.hl-toggle-btn');
+  if(toggleBtn&&!cloneArea(toggleBtn)){
+   e.preventDefault();e.stopPropagation();toggle();return;
+  }
+  var dot=t.closest('.hl-dot');
+  if(dot&&!cloneArea(dot)){
+   e.preventDefault();e.stopPropagation();
+   setColor(dot.getAttribute('data-hl-color'));return;
+  }
+  var reset=t.closest('.hl-bar-reset');
+  if(reset&&!cloneArea(reset)){
+   e.preventDefault();e.stopPropagation();openReset();
+  }
+ },true);
+
+ function setColor(id){
+  if(!COLORS[id])return;
+  color=id;
+  /* 복제된 머리말의 동그라미까지 같은 색이 골라진 것으로 보이게 합니다. */
+  var dots=document.querySelectorAll('.hl-dot');
+  for(var i=0;i<dots.length;i++){
+   dots[i].setAttribute('aria-pressed',dots[i].getAttribute('data-hl-color')===color?'true':'false');
+  }
+ }
+
+ function syncControlsHeight(){
+  try{window.dispatchEvent(new Event('resize'));}catch(e){}
+ }
+
+ function setOn(v){
+  on=!!v;
+  var btn=$('hlToggleBtn');
+  if(btn){
+   btn.setAttribute('aria-pressed',on?'true':'false');
+   btn.title=on?'형광펜 밑줄 끄기':'형광펜 밑줄 켜기';
+  }
+  var bar=$('hlStickyBar');
+  if(bar){
+   if(on)bar.classList.add('is-open');else bar.classList.remove('is-open');
+   bar.setAttribute('aria-hidden',on?'false':'true');
+  }
+  if(!on){ if(g){clearPreview(g.row);g=null;} }
+  applyAll(true);
+  if(typeof requestAnimationFrame==='function'){
+   requestAnimationFrame(function(){requestAnimationFrame(syncControlsHeight);});
+  }else setTimeout(syncControlsHeight,32);
+  return on;
+}
+ function toggle(){ return setOn(!on); }
+
+ function buildDialog(){
+  if(dialog&&dialog.isConnected)return dialog;
+  dialog=document.createElement('dialog');
+  dialog.id='b52ResetDialog';
+  dialog.tabIndex=-1;
+  dialog.setAttribute('aria-labelledby','b52ResetTitle');
+  dialog.innerHTML='<div class="b52-wrap">'
+   +'<div class="b52-badge" aria-hidden="true">지움</div>'
+   +'<h3 class="b52-title" id="b52ResetTitle">밑줄 초기화</h3>'
+   +'<p class="b52-text">지금까지 그은 모든 밑줄을 지울까요?</p>'
+   +'<div class="b52-actions">'
+   +'<button type="button" class="b52-cancel" id="b52ResetCancel">취소</button>'
+   +'<button type="button" class="b52-danger" id="b52ResetConfirm">모두 지우기</button>'
+   +'</div></div>';
+  document.body.appendChild(dialog);
+  dialog.querySelector('#b52ResetCancel').addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();closeReset();
+  });
+  dialog.querySelector('#b52ResetConfirm').addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();
+   clearAll();
+   closeReset();
+  });
+  return dialog;
+ }
+ function openReset(){
+  buildDialog();
+  if(!dialog.open){
+   if(typeof dialog.showModal==='function'){
+    try{dialog.showModal();}catch(e){dialog.setAttribute('open','');}
+   }else dialog.setAttribute('open','');
+  }
+  /* 창 자체가 초점을 받게 해, 처음부터 [취소] 단추에 초록 테두리가 둘리지 않게 합니다
+     (51판의 새 판 알림 창과 같은 방식). */
+  try{dialog.focus({preventScroll:true});}catch(e){}
+  return isResetOpen();
+ }
+ function closeReset(){
+  if(!dialog)return false;
+  try{
+   if(dialog.open&&typeof dialog.close==='function')dialog.close();
+   else dialog.removeAttribute('open');
+  }catch(e){}
+  return true;
+ }
+ function isResetOpen(){ return !!(dialog&&(dialog.open||dialog.hasAttribute('open'))); }
+
+ function clearAll(){
+  store={};
+  saveStore();
+  applyAll(true);
+  return 0;
+ }
+
+ function countMarks(){
+  var n=0;
+  for(var t in store){ if(!store.hasOwnProperty(t))continue;
+   var m=store[t];
+   for(var k in m){ if(m.hasOwnProperty(k)&&m[k]&&m[k].length)n+=m[k].length; }
+  }
+  return n;
+ }
+
+ /* ── 시작 ────────────────────────────────────────────────────────────────── */
+ function boot(){
+  buildBar();
+  var btn=$('hlToggleBtn');
+  if(btn)btn.setAttribute('aria-pressed',on?'true':'false');
+  var sel=$('translation');
+  if(sel){
+   sel.addEventListener('change',function(){ schedule(); });
+  }
+  var v=versesRoot();
+  if(v&&typeof MutationObserver==='function'){
+   try{
+    new MutationObserver(function(){ schedule(); }).observe(v,{childList:true,subtree:true});
+   }catch(e){}
+   try{
+    new MutationObserver(function(){ schedule(); }).observe(document.body,{childList:true});
+   }catch(e){}
+  }
+  window.addEventListener('resize',function(){ applyAll(false); },{passive:true});
+  window.addEventListener('pageshow',function(){ applyAll(false); });
+  setColor(color);
+  applyAll(true);
+ }
+
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+ window.addEventListener('load',function(){ setTimeout(function(){ applyAll(false); },80); });
+
+ /* ── 검사용 ──────────────────────────────────────────────────────────────── */
+ window.__b52Hl={
+  storeKey:STORE_KEY,
+  colors:COLORS,
+  isOn:function(){return on;},
+  setOn:setOn,
+  toggle:toggle,
+  color:function(){return color;},
+  setColor:setColor,
+  barOpen:function(){
+   var b=$('hlStickyBar');
+   return !!(b&&b.classList.contains('is-open')&&b.getBoundingClientRect().height>0);
+  },
+  barRect:function(){
+   var b=$('hlStickyBar');
+   if(!b)return null;
+   var r=b.getBoundingClientRect();
+   return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),
+           bottom:Math.round(r.bottom),top:Math.round(r.top)};
+  },
+  btnRect:function(){
+   var b=$('hlToggleBtn');
+   if(!b)return null;
+   var r=b.getBoundingClientRect();
+   return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),
+           left:r.left,right:r.right,bottom:r.bottom,top:r.top};
+  },
+  pickerRect:function(){
+   var b=$('translationPickerBtn');
+   if(!b)return null;
+   var r=b.getBoundingClientRect();
+   return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),
+           left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+  },
+  labelRect:function(){
+   var l=document.querySelector('#read > .controls > .compact-field:first-child label');
+   if(!l)return null;
+   var r=l.getBoundingClientRect();
+   var tl=r.left,tr=r.right;
+   try{
+    /* 글자만의 폭 — 라벨은 칸 전체 폭을 차지하므로 범위(Range)로 글자 상자를 잽니다. */
+    var rg=document.createRange();
+    rg.selectNodeContents(l);
+    var rs=rg.getClientRects();
+    if(rs.length){tl=rs[0].left;tr=rs[rs.length-1].right;}
+   }catch(e){}
+   return {left:r.left,right:r.right,cx:(r.left+r.right)/2,top:r.top,bottom:r.bottom,
+           textLeft:tl,textRight:tr,textCx:(tl+tr)/2};
+  },
+  marks:function(key){ return marksFor(key||'').map(function(m){return {s:m.s,e:m.e,c:m.c};}); },
+  all:function(){ return JSON.parse(JSON.stringify(store)); },
+  count:countMarks,
+  trans:transId,
+  clearAll:clearAll,
+  resetOpen:openReset,
+  resetClose:closeReset,
+  isResetOpen:isResetOpen,
+  confirmReset:function(){ var d=buildDialog(); d.querySelector('#b52ResetConfirm').click(); return true; },
+  words:function(key){
+   var row=[];
+   var rs=roots();
+   for(var i=0;i<rs.length;i++){
+    var r=rs[i].querySelector('.verse[data-verse-key="'+key+'"]');
+    if(r){row.push(r);break;}
+   }
+   return row.length?wordsOf(rawOf(row[0])):[];
+  },
+  wordRect:function(key,index){
+   var rs=roots(),row=null;
+   for(var i=0;i<rs.length;i++){
+    var r=rs[i].querySelector('.verse[data-verse-key="'+key+'"]');
+    if(r){row=r;break;}
+   }
+   if(!row)return null;
+   var spans=row.querySelectorAll('.vtext .hl-w');
+   if(!spans.length)return null;
+   var sp=spans[index];
+   if(!sp)return null;
+   var r=sp.getBoundingClientRect();
+   return {cx:r.left+r.width/2,cy:r.top+r.height/2,left:r.left,right:r.right,top:r.top,bottom:r.bottom};
+  },
+  spanCount:function(key){
+   var rs=roots();
+   for(var i=0;i<rs.length;i++){
+    var r=rs[i].querySelector('.verse[data-verse-key="'+key+'"]');
+    if(r)return r.querySelectorAll('.vtext .hl-w,.vtext .hl-g').length;
+   }
+   return 0;
+  },
+  raw:function(key){
+   var rs=roots();
+   for(var i=0;i<rs.length;i++){
+    var r=rs[i].querySelector('.verse[data-verse-key="'+key+'"]');
+    if(r)return rawOf(r);
+   }
+   return '';
+  },
+  apply:function(){ return applyAll(true); }
  };
 })();
 </script>
