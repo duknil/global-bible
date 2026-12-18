@@ -2543,7 +2543,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 56판 (v28)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 57판 (v29)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -17733,8 +17733,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='56판';
- var SW_VERSION='v28';
+ var APP_VERSION='57판';
+ var SW_VERSION='v29';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -18289,7 +18289,17 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
 }
 </style>
 <script id="book52-underline-js">
-/* ── 56판 — 형광펜 밑줄(글자 단위로 긋기, 어절 사이 빈칸은 제외) · 색 막대 · [초기화] ──
+/* ── 57판 — 형광펜 색 막대 [닫기] 는 **막대만** 닫고 [밑줄] 은 켜 둡니다 ──────────
+   2026-12-18 사용자: "형광판 줄의 닫기는 줄을 닫는거야. 믿줄은 활성화 그냥 두고"
+
+   · [닫기]  → 색 막대만 사라집니다(barOpen=false). [밑줄] 은 켜진 채라 빨간 테두리 그대로,
+              글자 밑줄·자유 그리기가 계속되고 절 터치 선택·손넘김은 계속 잠깁니다.
+   · [밑줄]  → 꺼져 있으면 켜지며 막대도 열리고, 켜져 있으면(막대가 열려 있든 닫혀 있든)
+              완전히 꺼집니다(on=false · barOpen=false).
+   · 막대 열림/닫힘(barOpen)도 `globalBibleHlSettingsV1` 에 함께 저장해, 앱을 껐다 켜도
+     [닫기] 로 닫아 둔 상태 그대로 시작합니다.
+
+   ── 56판 — 형광펜 밑줄(글자 단위로 긋기, 어절 사이 빈칸은 제외) · 색 막대 · [초기화] ──
    2026-12-17 사용자 요청 (52판)
      · "본문에서 좋은 어절이나 문장을 손으로 줄을 긋는 기능도 가능할까?
         글자랑 겹쳐지게 조금 두껍고 투명한 밑줄을 긋는다든가"
@@ -18362,6 +18372,7 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
  var ALPHA=0.55;
 
  var on=false;              /* 형광펜 모드 */
+ var barOpen=false;         /* 57판 — 색 막대가 열려 있는가([밑줄] 과 따로) */
  var color='y';             /* 지금 고른 색 */
  var store=loadStore();
  var dialog=null;
@@ -18404,7 +18415,8 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
  function saveStore(){
   try{ localStorage.setItem(STORE_KEY,JSON.stringify(store)); }catch(e){}
  }
- /* 55판 — 밑줄 도구 설정(켜짐·색)을 저장하고 되살립니다. */
+ /* 55판 — 밑줄 도구 설정(켜짐·색)을 저장하고 되살립니다.
+   57판 — 색 막대가 열려 있는지(barOpen)도 함께 저장합니다. */
  function loadSettings(){
   try{
    var o=JSON.parse(localStorage.getItem(SET_KEY)||'{}');
@@ -18412,7 +18424,7 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
   }catch(e){ return {}; }
  }
  function saveSettings(){
-  try{ localStorage.setItem(SET_KEY,JSON.stringify({on:on?1:0,color:color})); }catch(e){}
+  try{ localStorage.setItem(SET_KEY,JSON.stringify({on:on?1:0,color:color,barOpen:barOpen?1:0})); }catch(e){}
  }
  function marksFor(key){
   var t=store[transId()];
@@ -19042,11 +19054,11 @@ function commitRange(row,s,e,single){
   if(reset&&!cloneArea(reset)){
    e.preventDefault();e.stopPropagation();openReset();return;
   }
-  /* 56판 — [닫기]: [밑줄]·[자유]를 끄고 막대를 닫습니다. 그어 둔 밑줄·그림은 그대로
-     남고(저장도 그대로), 절 터치 선택이 다시 됩니다. */
+  /* 57판 — [닫기]: **색 막대만** 닫습니다. [밑줄] 은 켜 둔 채라 빨간 테두리 그대로이고,
+     글자 밑줄·자유 그리기·절 터치 선택 잠금이 그대로 이어집니다. */
   var closeBtn=t.closest('.hl-bar-close');
   if(closeBtn&&!cloneArea(closeBtn)){
-   e.preventDefault();e.stopPropagation();setOn(false);return;
+   e.preventDefault();e.stopPropagation();closeBar();return;
   }
  },true);
 
@@ -19067,6 +19079,7 @@ function commitRange(row,s,e,single){
 
  function setOn(v){
   on=!!v;
+  barOpen=on;               /* 57판 — [밑줄] 을 켜면 막대도 열리고, 끄면 함께 닫힙니다. */
   try{ if(typeof lockVerseSelect==='function')lockVerseSelect(); }catch(e){}
   /* 54판 — 밑줄(형광펜)을 끄면 자유 그리기 모드도 함께 꺼집니다(그린 그림은 남습니다). */
   try{ if(window.__b54Freehand&&window.__b54Freehand.onHlMode)window.__b54Freehand.onHlMode(on); }catch(e){}
@@ -19075,19 +19088,33 @@ function commitRange(row,s,e,single){
    btn.setAttribute('aria-pressed',on?'true':'false');
    btn.title=on?'형광펜 밑줄 끄기':'형광펜 밑줄 켜기';
   }
-  var bar=$('hlStickyBar');
-  if(bar){
-   if(on)bar.classList.add('is-open');else bar.classList.remove('is-open');
-   bar.setAttribute('aria-hidden',on?'false':'true');
-  }
+  syncBar();
   if(!on){ if(g){clearPreview(g.row);g=null;} }
   saveSettings();
   applyAll(true);
+  afterHeight();
+  return on;
+}
+ /* 57판 — 막대 자리만 여닫습니다(밑줄 모드는 건드리지 않음). */
+ function syncBar(){
+  var bar=$('hlStickyBar');
+  if(!bar)return;
+  if(barOpen)bar.classList.add('is-open');else bar.classList.remove('is-open');
+  bar.setAttribute('aria-hidden',barOpen?'false':'true');
+ }
+ /* 57판 — [닫기]: 막대만 닫습니다. [밑줄]·[자유] 상태와 그어 둔 밑줄은 그대로입니다. */
+ function closeBar(){
+  barOpen=false;
+  syncBar();
+  saveSettings();
+  afterHeight();
+  return true;
+ }
+ function afterHeight(){
   if(typeof requestAnimationFrame==='function'){
    requestAnimationFrame(function(){requestAnimationFrame(syncControlsHeight);});
   }else setTimeout(syncControlsHeight,32);
-  return on;
-}
+ }
  function toggle(){ return setOn(!on); }
 
  function buildDialog(){
@@ -19182,7 +19209,12 @@ function commitRange(row,s,e,single){
   applyAll(true);
   lockVerseSelect();
   var wantOn=(saved&&(saved.on===1||saved.on==='1'||saved.on===true));
-  if(wantOn)setOn(true);
+  if(wantOn){
+   setOn(true);
+   /* 57판 — [닫기] 로 막대만 닫아 둔 상태였으면, 앱을 껐다 켜도 막대는 닫힌 채 시작합니다. */
+   var wantBar=!(saved&&(saved.barOpen===0||saved.barOpen==='0'||saved.barOpen===false));
+   if(!wantBar)closeBar();
+  }
  }
 
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
@@ -19248,7 +19280,13 @@ function commitRange(row,s,e,single){
    return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),
            h:Math.round(r.height),right:Math.round(r.right),bottom:Math.round(r.bottom)};
   },
-  closeBar:function(){ return setOn(false); },
+  closeBar:function(){ return closeBar(); },
+  /* 57판 — 막대만 닫기 / 막대 열림 상태 / [밑줄] 은 그대로 */
+  barState:function(){ return barOpen; },
+  setBarOpen:function(v){
+   if(v){barOpen=true;syncBar();saveSettings();afterHeight();return true;}
+   return closeBar();
+  },
   barRect:function(){
    var b=$('hlStickyBar');
    if(!b)return null;
@@ -19371,7 +19409,7 @@ function commitRange(row,s,e,single){
   },
   apply:function(){ return applyAll(true); },
   settingsKey:SET_KEY,
-  settings:function(){ return {on:on,color:color,stored:loadSettings()}; }
+  settings:function(){ return {on:on,color:color,barOpen:barOpen,stored:loadSettings()}; }
  };
 })();
 </script>
@@ -19541,8 +19579,12 @@ function commitRange(row,s,e,single){
   box-sizing:border-box!important;
   animation:b55CelebLife 5.4s linear both!important;
 }
-/* 손으로 거둘 때(애니메이션 끄기 등) — 짧게 흐려지며 사라집니다. */
-.b53-celebration.is-out{animation:b55CelebOut .22s ease-in both!important}
+/* 손으로 거둘 때(애니메이션 끄기 등) — **지금 보이는 정도에서** 0 으로 내려갑니다.
+   57판: 예전 keyframes b55CelebOut(from{opacity:1})은 5.4초에 0 이 된 판을 1 로 되튀게 해
+   깜빡였습니다. 지금은 transition 이라 어느 시점에 거둬도 1 로 올라가지 않습니다.
+   (시작 opacity 는 스크립트가 지금 값으로 잡아 줍니다 — celebration.js dismiss(false)) */
+.b53-celebration.is-out{animation:none!important;transition:opacity .22s ease-in!important}
+/* 옛 이름(검사·문서 호환) — 이제 쓰지 않지만 남겨 둡니다. */
 
 /* 무대를 가운데로 — 위(top)는 스크립트가 붙박이 줄 위치에 맞춰 정합니다. */
 .b55-celeb-wrap{
@@ -19675,6 +19717,8 @@ function commitRange(row,s,e,single){
   from{opacity:1}
   to{opacity:0}
 }
+/* 57판 — 위 b55CelebOut 은 더 이상 쓰지 않습니다(손으로 거둘 때도 transition).
+   이름을 참고하는 옛 검사가 있어 정의만 남깁니다. */
 /* `잘하였다!` — 0.8초에 나타나 2.2초까지, 0.45초 동안 사라집니다(2.65초). */
 @keyframes b55CelebT1{
   0%,14.8%{opacity:0;transform:translateY(7px) scale(.94)}
@@ -19697,7 +19741,25 @@ function commitRange(row,s,e,single){
 }
 </style>
 <script id="book53-celebration-js">
-/* ── 55판 — ① 밑줄 켜면 손으로 장넘김 잠금 · ② 읽기 완료 축하 영상(v12 시안) · ③ 설정 좌우 분할
+/* ── 57판 — 축하 영상이 끝날 때 **다시 나타났다 사라지던(깜빡이던) 것**을 없앴습니다.
+   2026-12-18 사용자: "축하동영상이 끝나는 순간에 잠깐 다시 나타났다가 사라지는데"
+
+   왜 깜빡였나 — 55·56판은 5.4초에 `b55CelebLife` 애니메이션이 opacity 0 까지 다 흐려져
+   사라진 **직후**, `LIFE_MS=5400` 타이머가 `dismiss()` 를 불러 `.is-out` 을 붙였습니다.
+   `.is-out` 은 `@keyframes b55CelebOut{from{opacity:1}to{opacity:0}}` 라, 판이 0 이던 자리에서
+   1 로 되튀었다가 0.22초 동안 다시 흐려지며 사라졌습니다(0 → 1 → 0).
+
+   어떻게 고쳤나
+    ① 저절로 끝날 때(LIFE_MS) — `.is-out` 을 붙이지 않고 **그대로 DOM 에서 걷습니다**.
+       `b55CelebLife` 의 `animationend`(5.4초·opacity 0)에서 곧바로 `dismiss(true)`,
+       애니메이션이 돌지 않는 기기에서는 `LIFE_MS+150ms` 타이머가 같은 일을 합니다.
+    ② 손으로 거둘 때(설정에서 애니메이션 끄기 등) — `.is-out` 은 이제 keyframes 가 아니라
+       `transition:opacity .22s ease-in` 입니다. **지금 화면에 보이는 opacity** 에서 0 으로
+       내려가므로 어느 시점에 거둬도 1 로 되튀지 않습니다(이미 0 이면 바로 걷습니다).
+
+   검사용 — window.__b53Celebration.opacity() · dismiss(true) 로 즉시 걷기
+
+   ── 55판 — ① 밑줄 켜면 손으로 장넘김 잠금 · ② 읽기 완료 축하 영상(v12 시안) · ③ 설정 좌우 분할
    2026-12-18 사용자와 함께 고른 시안 `v12` 를 앱에 넣은 판
      · "구름이 영상속 구름과 이질적인데. 영상구름이 이어진 느낌으로 해주고
         전체가 둥글면서 정형화되지 않은 느낌으로"
@@ -19733,6 +19795,7 @@ function commitRange(row,s,e,single){
  var TEXT='잘하였다! 착하고 충성된 종아';   /* 두 그림을 이은 이름(검사·낭독용) */
  var LIFE_MS=5400;             /* 4.6~5.4초에 판이 다 흐려집니다 — 5.4초에 걷습니다 */
  var FADE_MS=240;
+ var END_GRACE_MS=150;         /* 57판 — 애니메이션이 돌지 않는 기기에서 조용히 걷는 여유 */
 
  var el=null,wrap=null,stage=null,clip=null,video=null,t1=null,t2=null,timer=0,fitTimer=0;
 
@@ -19912,6 +19975,13 @@ function commitRange(row,s,e,single){
   el=box;video=v;t1=a1;t2=a2;
   lastW=0;
   layout();
+  /* 57판 — `b55CelebLife` 가 opacity 0 으로 끝나는 그 순간 조용히 걷습니다.
+     (예전에는 5.4초 타이머가 `.is-out`(from opacity 1)을 붙여 0 → 1 → 0 으로 깜빡였습니다.) */
+  try{
+   box.addEventListener('animationend',function(e){
+    if(e&&e.target===box&&e.animationName==='b55CelebLife')dismiss(true);
+   });
+  }catch(e){}
   try{
    v.addEventListener('loadedmetadata',function(){ fit(); },{once:true});
    v.addEventListener('loadeddata',function(){ fit(); },{once:true});
@@ -19941,24 +20011,46 @@ function commitRange(row,s,e,single){
   syncToggle();
   play();
   if(timer){clearTimeout(timer);timer=0;}
-  timer=setTimeout(function(){ dismiss(); },LIFE_MS);
+  /* 57판 — 애니메이션 끝(animationend)을 못 받는 기기에서만 쓰는 여유 타이머.
+     그때는 이미 opacity 0 이라 dismiss(false) 도 '그대로 걷기'로 끝납니다. */
+  timer=setTimeout(function(){ dismiss(false); },LIFE_MS+END_GRACE_MS);
   /* 떠 있는 동안 화면이 바뀌어도(회전·주소창) 구름이 제자리에 있게 몇 번 더 맞춥니다. */
   if(fitTimer){clearInterval(fitTimer);}
   fitTimer=setInterval(function(){ try{ if(el&&el.isConnected)scheduleLayout(); }catch(e){} },250);
   return true;
  }
 
- function dismiss(){
+ /* 판을 DOM 에서 걷고 영상을 멈춥니다(깜빡임 없이 사라지는 마지막 한 걸음). */
+ function teardown(node){
+  try{ if(video&&!video.paused)video.pause(); }catch(e){}
+  if(node&&node.parentNode)node.parentNode.removeChild(node);
+  if(el===node){el=null;wrap=null;stage=null;clip=null;video=null;t1=null;t2=null;lastW=0;}
+ }
+
+ /* 57판 — dismiss(true)  : 지금 모습 그대로 곧바로 걷습니다(저절로 끝날 때).
+           dismiss(false) : 지금 보이는 opacity 에서 0 으로 .22초 동안 내려갔다가 걷습니다
+                            (손으로 거둘 때 · 1 로 되튀지 않음). */
+ function dismiss(immediate){
   if(!el||!el.isConnected)return false;
   if(timer){clearTimeout(timer);timer=0;}
   if(fitTimer){clearInterval(fitTimer);fitTimer=0;}
   var node=el;
-  node.classList.add('is-out');
-  setTimeout(function(){
-   try{ if(video&&!video.paused)video.pause(); }catch(e){}
-   if(node.parentNode)node.parentNode.removeChild(node);
-   if(el===node){el=null;wrap=null;stage=null;clip=null;video=null;t1=null;t2=null;lastW=0;}
-  },FADE_MS);
+  if(immediate){ teardown(node); return true; }
+  var cur=1;
+  try{
+   var cs=getComputedStyle(node);
+   if(cs&&cs.opacity!=='')cur=parseFloat(cs.opacity);
+  }catch(e){ cur=1; }
+  if(!isFinite(cur)||cur<0)cur=0;
+  if(cur<=0.02){ teardown(node); return true; }   /* 이미 다 흐려진 자리 — 그대로 걷기 */
+  try{
+   node.classList.add('is-out');
+   node.style.setProperty('animation','none','important');
+   node.style.setProperty('opacity',String(cur),'important');
+   void node.offsetWidth;                        /* 지금 값으로 한 번 그린 뒤 */
+   node.style.setProperty('opacity','0','important');   /* 여기서부터 .22초 동안 0 으로 */
+  }catch(e){ teardown(node); return true; }
+  setTimeout(function(){ teardown(node); },FADE_MS+40);
   return true;
  }
 
@@ -20033,6 +20125,15 @@ function commitRange(row,s,e,single){
   },
   show:celebrate,
   dismiss:dismiss,
+  dismissNow:function(){ return dismiss(true); },
+  lifeMs:LIFE_MS,
+  /* 57판 — 판의 지금 opacity·is-out·DOM 존재(깜빡임 재기) */
+  opacity:function(){
+   if(!el)return {open:false,opacity:0,isOut:false,animation:''};
+   var cs=getComputedStyle(el);
+   return {open:!!el.isConnected,opacity:parseFloat(cs.opacity),
+           isOut:el.classList.contains('is-out'),animation:cs.animationName};
+  },
   isOpen:function(){ return !!(el&&el.isConnected); },
   host:function(){ return el&&el.parentNode?el.parentNode:null; },
   hostIsDialog:function(){ return !!(el&&el.parentNode&&el.parentNode.tagName==='DIALOG'); },
