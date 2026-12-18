@@ -2562,7 +2562,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 61판 (v33)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 62판 (v34)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -19194,8 +19194,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='61판';
- var SW_VERSION='v33';
+ var APP_VERSION='62판';
+ var SW_VERSION='v34';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -19581,8 +19581,8 @@ dialog#memoryDialog .mem-close{order:2}
   box-sizing:border-box!important;
   width:100%!important;min-width:0!important;max-width:100%!important;
   margin:4px 0 0!important;
-  padding:3px 5px!important;
-  gap:6px!important;
+  padding:3px 4px!important;   /* 62판 — 단추 두 개가 늘어도 한 줄에: 좌우 여백 5→4px */
+  gap:3px!important;           /* 62판 — 간격 4→3px */
   align-items:center!important;
   border:1px solid #EAC94A;
   border-radius:9px;
@@ -19591,12 +19591,37 @@ dialog#memoryDialog .mem-close{order:2}
 }
 .hl-sticky-bar.is-open{ display:flex!important; }
 
-.hl-sticky-bar .hl-bar-name{
-  flex:0 0 auto;
-  font:800 10.5px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
-  color:#8A6A00;letter-spacing:-.3px;
-  padding:0 1px;
+/* ── 62판 — 4색 동그라미 바로 다음 [얇게] · [굵게] ───────────────────────────────
+   2026-12-18 사용자: "형광펜 글자 지우고 4색다음 얇게,굵게 두버튼 만들어서
+   현재보자 얇은거 하나더 만들어줘."
+   · 왼쪽의 `형광펜` 이름 글씨를 없애고, 4색 동그라미 다음에 [얇게] [굵게] 알약 단추.
+   · 높이 22px(380px 이하 21px) · 평소는 [자유]와 같은 연한 크림 알약,
+     선택된 단추(aria-pressed=true)는 4색 선택과 어울리는 진한 테두리 #3B2F00 ·
+     바탕 #FFF0B3 · 진한 글씨 #3B2F00 으로 [자유](빨간 테두리)와 구분합니다. */
+.hl-sticky-bar .hl-size-btn{
+  flex:0 0 auto!important;
+  box-sizing:border-box!important;
+  height:22px!important;min-height:22px!important;
+  padding:0 5px!important;
+  border:1px solid #E0BE3E!important;
+  border-radius:11px!important;
+  background:#FFFDF2!important;
+  color:#7A5B00!important;
+  font:800 10.5px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
 }
+.hl-sticky-bar .hl-size-btn:active{ background:#FFF4D2!important;border-color:#D0AB2A!important; }
+.hl-sticky-bar .hl-size-btn[aria-pressed="true"]{
+  border:1.5px solid #3B2F00!important;
+  background:#FFF0B3!important;
+  color:#3B2F00!important;
+  padding:0 4.5px!important;
+  box-shadow:0 1px 2px rgba(59,47,0,.18);
+}
+.hl-sticky-bar .hl-size-btn:focus-visible{ outline:2px solid #3E7C66;outline-offset:1px; }
 .hl-sticky-bar .hl-bar-dots{ display:flex;align-items:center;gap:5px;flex:0 0 auto; }
 .hl-sticky-bar .hl-dot{
   width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;
@@ -19617,17 +19642,17 @@ dialog#memoryDialog .mem-close{order:2}
 .hl-sticky-bar .hl-dot:active{ transform:scale(.94); }
 .hl-sticky-bar .hl-bar-hint{
   flex:1 1 auto;min-width:0;
-  font:700 9.5px/1.2 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  font:700 9px/1.2 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;   /* 62판 — 9.5→9px, `손으로 그리기` 도 잘리지 않게 */
   color:#9A8A5E;letter-spacing:-.3px;
   text-align:right;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  padding-right:2px;
+  padding-right:0;     /* 62판 — `손으로 그리기` 까지 잘리지 않게 오른쪽 여백 제거 */
 }
 .hl-sticky-bar .hl-bar-reset{
   flex:0 0 auto;
   box-sizing:border-box!important;
   height:22px!important;min-height:22px!important;
-  padding:0 8px!important;
+  padding:0 6px!important;
   border:1px solid #E0BE3E!important;
   border-radius:11px!important;
   background:#FFFFFF!important;
@@ -19647,7 +19672,7 @@ dialog#memoryDialog .mem-close{order:2}
   flex:0 0 auto;
   box-sizing:border-box!important;
   height:22px!important;min-height:22px!important;
-  padding:0 7px!important;
+  padding:0 6px!important;
   border:1px solid #3E7C66!important;
   border-radius:11px!important;
   background:#3E7C66!important;
@@ -19661,13 +19686,14 @@ dialog#memoryDialog .mem-close{order:2}
 .hl-sticky-bar .hl-bar-close:focus-visible{ outline:2px solid #3E7C66;outline-offset:1px; }
 @media(max-width:380px){
   .hl-sticky-bar{ gap:4px!important;padding:3px 4px!important; }
-  .hl-sticky-bar .hl-bar-name{ font-size:10px; }
   .hl-sticky-bar .hl-dot{ width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important; }
   .hl-sticky-bar .hl-bar-dots{ gap:4px; }
+  .hl-sticky-bar .hl-size-btn{ height:21px!important;min-height:21px!important;padding:0 4px!important;font-size:10px!important; }
+  .hl-sticky-bar .hl-size-btn[aria-pressed="true"]{ padding:0 3.5px!important; }
   .hl-sticky-bar .hl-free-btn{ padding:0 5px!important;font-size:10px!important; }
   .hl-sticky-bar .hl-bar-hint{ font-size:8.5px; }
-  .hl-sticky-bar .hl-bar-reset{ height:21px!important;min-height:21px!important;padding:0 5px!important;font-size:10px!important; }
-  .hl-sticky-bar .hl-bar-close{ height:21px!important;min-height:21px!important;padding:0 6px!important;font-size:10px!important; }
+  .hl-sticky-bar .hl-bar-reset{ height:21px!important;min-height:21px!important;padding:0 4px!important;font-size:10px!important; }
+  .hl-sticky-bar .hl-bar-close{ height:21px!important;min-height:21px!important;padding:0 5px!important;font-size:10px!important; }
 }
 
 
@@ -19692,12 +19718,29 @@ dialog#memoryDialog .mem-close{order:2}
     var(--hl-c,rgba(255,224,51,.55)) 56%,
     var(--hl-c,rgba(255,224,51,.55)) 94%,transparent 94%);
 }
-/* 끌고 있는 동안 미리 보이는 띠 */
+/* 62판 — [얇게]: 글자 아래 20%만 덮는 얇은 밑줄(굵게는 위 56%~94% 그대로).
+   굵게 그은 밑줄은 hl-thick(클래스 없음) · 얇게 그은 밑줄은 hl-thin 이 붙습니다. */
+#verses .vtext .hl-w.hl-on.hl-thin,
+#verses .vtext .hl-g.hl-on.hl-thin,
+#interactivePageCurlOverlay .vtext .hl-w.hl-on.hl-thin,
+#interactivePageCurlOverlay .vtext .hl-g.hl-on.hl-thin,
+#biblePageTurnOverlay .vtext .hl-w.hl-on.hl-thin,
+#biblePageTurnOverlay .vtext .hl-g.hl-on.hl-thin{
+  background-image:linear-gradient(transparent 74%,
+    var(--hl-c,rgba(255,224,51,.55)) 74%,
+    var(--hl-c,rgba(255,224,51,.55)) 94%,transparent 94%);
+}
+/* 끌고 있는 동안 미리 보이는 띠 — 지금 고른 굵기(굵게 56% · 얇게 74%)로 보입니다. */
 #verses .vtext .hl-pv{
   background-image:linear-gradient(transparent 56%,
     var(--hl-c,rgba(255,224,51,.42)) 56%,
     var(--hl-c,rgba(255,224,51,.42)) 94%,transparent 94%);
   border-radius:2px;
+}
+#verses .vtext .hl-pv.hl-pv-thin{
+  background-image:linear-gradient(transparent 74%,
+    var(--hl-c,rgba(255,224,51,.42)) 74%,
+    var(--hl-c,rgba(255,224,51,.42)) 94%,transparent 94%);
 }
 /* 형광펜 모드에서 손가락으로 어절을 짚을 수 있게 */
 #verses .vtext .hl-w{ cursor:text; }
@@ -19750,7 +19793,19 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
 }
 </style>
 <script id="book52-underline-js">
-/* ── 58판 — 참고 구절 상자(.vref-wrap)는 밑줄 손짓에서 건너뜁니다 ───────────────
+/* ── 62판 — 밑줄 굵기 [얇게] · [굵게] · 막대의 `형광펜` 글씨 제거 ─────────────
+   2026-12-18 사용자: "형광펜 글자 지우고 4색다음 얇게,굵게 두버튼 만들어서
+   현재보자 얇은거 하나더 만들어줘."
+   · 색 막대 왼쪽 `형광펜` 글씨를 없애고, 4색 동그라미 다음에 [얇게] [굵게] 단추를 둡니다.
+   · 굵게(기본) — 지금까지의 밑줄 그대로(글자 아래 56%~94%, 약 38%).
+     얇게 — 글자 아래 74%~94%만 덮는 약 20% 높이의 얇은 밑줄.
+   · 밑줄 하나마다 굵기를 함께 저장합니다: {s,e,c,k:'thin'|'thick'} (k 가 없으면 thick —
+     61판 이전 저장값 그대로 굵게). 굵게 그은 밑줄과 얇게 그은 밑줄이 섞여도 각자 굵기를
+     유지합니다. 드래그 미리보기(.hl-pv)도 지금 고른 굵기로 보입니다.
+   · 고른 굵기는 localStorage `globalBibleHighlightSizeV1` ('thin'|'thick', 기본 'thick')에
+     저장해 앱을 껐다 켜도 유지합니다. [자유] 그리기 굵기도 이 값을 따릅니다(book54).
+
+   ── 58판 — 참고 구절 상자(.vref-wrap)는 밑줄 손짓에서 건너뜁니다 ───────────────
    · 참고 구절 상자·원문자·`을 볼 것` 글자 위에서는 밑줄이 그어지지 않습니다
      (hitAtChar 가 .vref-wrap 을 단추처럼 제외 — 상자를 누르면 참고 구절 창이 열림).
    · 밑줄은 본문 글자(.vtext 의 텍스트 노드/조각)에만 그어지고,
@@ -19833,6 +19888,7 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
 
  var STORE_KEY='globalBibleUnderlinesV1';
  var SET_KEY='globalBibleHlSettingsV1';   /* 55판 — [밑줄] 켜짐·마지막 색을 기억 */
+ var SIZE_KEY='globalBibleHighlightSizeV1';  /* 62판 — 마지막에 고른 굵기 'thin'|'thick' */
  var COLORS={y:'#FFE033',g:'#78E08F',p:'#FF94B2',b:'#74C6FF'};
  var COLOR_NAMES={y:'노랑',g:'연두',p:'분홍',b:'하늘'};
  var COLOR_ORDER=['y','g','p','b'];
@@ -19841,6 +19897,7 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
  var on=false;              /* 형광펜 모드 */
  var barOpen=false;         /* 57판 — 색 막대가 열려 있는가([밑줄] 과 따로) */
  var color='y';             /* 지금 고른 색 */
+ var size='thick';          /* 62판 — 지금 고른 굵기: 'thick'(기본) | 'thin' */
  var store=loadStore();
  var dialog=null;
  var queued=false;
@@ -19868,6 +19925,14 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
   if(!m)return 'rgba(255,224,51,'+ALPHA+')';
   var n=parseInt(m[1],16);
   return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+ALPHA+')';
+ }
+ /* 62판 — 굵기 값은 'thin' | 'thick' 둘뿐입니다(모르는 값·빠짐은 굵게). */
+ function normSize(v){ return v==='thin'?'thin':'thick'; }
+ function loadSize(){
+  try{ return normSize(localStorage.getItem(SIZE_KEY)); }catch(e){ return 'thick'; }
+ }
+ function saveSize(){
+  try{ localStorage.setItem(SIZE_KEY,size); }catch(e){}
  }
 
  /* ── 저장소 ──────────────────────────────────────────────────────────────── */
@@ -19955,14 +20020,14 @@ function clipMarks(list,raw){
     var s=Math.max(0,m.s||0),e=Math.min(m.e||0,len);
     if(e<=s)continue;
     var runs=wordRuns(raw,s,e);
-    for(j=0;j<runs.length;j++)out.push({s:runs[j].s,e:runs[j].e,c:m.c});
+    for(j=0;j<runs.length;j++)out.push({s:runs[j].s,e:runs[j].e,c:m.c,k:normSize(m.k)});
   }
   return normalizeMarks(out);
  }
 function sameMarks(a,b){
   if(a.length!==b.length)return false;
   for(var i=0;i<a.length;i++){
-    if(a[i].s!==b[i].s||a[i].e!==b[i].e||a[i].c!==b[i].c)return false;
+    if(a[i].s!==b[i].s||a[i].e!==b[i].e||a[i].c!==b[i].c||normSize(a[i].k)!==normSize(b[i].k))return false;
   }
   return true;
  }
@@ -20154,17 +20219,21 @@ function inked(sp){ return !/^\s*$/.test(sp.textContent||''); }
    var sp=spans[i];
    var s=+sp.getAttribute('data-s'),e=+sp.getAttribute('data-e');
    if(!inked(sp)){                       /* 56판 — 빈칸(공백만 있는 조각)은 늘 밑줄 없음 */
-    sp.classList.remove('hl-on');sp.classList.remove('hl-pv');
+    sp.classList.remove('hl-on');sp.classList.remove('hl-pv');sp.classList.remove('hl-thin');
     sp.style.removeProperty('--hl-c');
     continue;
    }
-   var col='';
+   var col='',thin=false;
    for(var j=0;j<marks.length;j++){
     var m=marks[j];
-    if(m.s<=s&&e<=m.e){col=rgba(m.c);break;}
+    if(m.s<=s&&e<=m.e){col=rgba(m.c);thin=(normSize(m.k)==='thin');break;}
    }
-   if(col){sp.classList.add('hl-on');sp.style.setProperty('--hl-c',col);}
-   else {sp.classList.remove('hl-on');sp.style.removeProperty('--hl-c');}
+   if(col){
+    sp.classList.add('hl-on');sp.style.setProperty('--hl-c',col);
+    /* 62판 — 밑줄마다 저장한 굵기(thin 이면 hl-thin, thick 이면 없음) */
+    if(thin)sp.classList.add('hl-thin'); else sp.classList.remove('hl-thin');
+   }
+   else {sp.classList.remove('hl-on');sp.classList.remove('hl-thin');sp.style.removeProperty('--hl-c');}
   }
  }
 
@@ -20181,7 +20250,7 @@ function inked(sp){ return !/^\s*$/.test(sp.textContent||''); }
      (본문이 아직 다 그려지지 않아 짧을 때는 저장하지 않습니다 — 밑줄을 잃지 않게.) */
   if(raw&&raw.length>=maxEnd(stored)&&!sameMarks(stored,marks))setMarks(key,marks);
   var sig=(on?'1':'0')+'|'+transId()+'|';
-  for(var i=0;i<marks.length;i++)sig+=marks[i].s+'-'+marks[i].e+'-'+marks[i].c+',';
+  for(var i=0;i<marks.length;i++)sig+=marks[i].s+'-'+marks[i].e+'-'+marks[i].c+'-'+normSize(marks[i].k)+',';
   if(!force&&row.getAttribute('data-hl-sig')===sig){
    if(marks.length||on){ if(el.querySelector('.hl-w'))return 0; }
    else return 0;
@@ -20242,9 +20311,12 @@ function inked(sp){ return !/^\s*$/.test(sp.textContent||''); }
    if(m.e<=m.s)continue;
    if(out.length){
     var p=out[out.length-1];
-    if(p.c===m.c&&p.e>=m.s){ if(m.e>p.e)p.e=m.e; continue; }
+    if(p.c===m.c&&normSize(p.k)===normSize(m.k)&&p.e>=m.s){ if(m.e>p.e)p.e=m.e; continue; }
    }
-   out.push({s:m.s,e:m.e,c:m.c});
+   /* 62판 — 얇게(k:'thin')만 적고 굵게는 k 를 생략합니다(옛 저장값과 같은 모양). */
+   var o={s:m.s,e:m.e,c:m.c};
+   if(normSize(m.k)==='thin')o.k='thin';
+   out.push(o);
   }
   return out;
  }
@@ -20299,8 +20371,8 @@ function commitRange(row,s,e,single){
     for(i=0;i<list.length;i++){
      var mm=list[i];
      if(mm.e<=wa||mm.s>=wb){out.push(mm);continue;}
-     if(mm.s<wa)out.push({s:mm.s,e:wa,c:mm.c});
-     if(mm.e>wb)out.push({s:wb,e:mm.e,c:mm.c});
+     if(mm.s<wa)out.push({s:mm.s,e:wa,c:mm.c,k:normSize(mm.k)});
+     if(mm.e>wb)out.push({s:wb,e:mm.e,c:mm.c,k:normSize(mm.k)});
     }
     return commit(key,out,raw);
    }
@@ -20319,8 +20391,8 @@ function commitRange(row,s,e,single){
    for(i=0;i<list.length;i++){
     var m=list[i];
     if(m.c!==color||m.e<=s||m.s>=e){cut.push(m);continue;}
-    if(m.s<s)cut.push({s:m.s,e:s,c:m.c});
-    if(m.e>e)cut.push({s:e,e:m.e,c:m.c});
+    if(m.s<s)cut.push({s:m.s,e:s,c:m.c,k:normSize(m.k)});
+    if(m.e>e)cut.push({s:e,e:m.e,c:m.c,k:normSize(m.k)});
    }
    return commit(key,cut,raw);
   }
@@ -20332,10 +20404,11 @@ function commitRange(row,s,e,single){
   for(i=0;i<list.length;i++){
    var mk=list[i];
    if(mk.e<=s||mk.s>=e){keep.push(mk);continue;}
-   if(mk.s<s)keep.push({s:mk.s,e:s,c:mk.c});
-   if(mk.e>e)keep.push({s:e,e:mk.e,c:mk.c});
+   if(mk.s<s)keep.push({s:mk.s,e:s,c:mk.c,k:normSize(mk.k)});
+   if(mk.e>e)keep.push({s:e,e:mk.e,c:mk.c,k:normSize(mk.k)});
   }
-  for(i=0;i<runs.length;i++)keep.push({s:runs[i].s,e:runs[i].e,c:color});
+  /* 62판 — 새 밑줄은 지금 고른 굵기(size)로 저장합니다. */
+  for(i=0;i<runs.length;i++)keep.push({s:runs[i].s,e:runs[i].e,c:color,k:size});
   return commit(key,keep,raw);
   return true;
  }
@@ -20354,15 +20427,19 @@ function commitRange(row,s,e,single){
     if(sp.classList.contains('hl-pv'))sp.classList.remove('hl-pv');
     continue;
    }
-   if(ss>=lo&&ee<=hi){sp.classList.add('hl-pv');sp.style.setProperty('--hl-c',col);}
-   else if(sp.classList.contains('hl-pv')){sp.classList.remove('hl-pv');}
+   if(ss>=lo&&ee<=hi){
+    sp.classList.add('hl-pv');sp.style.setProperty('--hl-c',col);
+    /* 62판 — 미리보기도 지금 고른 굵기(얇게면 hl-pv-thin)로 보입니다. */
+    if(size==='thin')sp.classList.add('hl-pv-thin'); else sp.classList.remove('hl-pv-thin');
+   }
+   else if(sp.classList.contains('hl-pv')){sp.classList.remove('hl-pv');sp.classList.remove('hl-pv-thin');}
   }
  }
  function clearPreview(row){
   var el=row?vtextOf(row):null;
   if(!el)return;
   var pv=el.querySelectorAll('.hl-pv');
-  for(var i=0;i<pv.length;i++)pv[i].classList.remove('hl-pv');
+  for(var i=0;i<pv.length;i++){pv[i].classList.remove('hl-pv');pv[i].classList.remove('hl-pv-thin');}
  }
 
  /* ── 손가락 ──────────────────────────────────────────────────────────────── */
@@ -20482,15 +20559,20 @@ function commitRange(row,s,e,single){
   bar.id='hlStickyBar';
   bar.className='hl-sticky-bar';
   bar.setAttribute('role','group');
-  bar.setAttribute('aria-label','형광펜 색 고르기');
+  bar.setAttribute('aria-label','형광펜 색·굵기 고르기');
   bar.setAttribute('aria-hidden','true');
-  var html='<span class="hl-bar-name">형광펜</span><span class="hl-bar-dots">';
+  /* 62판 — 왼쪽 `형광펜` 글씨를 없애고 4색 동그라미 다음에 [얇게] [굵게] 를 둡니다. */
+  var html='<span class="hl-bar-dots">';
   for(var i=0;i<COLOR_ORDER.length;i++){
    var id=COLOR_ORDER[i];
    html+='<button type="button" class="hl-dot" data-hl-color="'+id+'" aria-label="'+COLOR_NAMES[id]+'"'
      +' aria-pressed="'+(id===color?'true':'false')+'" style="--hl-dot:'+COLORS[id]+'"></button>';
   }
   html+='</span>'
+   +'<button type="button" class="hl-size-btn" data-hl-size="thin" aria-pressed="'+(size==='thin'?'true':'false')+'"'
+   +' aria-label="얇게" title="밑줄·자유 그리기를 얇게">얇게</button>'
+   +'<button type="button" class="hl-size-btn" data-hl-size="thick" aria-pressed="'+(size==='thick'?'true':'false')+'"'
+   +' aria-label="굵게" title="밑줄·자유 그리기를 굵게">굵게</button>'
    +'<button type="button" class="hl-free-btn" id="hlFreeBtn" aria-pressed="false"'
    +' aria-label="자유 그리기" title="손가락으로 자유롭게 그리기">자유</button>'
    +'<span class="hl-bar-hint">톡 지우기</span>'
@@ -20517,6 +20599,11 @@ function commitRange(row,s,e,single){
    e.preventDefault();e.stopPropagation();
    setColor(dot.getAttribute('data-hl-color'));return;
   }
+  var sizeBtn=t.closest('.hl-size-btn');
+  if(sizeBtn&&!cloneArea(sizeBtn)){
+   e.preventDefault();e.stopPropagation();
+   setSize(sizeBtn.getAttribute('data-hl-size'));return;
+  }
   var reset=t.closest('.hl-bar-reset');
   if(reset&&!cloneArea(reset)){
    e.preventDefault();e.stopPropagation();openReset();return;
@@ -20537,6 +20624,23 @@ function commitRange(row,s,e,single){
   var dots=document.querySelectorAll('.hl-dot');
   for(var i=0;i<dots.length;i++){
    dots[i].setAttribute('aria-pressed',dots[i].getAttribute('data-hl-color')===color?'true':'false');
+  }
+ }
+
+ /* 62판 — [얇게]/[굵게]. 고른 굵기는 새로 긋는 밑줄·자유 획부터 적용되고, 이미 그은 것은
+    저마다 저장한 굵기를 그대로 유지합니다. 고른 값은 globalBibleHighlightSizeV1 에 저장합니다. */
+ function setSize(v){
+  v=normSize(v);
+  if(size===v){ syncSizeButtons(); return size; }
+  size=v;
+  saveSize();
+  syncSizeButtons();
+  return size;
+ }
+ function syncSizeButtons(){
+  var bs=document.querySelectorAll('.hl-size-btn');
+  for(var i=0;i<bs.length;i++){
+   bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-hl-size')===size?'true':'false');
   }
  }
 
@@ -20651,7 +20755,9 @@ function commitRange(row,s,e,single){
 
  /* ── 시작 ────────────────────────────────────────────────────────────────── */
  function boot(){
+  size=loadSize();         /* 62판 — 지난번에 고른 굵기(기본 'thick')로 시작 */
   buildBar();
+  syncSizeButtons();
   var btn=$('hlToggleBtn');
   if(btn)btn.setAttribute('aria-pressed',on?'true':'false');
   var sel=$('translation');
@@ -20705,6 +20811,10 @@ function commitRange(row,s,e,single){
   toggle:toggle,
   color:function(){return color;},
   setColor:setColor,
+  /* 62판 — 굵기 'thin' | 'thick' */
+  size:function(){return size;},
+  setSize:setSize,
+  sizeKey:SIZE_KEY,
   barOpen:function(){
    var b=$('hlStickyBar');
    return !!(b&&b.classList.contains('is-open')&&b.getBoundingClientRect().height>0);
@@ -20793,10 +20903,10 @@ function commitRange(row,s,e,single){
   marks:function(key){
    var row=rowOf(key||'');
    var raw=row?rawOf(row):'';
-   return clipMarks(marksFor(key||''),raw).map(function(m){return {s:m.s,e:m.e,c:m.c};});
+   return clipMarks(marksFor(key||''),raw).map(function(m){var o={s:m.s,e:m.e,c:m.c};if(normSize(m.k)==='thin')o.k='thin';return o;});
   },
-  /* 56판 — 저장된(정규화 전) 값 그대로 · 글자 덩이 경계 */
-  stored:function(key){ return marksFor(key||'').map(function(m){return {s:m.s,e:m.e,c:m.c};}); },
+  /* 56판 — 저장된(정규화 전) 값 그대로 · 글자 덩이 경계 (62판 — 얇게면 k:'thin') */
+  stored:function(key){ return marksFor(key||'').map(function(m){var o={s:m.s,e:m.e,c:m.c};if(normSize(m.k)==='thin')o.k='thin';return o;}); },
   runs:function(key,s,e){
    var row=rowOf(key||'');
    if(!row)return [];
@@ -20876,7 +20986,7 @@ function commitRange(row,s,e,single){
   },
   apply:function(){ return applyAll(true); },
   settingsKey:SET_KEY,
-  settings:function(){ return {on:on,color:color,barOpen:barOpen,stored:loadSettings()}; }
+  settings:function(){ return {on:on,color:color,size:size,barOpen:barOpen,stored:loadSettings()}; }
  };
 })();
 </script>
@@ -21751,7 +21861,17 @@ function commitRange(row,s,e,single){
 }
 </style>
 <script id="book54-freehand-js">
-/* ── 55판 — 형광펜 막대 안의 [자유] · 손가락 자유 그리기 · 길게 눌러 한 손 스크롤 ────
+/* ── 62판 — [얇게]/[굵게]에 맞춰 자유 그리기 선 굵기도 달라집니다 ─────────────
+   2026-12-18 사용자: "형광펜 글자 지우고 4색다음 얇게,굵게 두버튼 만들어서
+   현재보자 얇은거 하나더 만들어줘."
+   · 굵게(기본) — 지금까지의 11px.
+   · 얇게 — 5px.
+   · 획마다 그을 때의 굵기를 s: 5 | 11 로 저장하고, 그릴 때 그 값으로 stroke-width 를 정합니다
+     (옛 저장값에 s 가 없으면 11). 얇게 그린 선과 굵게 그린 선이 섞여도 각자 굵기를 유지합니다.
+   · 지금 고른 굵기는 형광펜 스크립트(book52)의 window.__b52Hl.size() 를 따르고, 그것이 없으면
+     localStorage `globalBibleHighlightSizeV1` 을 읽습니다.
+
+   ── 55판 — 형광펜 막대 안의 [자유] · 손가락 자유 그리기 · 길게 눌러 한 손 스크롤 ────
    2026-12-17 사용자 요청 (54판)
      · "자유그리기로 하되 형광펜박스 안에 자유버튼을 눌러서 활성화 시킬수 있나?
         활성화되면 빨간 테두리가 되게. 다시 누르면 비활성화되고 밑줄만 그어지게."
@@ -21760,7 +21880,8 @@ function commitRange(row,s,e,single){
 
    ── 어떻게 기억하나 ─────────────────────────────────────────────────────────
    localStorage `globalBibleFreehandV1`
-     { "KRV": { "1:1": [ {"c":"y","w":320,"h":1840,"p":[[x,y],[x,y],…]} ] } }
+     { "KRV": { "1:1": [ {"c":"y","s":11,"w":320,"h":1840,"p":[[x,y],[x,y],…]} ] } }
+   · s 는 그을 때의 선 굵기(굵게 11 · 얇게 5, 없으면 11).
    · 번역본 → 성경:장 → 그은 획. p 는 그릴 때의 #verses 안 좌표(px), w·h 는 그때의 판 크기.
      화면을 돌리거나 글씨 크기가 달라지면 w·h 비율로 늘려 그리므로 본문을 따라갑니다.
 
@@ -21791,6 +21912,8 @@ function commitRange(row,s,e,single){
  var COLORS={y:'#FFE033',g:'#78E08F',p:'#FF94B2',b:'#74C6FF'};
  var ALPHA=0.55;
  var STROKE=11;
+ var STROKE_THIN=5;          /* 62판 — [얇게] 자유 그리기 선 굵기 */
+ var SIZE_KEY='globalBibleHighlightSizeV1';
  var ERASE_R=13;
  var TAP_MS=600;
  var TAP_PX=7;
@@ -21814,6 +21937,26 @@ function commitRange(row,s,e,single){
  function nowKey(){return transId()+'|'+chapterKey();}
  function colorId(){
   try{var c=window.__b52Hl&&window.__b52Hl.color&&window.__b52Hl.color();return COLORS[c]?c:'y';}catch(e){return 'y';}
+ }
+ /* 62판 — 지금 고른 굵기('thin'|'thick')와 그에 따른 선 굵기(5|11). */
+ function sizeId(){
+  try{
+   var s=window.__b52Hl&&window.__b52Hl.size&&window.__b52Hl.size();
+   if(s==='thin'||s==='thick')return s;
+  }catch(e){}
+  try{
+   var v=localStorage.getItem(SIZE_KEY);
+   if(v==='thin'||v==='thick')return v;
+  }catch(e){}
+  return 'thick';
+ }
+ function widthNow(){ return sizeId()==='thin'?STROKE_THIN:STROKE; }
+ /* 획마다 저장한 선 굵기 — 없거나 굵게면 11, 5거나 'thin' 이면 5. */
+ function strokeWidth(st){
+  var v=st&&st.s;
+  if(v==='thin'||v===STROKE_THIN||v==='5')return STROKE_THIN;
+  if(typeof v==='number'&&v>0)return v;
+  return STROKE;
  }
  function rgba(id){
   var hex=COLORS[id]||COLORS.y;
@@ -21899,7 +22042,7 @@ function commitRange(row,s,e,single){
    p.setAttribute('d',d);
    p.setAttribute('fill','none');
    p.setAttribute('stroke',rgba(items[i].c));
-   p.setAttribute('stroke-width',String(STROKE));
+   p.setAttribute('stroke-width',String(strokeWidth(items[i])));   /* 62판 — 획마다 저장한 굵기 */
    p.setAttribute('stroke-linecap','round');
    p.setAttribute('stroke-linejoin','round');
    p.setAttribute('vector-effect','non-scaling-stroke');
@@ -21960,7 +22103,7 @@ function commitRange(row,s,e,single){
   var p=svgEl('path');
   p.setAttribute('fill','none');
   p.setAttribute('stroke',rgba(colorId()));
-  p.setAttribute('stroke-width',String(STROKE));
+  p.setAttribute('stroke-width',String(widthNow()));   /* 62판 — 지금 고른 굵기 */
   p.setAttribute('stroke-linecap','round');
   p.setAttribute('stroke-linejoin','round');
   p.setAttribute('vector-effect','non-scaling-stroke');
@@ -22060,7 +22203,7 @@ function commitRange(row,s,e,single){
   if(gg.mode!=='draw')return;
   if(gg.pts.length<2)return;
   var items=list().slice();
-  items.push({c:colorId(),w:gg.w,h:gg.h,p:gg.pts});
+  items.push({c:colorId(),s:widthNow(),w:gg.w,h:gg.h,p:gg.pts});   /* 62판 — 그을 때의 굵기 */
   setList(chapterKey(),items);
   paint();
  }
@@ -22236,12 +22379,15 @@ function commitRange(row,s,e,single){
   color:colorId,
   alpha:ALPHA,
   width:STROKE,
+  widths:{thick:STROKE,thin:STROKE_THIN},
+  widthNow:widthNow,
+  size:sizeId,
   holdMs:HOLD_MS,
   movePx:MOVE_PX,
   key:chapterKey,
   trans:transId,
   all:function(){ return JSON.parse(JSON.stringify(store)); },
-  strokes:function(key){ return list(key).map(function(s){return {c:s.c,w:s.w,h:s.h,n:s.p.length};}); },
+  strokes:function(key){ return list(key).map(function(s){return {c:s.c,s:s.s||STROKE,w:s.w,h:s.h,n:s.p.length};}); },
   count:function(key){ var n=0,ks=key?[key]:Object.keys(store[transId()]||{});
    for(var i=0;i<ks.length;i++)n+=list(ks[i]).length; return n; },
   clearAll:function(){ store={};save();paint();return 0; },
