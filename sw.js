@@ -216,9 +216,23 @@
  * v31 → v32 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 61판(① `[밑줄]`·`[자유]`가 모두 켜져 있을 때만 오른쪽 옆면 세로 가운데에 반투명 크림/세이지
+ * 세로 스크롤 바 — 가운데 트랙을 위아래로 끌면 손가락을 1:1로 따라 즉시 스크롤, ▲/▼ 는
+ * 톡 누르면 220px 부드럽게 · 꾹 누르면 일정 거리씩 이어서 이동 · 막대 위 터치는 stopPropagation
+ * 으로 자유 그리기 획이 생기지 않음 · 성경 읽기 탭이 아니거나 창이 열려 있으면 숨김
+ * ② `설정 불러오기` 때 기기마다 다른 추가 번역본 ID(custom_…)를 번역본 이름으로 자동 매칭 —
+ * IndexedDB translations 의 getAll() 로 현재 기기 id↔이름 맵을 읽어 selected·대조(c1·c2·cold)·
+ * 메모리 슬롯을 현재 기기의 custom_… ID 로 잇고 이름 캐시를 유지, 정말 같은 이름이 없을 때만
+ * 기본 번역(KRV)으로 돌리고 안내 띠
+ * ③ 참고 구절 작은 창(#b58RefTranslation)의 번역본 목록도 `번역 선택` 창 순서
+ * (globalBibleTranslationOrderV1)대로 정렬)에서
+ * v32 → v33 으로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v32';
+const CACHE = 'global-bible-pwa-v33';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

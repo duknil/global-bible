@@ -2562,7 +2562,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 60판 (v32)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 61판 (v33)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -3116,6 +3116,28 @@ dialog#memoryDialog .mem-ref .mem-tr{
    if(o.disabled||!o.value)continue;
    out.push({id:o.value,name:o.textContent.trim()});
   }
+  /* 61판 — `번역 선택` 창(buildTranslationChoices)과 같은 순서로 정렬합니다.
+     사용자(2026-12-18): "참조구절 작은 창에서 번역본 순서들이 내 생각과 다르게 나오네...
+       좌우좌우로 순서를 정해서 뜨게해줘."
+     · globalBibleTranslationOrderV1 의 순서를 따릅니다(번역 선택 창에서 정한 좌→우·위→아래 순서).
+     · 목록에 없는 번역본은 뒤(값 999), 같은 순위끼리는 원래 <option> 순서 그대로(안정 정렬).
+     · buildTranslationChoices 의 `savedOrder.indexOf(...)` 와 똑같은 기준입니다. */
+  var savedOrder=[];
+  try{ savedOrder=JSON.parse(localStorage.getItem('globalBibleTranslationOrderV1')||'[]'); }catch(e){ savedOrder=[]; }
+  if(!Array.isArray(savedOrder))savedOrder=[];
+  var firstIdx={};
+  for(var k=0;k<savedOrder.length;k++){
+   var oid=String(savedOrder[k]);
+   if(!Object.prototype.hasOwnProperty.call(firstIdx,oid))firstIdx[oid]=k;
+  }
+  for(var p=0;p<out.length;p++)out[p].__pos=p;
+  out.sort(function(a,b){
+   var ai=Object.prototype.hasOwnProperty.call(firstIdx,a.id)?firstIdx[a.id]:999;
+   var bi=Object.prototype.hasOwnProperty.call(firstIdx,b.id)?firstIdx[b.id]:999;
+   if(ai!==bi)return ai-bi;
+   return a.__pos-b.__pos;
+  });
+  for(var q=0;q<out.length;q++){ try{ delete out[q].__pos; }catch(e){ out[q].__pos=undefined; } }
   return out;
  }
  function currentTr(){
@@ -19172,8 +19194,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='60판';
- var SW_VERSION='v32';
+ var APP_VERSION='61판';
+ var SW_VERSION='v33';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -22608,6 +22630,18 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
    · 불러온 선택이 이 기기에 없는 추가 번역본(`custom_…`)이면 오류 없이 개역개정으로 안전하게
      바꿔 열고, 새로 고친 화면 위 띠로 "추가 번역본 파일(.bdb/.lfa)은 이 기기에서 폴더 연결이
      필요합니다" 안내를 보여 줍니다.
+   61판 — 추가 번역본 이름으로 자동 잇기
+     사용자(2026-12-18): "PC로 설정을 불러왔는데, 번역 대조 불러오는건 실패했어.
+       번역본들이 있는데, 없다고 떠."
+     · 폰과 PC 에 같은 추가 번역본(.bdb/.lfa)이 있어도 기기마다 IndexedDB 의 custom_… ID 가
+       다릅니다. 그래서 불러올 때 ID 만 맞춰 보던 60판은 '이 기기에 없는 번역본'으로 지웠습니다.
+     · 이제 IndexedDB translations 저장소의 getAll() 로 현재 기기의 id·이름(name·sourceName 등)을
+       읽어 id ↔ 이름 맵을 만들고, 백업 쪽 이름(globalBibleTranslationNamesV1 · 대조 이름 ·
+       메모리 슬롯의 translationName)과 공백·확장자를 뺀 이름이 같으면 현재 기기의 custom_… ID 로
+       자동으로 바꿔 줍니다 — 읽는 번역(selected)·대조 번역(c1·c2·cold)·메모리 슬롯까지.
+     · 정말 같은 이름의 번역본이 이 기기에 없을 때만 예전처럼 기본 번역(KRV)으로 돌리고
+       안내 띠를 띄웁니다.
+     · globalBibleTranslationNamesV1 이름 캐시에도 현재 기기 번역본들의 이름 매핑을 남겨 둡니다.
    · 검사용 — window.__b60Backup */
 (function(){
  'use strict';
@@ -22632,6 +22666,7 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
  var pending=null;       /* 확인 창에서 기다리는 불러오기 {store,count,savedAt,appVersion,source} */
  var exportData=null;    /* 내보내기 창에 담긴 {payload,text,filename} */
  var toastTimer=0;
+ var lastResult=null;    /* 61판 — 마지막 불러오기의 이름 잇기 결과 {missing,remapped,at} */
 
  function $(id){return document.getElementById(id);}
  function pad2(n){return (n<10?'0':'')+n;}
@@ -22855,11 +22890,12 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   }catch(e){ setImportStatus('파일을 읽지 못했습니다. 다른 .json 파일로 다시 시도해 주세요.','err'); }
  }
 
- /* 이 기기에 연결된 추가 번역본(.bdb/.lfa) id 목록 — IndexedDB translations 저장소 */
- function availableCustomIds(){
+ /* 61판 — 이 기기에 연결된 추가 번역본(.bdb/.lfa)의 id 와 이름 — IndexedDB translations 저장소.
+    getAll() 로 레코드를 읽되 이름을 잇는 데 필요한 id·name·sourceName·sourcePath 만 남겨 돌려줍니다. */
+ function availableCustomTranslations(){
   return new Promise(function(resolve){
-   var done=false, ids=[];
-   function finish(){ if(done)return; done=true; resolve(ids); }
+   var done=false, out=[];
+   function finish(){ if(done)return; done=true; resolve(out); }
    try{
     if(!window.indexedDB){ finish(); return; }
     var req=indexedDB.open(CUSTOM_DB);
@@ -22871,60 +22907,248 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
      try{
       if(!db.objectStoreNames||!db.objectStoreNames.contains('translations')){ try{db.close();}catch(e){} finish(); return; }
       var st=db.transaction('translations','readonly').objectStore('translations');
-      var r=typeof st.getAllKeys==='function'?st.getAllKeys():st.getAll();
+      var r=typeof st.getAll==='function'?st.getAll():null;
+      if(!r){ try{db.close();}catch(e){} finish(); return; }
       r.onsuccess=function(){
-       var out=[], list=r.result||[];
-       for(var i=0;i<list.length;i++){
+       var list=r.result||[], arr=[], i;
+       for(i=0;i<list.length;i++){
         var it=list[i];
-        out.push(String(typeof it==='string'?it:(it&&it.id)||''));
+        if(!it)continue;
+        var id=String(typeof it==='string'?it:(it.id||''));
+        if(!id)continue;
+        arr.push({id:id, name:trim(typeof it==='object'?(it.name||''):''),
+                  sourceName:trim(typeof it==='object'?(it.sourceName||''):''),
+                  sourcePath:trim(typeof it==='object'?(it.sourcePath||''):'')});
        }
-       ids=out; try{db.close();}catch(e){} finish();
+       out=arr; try{db.close();}catch(e){} finish();
       };
       r.onerror=function(){ try{db.close();}catch(e){} finish(); };
      }catch(e){ try{db.close();}catch(_){} finish(); }
     };
-    setTimeout(function(){ try{finish();}catch(e){} },2500);
+    /* 61판 — getAll() 은 본문 배열까지 읽어 조금 걸릴 수 있어 여유를 둡니다(10초).
+       그 전에 끝나면 onsuccess 에서 바로 finish() 합니다. */
+    setTimeout(function(){ try{finish();}catch(e){} },10000);
    }catch(e){ finish(); }
   });
  }
+ /* 60판 이름 그대로 쓰는 곳을 위한 보탬 — id 목록만 */
+ function availableCustomIds(){
+  return availableCustomTranslations().then(function(list){
+   var ids=[], i;
+   for(i=0;i<list.length;i++)ids.push(list[i].id);
+   return ids;
+  });
+ }
+ /* 이름 비교용 열쇠 — 공백·확장자(.bdb/.lfa)·앞 번호를 떼고 소문자로 */
+ function nameKeyOf(name){
+  var s=trim(name||'');
+  if(!s)return '';
+  s=s.replace(/\.(?:bdb|lfa|zip)$/i,'');
+  s=s.replace(/^\d+[_\-.\s]*/,'');
+  s=s.replace(/\s+/g,'');
+  return s.toLowerCase();
+ }
+ /* 지금 기기의 이름 캐시(localStorage) — 이름 바꾸기가 적어 둔 id→이름 */
+ function readLocalNameCache(){
+  try{
+   var o=JSON.parse(localStorage.getItem(KEEP.names)||'{}');
+   if(o&&typeof o==='object'&&!Array.isArray(o))return o;
+  }catch(e){}
+  return {};
+ }
 
- /* 불러온 설정 가운데 이 기기에 없는 추가 번역본 선택을 찾아 안전하게 바꿉니다.
-    · 읽는 번역 → 기본 번역(개역개정, KRV)으로
-    · 대조 번역1·2 → 그 자리를 비웁니다(쓰레기 id 가 남지 않게) */
- function normalizeMissingCustom(store,haveIds){
-  var have={}, i;
-  for(i=0;i<haveIds.length;i++)have[haveIds[i]]=1;
-  var missing=[], seen={};
-  function isMissing(id){ return typeof id==='string'&&id.indexOf('custom_')===0&&!have[id]; }
-  var nameMap={};
-  try{ var nm=JSON.parse(store[KEEP.names]||'{}'); if(nm&&typeof nm==='object')nameMap=nm; }catch(e){}
-  function nameOf(id){
-   var n=nameMap[id];
-   if(!n&&store[KEEP.cold]===id)n=store[KEEP.cname];
-   return trim(n||'');
+ /* 61판 — 불러온 설정 가운데 이 기기에 없는 추가 번역본 선택을 찾아 바꿉니다.
+    have — availableCustomTranslations() 가 돌려준 현재 기기 목록 [{id,name,sourceName,sourcePath}]
+           (예전처럼 id 문자열 배열을 넘겨도 동작합니다)
+    · 같은 ID 가 있으면 그대로 둡니다.
+    · 없으면 백업 쪽 이름(이름 캐시 · 대조 이름 · 메모리 슬롯 이름)과 공백·확장자를 뺀 이름이
+      같은 현재 기기 번역본이 있으면 그 ID 로 자동으로 바꿔 잇습니다.
+    · 정말 같은 이름의 번역본이 없을 때만 — 읽는 번역은 기본 번역(KRV), 대조 번역1·2 는 그 자리를
+      비움, 메모리 슬롯은 기본 번역(KRV)으로 돌리고 missing 에 적어 안내 띠에 띄웁니다. */
+ function normalizeCustomRefs(store,have){
+  var haveIds={}, byKey={}, curNames={}, curRecords=[], i;
+  var localNames=readLocalNameCache();
+
+  function addKey(name,id){
+   var k=nameKeyOf(name);
+   if(k&&!byKey[k])byKey[k]=id;
   }
-  function note(id){
+  if(have&&have.length){
+   for(i=0;i<have.length;i++){
+    var it=have[i];
+    if(!it)continue;
+    if(typeof it==='string'){ haveIds[it]=1; continue; }
+    var hid=String(it.id||'');
+    if(!hid)continue;
+    haveIds[hid]=1;
+    curRecords.push(it);
+    var cnm=trim(it.name||'')||trim(localNames[hid]||'');
+    if(cnm&&!curNames[hid])curNames[hid]=cnm;
+   }
+   /* 1차 — 저장된 이름(name · 이름 캐시), 2차 — 파일 이름(sourceName · sourcePath) */
+   for(i=0;i<curRecords.length;i++){
+    var r=curRecords[i], rid=r.id;
+    addKey(r.name,rid);
+    addKey(localNames[rid],rid);
+    addKey(curNames[rid],rid);
+   }
+   for(i=0;i<curRecords.length;i++){
+    var r2=curRecords[i], rid2=r2.id;
+    addKey(r2.sourceName,rid2);
+    var sp=String(r2.sourcePath||'');
+    if(sp)addKey(sp.split(/[\\/]/).pop(),rid2);
+   }
+  }
+
+  var backupNames={};
+  try{ var nm=JSON.parse(store[KEEP.names]||'{}'); if(nm&&typeof nm==='object'&&!Array.isArray(nm))backupNames=nm; }catch(e){}
+  var mem=null;
+  try{ mem=JSON.parse(store['globalBibleMemorySlotsV1']||'null'); }catch(e){}
+  if(!mem||typeof mem!=='object'||Array.isArray(mem))mem=null;
+
+  /* 백업 쪽에서 이 custom_… ID 가 어떤 번역본 이름이었는지 — 여러 곳에 적힌 이름을 모두 봅니다. */
+  function backupNamesOf(id){
+   var arr=[], n;
+   n=trim(backupNames[id]||''); if(n)arr.push(n);
+   if(store[KEEP.cold]===id){ n=trim(store[KEEP.cname]||''); if(n&&arr.indexOf(n)<0)arr.push(n); }
+   if(mem){
+    for(var mk in mem){
+     if(!Object.prototype.hasOwnProperty.call(mem,mk))continue;
+     var s=mem[mk];
+     if(s&&s.translation===id&&s.translationName){ n=trim(s.translationName); if(n&&arr.indexOf(n)<0)arr.push(n); }
+    }
+   }
+   return arr;
+  }
+  function targetName(id){ return curNames[id]||trim(localNames[id]||'')||''; }
+  /* 현재 기기에서 같은 ID 는 그대로, 없으면 같은 이름의 번역본 ID 를 찾습니다. 없으면 ''. */
+  function resolve(id){
+   var names=backupNamesOf(id), j;
+   for(j=0;j<names.length;j++){
+    var k=nameKeyOf(names[j]);
+    if(k&&byKey[k])return {id:byKey[k],name:names[j]};
+   }
+   return {id:'',name:names.length?names[0]:''};
+  }
+
+  var missing=[], seen={}, remapped=[];
+  function note(id,name){
    if(seen[id])return;
    seen[id]=1;
-   missing.push({id:id,name:nameOf(id)});
+   missing.push({id:id,name:name||''});
   }
+  function isCustomMissing(id){ return typeof id==='string'&&id.indexOf('custom_')===0&&!haveIds[id]; }
+
+  /* ① 읽는 번역 */
   var sel=store[KEEP.selected];
-  if(isMissing(sel)){ note(sel); store[KEEP.selected]='KRV'; }
+  if(isCustomMissing(sel)){
+   var rs=resolve(sel);
+   if(rs.id){ store[KEEP.selected]=rs.id; remapped.push({key:'selected',from:sel,to:rs.id,name:rs.name}); }
+   else { note(sel,rs.name); store[KEEP.selected]='KRV'; }
+  }
+
+  /* ② 대조 번역1 · 옛 대조 키(cold) · 이름(cname) */
   var c1=store[KEEP.c1];
-  if(isMissing(c1)){
-   note(c1);
-   delete store[KEEP.c1];
-   if(store[KEEP.cold]===c1){ delete store[KEEP.cold]; delete store[KEEP.cname]; }
+  if(isCustomMissing(c1)){
+   var r1=resolve(c1);
+   if(r1.id){
+    store[KEEP.c1]=r1.id;
+    remapped.push({key:'c1',from:c1,to:r1.id,name:r1.name});
+    if(store[KEEP.cold]===c1){
+     store[KEEP.cold]=r1.id;
+     store[KEEP.cname]=targetName(r1.id)||r1.name||store[KEEP.cname]||'';
+     remapped.push({key:'cold',from:c1,to:r1.id,name:r1.name});
+    }
+   }else{
+    note(c1,r1.name);
+    delete store[KEEP.c1];
+    if(store[KEEP.cold]===c1){ delete store[KEEP.cold]; delete store[KEEP.cname]; }
+   }
   }
+
+  /* ③ 대조 번역2 */
   var c2=store[KEEP.c2];
-  if(isMissing(c2)){ note(c2); delete store[KEEP.c2]; }
-  var cold=store[KEEP.cold];
-  if(isMissing(cold)){
-   note(cold);
-   delete store[KEEP.cold];
-   if(!store[KEEP.c1]||isMissing(store[KEEP.c1]))delete store[KEEP.cname];
+  if(isCustomMissing(c2)){
+   var r2=resolve(c2);
+   if(r2.id){ store[KEEP.c2]=r2.id; remapped.push({key:'c2',from:c2,to:r2.id,name:r2.name}); }
+   else { note(c2,r2.name); delete store[KEEP.c2]; }
   }
-  return missing;
+
+  /* ④ 옛 대조 키만 남은 경우 */
+  var cold=store[KEEP.cold];
+  if(isCustomMissing(cold)){
+   var rc=resolve(cold);
+   if(rc.id){
+    store[KEEP.cold]=rc.id;
+    store[KEEP.cname]=targetName(rc.id)||rc.name||store[KEEP.cname]||'';
+    remapped.push({key:'cold',from:cold,to:rc.id,name:rc.name});
+   }else{
+    note(cold,rc.name);
+    delete store[KEEP.cold];
+    if(!store[KEEP.c1])delete store[KEEP.cname];
+   }
+  }
+
+  /* ⑤ 메모리 슬롯 — 슬롯마다 번역본 ID(translation) · 이름(translationName) */
+  if(mem){
+   var memChanged=false;
+   for(var mk in mem){
+    if(!Object.prototype.hasOwnProperty.call(mem,mk))continue;
+    var s=mem[mk];
+    if(!s||typeof s!=='object')continue;
+    var tid=s.translation;
+    if(typeof tid!=='string'||tid.indexOf('custom_')!==0)continue;
+    if(haveIds[tid])continue;
+    var rm=resolve(tid);
+    if(rm.id){
+     s.translation=rm.id;
+     s.translationName=targetName(rm.id)||trim(s.translationName||'')||rm.name||'';
+     memChanged=true;
+     remapped.push({key:'memory:'+mk,from:tid,to:rm.id,name:rm.name});
+    }else{
+     note(tid,trim(s.translationName||'')||rm.name);
+     s.translation='KRV';
+     s.translationName='개역개정';
+     memChanged=true;
+    }
+   }
+   if(memChanged){ try{ store['globalBibleMemorySlotsV1']=JSON.stringify(mem); }catch(e){} }
+  }
+
+  /* ⑥ 번역 순서(globalBibleTranslationOrderV1)의 custom_… ID 도 같은 규칙으로 잇습니다. */
+  try{
+   var ord=JSON.parse(store['globalBibleTranslationOrderV1']||'null');
+   if(Array.isArray(ord)){
+    var out=[], ch=false;
+    for(i=0;i<ord.length;i++){
+     var oid=ord[i];
+     if(typeof oid==='string'&&oid.indexOf('custom_')===0&&!haveIds[oid]){
+      var ro=resolve(oid);
+      if(ro.id){ if(out.indexOf(ro.id)<0)out.push(ro.id); ch=true; }
+      else ch=true;
+     }else if(out.indexOf(oid)<0){ out.push(oid); }
+    }
+    if(ch)store['globalBibleTranslationOrderV1']=JSON.stringify(out);
+   }
+  }catch(e){}
+
+  /* ⑦ 61판 — 이름 캐시(globalBibleTranslationNamesV1)에 현재 기기 번역본들의 이름 매핑을 남깁니다.
+     (불러온 캐시로 통째로 바뀌면 지금 기기 번역본의 이름이 사라져 첫 화면 이름이 비었습니다.) */
+  var cache={};
+  try{ var cu=JSON.parse(store[KEEP.names]||'{}'); if(cu&&typeof cu==='object'&&!Array.isArray(cu))cache=cu; }catch(e){}
+  var cacheChanged=false;
+  for(i=0;i<curRecords.length;i++){
+   var cr=curRecords[i], cid=cr.id;
+   var cname=targetName(cid)||trim(cr.name||'')||trim(localNames[cid]||'');
+   if(cname&&cache[cid]!==cname){ cache[cid]=cname; cacheChanged=true; }
+  }
+  if(cacheChanged)store[KEEP.names]=JSON.stringify(cache);
+
+  return {missing:missing,remapped:remapped,names:curNames};
+ }
+ /* 60판과 같은 이름의 함수 — missing 목록만 돌려줍니다 */
+ function normalizeMissingCustom(store,have){
+  return normalizeCustomRefs(store,have).missing;
  }
 
  /* 지금 기기의 globalBible* 키를 모두 지우고 불러온 값으로 갈아 끼웁니다. 실패하면 되돌립니다. */
@@ -22961,8 +23185,10 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   var p=pending; pending=null;
   var store={}, keys=Object.keys(p.store);
   for(var i=0;i<keys.length;i++)store[keys[i]]=p.store[keys[i]];
-  availableCustomIds().then(function(ids){
-   var missing=normalizeMissingCustom(store,ids);
+  availableCustomTranslations().then(function(list){
+   var res=normalizeCustomRefs(store,list);
+   var missing=res.missing;
+   lastResult={missing:missing,remapped:res.remapped,at:Date.now()};
    var wr=writeStore(store);
    if(!wr.ok){
     pending=p;
@@ -23075,6 +23301,10 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   openImport:openImport,
   copyExport:copyExport,
   normalizeMissingCustom:normalizeMissingCustom,
+  normalizeCustomRefs:normalizeCustomRefs,
+  availableCustomTranslations:availableCustomTranslations,
+  nameKeyOf:nameKeyOf,
+  lastResult:function(){ return lastResult; },
   writeStore:writeStore,
   applyPending:applyPending,
   noticeText:missingNotice,
@@ -23774,6 +24004,536 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   #rpBody .rp-table .rp-done{right:10px!important}
 }
 </style>
+
+<style id="book61-scrollbar-style">
+/* ── 61판 — [자유] 그리기 활성화 시 오른쪽 옆면 세로 스크롤 바 ─────────────────────
+   2026-12-18 사용자 요청
+     "밑줄 자유로 하고 본문을 올리는게 잘 안되네... 자유일 경우 오른쪽 사이드
+      중간쯤에 올리고 내릴 수 있는 바가 생기는건 어떨까?"
+
+   ① 막대(#b61ScrollBar) — 오른쪽 6px · 세로 가운데(top:50% · translateY(-50%)) ·
+      폭 36px 알약. [밑줄]과 [자유]가 모두 켜져 있을 때만 보입니다(.is-on).
+      성경 읽기 탭이 아니거나(검색·번역대조·즐겨찾기·묵상), 창(dialog)이 열려 있으면 숨김.
+   ② 모양 — 크림/세이지 반투명(rgba(255,253,248,.88)), 얇은 세이지 테두리,
+      부드러운 그림자. ▲ 단추 · 가운데 트랙(끌어서 스크롤) · ▼ 단추.
+      트랙 안의 손잡이(thumb)는 본문 스크롤 위치를 따라 움직입니다.
+   ③ 손가락 — touch-action:none 으로 브라우저 기본 제스처와 부딪히지 않습니다.
+      (동작은 book61/scrollbar.js) */
+
+#b61ScrollBar{
+  position:fixed!important;
+  right:6px!important;
+  top:50%!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  z-index:3000!important;
+  display:none;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:5px 0!important;
+  box-sizing:border-box!important;
+  border:1px solid rgba(158,178,162,.62)!important;
+  border-radius:19px!important;
+  background:rgba(255,253,248,.88)!important;
+  box-shadow:0 4px 14px rgba(56,76,62,.20),0 1px 3px rgba(56,76,62,.12)!important;
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-tap-highlight-color:transparent;
+  opacity:0;
+  overflow:hidden!important;
+  line-height:1!important;
+  text-align:center!important;
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+}
+#b61ScrollBar.is-on{
+  display:flex!important;
+  opacity:1;
+  animation:b61SbIn .16s ease-out;
+}
+@keyframes b61SbIn{ from{opacity:0} to{opacity:1} }
+#b61ScrollBar *{ box-sizing:border-box!important; }
+
+/* ▲ · ▼ 단추 */
+#b61ScrollBar .b61-sb-btn{
+  flex:0 0 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:28px!important;
+  min-width:28px!important;
+  height:28px!important;
+  min-height:28px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:14px!important;
+  background:transparent!important;
+  color:#4F6F5C!important;
+  font:700 12px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+  letter-spacing:0!important;
+  cursor:pointer!important;
+  touch-action:none!important;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:none!important;
+}
+#b61ScrollBar .b61-sb-btn:active,
+#b61ScrollBar .b61-sb-btn.b61-pressed{
+  background:#E7F0E9!important;
+  color:#2F5745!important;
+}
+#b61ScrollBar .b61-sb-btn:focus-visible{ outline:2px solid #3E7C66!important;outline-offset:1px!important; }
+
+/* 가운데 트랙 — 끌어서 스크롤 */
+#b61ScrollBar .b61-sb-track{
+  position:relative!important;
+  flex:0 0 104px!important;
+  width:28px!important;
+  height:104px!important;
+  margin:2px 0!important;
+  padding:0!important;
+  border-radius:14px!important;
+  background:transparent!important;
+  touch-action:none!important;
+  cursor:grab;
+  overflow:hidden!important;
+}
+#b61ScrollBar .b61-sb-track::before{
+  content:""!important;
+  position:absolute!important;
+  left:50%!important;
+  top:6px!important;
+  bottom:6px!important;
+  width:4px!important;
+  margin-left:-2px!important;
+  border-radius:2px!important;
+  background:rgba(158,178,162,.42)!important;
+  pointer-events:none!important;
+}
+#b61ScrollBar .b61-sb-thumb{
+  position:absolute!important;
+  left:50%!important;
+  top:0!important;
+  width:12px!important;
+  height:34px!important;
+  margin-left:-6px!important;
+  border-radius:6px!important;
+  background:#9DB9A6!important;
+  border:1px solid rgba(92,124,104,.48)!important;
+  box-shadow:0 1px 3px rgba(48,70,56,.26)!important;
+  pointer-events:none!important;
+  transition:background .12s ease;
+  will-change:transform;
+}
+#b61ScrollBar.is-dragging .b61-sb-thumb{ background:#6F9981!important; }
+#b61ScrollBar.is-dragging .b61-sb-track{ cursor:grabbing; }
+#b61ScrollBar.is-dragging{ box-shadow:0 5px 16px rgba(42,66,52,.28),0 1px 3px rgba(56,76,62,.14)!important; }
+
+@media (max-height:420px){
+  #b61ScrollBar .b61-sb-track{ flex-basis:76px!important; height:76px!important; }
+  #b61ScrollBar .b61-sb-btn{ height:26px!important; min-height:26px!important; }
+}
+</style>
+<script id="book61-scrollbar-js">
+/* ── 61판 — [자유] 그리기 활성화 시 오른쪽 옆면 세로 스크롤 바 ─────────────────────
+   2026-12-18 사용자 요청
+     "밑줄 자유로 하고 본문을 올리는게 잘 안되네... 자유일 경우 오른쪽 사이드
+      중간쯤에 올리고 내릴 수 있는 바가 생기는건 어떨까?"
+
+   ── 언제 보이나 ──────────────────────────────────────────────────────────────
+   [밑줄]과 [자유]가 **모두** 켜져 있을 때만. 하나라도 끄면 바로 사라집니다.
+   · 성경 읽기 탭이 아닐 때(검색 · 즐겨찾기·묵상 · 설정) — #read 가 hidden 이면 숨김
+   · `번역대조` 가 켜져 있을 때 — 숨김
+   · 창(dialog)이 하나라도 열려 있을 때 — 숨김
+
+   ── 어떻게 움직이나 ──────────────────────────────────────────────────────────
+   · 가운데 트랙(손잡이)을 위아래로 끌면 — 손가락을 1:1로 따라 본문이 바로 스크롤.
+     모바일 화면 스크롤과 같은 방향(손가락 위로 → 아래 내용 보기, 아래로 → 위 내용 보기).
+     0.3초 기다릴 필요 없이 닿자마자 움직입니다.
+   · ▲ / ▼ — 톡 누르면 220px 을 약 225ms 동안 부드럽게(ease-out) 이동.
+     꾹 누르고 있으면 360ms 뒤부터 일정 거리(220px)씩 이어서 이동.
+     단추를 누른 채 손가락을 12px 넘게 끌면 그때부터는 끌기(1:1)로 바뀝니다.
+   · 막대 위의 포인터·터치 사건은 document 캡처 단계에서 가로채 stopPropagation 합니다.
+     → 자유 그리기 획·밑줄·장 넘김·당겨 잇기 손짓으로 전파되지 않습니다.
+   · 막대 바깥 본문에서는 예전 그대로 손가락 터치 즉시 자유 그리기(두 손가락 스크롤 포함).
+
+   ── 검사용 ──────────────────────────────────────────────────────────────────
+   window.__b61ScrollBar — 보임 여부·자리·상태·step 값을 꺼내 씁니다. */
+(function(){
+ 'use strict';
+ if(window.__b61ScrollBar)return;
+ window.__b61ScrollBar=1;
+
+ var STEP=220;              /* ▲/▼ 한 번에 움직이는 거리(px) */
+ var STEP_MS=225;           /* 한 번 움직이는 시간 */
+ var HOLD_DELAY=360;        /* 꾹 누르기 — 이 뒤부터 이어서 이동 */
+ var DRAG_SLOP=12;          /* 단추를 누른 채 이만큼 끌면 끌기로 바뀜 */
+
+ var bar=null,upBtn=null,downBtn=null,track=null,thumb=null;
+ var shown=false;
+ var drag=null;             /* 트랙 끌기 {id,lastY,acc} */
+ var press=null;            /* 단추 누름 {id,dir,y0,lastY,held,dragging,holdTimer,el} */
+ var anim=null;             /* 부드러운 이동 {from,to,dur,start,raf} */
+ var thumbQueued=false;
+
+ function $(id){return document.getElementById(id);}
+ function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+ function currentY(){
+  return window.scrollY||window.pageYOffset||(document.documentElement&&document.documentElement.scrollTop)||0;
+ }
+ function docHeight(){
+  var de=document.documentElement;
+  return Math.max(de?de.scrollHeight:0,document.body?document.body.scrollHeight:0);
+ }
+ function viewHeight(){
+  return window.innerHeight||(document.documentElement&&document.documentElement.clientHeight)||0;
+ }
+ function maxScroll(){ return Math.max(0,docHeight()-viewHeight()); }
+ function scrollToY(y){ try{window.scrollTo(0,y);}catch(e){} }
+ function scrollByPx(dy){ if(!dy)return; try{window.scrollBy(0,dy);}catch(e){} }
+
+ /* ── 보여 줄 때인가 ──────────────────────────────────────────────────────── */
+ function hlOn(){
+  try{return !!(window.__b52Hl&&window.__b52Hl.isOn&&window.__b52Hl.isOn());}catch(e){return false;}
+ }
+ function freeOn(){
+  try{return !!(window.__b54Freehand&&window.__b54Freehand.isOn&&window.__b54Freehand.isOn());}catch(e){return false;}
+ }
+ function readVisible(){
+  var r=$('read');
+  if(!r)return false;
+  if(r.classList.contains('hidden'))return false;
+  try{
+   var cs=window.getComputedStyle(r);
+   if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0')return false;
+  }catch(e){}
+  return true;
+ }
+ function dialogOpen(){
+  var ds=document.querySelectorAll('dialog[open]');
+  for(var i=0;i<ds.length;i++){ if(ds[i].hasAttribute('open'))return true; }
+  return false;
+ }
+ function compareOn(){
+  var c=$('compareTranslationBtn');
+  if(!c)return false;
+  return c.classList.contains('active')||c.getAttribute('aria-pressed')==='true';
+ }
+ function shouldShow(){
+  return hlOn()&&freeOn()&&readVisible()&&!dialogOpen()&&!compareOn();
+ }
+
+ /* ── 막대 만들기 ─────────────────────────────────────────────────────────── */
+ function build(){
+  if(bar&&bar.isConnected)return;
+  var old=$('b61ScrollBar');
+  if(old){bar=old;upBtn=$('b61SbUp');downBtn=$('b61SbDown');track=$('b61SbTrack');thumb=$('b61SbThumb');return;}
+  bar=document.createElement('div');
+  bar.id='b61ScrollBar';
+  bar.className='b61-scrollbar';
+  bar.setAttribute('role','group');
+  bar.setAttribute('aria-label','본문 스크롤 바');
+  bar.setAttribute('aria-hidden','true');
+  bar.innerHTML=
+    '<button type="button" class="b61-sb-btn b61-sb-up" id="b61SbUp" aria-label="본문 위로" title="위로">▲</button>'
+   +'<div class="b61-sb-track" id="b61SbTrack" aria-hidden="true"><div class="b61-sb-thumb" id="b61SbThumb"></div></div>'
+   +'<button type="button" class="b61-sb-btn b61-sb-down" id="b61SbDown" aria-label="본문 아래로" title="아래로">▼</button>';
+  (document.body||document.documentElement).appendChild(bar);
+  upBtn=$('b61SbUp');downBtn=$('b61SbDown');track=$('b61SbTrack');thumb=$('b61SbThumb');
+ }
+
+ /* ── 손잡이(thumb) — 본문 스크롤 위치 ────────────────────────────────────── */
+ function updateThumb(){
+  if(!bar||!track||!thumb)return;
+  var th=track.clientHeight;
+  if(!th)return;
+  var dh=docHeight(),vh=viewHeight();
+  var max=Math.max(0,dh-vh);
+  var ratio=max>0?clamp(currentY()/max,0,1):0;
+  var h=dh>0?Math.round(th*(vh/dh)):th;
+  h=Math.max(28,Math.min(th,h));
+  thumb.style.height=h+'px';
+  thumb.style.transform='translateY('+Math.round((th-h)*ratio)+'px)';
+ }
+ function queueThumb(){
+  if(thumbQueued)return;
+  thumbQueued=true;
+  var run=function(){thumbQueued=false;updateThumb();};
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);
+  else setTimeout(run,16);
+ }
+
+ /* ── 보임/숨김 ───────────────────────────────────────────────────────────── */
+ function sync(){
+  if(!bar)build();
+  var want=shouldShow();
+  if(want!==shown){
+   shown=want;
+   if(bar){
+    bar.classList.toggle('is-on',want);
+    bar.setAttribute('aria-hidden',want?'false':'true');
+   }
+  }
+  if(!want){
+   endDrag();
+   endPress();
+   cancelAnim();
+  }
+  if(shown)updateThumb();
+  return shown;
+ }
+
+ /* ── 부드러운 이동(▲/▼) ──────────────────────────────────────────────────── */
+ function cancelAnim(){
+  if(!anim)return;
+  try{cancelAnimationFrame(anim.raf);}catch(e){}
+  anim=null;
+ }
+ function startAnim(to){
+  cancelAnim();
+  var from=currentY();
+  if(Math.abs(to-from)<0.5)return false;
+  var a={from:from,to:to,dur:STEP_MS,start:0,raf:0};
+  anim=a;
+  a.raf=requestAnimationFrame(function frame(ts){
+   if(anim!==a)return;
+   if(!a.start)a.start=ts;
+   var p=clamp((ts-a.start)/a.dur,0,1);
+   var e=1-Math.pow(1-p,3);
+   scrollToY(a.from+(a.to-a.from)*e);
+   if(p<1){ a.raf=requestAnimationFrame(frame); }
+   else{
+    if(anim===a)anim=null;
+    if(press&&press.held&&!press.dragging)stepScroll(press.dir);
+   }
+  });
+  return true;
+ }
+ function stepScroll(dir){
+  var base=anim?anim.to:currentY();
+  var to=clamp(base+dir*STEP,0,maxScroll());
+  if(Math.abs(to-currentY())<0.5&&(!anim||Math.abs(anim.to-currentY())<0.5))return false;
+  return startAnim(to);
+ }
+
+ /* ── 끌기 ───────────────────────────────────────────────────────────────── */
+ function startDrag(e,host){
+  cancelAnim();
+  endPress();
+  drag={id:idOf(e),lastY:e.clientY,acc:0};
+  if(bar)bar.classList.add('is-dragging');
+  try{ if(host&&host.setPointerCapture&&e.pointerId!=null)host.setPointerCapture(e.pointerId); }catch(err){}
+ }
+ function endDrag(){
+  if(!drag)return;
+  drag=null;
+  if(bar)bar.classList.remove('is-dragging');
+ }
+ function applyDragDelta(d){
+  if(!d)return;
+  scrollByPx(d);
+ }
+
+ /* ── 단추 누름 ──────────────────────────────────────────────────────────── */
+ function startPress(e,dir,btnEl){
+  endPress();
+  var id=idOf(e);
+  press={id:id,dir:dir,y0:e.clientY,lastY:e.clientY,held:false,dragging:false,holdTimer:0,el:btnEl};
+  if(btnEl&&btnEl.classList)btnEl.classList.add('b61-pressed');
+  press.holdTimer=setTimeout(function(){
+   if(!press||press.id!==id)return;
+   press.held=true;
+   if(!anim&&!press.dragging)stepScroll(press.dir);
+  },HOLD_DELAY);
+  stepScroll(dir);
+  try{ if(btnEl&&btnEl.setPointerCapture&&e.pointerId!=null)btnEl.setPointerCapture(e.pointerId); }catch(err){}
+ }
+ function endPress(){
+  if(!press)return;
+  if(press.holdTimer){clearTimeout(press.holdTimer);press.holdTimer=0;}
+  if(press.el&&press.el.classList)press.el.classList.remove('b61-pressed');
+  if(bar&&press.dragging)bar.classList.remove('is-dragging');
+  press=null;
+ }
+
+ /* ── 포인터·터치 — document 캡처에서 막대 것만 가로챕니다 ──────────────────── */
+ function inBar(t){ return !!(t&&t.closest&&t.closest('#b61ScrollBar')); }
+ function idOf(e){ return e.pointerId==null?-1:e.pointerId; }
+
+ function onPointerDown(e){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  var t=e.target;
+  if(!inBar(t))return;
+  if(!shown)return;
+  if(drag)return;                      /* 두 번째 손가락은 무시 */
+  if(press&&press.id!==idOf(e))return;
+  e.stopPropagation();
+  if(e.cancelable){try{e.preventDefault();}catch(err){}}
+  var id=idOf(e);
+  if(press&&press.id===id)return;
+  var up=t.closest('#b61SbUp'),dn=t.closest('#b61SbDown'),tr=t.closest('#b61SbTrack');
+  if(up||dn){ startPress(e,up?-1:1,up||dn); return; }
+  startDrag(e,tr||bar);
+ }
+
+ function onPointerMove(e){
+  var id=idOf(e);
+  if(drag&&drag.id===id){
+   if(e.cancelable){try{e.preventDefault();}catch(err){}}
+   e.stopPropagation();
+   drag.acc+=drag.lastY-e.clientY;
+   drag.lastY=e.clientY;
+   if(Math.abs(drag.acc)>=0.5){
+    var d=drag.acc;
+    drag.acc=0;
+    applyDragDelta(d);
+   }
+   return;
+  }
+  if(press&&press.id===id){
+   if(e.cancelable){try{e.preventDefault();}catch(err){}}
+   e.stopPropagation();
+   if(!press.dragging&&Math.abs(e.clientY-press.y0)>DRAG_SLOP){
+    press.dragging=true;
+    if(press.holdTimer){clearTimeout(press.holdTimer);press.holdTimer=0;}
+    cancelAnim();
+    press.lastY=e.clientY;
+    if(bar)bar.classList.add('is-dragging');
+    if(press.el&&press.el.classList)press.el.classList.remove('b61-pressed');
+   }
+   if(press.dragging){
+    var d2=press.lastY-e.clientY;
+    press.lastY=e.clientY;
+    applyDragDelta(d2);
+   }
+   return;
+  }
+  if(inBar(e.target))e.stopPropagation();
+ }
+
+ function onPointerUp(e){
+  var id=idOf(e);
+  if(drag&&drag.id===id){ e.stopPropagation(); endDrag(); return; }
+  if(press&&press.id===id){ e.stopPropagation(); endPress(); return; }
+  if(inBar(e.target))e.stopPropagation();
+ }
+ function onPointerCancel(e){
+  var id=idOf(e);
+  if(drag&&drag.id===id){ e.stopPropagation(); endDrag(); return; }
+  if(press&&press.id===id){ e.stopPropagation(); endPress(); return; }
+ }
+
+ /* 막대 위의 터치 사건이 body·창 넘김·자유 그리기 쪽으로 새지 않게 */
+ function touchGuard(e){
+  if(!bar)return;
+  if(inBar(e.target))e.stopPropagation();
+ }
+
+ /* 키보드·프로그램으로 누른 클릭(상세 값 0)만 여기서 처리. 포인터 클릭은 위에서 처리됨. */
+ function onClick(e){
+  var t=e.target;
+  if(!inBar(t))return;
+  var b=t.closest?t.closest('.b61-sb-btn'):null;
+  if(!b)return;
+  if(e.detail===0){
+   e.preventDefault();
+   e.stopPropagation();
+   stepScroll(b.id==='b61SbUp'?-1:1);
+  }
+ }
+
+ /* ── 상태 바뀜 따라가기 ─────────────────────────────────────────────────── */
+ function watch(el,attrs){
+  if(!el||typeof MutationObserver!=='function')return;
+  try{ new MutationObserver(function(){sync();}).observe(el,{attributes:true,attributeFilter:attrs}); }catch(e){}
+ }
+ function boot(){
+  build();
+  sync();
+  setTimeout(sync,0);
+  setTimeout(sync,120);
+  setTimeout(sync,400);
+
+  document.addEventListener('pointerdown',onPointerDown,{capture:true,passive:false});
+  document.addEventListener('pointermove',onPointerMove,{capture:true,passive:false});
+  document.addEventListener('pointerup',onPointerUp,{capture:true,passive:true});
+  document.addEventListener('pointercancel',onPointerCancel,{capture:true,passive:true});
+  document.addEventListener('touchstart',touchGuard,{capture:true,passive:true});
+  document.addEventListener('touchmove',touchGuard,{capture:true,passive:true});
+  document.addEventListener('touchend',touchGuard,{capture:true,passive:true});
+  document.addEventListener('touchcancel',touchGuard,{capture:true,passive:true});
+  document.addEventListener('click',onClick,true);
+
+  var v=$('verses'); if(v)watch(v,['class']);
+  var rd=$('read'); if(rd)watch(rd,['class']);
+  var cp=$('compareTranslationBtn'); if(cp)watch(cp,['class','aria-pressed']);
+  var hb=$('hlToggleBtn'); if(hb)watch(hb,['aria-pressed','class']);
+  var hlbar=$('hlStickyBar');
+  if(hlbar&&typeof MutationObserver==='function'){
+   try{ new MutationObserver(function(){sync();}).observe(hlbar,{attributes:true,attributeFilter:['class','aria-pressed'],childList:true,subtree:true}); }catch(e){}
+  }
+
+  /* 창(dialog)이 열리고 닫힐 때 */
+  document.addEventListener('toggle',function(e){
+   var t=e.target;
+   if(t&&t.tagName==='DIALOG')setTimeout(sync,0);
+  },true);
+  document.addEventListener('click',function(){setTimeout(sync,0);},true);
+
+  window.addEventListener('scroll',function(){ if(shown)queueThumb(); },{passive:true});
+  window.addEventListener('resize',function(){ sync(); queueThumb(); },{passive:true});
+  window.addEventListener('pageshow',function(){ sync(); },true);
+  window.addEventListener('load',function(){ setTimeout(sync,0); },{once:true});
+  /* 새로 만드는 창(동적 dialog)까지 놓치지 않게 가볍게 한 번씩 확인 */
+  setInterval(function(){ if(!document.hidden)sync(); },300);
+ }
+
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+
+ /* ── 검사용 ─────────────────────────────────────────────────────────────── */
+ function rectOf(el){
+  if(!el)return null;
+  var r=el.getBoundingClientRect();
+  return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),
+          right:Math.round(r.right),bottom:Math.round(r.bottom),left:r.left,top:r.top};
+ }
+ window.__b61ScrollBar={
+  STEP:STEP,
+  STEP_MS:STEP_MS,
+  HOLD_DELAY:HOLD_DELAY,
+  DRAG_SLOP:DRAG_SLOP,
+  isShown:function(){return shown;},
+  shouldShow:shouldShow,
+  sync:sync,
+  el:function(){return bar;},
+  rect:function(){
+   if(!bar)return null;
+   var r=bar.getBoundingClientRect();
+   var cs=window.getComputedStyle(bar);
+   return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),
+           right:Math.round(r.right),bottom:Math.round(r.bottom),left:r.left,top:r.top,
+           display:cs.display,visibility:cs.visibility,opacity:cs.opacity,z:cs.zIndex,
+           bg:cs.backgroundColor,border:cs.borderTopWidth+' '+cs.borderTopStyle+' '+cs.borderTopColor,
+           shadow:cs.boxShadow,
+           up:rectOf(upBtn),track:rectOf(track),down:rectOf(downBtn),thumb:rectOf(thumb)};
+  },
+  state:function(){
+   return {shown:shown,scrollY:Math.round(currentY()*100)/100,max:Math.round(maxScroll()*100)/100,
+           drag:drag?{id:drag.id,lastY:drag.lastY}:null,
+           press:press?{dir:press.dir,held:press.held,dragging:press.dragging}:null,
+           anim:anim?{from:Math.round(anim.from),to:Math.round(anim.to)}:null};
+  }
+ };
+})();
+</script>
 
 </html>
 
