@@ -2550,10 +2550,19 @@ dialog#memoryDialog .mem-done{
  <div id="uploadStatus" class="setting-help">폴더를 고르면 BDB · LFA 파일을 자동으로 읽습니다.</div>
  <div id="customTranslationList" class="setting-help"></div>
 </div>
+<div class="setting-group b60-backup-group" id="b60BackupGroup">
+ <div class="sg-head"><h3>설정 백업 · 옮기기</h3><p class="setting-help sg-desc">폰 ↔ PC 설정 그대로 옮기기</p></div>
+ <p class="setting-help b60-backup-desc">글자·색·글씨체·메모리·읽기표·밑줄·즐겨찾기·묵상을 한 파일(JSON)로 내보내 다른 기기의 글로벌 바이블에서 그대로 불러옵니다.</p>
+ <div class="b60-backup-row">
+  <button class="btn" id="b60ExportBtn" type="button">설정 내보내기</button>
+  <button class="btn secondary" id="b60ImportBtn" type="button">설정 불러오기</button>
+ </div>
+ <p class="setting-help b60-backup-status" id="b60BackupStatus" aria-live="polite"></p>
+</div>
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 59판 (v31)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 60판 (v32)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -19163,8 +19172,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='59판';
- var SW_VERSION='v31';
+ var APP_VERSION='60판';
+ var SW_VERSION='v32';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -22261,6 +22270,1510 @@ function commitRange(row,s,e,single){
  };
 })();
 </script>
+
+<dialog id="b60ExportDialog" class="b60-dialog" tabindex="-1" aria-labelledby="b60ExportTitle">
+ <div class="b60-dlg-wrap">
+  <div class="b60-dlg-head">
+   <h2 id="b60ExportTitle">설정 내보내기</h2>
+   <button type="button" class="b35-panel-close" id="b60ExportClose" aria-label="설정 내보내기 창 닫기">닫기</button>
+  </div>
+  <p class="b60-dlg-lead">폰에 저장된 모든 설정과 기록을 하나의 JSON 데이터로 묶습니다. 이 데이터를 다른 기기(PC)의 글로벌 바이블에서 [설정 불러오기]로 불러오면 그대로 적용됩니다.</p>
+  <div class="b60-export-summary" id="b60ExportSummary"></div>
+  <div class="b60-actions">
+   <button type="button" class="btn" id="b60ExportFileBtn">파일로 저장</button>
+   <button type="button" class="btn secondary" id="b60ExportCopyBtn">코드 복사</button>
+  </div>
+  <p class="b60-status" id="b60ExportStatus" aria-live="polite"></p>
+  <label class="b60-code-label" for="b60ExportText">설정 코드 (복사해 카톡·메모장에 붙여넣기)</label>
+  <textarea id="b60ExportText" class="b60-code" readonly spellcheck="false" aria-label="내보낸 설정 코드"></textarea>
+ </div>
+</dialog>
+
+<dialog id="b60ImportDialog" class="b60-dialog" tabindex="-1" aria-labelledby="b60ImportTitle">
+ <div class="b60-dlg-wrap">
+  <div class="b60-dlg-head">
+   <h2 id="b60ImportTitle">설정 불러오기</h2>
+   <button type="button" class="b35-panel-close" id="b60ImportClose" aria-label="설정 불러오기 창 닫기">닫기</button>
+  </div>
+  <p class="b60-dlg-lead">다른 기기에서 내보낸 설정 파일(.json)을 고르거나, 복사해 둔 설정 코드를 아래에 붙여넣고 [불러오기]를 누르세요.</p>
+  <div class="b60-actions">
+   <button type="button" class="btn" id="b60ImportFileBtn">설정 파일(.json) 고르기</button>
+   <input type="file" id="b60ImportFile" class="hidden" accept=".json,application/json">
+  </div>
+  <label class="b60-code-label" for="b60ImportText">또는 복사한 설정 코드 붙여넣기</label>
+  <textarea id="b60ImportText" class="b60-code" spellcheck="false" autocomplete="off" placeholder="카톡·메모장에서 복사한 설정 코드를 여기에 붙여넣으세요."></textarea>
+  <div class="b60-actions">
+   <button type="button" class="btn secondary" id="b60ImportPasteBtn">클립보드에서 붙여넣기</button>
+   <button type="button" class="btn" id="b60ImportApplyBtn">불러오기</button>
+  </div>
+  <p class="b60-status" id="b60ImportStatus" aria-live="polite"></p>
+ </div>
+</dialog>
+
+<dialog id="b60ConfirmDialog" class="b60-dialog" tabindex="-1" aria-labelledby="b60ConfirmTitle" aria-describedby="b60ConfirmText">
+ <div class="b60-dlg-wrap">
+  <div class="b60-confirm-badge" aria-hidden="true">⇄</div>
+  <h2 class="b60-confirm-title" id="b60ConfirmTitle">설정을 불러올까요?</h2>
+  <p class="b60-confirm-text" id="b60ConfirmText">현재 기기의 설정·읽기표·메모리·밑줄·즐겨찾기가 불러온 내용으로 바뀝니다. 계속할까요?</p>
+  <p class="b60-confirm-meta" id="b60ConfirmMeta"></p>
+  <div class="b60-actions">
+   <button type="button" class="btn secondary" id="b60ConfirmCancel">취소</button>
+   <button type="button" class="btn" id="b60ConfirmOk">불러오기</button>
+  </div>
+ </div>
+</dialog>
+
+<div id="b60ImportToast" class="b60-toast" hidden role="status" aria-live="polite">
+ <div class="b60-toast-text" id="b60ImportToastText"></div>
+ <button type="button" class="b60-toast-close" id="b60ImportToastClose">확인</button>
+</div>
+
+<style id="book60-backup-style">
+/* ── 60판 — 설정 내보내기 · 불러오기 (폰 ↔ PC 설정 그대로 옮기기) ─────────────────────
+   ① `설정` 탭의 `설정 백업 · 옮기기` 카드 — [설정 내보내기] · [설정 불러오기]
+   ② #b60ExportDialog · #b60ImportDialog · #b60ConfirmDialog — 앱의 다른 창과 같은
+      흰 바탕 둥근 창 · 세이지 [닫기](.b35-panel-close) · 초록 [불러오기] 단추
+   ③ #b60ImportToast — 불러온 뒤 화면을 새로 고쳤을 때 위쪽에 잠깐 뜨는 안내 띠 */
+
+/* ── ① 설정 탭 카드 ──────────────────────────────────────────────────────────── */
+#settings .b60-backup-desc{
+  margin:0 0 8px!important;
+  font-size:11px!important;
+  line-height:1.5!important;
+  color:#6C7C74!important;
+  letter-spacing:-.2px!important;
+  overflow-wrap:anywhere!important;
+}
+#settings .b60-backup-row{
+  display:flex!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  min-width:0!important;
+  max-width:440px!important;
+}
+#settings .b60-backup-row .btn{
+  flex:1 1 0!important;
+  min-width:0!important;
+  min-height:38px!important;
+  padding:9px 8px!important;
+  border-radius:10px!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  line-height:1.15!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  touch-action:manipulation!important;
+}
+#settings .b60-backup-status{
+  margin:6px 0 0!important;
+  font-size:11px!important;
+  line-height:1.42!important;
+  color:#5E7269!important;
+  letter-spacing:-.2px!important;
+  overflow-wrap:anywhere!important;
+}
+#settings .b60-backup-status:empty{display:none!important}
+#settings .b60-backup-status[data-kind="ok"]{color:#2F6B55!important;font-weight:700!important}
+#settings .b60-backup-status[data-kind="warn"]{color:#845810!important;font-weight:700!important}
+
+/* ── ② 창 ───────────────────────────────────────────────────────────────────── */
+dialog.b60-dialog{
+  width:min(100% - 24px,440px);
+  max-width:440px;
+  max-height:calc(100dvh - 24px);
+  padding:0;
+  border:0;
+  border-radius:18px;
+  background:#FFFFFF;
+  color:#20312d;
+  box-shadow:0 16px 48px rgba(0,0,0,.30);
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+dialog.b60-dialog::backdrop{background:rgba(18,32,26,.44)}
+dialog.b60-dialog .b60-dlg-wrap{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:16px 16px 14px;
+  box-sizing:border-box;
+}
+dialog.b60-dialog .b60-dlg-head{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  margin:0 0 6px!important;
+  min-width:0!important;
+}
+dialog.b60-dialog .b60-dlg-head h2{
+  margin:0!important;
+  min-width:0!important;
+  color:#173d35!important;
+  font-size:17.5px!important;
+  font-weight:800!important;
+  line-height:1.3!important;
+  letter-spacing:-.4px!important;
+}
+dialog.b60-dialog .b60-dlg-lead{
+  margin:0 0 11px!important;
+  font-size:12px!important;
+  font-weight:500!important;
+  line-height:1.55!important;
+  color:#5E7269!important;
+  letter-spacing:-.2px!important;
+  overflow-wrap:anywhere!important;
+}
+dialog.b60-dialog .b60-export-summary{
+  margin:0 0 11px;
+  padding:9px 11px;
+  border:1px solid #DCE7DF;
+  border-radius:11px;
+  background:#F7FAF8;
+  color:#2F5A4B;
+  font-size:12.5px;
+  font-weight:800;
+  line-height:1.45;
+  letter-spacing:-.2px;
+  overflow-wrap:anywhere;
+}
+dialog.b60-dialog .b60-export-summary .b60-sum-sub{
+  display:block;
+  margin-top:2px;
+  color:#6C7C74;
+  font-size:11px;
+  font-weight:500;
+}
+dialog.b60-dialog .b60-actions{
+  display:flex!important;
+  gap:8px!important;
+  margin:0 0 8px!important;
+  min-width:0!important;
+}
+dialog.b60-dialog .b60-actions .btn{
+  flex:1 1 0!important;
+  min-width:0!important;
+  min-height:42px!important;
+  padding:10px 8px!important;
+  border-radius:11px!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  line-height:1.15!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  touch-action:manipulation!important;
+}
+dialog.b60-dialog .b60-status{
+  min-height:18px;
+  margin:0 0 8px;
+  font-size:11.5px;
+  font-weight:600;
+  line-height:1.5;
+  color:#5E7269;
+  letter-spacing:-.2px;
+  overflow-wrap:anywhere;
+}
+dialog.b60-dialog .b60-status[data-kind="ok"]{color:#2F6B55}
+dialog.b60-dialog .b60-status[data-kind="err"]{color:#A1442F}
+dialog.b60-dialog .b60-code-label{
+  display:block;
+  margin:2px 0 4px;
+  font-size:11.5px;
+  font-weight:800;
+  line-height:1.35;
+  color:#41584E;
+  letter-spacing:-.2px;
+}
+dialog.b60-dialog .b60-code{
+  display:block;
+  width:100%;
+  height:118px;
+  box-sizing:border-box;
+  margin:0 0 9px;
+  padding:9px 10px;
+  border:1px solid #C8D8CF;
+  border-radius:10px;
+  background:#F9FBF9;
+  color:#1A2B22;
+  font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,'D2Coding',monospace;
+  font-size:11.5px;
+  line-height:1.45;
+  letter-spacing:0;
+  resize:vertical;
+  white-space:pre-wrap;
+  word-break:break-word;
+  overflow-wrap:anywhere;
+  overflow:auto;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+  -webkit-text-size-adjust:100%;
+}
+dialog.b60-dialog .b60-code:focus{
+  outline:2px solid #3E7C66;
+  outline-offset:1px;
+  border-color:#3E7C66;
+}
+
+/* ── 확인 창 ────────────────────────────────────────────────────────────────── */
+dialog#b60ConfirmDialog{width:min(100% - 28px,384px);max-width:384px}
+dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
+#b60ConfirmDialog .b60-confirm-badge{
+  width:46px;height:46px;margin:0 auto 11px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;
+  background:#EAF3ED;color:#2F6B55;font-size:21px;font-weight:800;line-height:1;
+}
+#b60ConfirmDialog .b60-confirm-title{
+  margin:0 0 7px;font-size:17px;font-weight:800;line-height:1.3;
+  letter-spacing:-.4px;color:#173d35;
+}
+#b60ConfirmDialog .b60-confirm-text{
+  margin:0;font-size:13.5px;font-weight:600;line-height:1.6;
+  color:#3F554B;letter-spacing:-.2px;overflow-wrap:anywhere;
+}
+#b60ConfirmDialog .b60-confirm-meta{
+  margin:10px 0 0;padding:8px 10px;border:1px solid #E3ECE6;border-radius:9px;
+  background:#F5F8F6;color:#5E7269;font-size:11.5px;font-weight:600;
+  line-height:1.5;letter-spacing:-.2px;overflow-wrap:anywhere;
+}
+#b60ConfirmDialog .b60-confirm-meta:empty{display:none}
+#b60ConfirmDialog .b60-actions{margin:15px 0 0!important}
+
+/* ── ③ 불러오기 안내 띠 ──────────────────────────────────────────────────────── */
+#b60ImportToast{
+  position:fixed;
+  left:50%;
+  top:calc(10px + env(safe-area-inset-top,0px));
+  transform:translateX(-50%);
+  width:min(100% - 20px,460px);
+  z-index:2147483000;
+  box-sizing:border-box;
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:11px 12px 11px 14px;
+  border-radius:13px;
+  background:#1F4D3F;
+  color:#FFFFFF;
+  box-shadow:0 10px 30px rgba(10,30,22,.35);
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1.55;
+  letter-spacing:-.2px;
+}
+#b60ImportToast[hidden]{display:none!important}
+#b60ImportToast.is-warn{background:#7A5312}
+#b60ImportToast .b60-toast-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#b60ImportToast .b60-toast-close{
+  flex:0 0 auto;
+  border:0;
+  border-radius:8px;
+  padding:7px 10px;
+  background:rgba(255,255,255,.18);
+  color:#FFFFFF;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:800;
+  line-height:1;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+
+@media(max-width:360px){
+  dialog.b60-dialog .b60-dlg-wrap{padding:14px 13px 12px}
+  dialog.b60-dialog .b60-dlg-head h2{font-size:16.5px}
+  dialog.b60-dialog .b60-code{height:104px}
+  #settings .b60-backup-row .btn{font-size:12.5px}
+}
+@media(max-height:420px){
+  dialog.b60-dialog .b60-code{height:84px}
+}
+</style>
+<script id="book60-backup-js">
+/* ── 60판 — 설정 내보내기 · 불러오기 (폰 ↔ PC 설정 그대로 옮기기) ─────────────────────
+   사용자(2026-12-18): "PC에서도 내 폰 설정을 그대로 불러오게 해줄수 있나?"
+
+   · `설정` 탭의 `설정 백업 · 옮기기` 카드에서
+     ① [설정 내보내기] — 앱이 localStorage 에 쓰는 모든 `globalBible*` 키(글자 크기·색·저장 18색·
+        글씨체·굵기·짝수절 스타일·애니메이션·밑줄/자유 그리기 설정과 저장 데이터·메모리 1~5·읽기표
+        진행·예외일·독수·즐겨찾기·묵상·마지막 읽던 위치/번역 선택·번역 이름 변경 등)를 하나의
+        JSON 으로 묶어 (a) 파일로 저장(`성경앱_설정백업_YYYYMMDD.json`) 또는 (b) 코드 복사(클립보드).
+     ② [설정 불러오기] — .json 파일을 고르거나 복사한 코드를 붙여넣어 불러옵니다.
+        확인 창("현재 기기의 설정·읽기표·메모리·밑줄·즐겨찾기가 불러온 내용으로 바뀝니다. 계속할까요?")
+        → localStorage 에 반영 → 새로 고침(reload)으로 앱의 모든 모듈이 새 값을 읽어 즉시 적용.
+   · 불러온 선택이 이 기기에 없는 추가 번역본(`custom_…`)이면 오류 없이 개역개정으로 안전하게
+     바꿔 열고, 새로 고친 화면 위 띠로 "추가 번역본 파일(.bdb/.lfa)은 이 기기에서 폴더 연결이
+     필요합니다" 안내를 보여 줍니다.
+   · 검사용 — window.__b60Backup */
+(function(){
+ 'use strict';
+ if(window.__b60Backup)return;
+ window.__b60Backup=1;
+
+ var PREFIX='globalBible';
+ var APP_NAME='글로벌 바이블';
+ var BACKUP_TYPE='global-bible-settings-backup';
+ var FORMAT=1;
+ var NOTICE_KEY='b60ImportNotice';                 /* 새로 고침 뒤 한 번 보여 줄 안내(sessionStorage) */
+ var CUSTOM_DB='globalBibleCustomTranslationsV1';  /* 앱의 추가 번역본 IndexedDB 이름 */
+ var KEEP={
+  selected:'globalBibleSelectedTranslationV1',
+  c1:'globalBibleCompareTranslation1V1',
+  c2:'globalBibleCompareTranslation2V1',
+  cold:'globalBibleCompareTranslationV1',
+  cname:'globalBibleCompareTranslationNameV1',
+  names:'globalBibleTranslationNamesV1'
+ };
+
+ var pending=null;       /* 확인 창에서 기다리는 불러오기 {store,count,savedAt,appVersion,source} */
+ var exportData=null;    /* 내보내기 창에 담긴 {payload,text,filename} */
+ var toastTimer=0;
+
+ function $(id){return document.getElementById(id);}
+ function pad2(n){return (n<10?'0':'')+n;}
+ function stamp(d){return ''+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate());}
+ function fmtLocal(iso){
+  if(!iso)return '';
+  var d=new Date(iso); if(isNaN(d.getTime()))return '';
+  return d.getFullYear()+'. '+pad2(d.getMonth()+1)+'. '+pad2(d.getDate())+'. '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+ }
+ function trim(s){return String(s==null?'':s).replace(/\s+/g,' ').trim();}
+ function textBytes(s){
+  try{ return new Blob([s]).size; }catch(e){ return s.length; }
+ }
+ function fmtSize(bytes){
+  if(bytes<1024)return bytes+' B';
+  if(bytes<1024*1024)return (Math.round(bytes/102.4)/10)+' KB';
+  return (Math.round(bytes/1048576*10)/10)+' MB';
+ }
+
+ /* ── ① 모으기 — localStorage 의 모든 globalBible* 키 ─────────────────────────── */
+ function collectStore(){
+  var out={}, keys=[];
+  try{
+   for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    if(k&&k.indexOf(PREFIX)===0)keys.push(k);
+   }
+  }catch(e){}
+  keys.sort();
+  for(var j=0;j<keys.length;j++){
+   try{ var v=localStorage.getItem(keys[j]); if(typeof v==='string')out[keys[j]]=v; }catch(e){}
+  }
+  return out;
+ }
+ function appVersionText(){
+  var el=$('b51VersionLabel');
+  var s=el?trim(el.textContent):'';
+  s=s.replace(/^앱 버전\s*:\s*/,'');
+  return s||'';
+ }
+ function buildPayload(){
+  return {
+   app:APP_NAME,
+   type:BACKUP_TYPE,
+   format:FORMAT,
+   appVersion:appVersionText(),
+   exportedAt:new Date().toISOString(),
+   localStorage:collectStore()
+  };
+ }
+
+ /* ── ② 읽기 — .json 파일 · 복사한 코드 모두 이 길로 ──────────────────────────── */
+ function fail(msg){ return {ok:false,error:msg}; }
+ function parseBackupText(raw){
+  var s=String(raw==null?'':raw).replace(/^\uFEFF/,'').trim();
+  if(!s)return fail('붙여넣은 내용이 비어 있습니다. .json 파일을 고르거나 복사한 설정 코드를 붙여넣어 주세요.');
+  s=s.replace(/^```[a-zA-Z]*\s*/,'').replace(/\s*```$/,'').trim();
+  var obj=null;
+  try{ obj=JSON.parse(s); }catch(e){
+   var a=s.indexOf('{'), b=s.lastIndexOf('}');
+   if(a>=0&&b>a){ try{ obj=JSON.parse(s.slice(a,b+1)); }catch(e2){} }
+  }
+  return normalizePayload(obj);
+ }
+ function normalizePayload(obj){
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))
+   return fail('설정 백업 데이터를 읽을 수 없습니다. 글로벌 바이블에서 내보낸 설정 코드나 .json 파일인지 확인해 주세요.');
+  if(obj.type&&obj.type!==BACKUP_TYPE)
+   return fail('글로벌 바이블 설정 백업이 아닙니다. 앱의 [설정 내보내기]로 만든 파일을 골라 주세요.');
+  var meta={savedAt:'',appVersion:''};
+  if(typeof obj.exportedAt==='string')meta.savedAt=obj.exportedAt;
+  if(typeof obj.appVersion==='string')meta.appVersion=obj.appVersion;
+  var rawStore=null;
+  if(obj.localStorage&&typeof obj.localStorage==='object'&&!Array.isArray(obj.localStorage)){
+   rawStore=obj.localStorage;
+  }else if(obj.store&&typeof obj.store==='object'&&!Array.isArray(obj.store)){
+   rawStore=obj.store;
+  }else{
+   var ks=Object.keys(obj), flat=ks.length>0;
+   for(var i=0;i<ks.length;i++){ if(ks[i].indexOf(PREFIX)!==0){ flat=false; break; } }
+   if(flat)rawStore=obj;
+  }
+  if(!rawStore)return fail('설정 백업 데이터를 찾지 못했습니다. 글로벌 바이블의 [설정 내보내기]로 만든 코드를 넣어 주세요.');
+  var store={}, count=0, keys=Object.keys(rawStore);
+  for(var j=0;j<keys.length;j++){
+   var k=keys[j];
+   if(typeof k!=='string'||k.indexOf(PREFIX)!==0)continue;
+   var v=rawStore[k];
+   if(typeof v!=='string')continue;
+   store[k]=v; count++;
+  }
+  if(!count)return fail('이 데이터에는 글로벌 바이블 설정이 들어 있지 않습니다.');
+  return {ok:true,store:store,count:count,savedAt:meta.savedAt,appVersion:meta.appVersion};
+ }
+
+ /* ── 창 열고 닫기 ───────────────────────────────────────────────────────────── */
+ function openDialog(d){ if(!d)return; try{ if(!d.open)d.showModal(); }catch(e){ try{d.setAttribute('open','');}catch(_){} } }
+ function closeDialog(d){ if(!d)return; try{ if(d.open)d.close(); }catch(e){ try{d.removeAttribute('open');}catch(_){} } }
+
+ /* ── ③ 내보내기 ─────────────────────────────────────────────────────────────── */
+ function setExportStatus(t,kind){
+  var el=$('b60ExportStatus'); if(!el)return;
+  el.textContent=t||'';
+  if(kind)el.dataset.kind=kind; else el.removeAttribute('data-kind');
+ }
+ function openExport(){
+  var payload=buildPayload();
+  var text=JSON.stringify(payload,null,2);
+  var filename='성경앱_설정백업_'+stamp(new Date())+'.json';
+  exportData={payload:payload,text:text,filename:filename};
+  var ta=$('b60ExportText'); if(ta)ta.value=text;
+  var n=Object.keys(payload.localStorage).length;
+  var sum=$('b60ExportSummary');
+  if(sum){
+   sum.innerHTML='';
+   var main=document.createElement('span');
+   main.textContent='저장된 항목 '+n+'개 · '+fmtSize(textBytes(text));
+   var sub=document.createElement('span'); sub.className='b60-sum-sub';
+   sub.textContent='내보낸 시각 '+fmtLocal(payload.exportedAt)+(payload.appVersion?' · 앱 '+payload.appVersion:'');
+   sum.appendChild(main); sum.appendChild(sub);
+  }
+  var btn=$('b60ExportCopyBtn'); if(btn)btn.textContent='코드 복사';
+  setExportStatus('');
+  openDialog($('b60ExportDialog'));
+ }
+ function downloadText(filename,text){
+  try{
+   var blob=new Blob([text],{type:'application/json;charset=utf-8'});
+   var url=URL.createObjectURL(blob);
+   var a=document.createElement('a');
+   a.href=url; a.download=filename; a.rel='noopener'; a.style.display='none';
+   document.body.appendChild(a);
+   a.click();
+   setTimeout(function(){
+    try{ if(a.parentNode)a.parentNode.removeChild(a); }catch(e){}
+    try{ URL.revokeObjectURL(url); }catch(e){}
+   },2000);
+   return true;
+  }catch(e){ return false; }
+ }
+ function legacyCopy(text){
+  try{
+   var ta=$('b60ExportText'); if(!ta)return false;
+   ta.focus(); ta.select();
+   try{ ta.setSelectionRange(0,text.length); }catch(e){}
+   var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+   try{ ta.blur(); }catch(e){}
+   return !!ok;
+  }catch(e){ return false; }
+ }
+ function copyExport(){
+  if(!exportData)return;
+  var text=exportData.text;
+  var done=function(ok){
+   var btn=$('b60ExportCopyBtn');
+   if(ok){
+    setExportStatus('설정 코드를 복사했습니다. 카톡 나와의 채팅·메시지·메모장에 붙여넣어 PC로 보내세요.','ok');
+    if(btn)btn.textContent='복사됨 ✓';
+   }else{
+    setExportStatus('클립보드에 복사하지 못했습니다. 아래 설정 코드 칸을 길게 눌러 전체 선택한 뒤 복사해 주세요.','err');
+    var ta=$('b60ExportText');
+    if(ta){ try{ ta.focus(); ta.select(); ta.setSelectionRange(0,text.length); }catch(e){} }
+    if(btn)btn.textContent='코드 복사';
+   }
+  };
+  try{
+   if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(legacyCopy(text));});
+    return;
+   }
+  }catch(e){}
+  done(legacyCopy(text));
+ }
+
+ /* ── ④ 불러오기 ─────────────────────────────────────────────────────────────── */
+ function setImportStatus(t,kind){
+  var el=$('b60ImportStatus'); if(!el)return;
+  el.textContent=t||'';
+  if(kind)el.dataset.kind=kind; else el.removeAttribute('data-kind');
+ }
+ function openImport(){
+  setImportStatus('');
+  var ta=$('b60ImportText'); if(ta)ta.value='';
+  var f=$('b60ImportFile'); if(f){ try{ f.value=''; }catch(e){} }
+  openDialog($('b60ImportDialog'));
+ }
+ function confirmMetaText(p){
+  var parts=[];
+  if(p.source)parts.push(p.source);
+  parts.push('항목 '+p.count+'개');
+  if(p.savedAt)parts.push('내보낸 날 '+fmtLocal(p.savedAt));
+  if(p.appVersion)parts.push(p.appVersion);
+  return '불러올 내용: '+parts.join(' · ');
+ }
+ function askConfirm(res,sourceLabel){
+  pending={store:res.store,count:res.count,savedAt:res.savedAt||'',appVersion:res.appVersion||'',source:sourceLabel||''};
+  var meta=$('b60ConfirmMeta');
+  if(meta)meta.textContent=confirmMetaText(pending);
+  openDialog($('b60ConfirmDialog'));
+ }
+ function handleFile(file){
+  if(!file)return;
+  if(file.size>25*1024*1024){ setImportStatus('파일이 너무 큽니다(25MB 넘음). 설정 백업 .json 파일을 골라 주세요.','err'); return; }
+  var finish=function(text){
+   var res=parseBackupText(text);
+   if(!res.ok){ setImportStatus(res.error,'err'); return; }
+   setImportStatus('“'+(file.name||'설정 파일')+'”에서 설정 '+res.count+'개를 찾았습니다. 아래 확인 창에서 계속할지 골라 주세요.','ok');
+   askConfirm(res,file.name||'.json 파일');
+  };
+  try{
+   if(typeof file.text==='function'){
+    file.text().then(finish,function(){ setImportStatus('파일을 읽지 못했습니다. 다른 .json 파일로 다시 시도해 주세요.','err'); });
+    return;
+   }
+  }catch(e){}
+  try{
+   var rd=new FileReader();
+   rd.onload=function(){ finish(String(rd.result||'')); };
+   rd.onerror=function(){ setImportStatus('파일을 읽지 못했습니다. 다른 .json 파일로 다시 시도해 주세요.','err'); };
+   rd.readAsText(file,'utf-8');
+  }catch(e){ setImportStatus('파일을 읽지 못했습니다. 다른 .json 파일로 다시 시도해 주세요.','err'); }
+ }
+
+ /* 이 기기에 연결된 추가 번역본(.bdb/.lfa) id 목록 — IndexedDB translations 저장소 */
+ function availableCustomIds(){
+  return new Promise(function(resolve){
+   var done=false, ids=[];
+   function finish(){ if(done)return; done=true; resolve(ids); }
+   try{
+    if(!window.indexedDB){ finish(); return; }
+    var req=indexedDB.open(CUSTOM_DB);
+    req.onupgradeneeded=function(){ /* 저장소가 아직 없으면 onsuccess 뒤 빈 목록으로 끝냅니다 */ };
+    req.onerror=function(){ finish(); };
+    req.onblocked=function(){ finish(); };
+    req.onsuccess=function(){
+     var db=req.result;
+     try{
+      if(!db.objectStoreNames||!db.objectStoreNames.contains('translations')){ try{db.close();}catch(e){} finish(); return; }
+      var st=db.transaction('translations','readonly').objectStore('translations');
+      var r=typeof st.getAllKeys==='function'?st.getAllKeys():st.getAll();
+      r.onsuccess=function(){
+       var out=[], list=r.result||[];
+       for(var i=0;i<list.length;i++){
+        var it=list[i];
+        out.push(String(typeof it==='string'?it:(it&&it.id)||''));
+       }
+       ids=out; try{db.close();}catch(e){} finish();
+      };
+      r.onerror=function(){ try{db.close();}catch(e){} finish(); };
+     }catch(e){ try{db.close();}catch(_){} finish(); }
+    };
+    setTimeout(function(){ try{finish();}catch(e){} },2500);
+   }catch(e){ finish(); }
+  });
+ }
+
+ /* 불러온 설정 가운데 이 기기에 없는 추가 번역본 선택을 찾아 안전하게 바꿉니다.
+    · 읽는 번역 → 기본 번역(개역개정, KRV)으로
+    · 대조 번역1·2 → 그 자리를 비웁니다(쓰레기 id 가 남지 않게) */
+ function normalizeMissingCustom(store,haveIds){
+  var have={}, i;
+  for(i=0;i<haveIds.length;i++)have[haveIds[i]]=1;
+  var missing=[], seen={};
+  function isMissing(id){ return typeof id==='string'&&id.indexOf('custom_')===0&&!have[id]; }
+  var nameMap={};
+  try{ var nm=JSON.parse(store[KEEP.names]||'{}'); if(nm&&typeof nm==='object')nameMap=nm; }catch(e){}
+  function nameOf(id){
+   var n=nameMap[id];
+   if(!n&&store[KEEP.cold]===id)n=store[KEEP.cname];
+   return trim(n||'');
+  }
+  function note(id){
+   if(seen[id])return;
+   seen[id]=1;
+   missing.push({id:id,name:nameOf(id)});
+  }
+  var sel=store[KEEP.selected];
+  if(isMissing(sel)){ note(sel); store[KEEP.selected]='KRV'; }
+  var c1=store[KEEP.c1];
+  if(isMissing(c1)){
+   note(c1);
+   delete store[KEEP.c1];
+   if(store[KEEP.cold]===c1){ delete store[KEEP.cold]; delete store[KEEP.cname]; }
+  }
+  var c2=store[KEEP.c2];
+  if(isMissing(c2)){ note(c2); delete store[KEEP.c2]; }
+  var cold=store[KEEP.cold];
+  if(isMissing(cold)){
+   note(cold);
+   delete store[KEEP.cold];
+   if(!store[KEEP.c1]||isMissing(store[KEEP.c1]))delete store[KEEP.cname];
+  }
+  return missing;
+ }
+
+ /* 지금 기기의 globalBible* 키를 모두 지우고 불러온 값으로 갈아 끼웁니다. 실패하면 되돌립니다. */
+ function writeStore(store){
+  var old={}, keys=[], i;
+  try{
+   for(i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    if(k&&k.indexOf(PREFIX)===0)keys.push(k);
+   }
+   for(i=0;i<keys.length;i++)old[keys[i]]=localStorage.getItem(keys[i]);
+   for(i=0;i<keys.length;i++)localStorage.removeItem(keys[i]);
+   var ns=Object.keys(store);
+   for(i=0;i<ns.length;i++)localStorage.setItem(ns[i],store[ns[i]]);
+   return {ok:true,removed:keys.length,written:ns.length};
+  }catch(e){
+   try{
+    var ns2=Object.keys(store);
+    for(i=0;i<ns2.length;i++){ try{ localStorage.removeItem(ns2[i]); }catch(_){} }
+    var ok2=Object.keys(old);
+    for(i=0;i<ok2.length;i++){ try{ if(old[ok2[i]]!=null)localStorage.setItem(ok2[i],old[ok2[i]]); }catch(_){} }
+   }catch(_){}
+   return {ok:false,error:'저장공간에 쓰지 못했습니다. 기기의 저장 공간이 부족하지 않은지 확인해 주세요.'};
+  }
+ }
+ function missingNotice(missing){
+  var names=[];
+  for(var i=0;i<missing.length;i++){ if(missing[i].name)names.push('‘'+missing[i].name+'’'); }
+  var who=names.length?names.join(', ')+' 번역본은':'추가 번역본은';
+  return '설정을 불러왔습니다. 다만 '+who+' 이 기기에 없어 기본 번역본(개역개정)으로 열었습니다. 추가 번역본 파일(.bdb/.lfa)은 이 기기에서 폴더 연결이 필요합니다.';
+ }
+ function applyPending(){
+  if(!pending)return;
+  var p=pending; pending=null;
+  var store={}, keys=Object.keys(p.store);
+  for(var i=0;i<keys.length;i++)store[keys[i]]=p.store[keys[i]];
+  availableCustomIds().then(function(ids){
+   var missing=normalizeMissingCustom(store,ids);
+   var wr=writeStore(store);
+   if(!wr.ok){
+    pending=p;
+    setImportStatus(wr.error,'err');
+    return;
+   }
+   var notice=missing.length
+    ?{kind:'warn',text:missingNotice(missing),missing:missing,at:Date.now()}
+    :{kind:'ok',text:'설정을 불러왔습니다. 폰의 설정과 기록이 이 기기에 그대로 적용되었습니다.',at:Date.now()};
+   try{ sessionStorage.setItem(NOTICE_KEY,JSON.stringify(notice)); }catch(e){}
+   closeDialog($('b60ConfirmDialog'));
+   closeDialog($('b60ImportDialog'));
+   setImportStatus('설정을 반영했습니다. 화면을 새로 고쳐 적용합니다…','ok');
+   setTimeout(function(){ try{ location.reload(); }catch(e){} },40);
+  });
+ }
+
+ /* ── ⑤ 새로 고친 화면에서 한 번 보여 주는 안내 띠 ───────────────────────────── */
+ function hideToast(){
+  var el=$('b60ImportToast'); if(el){ el.hidden=true; el.classList.remove('show'); }
+ }
+ function showToast(kind,text){
+  var el=$('b60ImportToast'); if(!el)return;
+  var tx=$('b60ImportToastText'); if(tx)tx.textContent=text;
+  el.className='b60-toast '+(kind==='warn'?'is-warn':'is-ok');
+  el.hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(hideToast,kind==='warn'?20000:9000);
+ }
+ function bootNotice(){
+  var raw=null;
+  try{ raw=sessionStorage.getItem(NOTICE_KEY); }catch(e){}
+  if(!raw)return;
+  try{ sessionStorage.removeItem(NOTICE_KEY); }catch(e){}
+  var n=null;
+  try{ n=JSON.parse(raw); }catch(e){ n={kind:'ok',text:String(raw)}; }
+  if(!n||!n.text)return;
+  showToast(n.kind,n.text);
+  var st=$('b60BackupStatus');
+  if(st){
+   st.textContent=(n.kind==='warn'?'불러오기 안내 — ':'')+n.text;
+   st.dataset.kind=n.kind==='warn'?'warn':'ok';
+  }
+ }
+
+ /* ── 이벤트 ─────────────────────────────────────────────────────────────────── */
+ function on(id,ev,fn){
+  var el=$(id); if(!el||el.__b60wired)return;
+  el.addEventListener(ev,fn); el.__b60wired=1;
+ }
+ function wire(){
+  on('b60ExportBtn','click',function(){ openExport(); });
+  on('b60ImportBtn','click',function(){ openImport(); });
+
+  on('b60ExportClose','click',function(){ closeDialog($('b60ExportDialog')); });
+  on('b60ExportFileBtn','click',function(){
+   if(!exportData)return;
+   if(downloadText(exportData.filename,exportData.text))
+    setExportStatus('“'+exportData.filename+'” 파일로 저장했습니다. 카톡 나와의 채팅·메일로 PC에 보내 다른 기기에서 불러오세요.','ok');
+   else
+    setExportStatus('파일로 저장하지 못했습니다. 아래 [코드 복사]로 옮겨 주세요.','err');
+  });
+  on('b60ExportCopyBtn','click',copyExport);
+
+  on('b60ImportClose','click',function(){ closeDialog($('b60ImportDialog')); });
+  on('b60ImportFileBtn','click',function(){ var f=$('b60ImportFile'); if(f)f.click(); });
+  on('b60ImportFile','change',function(){
+   var f=this, file=(f.files&&f.files[0])||null;
+   try{ f.value=''; }catch(e){}
+   handleFile(file);
+  });
+  on('b60ImportApplyBtn','click',function(){
+   var ta=$('b60ImportText'); var res=parseBackupText(ta?ta.value:'');
+   if(!res.ok){ setImportStatus(res.error,'err'); return; }
+   setImportStatus('설정 '+res.count+'개를 찾았습니다. 아래 확인 창에서 계속할지 골라 주세요.','ok');
+   askConfirm(res,'붙여넣은 설정 코드');
+  });
+  on('b60ImportPasteBtn','click',function(){
+   var paste=function(t){
+    if(!t){ setImportStatus('클립보드에 복사된 내용이 없습니다. 복사한 설정 코드를 칸에 길게 눌러 붙여넣어 주세요.','err'); return; }
+    var ta=$('b60ImportText'); if(ta)ta.value=t;
+    setImportStatus('클립보드에서 붙여넣었습니다. [불러오기]를 누르세요.','ok');
+   };
+   try{
+    if(navigator.clipboard&&navigator.clipboard.readText){
+     navigator.clipboard.readText().then(paste,function(){
+      setImportStatus('클립보드에서 읽지 못했습니다. 입력 칸을 길게 눌러 직접 붙여넣어 주세요.','err');
+     });
+    }else{
+     setImportStatus('이 브라우저에서는 클립보드에서 바로 읽지 못합니다. 입력 칸을 길게 눌러 직접 붙여넣어 주세요.','err');
+    }
+   }catch(e){
+    setImportStatus('클립보드에서 읽지 못했습니다. 입력 칸을 길게 눌러 직접 붙여넣어 주세요.','err');
+   }
+  });
+
+  on('b60ConfirmCancel','click',function(){ pending=null; closeDialog($('b60ConfirmDialog')); });
+  on('b60ConfirmOk','click',function(){ applyPending(); });
+  on('b60ImportToastClose','click',hideToast);
+ }
+
+ wire();
+ bootNotice();
+
+ window.__b60Backup={
+  collectStore:collectStore,
+  buildPayload:buildPayload,
+  parse:parseBackupText,
+  openExport:openExport,
+  openImport:openImport,
+  copyExport:copyExport,
+  normalizeMissingCustom:normalizeMissingCustom,
+  writeStore:writeStore,
+  applyPending:applyPending,
+  noticeText:missingNotice,
+  text:function(){ return exportData?exportData.text:''; },
+  filename:function(){ return exportData?exportData.filename:''; },
+  pending:function(){ return pending; }
+ };
+})();
+</script>
+<style id="book60-chapter-people-style">
+/* ── 60판 추가 — 장 선택 창의 `소개` 옆 `인물` 단추 ───────────────────────────────────
+   2026-12-18 사용자: "인물버튼을 장선택 창의 소개버튼 옆에도 만들어 줘야해"
+   · 37판의 `📖 소개` 칸(#chapterGrid .b37-chapter-intro) 바로 다음 칸에 같은 크기·같은 색의
+     `👥 인물` 칸(#b60ChapterPeopleBtn)을 나란히 둡니다.
+   · 360·390px 5열 격자에서 칸 폭이 59~65px 이라 아이콘 + `인물` 두 글자만(인원 수는 생략) —
+     소개 칸과 같은 규칙으로 넘치지 않습니다. 844(가로)·1280(PC)에서도 같은 격자 규칙. */
+
+#chapterGrid .b60-chapter-people{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  min-height:45px!important;
+  height:auto!important;
+  padding:0 2px!important;
+  border:1px solid #B9D2C2!important;
+  border-radius:10px!important;
+  background:#E7F0E9!important;
+  color:#2E5B4A!important;
+  font:inherit!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  letter-spacing:-.4px!important;
+  line-height:1.1!important;
+  cursor:pointer;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+#chapterGrid .b60-chapter-people:active{
+  transform:scale(.97);
+  background:#DCEADF!important;
+}
+#chapterGrid .b60-chapter-people:focus-visible{
+  outline:3px solid #9dbfae!important;
+  outline-offset:1px;
+}
+#chapterGrid .b60-chapter-people .b60-cp-ico{
+  font-size:14px!important;
+  line-height:1!important;
+}
+#chapterGrid .b60-chapter-people .b60-cp-tx{
+  white-space:nowrap!important;
+}
+@media(max-width:380px){
+  #chapterGrid .b60-chapter-people{font-size:12.5px!important;gap:2px!important}
+  #chapterGrid .b60-chapter-people .b60-cp-ico{font-size:12.5px!important}
+}
+</style>
+<script id="book60-chapter-people-js">
+/* ── 60판 추가 — 장 선택 창의 `소개` 옆 `인물` 단추 ───────────────────────────────────
+   2026-12-18 사용자: "인물버튼을 장선택 창의 소개버튼 옆에도 만들어 줘야해"
+
+   · 37판 `book37-chapter-intro-js` 가 #chapterGrid 의 1장 앞에 넣는 `📖 소개` 단추
+     (.b37-chapter-intro) 바로 다음 칸에 `👥 인물` 단추(#b60ChapterPeopleBtn)를 넣습니다.
+   · 누르면 37판 소개 단추와 같은 길 — 열려 있는 창(장 선택 등)을 모두 닫고 그 책의
+     인물 창(#b59PeopleDialog)을 엽니다. [닫기]·Esc·뒤로 가기 한 번이면 읽기 화면으로 돌아옵니다.
+   · 장 선택 격자는 책을 바꾸거나 창을 열 때마다 buildChapterPicker 로 다시 그려집니다.
+     37판의 decorate 는 소개 단추 바로 뒤에 1장이 와야 소개를 그대로 두므로, 우리 단추가
+     소개와 1장 사이에 끼면 37판 decorate 가 소개를 다시 끼워 넣어(인물·소개 순서가 뒤집혀)
+     보일 수 있습니다. 그래서 우리 decorate 는 격자의 자식 변화를 지켜보다가(37판 decorate 는
+     open 속성만 지켜봄) 어느 쪽이 바뀌어도 늘 [소개][인물][1장][2장] 순서로 맞춥니다. */
+(function(){
+ 'use strict';
+ if(window.__b60ChapterPeople)return;
+ window.__b60ChapterPeople=1;
+
+ var ID='b60ChapterPeopleBtn', CLS='b60-chapter-people';
+ var ICO='\uD83D\uDC65';                    /* 👥 */
+ var TX='\uC778\uBB3C';                      /* 인물 */
+
+ function bookEl(){ return document.getElementById('book'); }
+ function bookNum(){ var b=bookEl(); return b?(Number(b.value)||1):1; }
+ function bookName(num){
+  try{
+   var p=window.__b59People;
+   if(p&&typeof p.bookName==='function')return p.bookName(num)||'';
+  }catch(e){}
+  return '';
+ }
+ function introEl(){
+  var grid=document.getElementById('chapterGrid');
+  return grid?grid.querySelector('.b37-chapter-intro'):null;
+ }
+ function label(btn){
+  var num=bookNum(), name=bookName(num);
+  btn.setAttribute('aria-label',(name?name+' ':'')+'\uC778\uBB3C \uBCF4\uAE30');
+  btn.title=(name?name+' ':'')+'\uC778\uBB3C \uBCF4\uAE30';
+  btn.setAttribute('data-book',String(num));
+ }
+ function makeButton(){
+  var btn=document.createElement('button');
+  btn.type='button';
+  btn.id=ID;
+  btn.className='chapter-option '+CLS;
+  btn.setAttribute('data-people-from-chapter','1');
+  btn.setAttribute('aria-haspopup','dialog');
+  var ico=document.createElement('span');
+  ico.className='b60-cp-ico';
+  ico.textContent=ICO;
+  ico.setAttribute('aria-hidden','true');
+  var tx=document.createElement('span');
+  tx.className='b60-cp-tx';
+  tx.textContent=TX;
+  btn.appendChild(ico); btn.appendChild(tx);
+  label(btn);
+  btn.addEventListener('click',function(e){
+   try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+   open();
+  });
+  return btn;
+ }
+
+ /* [소개][인물][1장]… 순서로 — 없으면 만들고, 있으면 자리와 라벨만 지금 책으로 맞춥니다. */
+ function decorate(){
+  var grid=document.getElementById('chapterGrid');
+  if(!grid)return false;
+  var intro=introEl();
+  if(!intro)return false;
+  var old=document.getElementById(ID);
+  if(old){
+   if(old.parentNode===grid&&old.previousElementSibling===intro){ label(old); return true; }
+   try{ old.parentNode.removeChild(old); }catch(e){}
+  }
+  var btn=makeButton();
+  grid.insertBefore(btn,intro.nextSibling);
+  return true;
+ }
+
+ /* 열려 있는 창을 모두 닫고 그 책의 인물 창(#b59PeopleDialog)만 엽니다. (37판 소개와 같은 길) */
+ function open(){
+  var num=bookNum(), i;
+  var ds=document.querySelectorAll('dialog[open]');
+  for(i=0;i<ds.length;i++){
+   try{ ds[i].close(); }
+   catch(e){ try{ ds[i].removeAttribute('open'); }catch(_){} }
+  }
+  var ok=false;
+  try{
+   var p=window.__b59People;
+   if(p&&typeof p.open==='function')ok=!!p.open(num);
+  }catch(e){ ok=false; }
+  return ok;
+ }
+
+ /* 앱이 장 선택 격자를 다시 그려도(buildChapterPicker) 인물 단추가 남게 — 37판 래퍼 바깥을 감쌉니다. */
+ try{
+  var orig=window.buildChapterPicker;
+  if(typeof orig==='function'){
+   window.buildChapterPicker=function(){
+    var r=orig.apply(this,arguments);
+    try{ decorate(); }catch(e){}
+    return r;
+   };
+  }
+ }catch(e){}
+
+ /* 격자의 자식이 바뀌면(37판 decorate 가 소개를 다시 끼워 넣는 경우 포함) 순서를 바로 맞춥니다. */
+ try{
+  var grid=document.getElementById('chapterGrid');
+  if(grid&&window.MutationObserver){
+   new MutationObserver(function(){ try{ decorate(); }catch(e){} })
+     .observe(grid,{childList:true});
+  }
+ }catch(e){}
+
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){try{decorate();}catch(e){}},{once:true});
+ else{ try{ decorate(); }catch(e){} }
+ window.addEventListener('load',function(){try{decorate();}catch(e){}},{once:true});
+
+ window.__b60ChapterPeople={
+  decorate:decorate,
+  open:open,
+  button:function(){ return document.getElementById(ID); },
+  book:bookNum
+ };
+})();
+</script>
+<style id="book60-people-search-style">
+/* ── 60판 추가 — 인물 창(#b59PeopleDialog) 머리말 아래 이름 검색 칸 ────────────────────
+   2026-12-18 사용자: "그리고 인물 눌렀을때 그 창에서도 이름 검색해서 볼수 있게 해줘."
+   · 머리말(베이지) 아래에 흰 입력 칸 + `×` 지우기 단추. 창의 다른 색(베이지·세이지)과 맞춤.
+   · 검색 결과 구역 제목(.b60-ps-sec) — `이 성경 · 창세기 [3명]` / `다른 성경의 인물 [2명]`. */
+
+#b59PeopleDialog .b60-ps-bar{
+  flex:0 0 auto!important;
+  padding:10px 14px 9px!important;
+  background:#FBF8F0!important;
+  border-bottom:1px solid #EDE5D2!important;
+  box-sizing:border-box!important;
+}
+#b59PeopleDialog .b60-ps-field{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  min-height:42px!important;
+  padding:0 6px 0 11px!important;
+  border:1.5px solid #D6C9A8!important;
+  border-radius:12px!important;
+  background:#FFFFFF!important;
+  box-sizing:border-box!important;
+}
+#b59PeopleDialog .b60-ps-field:focus-within{
+  border-color:#3E7C66!important;
+  box-shadow:0 0 0 3px rgba(62,124,102,.15)!important;
+}
+#b59PeopleDialog .b60-ps-ico{
+  flex:0 0 auto!important;
+  font-size:15px!important;
+  line-height:1!important;
+  opacity:.72;
+}
+#b59PeopleDialog .b60-ps-input{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  width:100%!important;
+  height:38px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  outline:none!important;
+  color:#20312d!important;
+  font:inherit!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  letter-spacing:-.2px!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  box-sizing:border-box!important;
+}
+#b59PeopleDialog .b60-ps-input::placeholder{
+  color:#95A097!important;
+  font-weight:600!important;
+}
+#b59PeopleDialog .b60-ps-input::-webkit-search-cancel-button,
+#b59PeopleDialog .b60-ps-input::-webkit-search-decoration{
+  -webkit-appearance:none!important;
+  display:none!important;
+}
+#b59PeopleDialog .b60-ps-clear{
+  flex:0 0 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:#EDE5D2!important;
+  color:#5A4A25!important;
+  font-family:inherit!important;
+  font-size:19px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  cursor:pointer!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#b59PeopleDialog .b60-ps-clear[hidden]{display:none!important}
+#b59PeopleDialog .b60-ps-clear:active{background:#E2D6BC!important}
+#b59PeopleDialog .b60-ps-clear:focus-visible{outline:3px solid #9dbfae!important;outline-offset:1px}
+#b59PeopleDialog .b60-ps-hint{
+  margin:6px 2px 0!important;
+  font-size:11px!important;
+  font-weight:700!important;
+  line-height:1.4!important;
+  color:#7C6A3B!important;
+  letter-spacing:-.15px!important;
+  overflow-wrap:anywhere!important;
+}
+#b59PeopleDialog .b60-ps-hint:empty{display:none!important}
+
+/* 결과 구역 제목 */
+#b59PeopleDialog .b60-ps-sec{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  margin:2px 0 9px!important;
+  padding:0 1px!important;
+  font-size:12px!important;
+  font-weight:850!important;
+  line-height:1.4!important;
+  letter-spacing:-.2px!important;
+  color:#3E7C66!important;
+}
+#b59PeopleDialog .b60-ps-sec.b60-ps-other{
+  margin-top:14px!important;
+  padding-top:10px!important;
+  border-top:1px dashed #DED4BC!important;
+  color:#7C6A3B!important;
+}
+#b59PeopleDialog .b60-ps-sec-n{
+  flex:0 0 auto!important;
+  padding:1px 7px!important;
+  border:1px solid #C6D9CC!important;
+  border-radius:999px!important;
+  background:#E7F0E9!important;
+  color:#2F6A55!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1.4!important;
+}
+#b59PeopleDialog .b60-ps-sec.b60-ps-other .b60-ps-sec-n{
+  border-color:#E3D6B0!important;
+  background:#F5EEDC!important;
+  color:#7C6A3B!important;
+}
+#b59PeopleDialog .b60-ps-body-hit{
+  margin:11px 0 8px!important;
+  padding:0 1px!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1.4!important;
+  color:#8A9A90!important;
+  letter-spacing:-.15px!important;
+}
+@media(max-width:360px){
+  #b59PeopleDialog .b60-ps-bar{padding:8px 11px 8px!important}
+  #b59PeopleDialog .b60-ps-input{font-size:13.5px!important}
+}
+</style>
+<script id="book60-people-search-js">
+/* ── 60판 추가 — 인물 창(#b59PeopleDialog) 머리말 아래 이름 검색 칸 ────────────────────
+   2026-12-18 사용자: "그리고 인물 눌렀을때 그 창에서도 이름 검색해서 볼수 있게 해줘."
+
+   · 창 머리말 바로 아래에 검색 입력란(#b60PeopleSearchInput · placeholder `예: 인물 이름 검색`)과
+     지우기 `×` 단추(#b60PeopleSearchClear)를 넣습니다.
+   · 검색어가 비면 지금 연 성경 책의 인물 목록(59판 그대로 — 카드는 window.__b59People.card).
+   · 검색어를 넣으면 이름·별칭·설명 글에서 찾아
+       ① `이 성경 · 창세기 [N명]` — 지금 책에서 맞는 인물을 먼저
+       ② `다른 성경의 인물 [N명]` — 다른 책에서 맞는 인물도 이어서 (이름 먼저, 설명 글은 그 아래)
+     로 나눠 보여 줍니다. `×` 를 누르거나 검색어를 지우면 원래 책 목록으로 돌아갑니다.
+   · 검사용 — window.__b60PeopleSearch */
+(function(){
+ 'use strict';
+ if(window.__b60PeopleSearch)return;
+ window.__b60PeopleSearch=1;
+
+ var DIALOG_ID='b59PeopleDialog';
+ var DATA_ID='b59PeopleData';
+ var INTRO_ID='b36BookIntros';
+ var BAR_ID='b60PeopleSearchBar';
+ var INPUT_ID='b60PeopleSearchInput';
+ var CLEAR_ID='b60PeopleSearchClear';
+ var HINT_ID='b60PeopleSearchHint';
+
+ var peopleCache=null, namesCache=null;
+ var state={book:1,q:''};
+ var dialogObserver=null, bodyObserver=null;
+
+ function $(id){return document.getElementById(id);}
+ function readJSON(id){
+  var el=document.getElementById(id);
+  if(!el)return null;
+  try{ return JSON.parse(el.textContent||'null'); }catch(e){ return null; }
+ }
+ function people(){
+  if(peopleCache)return peopleCache;
+  var v=readJSON(DATA_ID);
+  peopleCache=Array.isArray(v)?v:[];
+  return peopleCache;
+ }
+ function bookNames(){
+  if(namesCache)return namesCache;
+  namesCache=[];
+  var v=readJSON(INTRO_ID);
+  if(Array.isArray(v)){
+   for(var i=0;i<v.length;i++){
+    var n=Number(v[i]&&v[i].num);
+    if(n>=1&&n<=66)namesCache[n]=String(v[i].name||'');
+   }
+  }
+  return namesCache;
+ }
+ function bookName(n){
+  var p=window.__b59People;
+  try{ if(p&&typeof p.bookName==='function'){ var s=p.bookName(n); if(s)return s; } }catch(e){}
+  return bookNames()[n]||('성경 '+n+'번째 책');
+ }
+ function make(tag,cls,text){
+  var e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(text!=null)e.textContent=text;
+  return e;
+ }
+ function norm(s){
+  return String(s==null?'':s).toLowerCase().replace(/[\s\u00a0]+/g,'');
+ }
+ function byBook(n){
+  var L=people(), out=[];
+  for(var i=0;i<L.length;i++){
+   if(L[i].books&&L[i].books.indexOf(n)>=0)out.push(L[i]);
+  }
+  out.sort(function(a,b){
+   var am=a.books[0]!==n?1:0, bm=b.books[0]!==n?1:0;
+   return am-bm;
+  });
+  return out;
+ }
+ function otherPeople(n){
+  var L=people(), out=[];
+  for(var i=0;i<L.length;i++){
+   if(!L[i].books||L[i].books.indexOf(n)<0)out.push(L[i]);
+  }
+  out.sort(function(a,b){
+   var ab=a.books[0]||0, bb=b.books[0]||0;
+   if(ab!==bb)return ab-bb;
+   return String(a.name).localeCompare(String(b.name),'ko');
+  });
+  return out;
+ }
+ function nameHit(p,nq){
+  var cand=[p.name].concat(p.alt||[]);
+  for(var j=0;j<cand.length;j++){ if(norm(cand[j]).indexOf(nq)>=0)return true; }
+  return false;
+ }
+ function bodyHit(p,nq){
+  return norm((p.bg||'')+(p.role||'')+(p.after||'')+(p.ref||'')).indexOf(nq)>=0;
+ }
+ function splitHits(list,nq){
+  var names=[], bodies=[];
+  for(var i=0;i<list.length;i++){
+   var p=list[i];
+   if(nameHit(p,nq))names.push(p);
+   else if(bodyHit(p,nq))bodies.push(p);
+  }
+  return {names:names,bodies:bodies};
+ }
+ function cardOf(p){
+  try{
+   var api=window.__b59People;
+   if(api&&typeof api.card==='function')return api.card(p);
+  }catch(e){}
+  var c=make('article','b59-person');
+  c.setAttribute('data-person',p.name);
+  c.appendChild(make('h4','b59-p-name',p.name));
+  return c;
+ }
+ function setHint(t){
+  var h=$(HINT_ID); if(!h)return;
+  h.textContent=t||'';
+ }
+ function setClear(show){
+  var c=$(CLEAR_ID); if(!c)return;
+  if(show)c.removeAttribute('hidden'); else c.setAttribute('hidden','');
+ }
+
+ /* ── 검색어 없음 — 지금 책의 인물 목록(59판 그대로) ─────────────────────────────── */
+ function renderBase(body){
+  if(!body)return;
+  var list=byBook(state.book);
+  body.replaceChildren();
+  if(!list.length){
+   body.appendChild(make('div','b59-empty','이 성경의 인물 설명이 아직 없습니다.'));
+  }else{
+   for(var i=0;i<list.length;i++)body.appendChild(cardOf(list[i]));
+  }
+  setHint(list.length
+   ? '‘'+bookName(state.book)+'’ 인물 '+list.length+'명 · 이름·별칭·설명으로 다른 성경 인물도 함께 찾습니다.'
+   : '‘'+bookName(state.book)+'’ 인물 정보가 없습니다.');
+ }
+
+ /* ── 검색 결과 — 이 성경 먼저, 다른 성경은 구분해서 이어서 ───────────────────────── */
+ function appendGroup(body,list){
+  for(var i=0;i<list.names.length;i++)body.appendChild(cardOf(list.names[i]));
+  if(list.bodies.length){
+   if(list.names.length){
+    body.appendChild(make('div','b60-ps-body-hit','설명 글에서 찾은 인물'));
+   }
+   for(var j=0;j<list.bodies.length;j++)body.appendChild(cardOf(list.bodies[j]));
+  }
+ }
+ function renderSearch(body,q){
+  var nq=norm(q);
+  var book=state.book;
+  var mine=splitHits(byBook(book),nq);
+  var others=splitHits(otherPeople(book),nq);
+  var myCount=mine.names.length+mine.bodies.length;
+  var otherCount=others.names.length+others.bodies.length;
+  body.replaceChildren();
+  if(!myCount&&!otherCount){
+   body.appendChild(make('div','b59-empty','‘'+q+'’에 해당하는 인물을 찾지 못했습니다.'));
+   setHint('검색 결과가 없습니다. 이름·별칭·설명에 들어 있는 낱말로 찾아보세요.');
+   return;
+  }
+  if(myCount){
+   var h=make('div','b60-ps-sec b60-ps-own');
+   h.appendChild(document.createTextNode('이 성경 · '+bookName(book)));
+   h.appendChild(make('span','b60-ps-sec-n',myCount+'명'));
+   body.appendChild(h);
+   appendGroup(body,mine);
+  }
+  if(otherCount){
+   var h2=make('div','b60-ps-sec b60-ps-other');
+   h2.appendChild(document.createTextNode('다른 성경의 인물'));
+   h2.appendChild(make('span','b60-ps-sec-n',otherCount+'명'));
+   body.appendChild(h2);
+   appendGroup(body,others);
+  }
+  setHint('‘'+q+'’ 검색 — '+bookName(book)+' '+myCount+'명 · 다른 성경 '+otherCount+'명');
+ }
+
+ /* ── 입력 ───────────────────────────────────────────────────────────────────── */
+ function apply(){
+  var input=$(INPUT_ID), body=$('b59PeopleBody');
+  if(!input||!body)return;
+  var q=input.value||'';
+  state.q=q;
+  setClear(q.length>0);
+  if(!q.trim())renderBase(body);
+  else renderSearch(body,q.trim());
+  try{ body.scrollTop=0; }catch(e){}
+ }
+ function clearSearch(){
+  var input=$(INPUT_ID);
+  if(input){ try{ input.value=''; input.focus({preventScroll:true}); }catch(e){ try{input.focus();}catch(_){} } }
+  state.q='';
+  setClear(false);
+  renderBase($('b59PeopleBody'));
+  try{ var b=$('b59PeopleBody'); if(b)b.scrollTop=0; }catch(e){}
+ }
+
+ /* ── 검색 칸 만들기 ───────────────────────────────────────────────────────────── */
+ function buildBar(){
+  var bar=make('div','b60-ps-bar');
+  bar.id=BAR_ID;
+  var field=make('div','b60-ps-field');
+  var ico=make('span','b60-ps-ico','\uD83D\uDD0D');
+  ico.setAttribute('aria-hidden','true');
+  var input=document.createElement('input');
+  input.type='search';
+  input.id=INPUT_ID;
+  input.className='b60-ps-input';
+  input.placeholder='예: 인물 이름 검색';
+  input.setAttribute('aria-label','인물 이름 검색');
+  input.setAttribute('autocomplete','off');
+  input.setAttribute('autocapitalize','off');
+  input.setAttribute('spellcheck','false');
+  input.setAttribute('enterkeyhint','search');
+  var clear=make('button','b60-ps-clear','×');
+  clear.type='button';
+  clear.id=CLEAR_ID;
+  clear.setAttribute('aria-label','검색어 지우기');
+  clear.setAttribute('title','검색어 지우기');
+  clear.setAttribute('hidden','');
+  field.appendChild(ico); field.appendChild(input); field.appendChild(clear);
+  bar.appendChild(field);
+  var hint=make('div','b60-ps-hint');
+  hint.id=HINT_ID;
+  hint.setAttribute('aria-live','polite');
+  bar.appendChild(hint);
+
+  input.addEventListener('input',apply);
+  input.addEventListener('keydown',function(e){
+   if(e.key==='Enter'){ try{ e.preventDefault(); }catch(_){} apply(); }
+  });
+  clear.addEventListener('click',function(e){
+   try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+   clearSearch();
+  });
+  return bar;
+ }
+ function decorate(d){
+  if(!d)return false;
+  if(d.querySelector('#'+BAR_ID))return true;
+  var bar=buildBar();
+  var head=d.querySelector('.b59-people-head');
+  var body=d.querySelector('#b59PeopleBody');
+  if(head&&head.parentNode===d)d.insertBefore(bar,head.nextSibling);
+  else if(body&&body.parentNode===d)d.insertBefore(bar,body);
+  else d.appendChild(bar);
+  return true;
+ }
+
+ /* ── 창이 열릴 때 — 책 번호를 읽고 검색어를 비워 그 책 목록으로 ─────────────────────── */
+ function bookFromDialog(d){
+  var meta=d.querySelector('#b59PeopleMeta');
+  var m=/성경\s*(\d+)\s*번째/.exec((meta&&meta.textContent)||'');
+  if(m){ var n=Number(m[1]); if(n>=1&&n<=66)return n; }
+  var b=document.getElementById('book');
+  var bn=b?(Number(b.value)||1):1;
+  return (bn>=1&&bn<=66)?bn:1;
+ }
+ function resetForOpen(d){
+  var input=$(INPUT_ID);
+  if(input){ try{ input.value=''; }catch(e){} }
+  setClear(false);
+  state.q='';
+  state.book=bookFromDialog(d);
+  renderBase(d.querySelector('#b59PeopleBody'));
+ }
+ function onOpenChange(d){
+  if(d.open){ try{ resetForOpen(d); }catch(e){} }
+ }
+
+ function observeDialog(d){
+  if(dialogObserver){ try{ dialogObserver.disconnect(); }catch(e){} }
+  dialogObserver=new MutationObserver(function(){ onOpenChange(d); });
+  dialogObserver.observe(d,{attributes:true,attributeFilter:['open']});
+ }
+ function attach(){
+  var d=document.getElementById(DIALOG_ID);
+  if(!d)return false;
+  decorate(d);
+  observeDialog(d);
+  if(d.open)resetForOpen(d);
+  return true;
+ }
+
+ /* 59판 인물 칩은 window.__b59People.open 을 거치지 않고 내부 openPeople 을 부르므로,
+    창이 DOM 에 붙는 순간(문서 몸통 변화 감시)과 열릴 때(open 속성 감시)를 함께 봅니다. */
+ if(!attach()){
+  try{
+   bodyObserver=new MutationObserver(function(){
+    if(attach()){ try{ bodyObserver.disconnect(); }catch(e){} bodyObserver=null; }
+   });
+   bodyObserver.observe(document.body,{childList:true});
+  }catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ try{ attach(); }catch(e){} },{once:true});
+ window.addEventListener('load',function(){ try{ attach(); }catch(e){} },{once:true});
+
+ /* 검사·안내용 */
+ window.__b60PeopleSearch={
+  decorate:function(){ return decorate($(DIALOG_ID)); },
+  book:function(){ return state.book; },
+  query:function(){ return state.q; },
+  base:function(){ renderBase($('b59PeopleBody')); },
+  apply:apply,
+  clear:clearSearch
+ };
+})();
+</script>
+<style id="book60-pc-fixes-style">
+/* ── 60판 추가 — PC 넓은 화면(min-width:651px) 다듬기 두 곳 ────────────────────────────
+   2026-12-18 사용자 요청
+    ① "PC에서 성경제목 창의 성경이름 글씨를 더 크게 해줘"
+       · 성경 선택 창(#bookDialog)의 권 이름 단추(.book-option)는 폰 배치에서 10px 로
+         맞춰져 있어 PC 넓은 화면(칸 폭 240px 안팎)에서도 10px 로 아주 작았습니다.
+       · PC 에서만 글씨 17px · 단추 높이 48px · 글씨 굵기 700 으로 시원하게 키웁니다.
+         (모바일 <=650px 배치와 43판 자동 맞춤 글씨 크기는 건드리지 않습니다.)
+    ② "PC에서 성경읽기표 진행중 버튼이 날자와 글씨가 겹치는 것 수정필요"
+       · 읽기표(#readingPlanDialog) 첫 칸은 104px · 오른쪽 52px 를 비워 두고 그 안에
+         날짜(16px)를 가운데 두고 `진행중` 단추(56px)를 절대 위치(right 3px)로 얹습니다.
+         좁은 PC 글꼴에서 두 자리 날짜(12/18 등)가 단추 쪽으로 바짝 붙거나 겹쳤습니다.
+       · PC 에서는 첫 칸을 150px 로 넓히고 오른쪽 여백 80px · 단추 right 10px 로 띄워
+         날짜와 `진행중` 사이에 넉넉한 빈틈(20px 이상)이 생기게 합니다.
+         날짜·요일의 가운데 선은 그대로 맞춥니다. 모바일(<=650px)은 그대로 둡니다. */
+
+@media (min-width:651px){
+  /* ① 성경 선택 창 — 성경 이름 크게 */
+  #bookDialog .book-option{
+    height:48px!important;
+    min-height:48px!important;
+    padding:2px 6px!important;
+    font-size:17px!important;
+    font-weight:700!important;
+    line-height:1.15!important;
+    letter-spacing:-.3px!important;
+  }
+  #bookDialog .book-groups > section:nth-of-type(1) .book-option.active,
+  #bookDialog .book-groups > section:nth-of-type(2) .book-option.active{
+    font-weight:850!important;
+  }
+  #bookDialog .book-groups > section > h4{
+    margin:8px 0 4px!important;
+    padding:0 3px!important;
+    font-size:14px!important;
+    letter-spacing:-.2px!important;
+  }
+
+  /* ② 성경읽기표 — 첫 칸(날짜·진행중) 넉넉하게 */
+  #rpBody .rp-table th:first-child{width:150px!important}
+  #rpBody .rp-table td:first-child{
+    width:150px!important;
+    padding-right:80px!important;
+  }
+  #rpBody .rp-table .rp-date{font-size:17px!important}
+  #rpBody .rp-table .rp-day{font-size:13px!important}
+  #rpBody .rp-table .rp-done{right:10px!important}
+}
+</style>
 
 </html>
 
