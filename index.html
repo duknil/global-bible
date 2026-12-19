@@ -2481,8 +2481,11 @@ dialog#memoryDialog .mem-done{
  </div>
  <textarea class="qt-input" id="qtJournalInput" placeholder="오늘의 경건의 시간 말씀을 읽고 묵상한 내용을 적어 보세요." spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="오늘의 경건의 시간 묵상 기록"></textarea>
  <div class="qt-actions">
-  <button type="button" class="qt-btn qt-share" id="qtShareBtn">공유</button>
-  <button type="button" class="qt-btn qt-save" id="qtSaveBtn">저장</button>
+  <button type="button" class="qt-btn qt-jump" id="qtJumpBtn">본문 이동</button>
+  <span class="qt-actions-right">
+   <button type="button" class="qt-btn qt-share" id="qtShareBtn">공유</button>
+   <button type="button" class="qt-btn qt-save" id="qtSaveBtn">저장</button>
+  </span>
  </div>
 </div>
 <div class="b35-panel-head"><h2 class="b35-panel-title">즐겨찾기와 묵상 노트</h2><button type="button" class="b35-panel-close" id="b35SavedClose" aria-label="즐겨찾기 닫고 성경 읽기로">닫기</button></div><p style="margin:0 0 15px;color:#77837c;font-size:13px">저장한 내용은 현재 브라우저의 기기 저장공간에 보관됩니다.</p>
@@ -2584,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 68판 (v40)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 69판 (v41)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -10353,12 +10356,14 @@ html,body{overscroll-behavior-y:contain}
   }
   /* 65판 — 첫 절을 고정바 아래 맨 위로 옮기는 일은 다음 프레임이 아니라 여기서 곧바로 끝냅니다.
      opts.noScroll(메모리 [이동])이면 옮기지 않고, 부른 쪽이 저장한 바로 그 절에 맞춥니다. */
+  /* 69판 — [이동]·[본문 이동] 등으로 1절(장 처음·장 전체 범위)에 옮길 때는 맨 위(scroll 0)로:
+     앱 머리(글로벌 바이블)·탭·노란 진도 박스(열려 있으면)·고정바·1절까지 한 화면에 전체가 다 보이게 합니다.
+     (2절 이상 특정 절로 가는 __b66JumpToVerse 는 그 절이 고정바 바로 아래에 오도록 따로 맞춥니다.
+      opts.noScroll(메모리 [이동])은 그대로.) */
   if (!(opts && opts.noScroll)) {
-   if (typeof window.scrollToChapterBeginning === 'function') {
-    try { window.scrollToChapterBeginning(); } catch (e) { window.scrollTo(0, 0); }
-   } else {
-    window.scrollTo(0, 0);
-   }
+   try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { try { window.scrollTo(0, 0); } catch (er) {} }
+   if (typeof window.__b45MeasurePinned === 'function') { try { window.__b45MeasurePinned(); } catch (e) {} }
+   if (typeof window.__biblePageTurnFitSheet === 'function') { try { window.__biblePageTurnFitSheet(); } catch (e) {} }
    if (typeof window.__b65SaveLastRead === 'function') { try { window.__b65SaveLastRead(); } catch (e) {} }
   }
   return true;
@@ -19773,8 +19778,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='68판';
- var SW_VERSION='v40';
+ var APP_VERSION='69판';
+ var SW_VERSION='v41';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -27494,6 +27499,16 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   var ok = false;
   try { ok = !!(typeof window.__bibleJumpToChapter === 'function' && window.__bibleJumpToChapter(b, c, { noScroll: true })); } catch (e) {}
   if (!ok) return false;
+  /* 69판 — 1절(장 전체 범위 포함: 시 143, 민 29:1 등)로 가는 [이동]·[본문 이동]은 맨 위(scroll 0)로:
+     앱 머리·탭·노란 진도 박스(열려 있으면)·고정바·1절까지 한 화면에 전체가 보이게 합니다.
+     2절 이상 특정 절(예: 민 29:12)이면 예전처럼 그 절이 고정바 바로 아래(+4px)에 오도록 맞춥니다. */
+  if (v <= 1) {
+   try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { try { window.scrollTo(0, 0); } catch (er) {} }
+   if (typeof window.__b45MeasurePinned === 'function') { try { window.__b45MeasurePinned(); } catch (e) {} }
+   if (typeof window.__biblePageTurnFitSheet === 'function') { try { window.__biblePageTurnFitSheet(); } catch (e) {} }
+   try { if (typeof window.__b65SaveLastRead === 'function') window.__b65SaveLastRead(); } catch (e) {}
+   return true;
+  }
   var row = document.querySelector('#verses .verse[data-verse-key="' + b + ':' + c + ':' + v + '"]');
   if (row) {
    var bar = null;
@@ -28046,6 +28061,14 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
 /* ── 67판 — 경건의 시간 묵상 기록 (#saved 맨 위 카드) · 이전 묵상 보기 창 ─────────────
    사용자 확정 시안: bible_67_journal_preview.png
 
+   69판 — 카드 버튼 줄 맨 왼쪽에 `[본문 이동]`(연한 주황 보조 단추)을 더했습니다.
+     · 누르면 성경 읽기 탭으로 가 오늘의 `경건의 시간` 말씀 범위 시작 절로 점프
+       (window.__b66JumpToVerse — 1절 범위면 맨 위 scroll 0, 2절 이상이면 그 절이 고정바 아래).
+     · 오늘 파일 읽기표 항목이 없으면 단추를 비활성화하고, 부르면
+       `오늘의 경건의 시간 말씀 범위가 없습니다` 알림.
+     · 이전 묵상 상세(#qtHistoryDialog)에서도 그 날짜의 경건의 시간 범위를 찾을 수 있으면
+       (파일 읽기표 → 없으면 저장된 범위 글 파싱) 같은 `[본문 이동]` 단추를 보여 줍니다.
+
    · 저장소: localStorage `globalBibleQtJournalV1` — `YYYY-MM-DD` 날짜마다
      `{date, ref, text, updatedAt}`. (globalBible* 로 시작하므로 설정 백업·옮기기에도 함께 담깁니다.)
    · 제목 `경건의 시간 묵상 기록` · 부제 `2026.12.19(토) · 민 29:12-40`
@@ -28131,6 +28154,42 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   return '';
  }
 
+ /* ── 69판 — 오늘 경건의 시간 말씀 범위(책·장·시작 절) ──────────────────────── */
+ function todayFileRange() {
+  try {
+   if (typeof window.__b66FilePlanToday === 'function') {
+    var f = window.__b66FilePlanToday();
+    if (f && f.has && f.b && f.c) return { b: +f.b, c: +f.c, v: +f.v || 1, text: String(f.text || '') };
+   }
+  } catch (e) {}
+  return null;
+ }
+ function refreshJumpBtn() {
+  if (!jumpBtn) return;
+  var r = todayFileRange();
+  if (r) {
+   jumpBtn.disabled = false;
+   jumpBtn.removeAttribute('aria-disabled');
+   jumpBtn.setAttribute('aria-label', '오늘의 경건의 시간 말씀으로 이동');
+   jumpBtn.removeAttribute('title');
+  } else {
+   jumpBtn.disabled = true;
+   jumpBtn.setAttribute('aria-disabled', 'true');
+   jumpBtn.setAttribute('aria-label', '오늘의 경건의 시간 말씀 범위가 없습니다');
+   jumpBtn.setAttribute('title', '오늘의 경건의 시간 말씀 범위가 없습니다');
+  }
+ }
+ function jumpToday() {
+  var r = todayFileRange();
+  if (!r) { toast('오늘의 경건의 시간 말씀 범위가 없습니다'); return false; }
+  if (typeof window.__b66JumpToVerse === 'function') {
+   var ok = window.__b66JumpToVerse(r.b, r.c, r.v || 1);
+   return ok !== false;
+  }
+  toast('오늘의 경건의 시간 말씀 범위가 없습니다');
+  return false;
+ }
+
  /* ── 오늘 카드 ──────────────────────────────────────────────────────────────── */
  var card = el('qtJournalCard');
  var subEl = el('qtJournalSub');
@@ -28138,8 +28197,10 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
  var saveBtn = el('qtSaveBtn');
  var shareBtn = el('qtShareBtn');
  var histBtn = el('qtHistoryBtn');
+var jumpBtn = el('qtJumpBtn');
 
  function renderTodayMeta() {
+  refreshJumpBtn();
   if (!subEl) return;
   var iso = todayIso(), ref = todayFileRef();
   subEl.textContent = fmtKo(iso) + (ref ? ' · ' + ref : '');
@@ -28300,11 +28361,34 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   histBody.innerHTML = html;
   histBody.scrollTop = 0;
  }
+ /* 69판 — 그 날짜의 경건의 시간 말씀 범위: 파일 읽기표(그 달) → 없으면 저장된 범위 글(ref) 파싱 */
+ function rangeForDate(date) {
+  if (!isIso(date)) return null;
+  try {
+   var p = date.split('-').map(Number);
+   if (typeof window.__b66GetFilePlan === 'function') {
+    var data = window.__b66GetFilePlan(p[0], p[1]);
+    var it = data && data.days ? data.days[String(p[2])] : null;
+    if (it && it.b && it.c) return { b: +it.b, c: +it.c, v: +it.v1 || 1, text: String(it.text || '') };
+   }
+  } catch (e) {}
+  var map = readAll(), e = map[date];
+  if (e && e.ref) {
+   try {
+    if (window.__b66FilePlan && typeof window.__b66FilePlan.parseRef === 'function') {
+     var r = window.__b66FilePlan.parseRef(e.ref);
+     if (r && r.b && r.c) return { b: +r.b, c: +r.c, v: +r.v1 || 1, text: String(e.ref) };
+    }
+   } catch (er) {}
+  }
+  return null;
+ }
  function renderDetail(date) {
   var map = readAll(), e = map[date];
   if (!e) { renderList(); return; }
   detailDate = date;
   resetDeleteConfirm();
+  var rng = rangeForDate(date);
   histBody.innerHTML = '<div class="qt-hist-detail" data-qt-date="' + esc(date) + '">'
    + '<div class="qt-hist-dtop"><button type="button" class="qt-hist-back" id="qtHistBack">‹ 목록</button>'
    + '<span class="qt-hist-date">' + esc(fmtKo(date)) + '</span>'
@@ -28312,6 +28396,7 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
    + '</div>'
    + '<textarea class="qt-hist-text" id="qtHistText" spellcheck="false" aria-label="묵상 기록 내용"></textarea>'
    + '<div class="qt-hist-actions">'
+   + (rng ? '<button type="button" class="qt-btn qt-jump qt-hist-jump" id="qtHistJump">본문 이동</button>' : '')
    + '<button type="button" class="qt-btn qt-hist-del" id="qtHistDel">삭제</button>'
    + '<span class="qt-hist-spacer"></span>'
    + '<button type="button" class="qt-btn qt-share" id="qtHistShare">공유</button>'
@@ -28382,6 +28467,16 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   }
   var back = t.closest('#qtHistBack');
   if (back) { e.preventDefault(); renderList(); return; }
+  var hj = t.closest('#qtHistJump');
+  if (hj) {
+   e.preventDefault();
+   var jd = detailDate;
+   var rng = rangeForDate(jd);
+   if (!rng) { toast('이 날의 경건의 시간 말씀 범위가 없습니다'); return; }
+   closeHistory();
+   if (typeof window.__b66JumpToVerse === 'function') window.__b66JumpToVerse(rng.b, rng.c, rng.v || 1);
+   return;
+  }
   var save = t.closest('#qtHistSave');
   if (save) { e.preventDefault(); saveDetail(); return; }
   var share = t.closest('#qtHistShare');
@@ -28413,7 +28508,9 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   if (saveBtn) saveBtn.addEventListener('click', function (e) { e.preventDefault(); saveToday(); });
   if (shareBtn) shareBtn.addEventListener('click', function (e) { e.preventDefault(); shareToday(); });
   if (histBtn) histBtn.addEventListener('click', function (e) { e.preventDefault(); openHistory(); });
+  if (jumpBtn) jumpBtn.addEventListener('click', function (e) { e.preventDefault(); jumpToday(); });
   window.addEventListener('bible-file-plan-changed', function () { renderTodayMeta(); });
+  refreshJumpBtn();
  }
 
  /* 막대 [묵상기록] — 묵상 기록 탭으로 전환하고 맨 위 카드로 스크롤·포커스 */
@@ -28449,7 +28546,10 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   closeHistory: closeHistory,
   renderList: renderList,
   renderDetail: renderDetail,
-  toast: toast
+  toast: toast,
+  jumpToday: jumpToday,
+  todayFileRange: todayFileRange,
+  rangeForDate: rangeForDate
  };
 
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -28582,6 +28682,259 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
 #interactivePageCurlOverlay .ipc-sheet-inner .b59-people-btn .b59-pb-tx{font-size:10.5px!important}
 }
 </style>
+
+<style id="book69-journal-style">
+/* ── 69판 — 묵상 기록 카드 [본문 이동] (공유·저장 줄 맨 왼쪽) ─────────────────────────
+   사용자(2026-12-19): "그리고 묵상 기록에서 공유 저장 라인에 제일 왼쪽 끝에 본문 이동 버튼이 있어서
+   그걸 누르면 경건의 시간 범위 본문으로 옮겨가면 좋겠어."
+   · 줄 배치: 왼쪽 끝 [본문 이동]  ← space-between →  오른쪽 [공유] [저장]
+   · 색: 읽기표·진도 박스의 [이동] 과 같은 연한 주황 계열(바탕 #FDE8D2 · 테두리 #F0B27C · 글씨 #8C4710)
+   · 오늘 파일 읽기표에 경건의 시간 항목이 없으면 비활성(흐린 주황). */
+#saved .qt-actions{
+  justify-content:space-between!important;
+  gap:8px!important;
+}
+#saved .qt-actions-right{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  flex:0 0 auto!important;
+}
+.qt-btn.qt-jump{
+  background:#FDE8D2!important;
+  border:1px solid #F0B27C!important;
+  color:#8C4710!important;
+  padding:0 14px!important;
+  box-shadow:0 1px 1px rgba(140,90,25,.10)!important;
+}
+.qt-btn.qt-jump:hover{background:#FBDCC0!important}
+.qt-btn.qt-jump:active{background:#F7CFA8!important;border-color:#E0985C!important}
+.qt-btn.qt-jump:focus-visible{outline:2px solid #E0985C!important;outline-offset:1px!important}
+.qt-btn.qt-jump[disabled]{
+  background:#FBEEDF!important;
+  border-color:#F0DCC4!important;
+  color:#B49A7C!important;
+  cursor:default!important;
+  box-shadow:none!important;
+}
+/* 이전 묵상 상세 — [본문 이동] [삭제] ... [공유] [저장] 한 줄 유지 */
+#qtHistoryDialog .qt-hist-actions{
+  flex-wrap:nowrap!important;
+  gap:7px!important;
+}
+#qtHistoryDialog .qt-btn.qt-jump{
+  height:32px!important;
+  padding:0 11px!important;
+  font-size:13.5px!important;
+}
+#qtHistoryDialog .qt-hist-del{
+  padding:0 11px!important;
+  font-size:13px!important;
+}
+@media (max-width:380px){
+  #saved .qt-actions .qt-btn.qt-jump{padding:0 12px!important;font-size:13.5px!important}
+  #saved .qt-actions .qt-share,
+  #saved .qt-actions .qt-save{padding:0 14px!important;font-size:13.5px!important}
+  #qtHistoryDialog .qt-hist-actions{gap:5px!important}
+  #qtHistoryDialog .qt-btn.qt-jump{padding:0 9px!important;font-size:13px!important}
+  #qtHistoryDialog .qt-hist-del{padding:0 9px!important;font-size:12.5px!important}
+  #qtHistoryDialog .qt-hist-actions .qt-share,
+  #qtHistoryDialog .qt-hist-actions .qt-save{padding:0 12px!important;font-size:13px!important}
+}
+</style>
+<script id="book69-tabscroll-js">
+/* ── 69판 — 탭을 다녀와도 보던 자리 그대로 (성경 읽기 스크롤 위치 기억) ─────────────
+   사용자(2026-12-19): "본문을 보다가 묵상 기록이나 다른 창으로 옮겨 갔다가
+   다시 성경 읽기를 누르면 보던데 그대로 옮겨오면 좋겠어."
+
+   · 성경 읽기 탭에서 다른 탭(검색·묵상 기록·설정)으로 가기 **직전**의 scrollY 를
+     지금 보던 책:장 키와 함께 기억합니다. (showTab 을 감싸 전환 전에 저장)
+   · '성경 읽기' 탭을 눌러 돌아오면 **같은 책·장일 때만** 기억한 scrollY 로 되돌립니다.
+   · 번역대조를 켤 때는 대조 렌더가 #verses 를 다시 그려 scrollY 가 0 이 되므로,
+     누르기 직전(캡처 단계) 자리를 기억해 두었다가 '성경 읽기'로 기본 읽기로 돌아올 때 되돌립니다.
+   · 명시적 이동([이동]·[본문 이동]·메모리 [이동]·인물/검색 본문 열기·참고 구절·장 넘김 등)은
+     그 이동을 우선합니다 — 이동 함수(__bibleJumpToChapter·__b66JumpToVerse·goTo)를 감싸
+     기억을 지우고 복원하지 않습니다. 인물 창의 [본문 열기](jumpTo)는 showTab 을 먼저 부르므로
+     호출 스택으로 알아보고 복원을 건너뜁니다.
+   · 다른 탭에 있는 동안 #readTodayBar(노란 진도 박스)는 display:none 이었다가 돌아올 때 다시
+     펴집니다. 복원 전에 __b67Bar.sync() 로 막대를 먼저 펴고, 막대 높이가 저장 때와 달라졌으면
+     그 차이만큼 scrollY 를 보정해 보던 줄이 같은 화면 자리에 오게 합니다. */
+(function () {
+ 'use strict';
+ if (window.__b69TabScrollInstalled) return;
+ window.__b69TabScrollInstalled = true;
+
+ function $(id) { return document.getElementById(id); }
+ function readEl() { return $('read'); }
+ function readVisible() {
+  var r = readEl();
+  return !!r && !r.classList.contains('hidden');
+ }
+ function readKey() {
+  var b = $('book'), c = $('chapter');
+  if (!b || !c) return '';
+  return String(b.value) + ':' + String(c.value);
+ }
+ function barHeight() {
+  var b = $('readTodayBar');
+  if (!b || b.hidden) return 0;
+  try { var h = b.getBoundingClientRect().height; return h > 0 ? h : 0; } catch (e) { return 0; }
+ }
+ function compareShown() {
+  var b = $('compareTranslationBtn');
+  if (!b) return false;
+  if (b.getAttribute('aria-pressed') === 'true' || b.classList.contains('active')) return true;
+  try {
+   if (window.__b30CompareTabState && typeof window.__b30CompareTabState.modeOn === 'function') {
+    return !!window.__b30CompareTabState.modeOn();
+   }
+  } catch (e) {}
+  return false;
+ }
+ function scrollYNow() { return Math.round(window.scrollY || window.pageYOffset || 0); }
+ function syncBar() {
+  try {
+   if (window.__b67Bar && typeof window.__b67Bar.sync === 'function') window.__b67Bar.sync();
+  } catch (e) {}
+ }
+ function measurePinned() {
+  try { if (typeof window.__b45MeasurePinned === 'function') window.__b45MeasurePinned(); } catch (e) {}
+ }
+
+ /* 지금 화면 맨 위에 걸쳐 있는 첫 절 — 복원할 때 같은 절을 같은 화면 자리에 놓는 기준점.
+    (노란 진도 박스가 저장 때와 복원 때 다르게 펴져도, 레이아웃 높이가 달라져도
+     같은 절이 같은 높이에 오도록 앵커로 맞춥니다.) */
+ function firstVisibleVerse() {
+  try {
+   var vs = document.querySelectorAll('#verses .verse');
+   for (var i = 0; i < vs.length; i++) {
+    var r = vs[i].getBoundingClientRect();
+    if (r.height <= 0) continue;
+    if (r.bottom > 1) {
+     var k = vs[i].getAttribute('data-verse-key');
+     if (k) return { key: k, top: r.top };
+     return null;
+    }
+   }
+  } catch (e) {}
+  return null;
+ }
+
+ /* 돌아올 때 되돌릴 자리 — { key, y, barH, anchor, ts } */
+ var mem = null;
+
+ function saveMem() {
+  if (!readVisible()) return null;
+  var k = readKey();
+  if (!k) return null;
+  mem = { key: k, y: scrollYNow(), barH: barHeight(), anchor: firstVisibleVerse(), ts: Date.now() };
+  return mem;
+ }
+ function clearMem() { mem = null; }
+
+ function calledFromPeopleJump() {
+  try {
+   var st = String(new Error().stack || '');
+   return /(^|\s|\()jumpTo(\s|\()/.test(st);
+  } catch (e) { return false; }
+ }
+
+ /* 기억한 자리로 되돌림 — 다른 탭에서 #read 가 다시 보이게 된 뒤에 부릅니다. */
+ function restoreMem() {
+  syncBar();                       /* 노란 진도 박스가 열려 있으면 먼저 펴서 높이를 맞춤 */
+  var m = mem;
+  mem = null;
+  if (!m) return false;
+  if (!readVisible()) return false;
+  if (readKey() !== m.key) return false;   /* 다른 책·장으로 왔으면 되돌리지 않음 */
+  var target = null;
+  /* ① 앵커 절을 저장할 때의 화면 높이 그대로 되돌림 (막대·레이아웃 차이 자동 보정) */
+  if (m.anchor) {
+   try {
+    var row = document.querySelector('#verses .verse[data-verse-key="' + m.anchor.key + '"]');
+    if (row) {
+     var cur = scrollYNow();
+     target = Math.round(cur + row.getBoundingClientRect().top - m.anchor.top);
+    }
+   } catch (e) {}
+  }
+  /* ② 앵커 절을 못 찾으면 scrollY + 막대 높이 차이로 보정 */
+  if (target == null) target = Math.round(m.y + (barHeight() - (m.barH || 0)));
+  if (target < 0) target = 0;
+  try { window.scrollTo({ top: target, behavior: 'auto' }); }
+  catch (e) { try { window.scrollTo(0, target); } catch (er) {} }
+  try {
+   var cur = scrollYNow();
+   if (Math.abs(cur - target) > 1) window.scrollTo(0, target);
+  } catch (e) {}
+  measurePinned();
+  return true;
+ }
+
+ /* ── showTab 감싸기 ─────────────────────────────────────────────────────────── */
+ var origShowTab = window.showTab;
+ if (typeof origShowTab === 'function' && !origShowTab.__b69wrapped) {
+  var wrappedShowTab = function (name) {
+   var leavingRead = readVisible() && name !== 'read';
+   if (leavingRead) {
+    /* 대조 화면(번역대조)은 기본 읽기와 높이가 달라 기억하지 않습니다 —
+       대조를 켜기 전 자리(아래 캡처에서 저장)를 그대로 둡니다. */
+    if (!compareShown()) saveMem();
+   }
+   var skippedByJump = false;
+   if (name === 'read' && !readVisible()) {
+    /* 인물 창 [본문 열기]는 showTab('read') 를 먼저 부른 뒤 60ms 뒤에 장을 옮깁니다.
+       이 경로에서는 옛 자리를 잠깐 되돌리지 말고 바로 그 책·장으로 가게 둡니다. */
+    if (mem && calledFromPeopleJump()) { mem = null; skippedByJump = true; }
+   }
+   var out = origShowTab.apply(this, arguments);
+   if (name === 'read') {
+    if (!skippedByJump) restoreMem();
+    else syncBar();
+   }
+   return out;
+  };
+  wrappedShowTab.__b69wrapped = true;
+  window.showTab = wrappedShowTab;
+ }
+
+ /* ── 번역대조 켜기 — 대조 렌더가 본문을 다시 그리기 전(캡처)에 자리를 기억 ────── */
+ try {
+  window.addEventListener('click', function (e) {
+   var t = e.target;
+   if (!t || !t.closest) return;
+   var cb = t.closest('#compareTranslationBtn');
+   if (!cb) return;
+   var on = cb.classList.contains('active') || cb.getAttribute('aria-pressed') === 'true';
+   if (on) {
+    try { if (window.__b30CompareTabState && typeof window.__b30CompareTabState.modeOn === 'function') on = !!window.__b30CompareTabState.modeOn(); } catch (er) {}
+   }
+   if (!on && readVisible()) saveMem();
+  }, true);
+ } catch (e) {}
+
+ /* ── 명시적 이동 — 그 이동을 우선하고 기억을 지움 ──────────────────────────── */
+ function wrapJump(name) {
+  var fn = window[name];
+  if (typeof fn !== 'function' || fn.__b69jumpWrapped) return;
+  var w = function () { mem = null; return fn.apply(this, arguments); };
+  w.__b69jumpWrapped = true;
+  try { window[name] = w; } catch (e) {}
+ }
+ wrapJump('__bibleJumpToChapter');
+ wrapJump('__b66JumpToVerse');
+ wrapJump('goTo');
+
+ /* 시험용 */
+ window.__b69TabScroll = {
+  mem: function () { return mem ? { key: mem.key, y: mem.y, barH: mem.barH, anchor: mem.anchor } : null; },
+  clear: clearMem,
+  save: saveMem,
+  restore: restoreMem,
+  barHeight: barHeight
+ };
+})();
+</script>
 
 </html>
 
