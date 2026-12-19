@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 73판 (v45)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 74판 (v46)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -2735,6 +2735,7 @@ dialog#memoryDialog .mem-done{
 <dialog id="ypPreviewDialog" aria-labelledby="ypPreviewTitle">
  <div class="yp-pv-head"><strong id="ypPreviewTitle">1년 읽기표 확인</strong><button type="button" class="yp-pv-close" id="ypPreviewClose" aria-label="닫기">✕</button></div>
  <p class="yp-pv-msg" id="ypPreviewMsg"></p>
+ <div class="yp-pv-diag" id="ypPreviewDiag" aria-live="polite" hidden></div>
  <textarea id="ypPreviewText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="날짜와 성경 범위"></textarea>
  <p class="yp-pv-hint">한 줄에 하나씩 — 예: <b>2027-01-04 창 1-6</b> · <b>2027-01-01 신정</b> · 표 전체를 그대로 붙여넣어도 됩니다.</p>
  <div class="yp-pv-actions"><button type="button" class="yp-pv-btn" id="ypPreviewCancel">취소</button><button type="button" class="yp-pv-btn yp-pv-apply" id="ypPreviewApply">적용</button></div>
@@ -20372,8 +20373,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='73판';
- var SW_VERSION='v45';
+ var APP_VERSION='74판';
+ var SW_VERSION='v46';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -28861,12 +28862,18 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
    Object.keys(o).forEach(function (k) {
     var e = o[k];
     if (!isIso(k) || !e || typeof e !== 'object' || typeof e.text !== 'string') return;
-    out[k] = {
+    var entry = {
      date: k,
      ref: typeof e.ref === 'string' ? e.ref : '',
      text: e.text,
      updatedAt: Number(e.updatedAt) || 0
     };
+    /* 74판 — 묵상 기록의 구절 영역 메타(복사·공유 글과 같은 말씀 블록 · 절 열쇠) */
+    if (typeof e.versesText === 'string' && e.versesText) {
+     entry.versesText = e.versesText;
+     if (Array.isArray(e.verseKeys)) entry.verseKeys = e.verseKeys.filter(function (x) { return typeof x === 'string' && x; });
+    }
+    out[k] = entry;
    });
   } catch (e) {}
   return out;
@@ -28981,12 +28988,18 @@ var jumpBtn = el('qtJumpBtn');
    return false;
   }
   var prev = map[iso] || {};
-  map[iso] = {
+  var entry = {
    date: iso,
    ref: todayFileRef() || prev.ref || '',
    text: text,
    updatedAt: Date.now()
   };
+  /* 74판 — 구절 영역 메타 보존 (본문 안에 그대로 남아 있을 때만) */
+  if (typeof prev.versesText === 'string' && prev.versesText && text.indexOf(prev.versesText) >= 0) {
+   entry.versesText = prev.versesText;
+   if (Array.isArray(prev.verseKeys) && prev.verseKeys.length) entry.verseKeys = prev.verseKeys.slice();
+  }
+  map[iso] = entry;
   writeAll(map);
   toast('묵상 기록을 저장했습니다');
   return true;
@@ -29186,6 +29199,8 @@ var jumpBtn = el('qtJumpBtn');
   }
   e.text = text;
   e.updatedAt = Date.now();
+  /* 74판 — 구절 영역을 사용자가 지운 경우에는 그 메타도 비웁니다 */
+  if (e.versesText && text.indexOf(e.versesText) < 0) { delete e.versesText; delete e.verseKeys; }
   map[detailDate] = e;
   writeAll(map);
   toast('묵상 기록을 저장했습니다');
@@ -29266,7 +29281,34 @@ var jumpBtn = el('qtJumpBtn');
   refreshJumpBtn();
  }
 
- /* 막대 [묵상기록] — 묵상 기록 탭으로 전환하고 맨 위 카드로 스크롤·포커스 */
+ /* 막대 [묵상기록] — 묵상 기록 탭으로 전환하고 맨 위 카드로 스크롤·포커스
+    74판 — textarea 에 포커스를 주고, 커서를 '말씀 블록 바로 아랫줄'(줄바꿈 뒤)에 놓습니다.
+    묵상 글이 없으면 말씀 마지막 줄 다음 빈 줄, 글이 있으면 그 글 첫 자리.
+    말씀이 없으면 글 끝. */
+ function journalCursorPos() {
+  if (!inputEl) return 0;
+  var v = String(inputEl.value || '');
+  var map = readAll(), e = map[todayIso()];
+  var vt = e && typeof e.versesText === 'string' ? e.versesText : '';
+  if (vt) {
+   var i = v.indexOf(vt);
+   if (i >= 0) {
+    var p = i + vt.length;
+    if (v.charAt(p) === '\n') p += 1;
+    return p;
+   }
+  }
+  return v.length;
+ }
+ function focusJournalInput() {
+  if (!inputEl) return false;
+  var p = journalCursorPos();
+  try { inputEl.focus({ preventScroll: true }); } catch (e) { try { inputEl.focus(); } catch (er) {} }
+  try { inputEl.setSelectionRange(p, p); } catch (e) {}
+  try { inputEl.scrollTop = inputEl.scrollHeight; } catch (e) {}
+  window.__b67JournalCursorAt = p;
+  return true;
+ }
  window.__b67OpenJournal = function () {
   try {
    if (typeof window.showTab === 'function') window.showTab('saved');
@@ -29279,7 +29321,8 @@ var jumpBtn = el('qtJumpBtn');
     var y = Math.round((window.scrollY || window.pageYOffset || 0) + c.getBoundingClientRect().top - 8);
     window.scrollTo(0, Math.max(0, y));
    } catch (e) {}
-   try { c.focus({ preventScroll: true }); } catch (e) { try { c.focus(); } catch (er) {} }
+   if (inputEl) focusJournalInput();
+   else { try { c.focus({ preventScroll: true }); } catch (e) { try { c.focus(); } catch (er) {} } }
   };
   go();
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go);
@@ -29302,7 +29345,13 @@ var jumpBtn = el('qtJumpBtn');
   toast: toast,
   jumpToday: jumpToday,
   todayFileRange: todayFileRange,
-  rangeForDate: rangeForDate
+  rangeForDate: rangeForDate,
+  writeAll: writeAll,
+  cursorPos: journalCursorPos,
+  focusInput: focusJournalInput,
+  loadToday: loadTodayIntoInput,
+  input: function () { return inputEl; },
+  refresh: renderTodayMeta
  };
 
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
@@ -30176,6 +30225,7 @@ var jumpBtn = el('qtJumpBtn');
  function processCell(content, iso, days) {
   if (!content) return false;
   var range = parseRange(content);
+  var rawWarn = '';
   if (!range) {
    /* PDF 쪽이 바뀌는 자리에서 다음 쪽 머리글('날짜 성경범위 …')이 범위 뒤에 붙는 일이 있어,
       뒤 토막을 하나씩 떼어 보며 범위를 찾습니다. */
@@ -30183,7 +30233,7 @@ var jumpBtn = el('qtJumpBtn');
    for (var k = ctoks.length - 1; k >= 1; k--) {
     var cand = stripEdgeSep(ctoks.slice(0, k).join(' '));
     var rTail = cand ? parseRange(cand) : null;
-    if (rTail) { range = rTail; content = cand; break; }
+    if (rTail) { range = rTail; rawWarn = content; content = cand; break; }
    }
   }
   if (!range) {
@@ -30199,6 +30249,8 @@ var jumpBtn = el('qtJumpBtn');
    if (!days[iso] || !days[iso].rangeText) {
     days[iso] = { rangeText: range.rangeText, b: range.b, c: range.c, v: range.v || 1,
      b2: range.b2 || range.b, c2: range.c2 || range.c, v2: range.v2 || 0, label: '', isHoliday: false };
+    /* 74판 — 뒤 토막을 떼어 낸 줄은 확인·수정 창에 원문 그대로 다시 보여 주어 점검합니다 */
+    if (rawWarn) days[iso].rawWarn = rawWarn;
     return true;
    }
    return false;
@@ -30262,7 +30314,8 @@ var jumpBtn = el('qtJumpBtn');
  function formatEntriesForEdit(result) {
   return Object.keys(result.days).sort().map(function (iso) {
    var it = result.days[iso];
-   return iso + ' ' + (it.isHoliday ? (it.label || '휴일') : it.rangeText);
+   /* 74판 — 부분만 읽힌 줄은 원문(rawWarn) 그대로 보여 주어 확인 필요를 알 수 있게 */
+   return iso + ' ' + (it.isHoliday ? (it.label || '휴일') : (it.rawWarn || it.rangeText));
   }).join('\n');
  }
 
@@ -31264,6 +31317,984 @@ dialog.b33-color-dialog .b33c-apply{
 
  syncTabActive();
  window.__b73Ui = { syncTabActive: syncTabActive, fitChapterBtn: fitChapterBtn, scheduleFit: scheduleFit };
+})();
+</script>
+<style id="book74-qtverse-style">
+/* ── 74판 — 경건의 시간: 본문 [구절 넣기] · 묵상 기록 [+ 말씀 넣기] · 말씀 선택 창 ─────
+   사용자 확정 시안: bible_74_qt_verse_preview_v2.png · bible_74_qt_verse_preview.png
+   · 노란 박스 윗줄 `경건의 시간` 줄 — [이동] 왼쪽에 [구절 넣기] (누르면 넣기완료 · 진녹색 #1B6B3F)
+   · 묵상 기록 카드 단추 줄 — [본문 이동][+ 말씀 넣기] … [공유][저장] 한 줄
+   · 말씀 선택 창 — 오늘 경건의 시간 범위의 절을 체크박스로 골라 넣기 */
+
+/* ══ ① 노란 박스 윗줄 [구절 넣기] / [넣기완료] ═══════════════════════════════════ */
+#readTodayBar .rtb-addverse{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  height:21px!important;
+  min-height:21px!important;
+  padding:0 9px!important;
+  border-radius:999px!important;
+  background:#eef5f0!important;
+  border:1px solid #b9d2c4!important;
+  color:#2e5446!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+  letter-spacing:-.2px!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+  box-shadow:none!important;
+}
+#readTodayBar .rtb-addverse:hover{background:#e6f0ea!important}
+#readTodayBar .rtb-addverse:active{background:#dceae2!important;border-color:#9fc1b0!important}
+#readTodayBar .rtb-addverse:focus-visible{outline:2px solid #3e7c66!important;outline-offset:1px}
+/* 넣기완료 — 진녹색 */
+#readTodayBar .rtb-addverse.is-done,
+#readTodayBar .rtb-addverse.is-done:hover,
+#readTodayBar .rtb-addverse.is-done:active{
+  background:#1B6B3F!important;
+  border-color:#145330!important;
+  color:#FFFFFF!important;
+}
+
+/* ══ ② 묵상 기록 카드 단추 줄 — [본문 이동][+ 말씀 넣기]  …  [공유][저장] ═══════════ */
+#saved .qt-actions{
+  justify-content:flex-start!important;
+  gap:8px!important;
+  flex-wrap:nowrap!important;
+}
+#saved .qt-actions-right{
+  margin-left:auto!important;
+}
+.qt-btn.qt-addverse{
+  background:#eef5f0!important;
+  border:1px solid #c5d6cc!important;
+  color:#2e5446!important;
+  padding:0 14px!important;
+}
+.qt-btn.qt-addverse:hover{background:#e2eee7!important}
+.qt-btn.qt-addverse:active{background:#d5e6dc!important}
+.qt-btn.qt-addverse:focus-visible{outline:2px solid #3e7c66!important;outline-offset:1px}
+@media (max-width:380px){
+  #saved .qt-actions{gap:6px!important}
+  #saved .qt-actions .qt-btn.qt-jump{padding:0 10px!important;font-size:13px!important}
+  #saved .qt-actions .qt-btn.qt-addverse{padding:0 10px!important;font-size:13px!important}
+  #saved .qt-actions .qt-share,
+  #saved .qt-actions .qt-save{padding:0 12px!important;font-size:13px!important}
+  #saved .qt-actions-right{gap:6px!important}
+}
+
+/* ══ ③ 말씀 선택 창 (#qtVersePickDialog) ══════════════════════════════════════════ */
+#qtVersePickDialog{
+  width:min(460px,calc(100vw - 24px))!important;
+  max-width:min(460px,calc(100vw - 24px))!important;
+  max-height:84vh!important;
+  border:0!important;
+  border-radius:16px!important;
+  padding:0!important;
+  background:#ffffff!important;
+  color:#24352f!important;
+  box-shadow:0 20px 60px #0006!important;
+  overflow:hidden!important;
+}
+#qtVersePickDialog::backdrop{background:#101b18a8!important}
+#qtVersePickDialog .qvp-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  padding:12px 12px 10px 16px!important;border-bottom:1px solid #e4ebe6!important;background:#f7fbf8!important;
+}
+#qtVersePickDialog .qvp-head-text{display:flex!important;align-items:baseline!important;gap:8px!important;min-width:0!important;flex-wrap:wrap!important}
+#qtVersePickDialog #qtVersePickTitle{font-size:16px!important;font-weight:800!important;color:#1d3b31!important;letter-spacing:-.3px!important}
+#qtVersePickDialog .qvp-range{font-size:13.5px!important;font-weight:700!important;color:#4a7360!important;letter-spacing:-.2px!important}
+#qtVersePickDialog .qvp-close{
+  flex:0 0 auto!important;
+  border:1px solid #3E7C66!important;border-radius:9px!important;background:#3E7C66!important;color:#ffffff!important;
+  padding:7px 11px!important;font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;line-height:1.1!important;cursor:pointer!important;
+}
+#qtVersePickDialog .qvp-note{
+  margin:8px 14px 0!important;font-size:12px!important;line-height:1.45!important;color:#7a6320!important;font-weight:600!important;
+}
+#qtVersePickDialog .qvp-list{
+  padding:10px 12px!important;
+  max-height:calc(84vh - 150px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;gap:7px!important;
+}
+#qtVersePickDialog .qvp-item{
+  display:flex!important;align-items:flex-start!important;gap:8px!important;
+  padding:9px 10px!important;border:1px solid #d3e2d8!important;border-radius:11px!important;background:#fbfdfc!important;
+  cursor:pointer!important;box-sizing:border-box!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#qtVersePickDialog .qvp-item.is-checked{border-color:#2e6b58!important;background:#f0f8f3!important}
+#qtVersePickDialog .qvp-item input[type="checkbox"]{
+  flex:0 0 auto!important;width:18px!important;height:18px!important;margin:1px 0 0!important;
+  accent-color:#1B6B3F!important;cursor:pointer!important;
+}
+#qtVersePickDialog .qvp-vnum{
+  flex:0 0 auto!important;min-width:26px!important;padding-top:1px!important;
+  font-size:12.5px!important;font-weight:800!important;color:#1e4a37!important;letter-spacing:-.2px!important;
+}
+#qtVersePickDialog .qvp-text{
+  flex:1 1 auto!important;min-width:0!important;
+  font-size:13.5px!important;font-weight:500!important;line-height:1.5!important;color:#24352f!important;
+  word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+#qtVersePickDialog .qvp-foot{
+  display:flex!important;gap:8px!important;padding:10px 12px 12px!important;
+  border-top:1px solid #e4ebe6!important;background:#fbfdfc!important;
+}
+#qtVersePickDialog .qvp-cancel{
+  flex:0 0 auto!important;height:36px!important;padding:0 16px!important;border-radius:10px!important;
+  border:1px solid #c9ddd1!important;background:#ffffff!important;color:#2e5446!important;
+  font-family:inherit!important;font-size:14px!important;font-weight:800!important;cursor:pointer!important;
+}
+#qtVersePickDialog .qvp-ok{
+  flex:1 1 auto!important;height:36px!important;border-radius:10px!important;
+  border:1px solid #c4d3ca!important;background:#e8efea!important;color:#93a49a!important;
+  font-family:inherit!important;font-size:14px!important;font-weight:800!important;cursor:pointer!important;
+  box-shadow:none!important;
+}
+#qtVersePickDialog .qvp-ok.is-ready{
+  background:#1B6B3F!important;border-color:#145330!important;color:#ffffff!important;
+}
+#qtVersePickDialog .qvp-ok[disabled]{cursor:default!important}
+</style>
+<style id="book74-ypdiag-style">
+/* ── 74판 — 1년 읽기표 확인·수정 창: 빠진 평일 · 확인 필요 줄 자동 알림 ─────────────
+   사용자 요청(2026-12-19): "누락된 날짜와 이상한 줄을 자동으로 알려 주는 기능" */
+#ypPreviewDialog .yp-pv-diag{
+  margin:8px 14px 0!important;
+  padding:8px 10px!important;
+  border-radius:10px!important;
+  box-sizing:border-box!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  line-height:1.5!important;
+  font-weight:650!important;
+  letter-spacing:-.15px!important;
+  max-height:84px!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+#ypPreviewDialog .yp-pv-diag[hidden]{display:none!important}
+#ypPreviewDialog .yp-pv-diag.is-ok{
+  background:#eef7f1!important;
+  border:1px solid #c3ddcc!important;
+  color:#1f5c3d!important;
+}
+#ypPreviewDialog .yp-pv-diag.is-warn{
+  background:#fff6e6!important;
+  border:1px solid #efcf94!important;
+  color:#7a4a0c!important;
+}
+#ypPreviewDialog .yp-pv-diag .yp-diag-line{margin:0!important;word-break:keep-all!important;overflow-wrap:anywhere!important}
+#ypPreviewDialog .yp-pv-diag .yp-diag-line + .yp-diag-line{margin-top:3px!important}
+#ypPreviewDialog .yp-pv-diag .yp-diag-line b{font-weight:850!important}
+#ypPreviewDialog .yp-pv-diag .yp-diag-miss b{color:#a54c12!important}
+#ypPreviewDialog .yp-pv-diag .yp-diag-bad b{color:#a02c22!important}
+#ypPreviewDialog .yp-pv-diag .yp-diag-ok{color:#1f5c3d!important;font-weight:800!important}
+/* 넘치는 낮은 화면(360×780 등)에서도 창 안에서 스크롤되어 잘리지 않게 */
+#ypPreviewDialog{max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;box-sizing:border-box!important}
+</style>
+<script id="book74-qtverse-js">
+/* ── 74판 — 경건의 시간 구절 넣기 · 말씀 선택 창 · 묵상 기록 커서 ─────────────────────
+   사용자 확정 시안: bible_74_qt_verse_preview_v2.png · bible_74_qt_verse_preview.png
+   사용자 요청(2026-12-19):
+     · 노란 박스 `경건의 시간` 줄 [이동] 왼쪽에 [구절 넣기]
+       → 고른 절이 오늘 묵상 기록의 구절 영역에 들어가고 [넣기완료](진녹색 #1B6B3F)
+       → 새 절을 고르면 곧바로 [구절 넣기](연한 색)로 돌아가고, 다시 넣으면 구절만 교체(묵상 글 보존)
+     · [묵상기록] → 묵상 기록 탭 · textarea 포커스 · 커서는 말씀 블록 바로 아랫줄
+     · 묵상 기록 카드 [본문 이동] 오른쪽에 [+ 말씀 넣기] → `말씀 선택` 창(체크박스)
+   ★ 말씀 형식 — 앱의 [복사]·[공유](40·49판 selectionText)와 1글자도 다르지 않게:
+       창세기 1:1,3
+       태초에 하나님이 천지를 창조하시니라
+       하나님이 이르시되 빛이 있으라 하시니 빛이 있었고
+     (첫 줄 책이름 장:절범위 · 다음 줄부터 절 번호·따옴표 없이 본문만 한 줄씩)
+   · 저장: localStorage globalBibleQtJournalV1 — 날짜마다
+     {date, ref, text, versesText, verseKeys, updatedAt}
+     versesText = 말씀 블록만(복사·공유 글과 같은 글, 표식·기호 없음)
+     text       = versesText + '\n' + 사용자가 쓴 묵상 글 */
+(function () {
+ 'use strict';
+ if (window.__b74QtInstalled) return;
+ window.__b74QtInstalled = true;
+
+ function el(id) { return document.getElementById(id); }
+ function jr() { return window.__b67Journal || null; }
+ function todayIso() {
+  var j = jr();
+  try { if (j && typeof j.todayIso === 'function') return j.todayIso(); } catch (e) {}
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+ }
+ function pad2(n) { return (n < 10 ? '0' : '') + n; }
+ function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+ }
+ function normText(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+ function bookName(b) {
+  try { if (typeof BOOKS !== 'undefined' && BOOKS && BOOKS[b - 1]) return BOOKS[b - 1]; } catch (e) {}
+  return '성경';
+ }
+ function toast(msg) {
+  var j = jr();
+  if (j && typeof j.toast === 'function') { j.toast(msg); return; }
+  try { if (typeof window.__b66Toast === 'function') window.__b66Toast(msg); } catch (e) {}
+ }
+ function chapterCountOf(b) {
+  try { if (typeof chapterCounts !== 'undefined' && chapterCounts && chapterCounts[b]) return +chapterCounts[b]; } catch (e) {}
+  return 0;
+ }
+ function chapterRows(b, c) {
+  try {
+   if (typeof byChapter !== 'undefined' && byChapter && typeof byChapter.get === 'function') {
+    var l = byChapter.get(b + ':' + c);
+    if (l && l.length) return l;
+   }
+  } catch (e) {}
+  return [];
+ }
+
+ /* ── 말씀 글 — 49판 복사·공유(selectionText)와 똑같은 모양 ─────────────────────── */
+ function verseRangeText(nums) {
+  var out = [], i = 0;
+  while (i < nums.length) {
+   var s = nums[i], e = s;
+   while (i + 1 < nums.length && nums[i + 1] === e + 1) { i++; e = nums[i]; }
+   out.push(s === e ? String(s) : s + '-' + e);
+   i++;
+  }
+  return out.join(',');
+ }
+ /* 절 번호 숫자가 본문 줄 앞에 붙어 들어온 경우만 떼어 냅니다(따옴표 없음). */
+ function stripVerseNumber(s) {
+  return String(s == null ? '' : s).replace(/^\s*\d{1,3}[.)]?\s+/, '').trim();
+ }
+ function cleanBlock(t) {
+  var lines = String(t == null ? '' : t).replace(/\r\n/g, '\n').split('\n');
+  return lines.map(function (line, i) { return i === 0 ? line.trim() : stripVerseNumber(line); }).join('\n');
+ }
+ function blocksFromItems(items) {
+  var groups = [];
+  (items || []).forEach(function (it) {
+   if (!it || !it.b || !it.c || !it.v) return;
+   var g = groups[groups.length - 1];
+   if (!g || g.b !== it.b || g.c !== it.c) { g = { b: it.b, c: it.c, pairs: [] }; groups.push(g); }
+   g.pairs.push({ v: it.v, text: it.text });
+  });
+  return groups.map(function (g) {
+   var pairs = g.pairs.slice().sort(function (a, b) { return a.v - b.v; });
+   var nums = [], lines = [];
+   pairs.forEach(function (p) {
+    if (nums.length && nums[nums.length - 1] === p.v) return;   /* 같은 절은 한 번만 */
+    nums.push(p.v);
+    lines.push(stripVerseNumber(p.text));
+   });
+   return { b: g.b, c: g.c, nums: nums, lines: lines, head: bookName(g.b) + ' ' + g.c + ':' + verseRangeText(nums) };
+  }).filter(function (g) { return g.nums.length > 0; });
+ }
+ function textFromItems(items) {
+  return cleanBlock(blocksFromItems(items).map(function (g) {
+   return [g.head].concat(g.lines).join('\n');
+  }).join('\n'));
+ }
+ function keyParts(key) {
+  var p = String(key || '').split(':');
+  if (p.length < 3) return null;
+  var b = Number(p[0]), c = Number(p[1]), v = Number(p[2]);
+  if (!isFinite(b) || !isFinite(c) || !isFinite(v)) return null;
+  return { b: b, c: c, v: v };
+ }
+ function domRowText(row) {
+  if (!row) return '';
+  var v = row.querySelector('.vtext');
+  return v ? normText(v.innerText || v.textContent || '') : '';
+ }
+ function selectedRows() {
+  var v = el('verses');
+  if (!v) return [];
+  return Array.prototype.slice.call(v.querySelectorAll('.verse.verse-highlighted'));
+ }
+ function keysOfRows(rows) {
+  return rows.map(function (r) { return r.dataset.verseKey || ''; }).filter(Boolean);
+ }
+ function itemsFromRows(rows) {
+  var out = [];
+  rows.forEach(function (row) {
+   var p = keyParts(row.dataset && row.dataset.verseKey);
+   var t = domRowText(row);
+   if (p && t) out.push({ b: p.b, c: p.c, v: p.v, text: t });
+  });
+  return out;
+ }
+ /* 본문에서 고른 절 → 말씀 글. 복사 모듈의 selectionText 를 그대로 씁니다(1글자도 다르지 않게). */
+ function verseTextOfRows(rows) {
+  try {
+   if (window.__b40VerseCopyState && typeof window.__b40VerseCopyState.text === 'function') {
+    var s = window.__b40VerseCopyState.text(rows);
+    if (typeof s === 'string') return cleanBlock(s.replace(/\r\n/g, '\n'));
+   }
+  } catch (e) {}
+  return textFromItems(itemsFromRows(rows));
+ }
+ function sigOfKeys(keys) { return (keys || []).slice().sort().join(','); }
+
+ /* ── 저장 — 오늘 묵상 기록의 구절 영역만 바꾸고 묵상 글은 그대로 ─────────────── */
+ function readMap() {
+  var j = jr();
+  try { if (j && typeof j.readAll === 'function') return j.readAll(); } catch (e) {}
+  return {};
+ }
+ function writeMap(map) {
+  var j = jr();
+  try { if (j && typeof j.writeAll === 'function') return j.writeAll(map); } catch (e) {}
+  return false;
+ }
+ function currentDraftText(entry) {
+  var inp = el('qtJournalInput');
+  if (inp) return String(inp.value || '').replace(/\r\n/g, '\n');
+  return entry ? String(entry.text || '') : '';
+ }
+ /* 구절 영역을 newText 로 넣거나 바꿉니다. 구절 아래의 묵상 글(초안 포함)은 그대로 보존. */
+ function applyVerses(newText, keys, opts) {
+  opts = opts || {};
+  var iso = todayIso();
+  var map = readMap();
+  var prev = map[iso] || null;
+  var base = opts.text != null ? String(opts.text).replace(/\r\n/g, '\n') : currentDraftText(prev);
+  var oldV = prev && typeof prev.versesText === 'string' ? prev.versesText : '';
+  var out;
+  var idx = oldV ? base.indexOf(oldV) : -1;
+  if (oldV && idx >= 0) {
+   /* 기존 구절 영역만 새 구절로 교체 — 앞·뒤 글은 손대지 않습니다 */
+   var rest = base.slice(idx + oldV.length);
+   if (rest.charAt(0) === '\n') rest = rest.slice(1);
+   out = base.slice(0, idx) + newText + '\n' + rest;
+  } else {
+   /* 구절 영역이 없거나(처음) 사용자가 지워 버렸으면 맨 위에 넣고 기존 글은 아래에 그대로 */
+   out = base ? (newText + '\n' + base) : (newText + '\n');
+  }
+  var ref = '';
+  try {
+   var j = jr();
+   if (j && typeof j.todayFileRange === 'function') { var r = j.todayFileRange(); if (r && r.text) ref = String(r.text); }
+  } catch (e) {}
+  if (!ref) {
+   try { var f = window.__b66FilePlanToday && window.__b66FilePlanToday(); if (f && f.has && f.text) ref = String(f.text); } catch (er) {}
+  }
+  if (!ref && prev) ref = prev.ref || '';
+  map[iso] = {
+   date: iso,
+   ref: ref,
+   text: out,
+   versesText: newText,
+   verseKeys: (keys && keys.length) ? keys.slice().sort() : [],
+   updatedAt: Date.now()
+  };
+  if (!writeMap(map)) return false;
+  var inp = el('qtJournalInput');
+  if (inp) inp.value = out;
+  return true;
+ }
+ /* 말씀 블록 바로 아랫줄(줄바꿈 뒤) 위치 */
+ function cursorPosIn(text, versesText) {
+  var v = String(text == null ? '' : text);
+  var vt = String(versesText || '');
+  if (vt) {
+   var i = v.indexOf(vt);
+   if (i >= 0) {
+    var p = i + vt.length;
+    if (v.charAt(p) === '\n') p += 1;
+    return p;
+   }
+  }
+  return v.length;
+ }
+ function placeCaretAfterVerses(versesText) {
+  var inp = el('qtJournalInput');
+  if (!inp) return -1;
+  var p = cursorPosIn(inp.value, versesText);
+  try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (er) {} }
+  try { inp.setSelectionRange(p, p); } catch (e) {}
+  try { inp.scrollTop = inp.scrollHeight; } catch (e) {}
+  return p;
+ }
+
+ /* ══ ① 노란 박스 윗줄 [구절 넣기] / [넣기완료] ══════════════════════════════════ */
+ var addBtn = null;
+ var state = 'idle';          /* 'idle' → [구절 넣기] · 'done' → [넣기완료] */
+ var doneSig = '';
+ var lastInsertedKeys = [];
+
+ function barRow() { return document.querySelector('#readTodayBar .rtb-row-file'); }
+ function ensureBarButton() {
+  var row = barRow();
+  if (!row) return false;
+  var cur = el('rtbAddVerseBtn');
+  if (cur) { addBtn = cur; return true; }
+  var jump = row.querySelector('.rtb-jump');
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'rtbAddVerseBtn';
+  b.className = 'rtb-addverse';
+  b.textContent = '구절 넣기';
+  b.setAttribute('aria-pressed', 'false');
+  b.setAttribute('aria-label', '선택한 절을 오늘 묵상 기록에 넣기');
+  b.addEventListener('click', function (e) {
+   e.preventDefault();
+   e.stopPropagation();
+   onAddVerseClick();
+  });
+  b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  if (jump && jump.parentNode === row) row.insertBefore(b, jump); else row.appendChild(b);
+  addBtn = b;
+  return true;
+ }
+ function syncBarButton() {
+  if (!addBtn || !addBtn.isConnected) ensureBarButton();
+  if (!addBtn) return;
+  var done = state === 'done';
+  addBtn.textContent = done ? '넣기완료' : '구절 넣기';
+  addBtn.classList.toggle('is-done', done);
+  addBtn.setAttribute('aria-pressed', done ? 'true' : 'false');
+  addBtn.setAttribute('aria-label', done ? '오늘 묵상 기록에 구절을 넣었습니다' : '선택한 절을 오늘 묵상 기록에 넣기');
+ }
+ function onAddVerseClick() {
+  var rows = selectedRows();
+  if (!rows.length) { toast('먼저 본문에서 절을 선택하세요'); return false; }
+  var vt = verseTextOfRows(rows);
+  if (!vt) { toast('먼저 본문에서 절을 선택하세요'); return false; }
+  var keys = keysOfRows(rows);
+  if (!applyVerses(vt, keys)) { toast('묵상 기록을 저장하지 못했습니다'); return false; }
+  state = 'done';
+  doneSig = sigOfKeys(keys);
+  lastInsertedKeys = keys.slice();
+  syncBarButton();
+  toast('오늘 묵상 기록에 구절을 넣었습니다');
+  return true;
+ }
+ /* 새 절을 고르거나 선택이 바뀌면 [구절 넣기]로 곧바로 되돌립니다. */
+ var checkQueued = false;
+ function checkSelectionState() {
+  checkQueued = false;
+  if (!ensureBarButton()) return;
+  if (state === 'done') {
+   var keys = keysOfRows(selectedRows());
+   if (!keys.length || sigOfKeys(keys) !== doneSig) {
+    state = 'idle';
+    doneSig = '';
+   }
+  }
+  syncBarButton();
+ }
+ function scheduleCheck() {
+  if (checkQueued) return;
+  checkQueued = true;
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(checkSelectionState);
+  else setTimeout(checkSelectionState, 16);
+ }
+ /* 새로 열었을 때 — 지금 고른 절이 이미 오늘 묵상 기록의 말씀과 같으면 [넣기완료] */
+ function initStateFromSaved() {
+  try {
+   var iso = todayIso();
+   var e = readMap()[iso];
+   var rows = selectedRows();
+   if (e && typeof e.versesText === 'string' && e.versesText && rows.length) {
+    var cur = verseTextOfRows(rows);
+    if (cur && cur === e.versesText) {
+     state = 'done';
+     doneSig = sigOfKeys(keysOfRows(rows));
+     lastInsertedKeys = (e.verseKeys || []).slice();
+    }
+   }
+  } catch (er) {}
+  syncBarButton();
+ }
+ function stateAfterDialogInsert(insertedKeys, versesText) {
+  var rows = selectedRows();
+  var keys = keysOfRows(rows);
+  if (rows.length && sigOfKeys(keys) === sigOfKeys(insertedKeys)) {
+   state = 'done';
+   doneSig = sigOfKeys(keys);
+  } else {
+   state = 'idle';
+   doneSig = '';
+  }
+  lastInsertedKeys = insertedKeys.slice();
+  syncBarButton();
+ }
+
+ /* ══ ② 묵상 기록 카드 [+ 말씀 넣기] · 말씀 선택 창 ══════════════════════════════ */
+ function ensureCardButton() {
+  var card = el('qtJournalCard');
+  if (!card) return false;
+  if (el('qtAddVerseBtn')) return true;
+  var jump = el('qtJumpBtn');
+  if (!jump) return false;
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'qtAddVerseBtn';
+  b.className = 'qt-btn qt-addverse';
+  b.textContent = '+ 말씀 넣기';
+  b.setAttribute('aria-label', '오늘의 경건의 시간 말씀에서 골라 넣기');
+  b.addEventListener('click', function (e) { e.preventDefault(); openPicker(); });
+  if (typeof jump.insertAdjacentElement === 'function') jump.insertAdjacentElement('afterend', b);
+  else if (jump.parentNode) jump.parentNode.insertBefore(b, jump.nextSibling);
+  return true;
+ }
+
+ /* 오늘 경건의 시간 범위 — 파일 읽기표의 오늘 항목(책·장·끝장·절) */
+ function todayRangeInfo() {
+  try {
+   var now = new Date();
+   if (typeof window.__b66GetFilePlan === 'function') {
+    var data = window.__b66GetFilePlan(now.getFullYear(), now.getMonth() + 1);
+    var it = data && data.days ? data.days[String(now.getDate())] : null;
+    if (it && it.b && it.c) {
+     return {
+      b: +it.b, c: +it.c, c2: +it.c2 || +it.c, v1: +it.v1 || 0, v2: +it.v2 || 0,
+      b2: +it.b2 || +it.b, text: String(it.text || ''), fromToday: true
+     };
+    }
+   }
+  } catch (e) {}
+  return null;
+ }
+ function currentChapterInfo() {
+  try {
+   var b = el('book'), c = el('chapter');
+   if (b && c && +b.value && +c.value) return { b: +b.value, c: +c.value, c2: +c.value, v1: 0, v2: 0, b2: +b.value, text: '', fromToday: false };
+  } catch (e) {}
+  return null;
+ }
+ function displayTextForVerse(b, c, v, rawT) {
+  var row = document.querySelector('#verses .verse[data-verse-key="' + b + ':' + c + ':' + v + '"]');
+  if (row) { var t = domRowText(row); if (t) return t; }
+  var s = String(rawT == null ? '' : rawT);
+  try {
+   if (window.__b58Refs && typeof window.__b58Refs.parseVerse === 'function') {
+    var p = window.__b58Refs.parseVerse(s);
+    if (p && p.main) s = p.main;
+   }
+  } catch (e) {}
+  return normText(s);
+ }
+ function itemsForRange(info) {
+  var out = [];
+  if (!info || !info.b || !info.c) return out;
+  var bStart = info.b, bEnd = info.b2 || info.b;
+  for (var b = bStart; b <= bEnd; b++) {
+   var cStart = (b === bStart) ? info.c : 1;
+   var cEnd = (b === bEnd) ? (info.c2 || info.c) : chapterCountOf(b);
+   if (!cEnd) cEnd = cStart;
+   for (var c = cStart; c <= cEnd; c++) {
+    var rows = chapterRows(b, c);
+    if (!rows.length) continue;
+    var fromV = (b === bStart && c === cStart) ? (info.v1 || 1) : 1;
+    var toV = (b === bEnd && c === cEnd && info.v2) ? info.v2 : Infinity;
+    for (var i = 0; i < rows.length; i++) {
+     var r = rows[i], v = +r.v;
+     if (v < fromV || v > toV) continue;
+     out.push({ b: b, c: c, v: v, key: b + ':' + c + ':' + v, text: displayTextForVerse(b, c, v, r.t) });
+    }
+   }
+  }
+  return out;
+ }
+ function rangeLabel(info) {
+  if (!info) return '';
+  var bn = bookName(info.b);
+  var c1 = info.c, cEnd = info.c2 || info.c;
+  var bEnd = info.b2 || info.b;
+  if (bEnd && bEnd !== info.b) {
+   return bn + ' ' + c1 + ':' + (info.v1 || 1) + ' – ' + bookName(bEnd) + ' ' + cEnd + (info.v2 ? ':' + info.v2 : '');
+  }
+  if (!info.v1) {
+   if (cEnd !== c1) return bn + ' ' + c1 + '-' + cEnd + '장';
+   return bn + ' ' + c1 + '장';
+  }
+  if (info.v2 && info.v2 !== info.v1) {
+   if (cEnd !== c1) return bn + ' ' + c1 + ':' + info.v1 + '-' + cEnd + ':' + info.v2;
+   return bn + ' ' + c1 + ':' + info.v1 + '-' + info.v2;
+  }
+  return bn + ' ' + c1 + ':' + info.v1;
+ }
+
+ var pickDlg = null, pickList = null, pickOk = null, pickRangeEl = null, pickNote = null;
+ var pickItems = [];
+
+ function ensurePicker() {
+  if (pickDlg && pickDlg.isConnected) return pickDlg;
+  pickDlg = document.createElement('dialog');
+  pickDlg.id = 'qtVersePickDialog';
+  pickDlg.setAttribute('aria-labelledby', 'qtVersePickTitle');
+  pickDlg.innerHTML =
+   '<div class="qvp-head"><div class="qvp-head-text"><strong id="qtVersePickTitle">말씀 선택</strong>'
+   + '<span class="qvp-range" id="qtVersePickRange"></span></div>'
+   + '<button type="button" class="qvp-close" id="qtVersePickClose" aria-label="말씀 선택 창 닫기">✕</button></div>'
+   + '<p class="qvp-note" id="qtVersePickNote" hidden></p>'
+   + '<div class="qvp-list" id="qtVersePickList"></div>'
+   + '<div class="qvp-foot"><button type="button" class="qvp-cancel" id="qtVersePickCancel">취소</button>'
+   + '<button type="button" class="qvp-ok" id="qtVersePickOk" disabled>선택한 0절 넣기</button></div>';
+  document.body.appendChild(pickDlg);
+  pickList = pickDlg.querySelector('#qtVersePickList');
+  pickOk = pickDlg.querySelector('#qtVersePickOk');
+  pickRangeEl = pickDlg.querySelector('#qtVersePickRange');
+  pickNote = pickDlg.querySelector('#qtVersePickNote');
+  pickDlg.querySelector('#qtVersePickClose').addEventListener('click', function (e) { e.preventDefault(); closePicker(); });
+  pickDlg.querySelector('#qtVersePickCancel').addEventListener('click', function (e) { e.preventDefault(); closePicker(); });
+  pickOk.addEventListener('click', function (e) { e.preventDefault(); submitPicker(); });
+  pickList.addEventListener('change', function (e) {
+   var t = e.target;
+   if (!t || !t.matches || !t.matches('input[type="checkbox"][data-vkey]')) return;
+   var lab = t.closest ? t.closest('.qvp-item') : null;
+   if (lab) lab.classList.toggle('is-checked', !!t.checked);
+   updatePickCount();
+  });
+  return pickDlg;
+ }
+ function updatePickCount() {
+  if (!pickList || !pickOk) return 0;
+  var boxes = pickList.querySelectorAll('input[data-vkey]');
+  var n = 0;
+  for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) n++;
+  pickOk.textContent = '선택한 ' + n + '절 넣기';
+  pickOk.disabled = n === 0;
+  pickOk.classList.toggle('is-ready', n > 0);
+  return n;
+ }
+ function closePicker() {
+  if (!pickDlg) return false;
+  try { if (pickDlg.open && typeof pickDlg.close === 'function') pickDlg.close(); else pickDlg.removeAttribute('open'); } catch (e) {}
+  return true;
+ }
+ function openPicker() {
+  ensurePicker();
+  var info = todayRangeInfo();
+  var noteMsg = '';
+  if (!info) {
+   info = currentChapterInfo();
+   if (info) noteMsg = '오늘 경건의 시간 말씀 범위가 없어 지금 읽는 장을 보여 줍니다.';
+  }
+  if (!info) { toast('오늘의 경건의 시간 말씀 범위가 없습니다'); return false; }
+  pickItems = itemsForRange(info);
+  pickRangeEl.textContent = rangeLabel(info);
+  if (noteMsg) { pickNote.hidden = false; pickNote.textContent = noteMsg; }
+  else { pickNote.hidden = true; pickNote.textContent = ''; }
+  if (!pickItems.length) { toast('말씀 범위의 절을 찾지 못했습니다'); return false; }
+  /* 오늘 묵상 기록에 이미 들어 있는 절은 미리 체크해 둡니다 */
+  var pre = {};
+  try {
+   var e = readMap()[todayIso()];
+   if (e && Array.isArray(e.verseKeys)) e.verseKeys.forEach(function (k) { pre[k] = 1; });
+  } catch (er) {}
+  var html = '';
+  pickItems.forEach(function (it) {
+   var on = !!pre[it.key];
+   html += '<label class="qvp-item' + (on ? ' is-checked' : '') + '">'
+    + '<input type="checkbox" data-vkey="' + esc(it.key) + '"' + (on ? ' checked' : '')
+    + ' aria-label="' + esc(it.v + '절 ' + it.text.slice(0, 40)) + '">'
+    + '<span class="qvp-vnum">' + it.v + '절</span>'
+    + '<span class="qvp-text">' + esc(it.text) + '</span></label>';
+  });
+  pickList.innerHTML = html;
+  pickList.scrollTop = 0;
+  updatePickCount();
+  if (!pickDlg.open) {
+   try { if (typeof pickDlg.showModal === 'function') pickDlg.showModal(); else pickDlg.setAttribute('open', ''); }
+   catch (e) { try { pickDlg.setAttribute('open', ''); } catch (er) {} }
+  }
+  return true;
+ }
+ function submitPicker() {
+  if (!pickList) return false;
+  var boxes = Array.prototype.slice.call(pickList.querySelectorAll('input[data-vkey]'));
+  var chosenKeys = [];
+  boxes.forEach(function (x) { if (x.checked) chosenKeys.push(x.getAttribute('data-vkey')); });
+  if (!chosenKeys.length) return false;
+  var chosen = pickItems.filter(function (it) { return chosenKeys.indexOf(it.key) >= 0; });
+  chosen.sort(function (a, b) { return (a.b - b.b) || (a.c - b.c) || (a.v - b.v); });
+  var vt = textFromItems(chosen);
+  if (!vt) return false;
+  if (!applyVerses(vt, chosenKeys)) { toast('묵상 기록을 저장하지 못했습니다'); return false; }
+  closePicker();
+  stateAfterDialogInsert(chosenKeys, vt);
+  /* 묵상 기록 탭 · 카드로 가서 말씀 바로 아랫줄에 커서 */
+  try { if (typeof window.__b67OpenJournal === 'function') window.__b67OpenJournal(); } catch (e) {}
+  setTimeout(function () { placeCaretAfterVerses(vt); }, 70);
+  toast('오늘 묵상 기록에 구절을 넣었습니다');
+  return true;
+ }
+
+ /* ── 묶기 ───────────────────────────────────────────────────────────────────── */
+ function init() {
+  ensureBarButton();
+  ensureCardButton();
+  syncBarButton();
+  initStateFromSaved();
+  var versesEl = el('verses');
+  if (versesEl && window.MutationObserver) {
+   try {
+    new MutationObserver(function () { scheduleCheck(); })
+     .observe(versesEl, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+   } catch (e) {}
+  }
+  var barEl = el('readTodayBar');
+  if (barEl && window.MutationObserver) {
+   try {
+    new MutationObserver(function () {
+     if (!el('rtbAddVerseBtn')) { ensureBarButton(); syncBarButton(); }
+    }).observe(barEl, { subtree: true, childList: true });
+   } catch (e) {}
+  }
+  window.addEventListener('bible-file-plan-changed', function () { setTimeout(syncBarButton, 0); });
+  /* 카드가 나중에 만들어지는 경우 대비 */
+  if (!el('qtAddVerseBtn')) setTimeout(ensureCardButton, 300);
+  if (!el('rtbAddVerseBtn')) setTimeout(function () { ensureBarButton(); syncBarButton(); }, 300);
+ }
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+ else init();
+ setTimeout(function () { if (!el('rtbAddVerseBtn')) { ensureBarButton(); initStateFromSaved(); } ensureCardButton(); }, 800);
+
+ /* ── 검사·다른 모듈용 ───────────────────────────────────────────────────────── */
+ window.__b74Qt = {
+  KEY: 'globalBibleQtJournalV1',
+  state: function () { return state; },
+  selectedKeys: function () { return keysOfRows(selectedRows()); },
+  verseTextOfRows: function (rows) { return verseTextOfRows(rows || selectedRows()); },
+  textFromItems: textFromItems,
+  blocksFromItems: blocksFromItems,
+  verseRangeText: verseRangeText,
+  cursorPosIn: cursorPosIn,
+  todayRange: todayRangeInfo,
+  rangeLabel: rangeLabel,
+  itemsForRange: function () { return itemsForRange(todayRangeInfo()); },
+  applyVerses: applyVerses,
+  getVerses: function () { var e = readMap()[todayIso()]; return e ? (e.versesText || '') : ''; },
+  getEntry: function () { return readMap()[todayIso()] || null; },
+  openPicker: openPicker,
+  closePicker: closePicker,
+  submitPicker: submitPicker,
+  syncBar: syncBarButton,
+  addBtn: function () { return el('rtbAddVerseBtn'); },
+  cardBtn: function () { return el('qtAddVerseBtn'); }
+ };
+})();
+</script>
+<script id="book74-ypdiag-js">
+/* ── 74판 — 1년 읽기표 확인·수정 창(ypPreviewDialog) 자동 점검 ─────────────────────
+   사용자 요청(2026-12-19): "1년 읽기표 사진 OCR / 파일 확인·수정 창에서 누락된 날짜와
+   이상한 줄을 자동으로 알려 주는 기능"
+   · 빠진 평일 — 첫 날짜~마지막 날짜(1년치면 1/1~12/31) 중 토·일이 아닌 날 가운데
+     항목이 없는 날: `빠진 평일(1일): 1/7(목), ...`
+     (공휴일·수양회처럼 쉬는 날도 항목이 있으므로 빠진 것으로 잡히지 않습니다.)
+   · 확인 필요 — 원문에 `-` 등이 있는데 뒷부분 책 약어가 빠졌거나 파싱이 불완전해 보이는 줄:
+     `확인 필요(1건): 12/13 갈 3 - 2`
+   · 둘 다 0건이면 초록 한 줄 `빠진 평일 없음`
+   · 사용자가 글을 고치면 250ms 뒤에 다시 점검합니다. */
+(function () {
+ 'use strict';
+ if (window.__b74YpDiagInstalled) return;
+ window.__b74YpDiagInstalled = true;
+
+ var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+ function pad2(n) { return (n < 10 ? '0' : '') + n; }
+ function isoOf(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+ function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+ }
+ function parseIso(s) {
+  var p = String(s || '').split('-').map(Number);
+  return new Date(p[0], p[1] - 1, p[2]);
+ }
+ function mdLabel(iso) {
+  var p = iso.split('-').map(Number);
+  var d = new Date(p[0], p[1] - 1, p[2]);
+  return p[1] + '/' + p[2] + '(' + WEEK[d.getDay()] + ')';
+ }
+
+ /* 한 줄에서 날짜와 그 뒤 내용을 나눕니다. */
+ function lineDateInfo(line, defYear) {
+  var t = String(line == null ? '' : line).trim();
+  if (!t) return null;
+  var y = 0, mo = 0, dd = 0, rest = '';
+  var m = t.match(/^((?:19|20)\d{2})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})(?:\s*\(\s*[일월화수목금토]\s*\)|\s*[일월화수목금토]요일)?\s*(.*)$/);
+  if (m) { y = +m[1]; mo = +m[2]; dd = +m[3]; rest = m[4]; }
+  else {
+   m = t.match(/^(\d{1,2})\s*[\/.]\s*(\d{1,2})(?:\s*\(\s*[일월화수목금토]\s*\)|\s*[일월화수목금토]요일)?\s*(.*)$/);
+   if (m) { y = +defYear; mo = +m[1]; dd = +m[2]; rest = m[3]; }
+   else {
+    m = t.match(/^(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\s*\(\s*[일월화수목금토]\s*\))?\s*(.*)$/);
+    if (m) { y = +defYear; mo = +m[1]; dd = +m[2]; rest = m[3]; }
+   }
+  }
+  if (!mo) return null;
+  if (mo < 1 || mo > 12 || dd < 1 || dd > 31) return null;
+  var dt = new Date(y, mo - 1, dd);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== dd) return null;
+  return { y: y, mo: mo, dd: dd, iso: isoOf(y, mo, dd), content: String(rest || '').trim() };
+ }
+
+ function looksLikeTitle(t) {
+  return /(읽기표|성경\s*읽기|특징|주\s*\d\s*일|[12]\s*독|년\s*성경)/.test(t);
+ }
+ /* 날짜가 없지만 성경 범위처럼 보이는 토막만 남은 줄(예: `갈 3 - 2`) */
+ function looksLikeRangeOnly(t) {
+  if (looksLikeTitle(t)) return false;
+  if (!/\d/.test(t)) return false;
+  var rp = window.__b72YearPlan && window.__b72YearPlan.parseRange;
+  if (rp) { try { if (rp(t)) return true; } catch (e) {} }
+  /* 책 약어 같은 한글이 있고 숫자가 붙어 있으면 범위 조각으로 봅니다 */
+  return /[가-힣]/.test(t) && /-\s*\d|\d\s*-|\d\s*[:\-]\s*$/.test(t);
+ }
+ function isSuspiciousLine(line, defYear) {
+  var t = String(line == null ? '' : line).trim();
+  if (!t) return false;
+  var info = lineDateInfo(t, defYear);
+  if (!info) return looksLikeRangeOnly(t);
+  var content = info.content.replace(/\s+/g, ' ').trim();
+  if (!content) return false;                     /* 날짜만 있는 줄 — 다음 줄과 이어 붙여 읽히므로 그대로 둡니다 */
+  var mod = window.__b72YearPlan || {};
+  var rp = mod.parseRange;
+  if (typeof rp === 'function') {
+   try { if (rp(content)) return false; } catch (e) {}
+  }
+  /* 휴일 라벨(신정·삼일절·수양회 등)은 정상 항목 */
+  try {
+   if (typeof mod.parseYearPlanText === 'function') {
+    var res = mod.parseYearPlanText(info.iso + ' ' + content, info.y, '');
+    var it = res && res.days ? res.days[info.iso] : null;
+    if (it && it.isHoliday) return false;
+    /* 부분만 읽힌 경우(`갈 3 - 2` → `갈 3`)도 불완전한 줄로 봅니다 */
+    if (it && it.rangeText) return true;
+   }
+  } catch (e) {}
+  return true;
+ }
+ function fmtSuspicious(line, defYear) {
+  var info = lineDateInfo(line, defYear);
+  var t = String(line == null ? '' : line).replace(/\s+/g, ' ').trim();
+  if (info) return info.mo + '/' + info.dd + (info.content ? ' ' + info.content : '');
+  return t;
+ }
+
+ function analyze(rawText, defYear) {
+  var mod = window.__b72YearPlan || {};
+  var res = null;
+  try { if (typeof mod.parseYearPlanText === 'function') res = mod.parseYearPlanText(rawText, defYear, ''); } catch (e) {}
+  var year = (res && res.year) || defYear || new Date().getFullYear();
+  var days = (res && res.days) || {};
+  var isos = Object.keys(days).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); }).sort();
+  var missing = [];
+  if (isos.length) {
+   var first = parseIso(isos[0]), last = parseIso(isos[isos.length - 1]);
+   /* 1년치(항목 100개 이상 또는 연초·연말에 걸친 표)면 그 해 1/1~12/31 전체 */
+   var fullYear = (isos.length >= 100)
+    || (first.getFullYear() === year && first.getMonth() <= 1 && last.getFullYear() === year && last.getMonth() >= 10);
+   var start = fullYear ? new Date(year, 0, 1) : first;
+   var end = fullYear ? new Date(year, 11, 31) : last;
+   var d = new Date(start.getTime());
+   while (d <= end) {
+    var dow = d.getDay();
+    if (dow !== 0 && dow !== 6) {
+     var iso = isoOf(d.getFullYear(), d.getMonth() + 1, d.getDate());
+     if (!days[iso]) missing.push(iso);
+    }
+    d.setDate(d.getDate() + 1);
+   }
+  }
+  var lines = String(rawText == null ? '' : rawText).replace(/\r\n?/g, '\n').split('\n');
+  var suspicious = [];
+  lines.forEach(function (line) {
+   var t = line.trim();
+   if (!t) return;
+   if (isSuspiciousLine(t, year)) suspicious.push(t);
+  });
+  return { year: year, count: isos.length, missing: missing, suspicious: suspicious, ok: (!missing.length && !suspicious.length) };
+ }
+
+ var debounceTimer = 0;
+ function render() {
+  var box = document.getElementById('ypPreviewDiag');
+  var ta = document.getElementById('ypPreviewText');
+  if (!box || !ta) return null;
+  var defYear = new Date().getFullYear();
+  try {
+   if (window.__b72YearPlanCore && typeof window.__b72YearPlanCore.stateOf === 'function') {
+    var st = window.__b72YearPlanCore.stateOf();
+    if (st && st.year) defYear = st.year;
+   }
+  } catch (e) {}
+  var diag = analyze(ta.value, defYear);
+  box.hidden = false;
+  if (diag.ok) {
+   box.className = 'yp-pv-diag is-ok';
+   box.innerHTML = '<div class="yp-diag-line yp-diag-ok">빠진 평일 없음</div>';
+  } else {
+   box.className = 'yp-pv-diag is-warn';
+   var parts = [];
+   if (diag.missing.length) {
+    parts.push('<div class="yp-diag-line yp-diag-miss"><b>빠진 평일(' + diag.missing.length + '일):</b> '
+     + esc(diag.missing.map(mdLabel).join(', ')) + '</div>');
+   }
+   if (diag.suspicious.length) {
+    parts.push('<div class="yp-diag-line yp-diag-bad"><b>확인 필요(' + diag.suspicious.length + '건):</b> '
+     + esc(diag.suspicious.map(function (x) { return fmtSuspicious(x, diag.year); }).join(' · ')) + '</div>');
+   }
+   box.innerHTML = parts.join('\n');
+  }
+  window.__b74YpDiag.last = diag;
+  return diag;
+ }
+ function renderSoon(delay) {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(render, delay == null ? 0 : delay);
+ }
+
+ function init() {
+  var dlg = document.getElementById('ypPreviewDialog');
+  var ta = document.getElementById('ypPreviewText');
+  if (ta) {
+   ta.addEventListener('input', function () { renderSoon(250); });
+  }
+  if (dlg) {
+   /* showModal() 로 창이 열리면(toggle) 그때 들어 있는 글로 바로 점검 */
+   dlg.addEventListener('toggle', function () { if (dlg.open) { render(); setTimeout(render, 0); setTimeout(render, 80); } });
+   if (window.MutationObserver) {
+    try { new MutationObserver(function () { if (dlg.open) renderSoon(0); }).observe(dlg, { attributes: true, attributeFilter: ['open'] }); } catch (e) {}
+   }
+  }
+  /* 직접 부르는 openPreview 도 점검을 함께 합니다 */
+  try {
+   if (window.__b72YearPlan && typeof window.__b72YearPlan.openPreview === 'function' && !window.__b72YearPlan.__b74Wrapped) {
+    var orig = window.__b72YearPlan.openPreview;
+    window.__b72YearPlan.openPreview = function () {
+     var r = orig.apply(this, arguments);
+     render(); setTimeout(render, 0); setTimeout(render, 80);
+     return r;
+    };
+    window.__b72YearPlan.__b74Wrapped = true;
+   }
+  } catch (e) {}
+ }
+
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+ else init();
+ setTimeout(function () { try { init(); } catch (e) {} }, 500);
+
+ window.__b74YpDiag = {
+  analyze: analyze,
+  render: render,
+  refresh: render,
+  last: null,
+  fmtSuspicious: fmtSuspicious,
+  mdLabel: mdLabel
+ };
 })();
 </script>
 </html>
