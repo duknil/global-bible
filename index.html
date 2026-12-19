@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 71판 (v43)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 72판 (v44)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -2649,7 +2649,7 @@ dialog#memoryDialog .mem-done{
 
 <dialog id="readingPlanDialog" aria-labelledby="readingPlanTitle">
  <div class="rp-head">
-  <div class="rp-title"><span id="readingPlanTitle">성경읽기표</span><button type="button" class="rp-today-btn" id="rpTodayBtn" aria-label="오늘 날짜로 돌아가기" title="오늘 날짜로 돌아가기">오늘</button><button type="button" class="rp-close" id="readingPlanCloseBtn" aria-label="닫기">✕</button></div>
+  <div class="rp-title"><span id="readingPlanTitle">성경읽기표</span><button type="button" class="rp-today-btn" id="rpTodayBtn" aria-label="오늘 날짜로 돌아가기" title="오늘 날짜로 돌아가기">오늘</button><div class="b72-head-actions"><button type="button" class="b72-top-btn b72-up-btn" id="ypUploadBtn" aria-label="1년 읽기표 파일 올리기" aria-pressed="false">업로드</button><button type="button" class="b72-top-btn b72-cl-btn" id="ypClearBtn" aria-label="올린 1년 읽기표 해제" disabled aria-disabled="true">해제</button><input type="file" id="ypFileInput" accept=".pdf,.jpg,.jpeg,.png,.txt,.csv" hidden></div><button type="button" class="rp-close" id="readingPlanCloseBtn" aria-label="닫기">✕</button></div>
   <div class="rp-year-row">
    <button type="button" class="rp-btn" id="rpPrevYear">‹</button><select id="rpYear" aria-label="읽기표 연도"></select><button type="button" class="rp-btn" id="rpNextYear">›</button>
    <button type="button" class="rp-btn active" data-rp-mode="1">1독</button><button type="button" class="rp-btn" data-rp-mode="2">2독</button>
@@ -2730,6 +2730,21 @@ dialog#memoryDialog .mem-done{
  <textarea id="fpPreviewText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="날짜와 말씀 범위"></textarea>
  <p class="fp-pv-hint">한 줄에 하나씩 — 예: <b>19(토) 민 29:12-40</b> · 표 전체를 그대로 붙여넣어도 됩니다.</p>
  <div class="fp-pv-actions"><button type="button" class="fp-pv-btn" id="fpPreviewCancel">취소</button><button type="button" class="fp-pv-btn fp-pv-apply" id="fpPreviewApply">적용</button></div>
+</dialog>
+<!-- 72판 — 1년 읽기표 확인·수정 창 · 해제 확인 창 -->
+<dialog id="ypPreviewDialog" aria-labelledby="ypPreviewTitle">
+ <div class="yp-pv-head"><strong id="ypPreviewTitle">1년 읽기표 확인</strong><button type="button" class="yp-pv-close" id="ypPreviewClose" aria-label="닫기">✕</button></div>
+ <p class="yp-pv-msg" id="ypPreviewMsg"></p>
+ <textarea id="ypPreviewText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="날짜와 성경 범위"></textarea>
+ <p class="yp-pv-hint">한 줄에 하나씩 — 예: <b>2027-01-04 창 1-6</b> · <b>2027-01-01 신정</b> · 표 전체를 그대로 붙여넣어도 됩니다.</p>
+ <div class="yp-pv-actions"><button type="button" class="yp-pv-btn" id="ypPreviewCancel">취소</button><button type="button" class="yp-pv-btn yp-pv-apply" id="ypPreviewApply">적용</button></div>
+</dialog>
+<dialog id="ypClearDialog" aria-labelledby="ypClearTitle" aria-describedby="ypClearText">
+ <div class="yp-cl-wrap">
+  <strong id="ypClearTitle" class="yp-cl-title">1년 읽기표를 해제할까요?</strong>
+  <p id="ypClearText" class="yp-cl-text"></p>
+  <div class="yp-cl-actions"><button type="button" class="yp-pv-btn" id="ypClearCancel">취소</button><button type="button" class="yp-pv-btn yp-cl-ok" id="ypClearOk">해제</button></div>
+ </div>
 </dialog>
 <style id="book58-ref-style">
 /* ── 58판 — 참고 구절 네모 상자 · 작은 창 · 메모리 번역본 이름 ─────────────────── */
@@ -5825,7 +5840,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  /* 44판 ④ — 고른 독수(1독·2독)를 앱을 껐다 켜도 그대로 두기 위해 localStorage 에 남깁니다.
     (그동안은 앱을 다시 열 때마다 늘 1독으로 돌아갔습니다.) */
  const modeKey='globalBibleReadingPlanModeV1';
- let savedMode=1;try{savedMode=Number(localStorage.getItem(modeKey))===2?2:1}catch(e){savedMode=1}
+ let savedMode=1;try{const _b72raw=String(localStorage.getItem(modeKey)||'');savedMode=_b72raw==='year'?'year':(Number(_b72raw)===2?2:1)}catch(e){savedMode=1}
  const state={year:2027,month:0,mode:savedMode,plans:{}};
  const doneKey='globalBibleReadingPlanDoneV1';
  let done={};try{done=JSON.parse(localStorage.getItem(doneKey)||'{}')}catch(e){done={}}
@@ -5948,16 +5963,207 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   const map={};dates.forEach((date,i)=>{map[date]=buckets[i]||{refs:[],chars:0}});
   return {map,total,days:count,avg:Math.round(total/count)};
  }
- function getPlan(){const k=state.year+'-'+state.mode;if(!state.plans[k])state.plans[k]=makePlan(state.year,state.mode);return state.plans[k]}
+ function getPlan(){const _m=basicModeNow(),k=state.year+'-'+_m;if(!state.plans[k])state.plans[k]=makePlan(state.year,_m);return state.plans[k]}
  function monthDays(year,month){return new Date(year,month+1,0).getDate()}
+ /* ── 72판 — 1년 읽기표(업로드) 보기 · 머리 단추 상태 · 오늘 막대 연동 ─────────────
+    사용자 요청(2026-12-19): 성경읽기표 창 위에 [업로드]·[해제] 단추를 두고, 1년치 읽기표
+    파일(PDF·사진·TXT/CSV)을 올리면 그 해 1~12월 표가 업로드한 1년 읽기표로 바뀝니다.
+    · 저장: localStorage globalBibleYearPlanV1 (해마다) · 완료: globalBibleYearPlanDoneV1 (날짜별)
+    · 업로드한 1년 읽기표를 보는 동안 state.mode='year' (44판 modeKey 에도 'year' 로 기억)
+    · 그 상태에서 1독·2독 단추를 누르면 기본 1독·2독 보기로 돌아가고 파일은 지우지 않습니다.
+    · [해제] 는 확인 창을 거쳐 그 해 1년 읽기표와 완료 표시를 지우고 기본 1독으로 돌립니다. */
+ const YEAR_PLAN_KEY='globalBibleYearPlanV1';
+ const YEAR_PLAN_DONE_KEY='globalBibleYearPlanDoneV1';
+ function basicModeNow(){return state.mode==='year'?1:(Number(state.mode)===2?2:1);}
+ function yearPlansAll(){try{const o=JSON.parse(localStorage.getItem(YEAR_PLAN_KEY)||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
+ function yearPlanOf(y){const p=yearPlansAll()[String(y)];return (p&&p.days&&typeof p.days==='object')?p:null;}
+ function hasYearPlan(y){return !!yearPlanOf(y);}
+ function yearViewActive(){return state.mode==='year'&&!!yearPlanOf(state.year);}
+ function loadYearPlanDone(){try{const o=JSON.parse(localStorage.getItem(YEAR_PLAN_DONE_KEY)||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return {};}}
+ function saveYearPlanDone(o){try{localStorage.setItem(YEAR_PLAN_DONE_KEY,JSON.stringify(o));}catch(e){}}
+ function preferredYearPlanYear(nearYear){
+  const all=yearPlansAll(),keys=Object.keys(all).filter(function(k){return all[k]&&all[k].days;}).map(Number).filter(function(n){return isFinite(n);});
+  if(!keys.length)return 0;
+  let best=keys[0],bd=Math.abs(keys[0]-nearYear);
+  for(let i=1;i<keys.length;i++){const d=Math.abs(keys[i]-nearYear);if(d<bd){bd=d;best=keys[i];}}
+  return best;
+ }
+ function escYpHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ /* 72판 추가 요청 — [업로드]는 바로 아래 1독 위, [해제]는 2독 위에 1px 오차 없이 정렬.
+    제목 줄(.rp-title)은 flex 로 두고 단추 묶음만 absolute 로 띄워, 연도 줄 단추들의 실제 자리
+    (getBoundingClientRect)에 맞춥니다. 360·390·1280px 모두 같은 방식으로 맞습니다. */
+ function alignYearPlanHeadButtons(){
+  if(!dlg||!dlg.open)return false;
+  const title=dlg.querySelector('.rp-title');if(!title)return false;
+  const up=$rp('ypUploadBtn'),cl=$rp('ypClearBtn');
+  const b1=dlg.querySelector('[data-rp-mode="1"]'),b2=dlg.querySelector('[data-rp-mode="2"]');
+  if(!up||!cl||!b1||!b2)return false;
+  const wrap=up.parentElement;if(!wrap)return false;
+  const tr=title.getBoundingClientRect(),r1=b1.getBoundingClientRect(),r2=b2.getBoundingClientRect();
+  if(!r1.width||!r2.width||!tr.width)return false;
+  /* 주황 테두리 박스의 안쪽 여백·테두리는 단추 바깥을 감싸므로 그만큼 뺴고/더해 단추 본체를 맞춥니다. */
+  const wcs=getComputedStyle(wrap);
+  const insetL=(parseFloat(wcs.paddingLeft)||0)+(parseFloat(wcs.borderLeftWidth)||0);
+  const insetR=(parseFloat(wcs.paddingRight)||0)+(parseFloat(wcs.borderRightWidth)||0);
+  wrap.style.left=(r1.left-tr.left-insetL)+'px';
+  wrap.style.width=(r2.right-r1.left+insetL+insetR)+'px';
+  wrap.style.gap=Math.max(0,r2.left-r1.right)+'px';
+  up.style.width=r1.width+'px';
+  cl.style.width=r2.width+'px';
+  return true;
+ }
+ function scheduleHeadAlign(){
+  try{requestAnimationFrame(alignYearPlanHeadButtons);setTimeout(alignYearPlanHeadButtons,70);}catch(e){}
+ }
+ function syncYearPlanButtons(){
+  const up=$rp('ypUploadBtn'),cl=$rp('ypClearBtn');
+  const on=hasYearPlan(state.year);
+  if(up){up.classList.toggle('is-upload-active',on);up.setAttribute('aria-pressed',on?'true':'false');}
+  if(cl){cl.classList.toggle('is-enabled',on);cl.disabled=!on;cl.setAttribute('aria-disabled',on?'false':'true');}
+  scheduleHeadAlign();
+ }
+ function yearPlanRowJump(it){
+  if(!it||!it.b||!it.c)return false;
+  const v=Number(it.v)||1;
+  if(v<=1){
+   if(typeof window.__bibleJumpToChapter==='function')return !!window.__bibleJumpToChapter(Number(it.b),Number(it.c));
+   return false;
+  }
+  if(typeof window.__b66JumpToVerse==='function')return !!window.__b66JumpToVerse(Number(it.b),Number(it.c),v);
+  if(typeof window.__bibleJumpToChapter==='function')return !!window.__bibleJumpToChapter(Number(it.b),Number(it.c));
+  return false;
+ }
+ function renderYearPlanView(scrollMode){
+  const yp=yearPlanOf(state.year);if(!yp)return false;
+  const body=$rp('rpBody');if(!body)return false;
+  const keepScroll=body.scrollTop||0;
+  $rp('rpYear').value=String(state.year);$rp('rpMonthLabel').textContent=(state.month+1)+'월';
+  document.querySelectorAll('[data-rp-mode]').forEach(b=>b.classList.remove('active'));
+  const ntBtn=$rp('rpAddNewTestament');if(ntBtn)ntBtn.classList.remove('rp-extra-enabled');
+  const extraPanel=$rp('rpExtraPanel');if(extraPanel)extraPanel.classList.remove('open');
+  syncYearPlanButtons();
+  const ydone=loadYearPlanDone();
+  let html='<table class="rp-table"><thead><tr><th>날짜</th><th>성경 읽기 범위</th><th class="rp-jump-head">진행·이동</th></tr></thead><tbody>';
+  const n=monthDays(state.year,state.month);
+  const nowForRow=new Date();
+  for(let day=1;day<=n;day++){
+   const d=new Date(state.year,state.month,day),iso=isoDate(d),wk=['일','월','화','수','목','금','토'][d.getDay()],isWeekend=d.getDay()===0||d.getDay()===6;
+   const it=(yp.days&&yp.days[iso])||null;
+   const label=it&&it.label?String(it.label):'';
+   const isHoliday=!!(it&&(it.isHoliday||(!it.rangeText&&label)));
+   const hasReading=!!(it&&it.rangeText&&!isHoliday&&!isWeekend);
+   const empty=!hasReading;
+   let rangeHtml;
+   if(isHoliday&&label)rangeHtml='<span class="rp-holiday-label">'+escYpHtml(label)+'</span>';
+   else if(isHoliday)rangeHtml='<span class="rp-holiday-label">공휴일</span>';
+   else if(isWeekend)rangeHtml='<span class="rp-weekend-label">'+(d.getDay()===6?'토요일':'일요일')+'</span>';
+   else if(hasReading)rangeHtml='<span class="rp-seg">'+escYpHtml(it.rangeText)+'</span>';
+   else rangeHtml='<span class="rp-empty">'+(label?escYpHtml(label):'—')+'</span>';
+   const checked=!!ydone[iso];
+   const actInner=hasReading?'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-yp-done="'+iso+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-yp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">이동</button></div>':'';
+   const isToday=d.getFullYear()===nowForRow.getFullYear()&&d.getMonth()===nowForRow.getMonth()&&d.getDate()===nowForRow.getDate();
+   const cls=(empty?'rp-holiday ':'')+(isHoliday?'rp-yp-holiday ':'')+(isToday?'rp-today':'');
+   html+='<tr class="'+cls.trim()+'"><td><div class="rp-date-line"><span class="rp-date">'+(state.month+1)+'/'+day+'</span></div><span class="rp-day">'+wk+'요일</span></td><td class="rp-range"><div class="rp-range-fit">'+rangeHtml+'</div></td><td class="rp-act-cell">'+actInner+'</td></tr>';
+  }
+  html+='</tbody></table>';body.innerHTML=html;
+  /* 보던 자리 유지 · 달을 바꾸면 오늘 줄(이번 달) 또는 맨 위 */
+  const intent=scrollMode||'keep';
+  const nowTail=new Date();
+  const maxScroll=()=>Math.max(0,body.scrollHeight-body.clientHeight);
+  if(intent==='keep'){body.scrollTop=Math.min(Math.max(0,keepScroll),maxScroll());}
+  requestAnimationFrame(()=>{
+   if(intent==='keep'){body.scrollTop=Math.min(Math.max(0,keepScroll),maxScroll());return;}
+   if(intent==='month'&&!(state.year===nowTail.getFullYear()&&state.month===nowTail.getMonth())){body.scrollTop=0;return;}
+   const row=body.querySelector('.rp-today');
+   if(!row){body.scrollTop=0;return;}
+   const head=body.querySelector('thead');
+   const bodyTop=body.getBoundingClientRect().top;
+   const delta=row.getBoundingClientRect().top-bodyTop;
+   const headH=head?(head.getBoundingClientRect().bottom-bodyTop):0;
+   body.scrollTop=Math.max(0,body.scrollTop+delta-headH-2);
+  });
+  syncMonthAndExceptionUI();
+  notifyDoneChanged();
+  try{ window.__b66PlanView={year:state.year,month:state.month+1}; }catch(_){}
+  try{ if(typeof window.__b66RenderFileBox==='function')window.__b66RenderFileBox(state.year,state.month+1); }catch(_){}
+  try{ requestAnimationFrame(function(){ if(typeof window.__b66SizeDialog==='function')window.__b66SizeDialog(); }); setTimeout(function(){ if(typeof window.__b66SizeDialog==='function')window.__b66SizeDialog(); },90); }catch(_){}
+  return true;
+ }
+ function yearPlanTodayInfo(){
+  if(state.mode!=='year')return null;
+  const now=new Date(),iso=isoDate(now);
+  const yp=yearPlanOf(now.getFullYear());
+  if(!yp||!yp.days)return null;
+  if(!yp.days[iso]&&Number(yp.year||now.getFullYear())!==now.getFullYear())return null;
+  return {iso:iso,item:yp.days[iso]||null,weekend:now.getDay()===0||now.getDay()===6};
+ }
+ /* 표의 [진행중/완료✓] · [이동] — 한 곳에서 받습니다(다시 그려도 그대로). */
+ $rp('rpBody').addEventListener('click',function(e){
+  const t=e.target;if(!t||!t.closest)return;
+  const dBtn=t.closest('[data-yp-done]');
+  if(dBtn){
+   e.preventDefault();
+   const iso=dBtn.getAttribute('data-yp-done');
+   const yd=loadYearPlanDone();yd[iso]=!yd[iso];saveYearPlanDone(yd);
+   try{window.dispatchEvent(new CustomEvent('bible-year-plan-changed'));}catch(_){}
+   notifyDoneChanged();
+   render('keep');
+   return;
+  }
+  const jBtn=t.closest('[data-yp-jump]');
+  if(jBtn){
+   e.preventDefault();
+   const iso=jBtn.getAttribute('data-yp-jump');
+   const yp=yearPlanOf(state.year);
+   const it=yp&&yp.days?yp.days[iso]:null;
+   if(!it||!it.rangeText||it.isHoliday)return;
+   if(dlg&&dlg.open){try{dlg.close();}catch(er){dlg.removeAttribute('open');}}
+   yearPlanRowJump(it);
+  }
+ });
+ /* 바깥(1년 읽기표 파일 스크립트)에서 부르는 창구 */
+ window.__b72YearPlanCore={
+  stateOf:function(){return {year:state.year,month:state.month,mode:state.mode,hasPlan:hasYearPlan(state.year),yearView:yearViewActive()};},
+  setYearView:function(y,m){
+   if(y)state.year=Math.max(2026,Math.min(2050,Number(y)||state.year));
+   if(m!==undefined&&m!==null)state.month=Math.max(0,Math.min(11,(Number(m)||1)-1));
+   state.mode='year';
+   try{localStorage.setItem(modeKey,'year');}catch(e){}
+   state.plans={};
+   if(dlg&&dlg.open){render('month');}
+   else{render('keep');}
+   return !!yearViewActive();
+  },
+  releaseYearView:function(){
+   state.mode=1;
+   try{localStorage.setItem(modeKey,'1');}catch(e){}
+   state.plans={};
+   render(dlg&&dlg.open?'keep':'keep');
+   return true;
+  },
+  refresh:function(mode){render(mode||'keep');},
+  syncButtons:syncYearPlanButtons,
+  alignHead:alignYearPlanHeadButtons
+ };
+ window.addEventListener('resize',function(){if(dlg&&dlg.open)scheduleHeadAlign();},{passive:true});
+ try{
+  if(window.ResizeObserver){
+   const _headRO=new ResizeObserver(function(){if(dlg&&dlg.open)alignYearPlanHeadButtons();});
+   const _yr=dlg&&dlg.querySelector('.rp-year-row'),_tt=dlg&&dlg.querySelector('.rp-title');
+   if(_yr)_headRO.observe(_yr);if(_tt)_headRO.observe(_tt);
+  }
+ }catch(e){}
  function render(scrollMode){  /* 24판: scrollMode 가 없으면 보던 자리 그대로('keep') */
+  if(yearViewActive()){ if(renderYearPlanView(scrollMode))return; }
+  syncYearPlanButtons();
   const plan=getPlan(),hol=new Set(holidayMap[String(state.year)]||[]),body=$rp('rpBody');
   const keepScroll=body?body.scrollTop:0;  /* 24판: 다시 그리기 전에 보던 자리 */
   const exSet=exceptionSet(state.year);  /* 23판: 예외일 */
   $rp('rpYear').value=String(state.year);$rp('rpMonthLabel').textContent=(state.month+1)+'월';
-  document.querySelectorAll('[data-rp-mode]').forEach(b=>b.classList.toggle('active',Number(b.dataset.rpMode)===state.mode));
-  const extra=(state.mode===1?getExtraPlan():null);
-  const extraCfg=(state.mode===1?extraByYear[String(state.year)]:null);
+  const _rm72=basicModeNow();
+  document.querySelectorAll('[data-rp-mode]').forEach(b=>b.classList.toggle('active',Number(b.dataset.rpMode)===_rm72));
+  const extra=(_rm72===1?getExtraPlan():null);
+  const extraCfg=(_rm72===1?extraByYear[String(state.year)]:null);
   $rp('rpAddNewTestament').classList.toggle('rp-extra-enabled',!!extraCfg);
   const extraPanel=$rp('rpExtraPanel');if(extraPanel)extraPanel.classList.remove('open');
   let html='<table class="rp-table"><thead><tr><th>날짜</th><th>성경 읽기 범위</th><th class="rp-jump-head">진행·이동</th></tr></thead><tbody>'; 
@@ -5965,8 +6171,8 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   for(let day=1;day<=n;day++){
    const d=new Date(state.year,state.month,day),iso=isoDate(d),wk=['일','월','화','수','목','금','토'][d.getDay()],isWeekend=d.getDay()===0||d.getDay()===6,isHoliday=hol.has(iso),isException=exSet.has(iso),item=plan.map[iso],empty=isWeekend||isHoliday||isException||!item;
    const label=isHoliday?'공휴일':(isWeekend?'':(item?.label||''));
-   const key=state.year+'-'+state.mode+'-'+iso,checked=!!done[key];
-   const extraItem=(!empty&&state.mode===1&&extra&&extra.map[iso]&&extra.map[iso].refs&&extra.map[iso].refs.length)?extra.map[iso]:null;  /* 23판: 신약 몫이 없는 날은 빈칸 */
+   const key=state.year+'-'+_rm72+'-'+iso,checked=!!done[key];
+   const extraItem=(!empty&&_rm72===1&&extra&&extra.map[iso]&&extra.map[iso].refs&&extra.map[iso].refs.length)?extra.map[iso]:null;  /* 23판: 신약 몫이 없는 날은 빈칸 */
    const rangeText=isException?'<span class="rp-exception-label">예외일</span>':isHoliday?'<span class="rp-holiday-label">공휴일</span>':(empty?(isWeekend?'<span class="rp-weekend-label">'+(d.getDay()===6?'토요일':'일요일')+'</span>':'<span class="rp-empty">'+(label||'—')+'</span>'):fmtRefHtml(item.refs,'<span class="rp-char-count">'+item.chars.toLocaleString()+'자</span>'));
    const extraText=extraItem?'<span class="rp-extra-range"><span class="rp-seg rp-extra-tag">＋ 신약:</span> '+fmtRefHtml(extraItem.refs,'<span class="rp-char-count">'+extraItem.chars.toLocaleString()+'자</span>')+'</span>':'';
    const nowForRow=new Date();const isToday=d.getFullYear()===nowForRow.getFullYear()&&d.getMonth()===nowForRow.getMonth()&&d.getDate()===nowForRow.getDate();  /* 24판: 연도까지 */
@@ -6117,7 +6323,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    dlg.style.maxHeight=h+'px';
   }
  }
- $rp('readingPlanOpenBtn').addEventListener('click',()=>{const now=new Date();state.year=Math.max(2026,Math.min(2050,now.getFullYear()));state.month=now.getMonth();state.plans={};if(!dlg.open)dlg.showModal();lockDialogSize(true);render('today');requestAnimationFrame(sizeDialogHeight66);});
+ $rp('readingPlanOpenBtn').addEventListener('click',()=>{const now=new Date();state.year=Math.max(2026,Math.min(2050,now.getFullYear()));state.month=now.getMonth();state.plans={};try{if(state.mode==='year'&&!yearPlanOf(state.year)){const _py=preferredYearPlanYear(state.year);if(_py)state.year=_py;}}catch(e){}if(!dlg.open)dlg.showModal();lockDialogSize(true);render('today');requestAnimationFrame(sizeDialogHeight66);});
  window.addEventListener('resize',()=>{if(dlg.open)lockDialogSize(false);},{passive:true});
  $rp('readingPlanCloseBtn').addEventListener('click',()=>dlg.close());
  $rp('rpPrevYear').addEventListener('click',()=>setYear(state.year-1));$rp('rpNextYear').addEventListener('click',()=>setYear(state.year+1));
@@ -6142,7 +6348,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncActualDay();});
   setInterval(syncActualDay,30000);
  /* ── 다른 화면(오늘의 진도 막대)에서도 읽기표를 쓸 수 있게 열어 둡니다 ── */
- function planForYear(year,mode){const k=year+'-'+mode;if(!state.plans[k])state.plans[k]=makePlan(year,mode);return state.plans[k];}
+ function planForYear(year,mode){mode=(Number(mode)===2?2:1);const k=year+'-'+mode;if(!state.plans[k])state.plans[k]=makePlan(year,mode);return state.plans[k];}
  function extraPlanForYear(year){const cfg=extraByYear[String(year)];if(!cfg)return null;const k=year+':'+cfg.start+':'+cfg.end;if(!extraPlans.has(k))extraPlans.set(k,makeExtraPlan(year,cfg.start,cfg.end));return extraPlans.get(k);}
  function jumpToIso(iso){
   if(!iso)return false;
@@ -6152,7 +6358,24 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  }
  window.__readingPlanJump=jumpToIso;
  window.__readingPlanToday=function(){
-  const now=new Date(),iso=isoDate(now),year=now.getFullYear(),mode=state.mode||1;
+  const now=new Date(),iso=isoDate(now),year=now.getFullYear(),mode=basicModeNow();
+  /* 72판 — 업로드한 1년 읽기표 보기 중이면 오늘은 그 1년 읽기표가 정합니다(주말·공휴일·쉬는 날은 범위 없음). */
+  if(state.mode==='year'){
+   const yp=yearPlanOf(year);
+   if(yp&&yp.days&&Number(yp.year||year)===year){
+    const it=yp.days[iso]||null,offWeekend=(now.getDay()===0||now.getDay()===6);
+    const ok=!!(it&&it.rangeText&&!it.isHoliday&&!offWeekend);
+    const wk72=['일','월','화','수','목','금','토'][now.getDay()];
+    if(ok){
+     return {iso,year,month:now.getMonth()+1,day:now.getDate(),weekday:wk72,
+      hasReading:true,text:it.rangeText,chars:0,
+      first:{b:Number(it.b),c:Number(it.c),v:Number(it.v)||1},
+      extraText:'',extraChars:0,fromYearPlan:true};
+    }
+    return {iso,year,month:now.getMonth()+1,day:now.getDate(),weekday:wk72,
+     hasReading:false,text:'',chars:0,first:null,extraText:'',extraChars:0,fromYearPlan:true};
+   }
+  }
   const plan=planForYear(year,mode),item=plan.map[iso]||null;
   const extra=extraPlanForYear(year),extraItem=extra?extra.map[iso]:null;
   const refs=item&&item.refs&&item.refs.length?item.refs:null;
@@ -6169,23 +6392,49 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
       같은 값을 읽으므로 두 곳이 늘 같습니다.
     · 어느 쪽에서 바뀌든 'bible-reading-plan-done-changed' 로 알려 막대 단추가 바로
       다시 칠해집니다. 표가 열려 있으면 표도 그 자리에서 다시 그립니다(보던 자리 그대로). */
+ function yearPlanTodayInfo(){
+  if(state.mode!=='year')return null;
+  const now=new Date(),iso=isoDate(now);
+  const yp=yearPlanOf(now.getFullYear());
+  if(!yp||!yp.days||Number(yp.year||now.getFullYear())!==now.getFullYear())return null;
+  return {iso:iso,item:yp.days[iso]||null,weekend:now.getDay()===0||now.getDay()===6};
+ }
  function planDoneKeyToday(){
   const now=new Date();
-  return now.getFullYear()+'-'+(state.mode||1)+'-'+isoDate(now);
+  const ypt=yearPlanTodayInfo();
+  if(ypt)return 'yp:'+ypt.iso;
+  return now.getFullYear()+'-'+basicModeNow()+'-'+isoDate(now);
  }
  function planTodayHasReading(){
-  const now=new Date(),item=planForYear(now.getFullYear(),state.mode||1).map[isoDate(now)];
+  const now=new Date();
+  const ypt=yearPlanTodayInfo();
+  if(ypt){const it=ypt.item;return !!(it&&it.rangeText&&!it.isHoliday&&!ypt.weekend);}
+  const item=planForYear(now.getFullYear(),basicModeNow()).map[isoDate(now)];
   return !!(item&&item.refs&&item.refs.length);
  }
  function notifyDoneChanged(){
   try{window.dispatchEvent(new CustomEvent('bible-reading-plan-done-changed'))}catch(e){}
  }
  window.__readingPlanTodayDone=function(){
+  const ypt=yearPlanTodayInfo();
+  if(ypt){
+   const yd=loadYearPlanDone();
+   return {key:'yp:'+ypt.iso,checked:!!yd[ypt.iso],hasReading:planTodayHasReading(),yearPlan:true};
+  }
   const k=planDoneKeyToday();
   return {key:k,checked:!!done[k],hasReading:planTodayHasReading()};
  };
  window.__readingPlanToggleToday=function(){
   if(!planTodayHasReading())return false;   /* 주말·공휴일·예외일은 완료 표시가 없습니다 */
+  const ypt=yearPlanTodayInfo();
+  if(ypt){
+   const iso=ypt.iso,yd=loadYearPlanDone();
+   yd[iso]=!yd[iso];saveYearPlanDone(yd);
+   try{window.dispatchEvent(new CustomEvent('bible-year-plan-changed'))}catch(e){}
+   notifyDoneChanged();
+   if(dlg&&dlg.open)render();   /* 읽기표가 열려 있으면 그 자리에서 ✓ 로 바뀝니다 */
+   return !!yd[iso];
+  }
   const k=planDoneKeyToday();
   done[k]=!done[k];
   try{localStorage.setItem(doneKey,JSON.stringify(done))}catch(e){}
@@ -20122,8 +20371,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='71판';
- var SW_VERSION='v43';
+ var APP_VERSION='72판';
+ var SW_VERSION='v44';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -29435,6 +29684,806 @@ var jumpBtn = el('qtJumpBtn');
   save: saveMem,
   restore: restoreMem,
   barHeight: barHeight
+ };
+})();
+</script>
+
+<style id="book72-yearplan-style">
+/* ── 72판 — 1년 읽기표 업로드·해제 · 머리 줄 정리 (확정 시안 bible_72_plan_preview_v3) ── */
+
+/* ══ ① 제목 줄: 성경읽기표 · 오늘 · 업로드 · 해제 · ✕ 한 줄, 같은 높이 28px ═════════════ */
+#readingPlanDialog .rp-title{
+  position:relative!important;
+  display:flex!important; align-items:center!important; gap:6px!important;
+  flex-wrap:nowrap!important; min-height:28px!important;
+}
+/* 72판 추가 요청 — [업로드](1독 위)·[해제](2독 위)를 하나의 주황 테두리 박스로 묶습니다.
+   박스는 absolute 로 띄우고 자리·너비는 코어 스크립트가 연도 줄 단추들의 실제 자리에 맞춥니다.
+   안쪽 여백(2px 3px) + 테두리(1.5px)는 단추 바깥으로 감싸므로 단추 본체는 1독·2독과 그대로 맞습니다. */
+#readingPlanDialog .b72-head-actions{
+  position:absolute!important; top:50%!important; transform:translateY(-50%)!important;
+  display:flex!important; align-items:center!important; gap:5px;
+  margin:0!important; flex:0 0 auto!important; pointer-events:none!important;
+  box-sizing:border-box!important;
+  padding:2px 3px!important;
+  border:1.5px solid #E58E2B!important;
+  border-radius:10px!important;
+  background:#FFFBF4!important;
+  left:0; width:0; z-index:3;
+}
+#readingPlanDialog .b72-head-actions > .b72-top-btn{pointer-events:auto!important}
+#ypFileInput{display:none!important}
+#readingPlanDialog .b72-top-btn{
+  display:inline-flex!important; align-items:center!important; justify-content:center!important;
+  height:28px!important; min-height:28px!important; max-height:28px!important;
+  line-height:1!important; padding:0 9px!important;
+  font-family:inherit!important; font-size:11px!important; font-weight:800!important;
+  letter-spacing:-.2px!important; white-space:nowrap!important; text-align:center!important;
+  border-radius:8px!important; border:1px solid #d4dfd8!important;
+  background:#f5f8f6!important; color:#29443a!important;
+  box-sizing:border-box!important; cursor:pointer!important; opacity:1!important;
+  box-shadow:none!important; flex:0 0 auto!important;
+}
+#readingPlanDialog .b72-up-btn.is-upload-active{
+  background:#1B6B3F!important; border-color:#145330!important; color:#FFFFFF!important;
+}
+#readingPlanDialog .b72-cl-btn{
+  background:#F5F6F3!important; border-color:#D5D9D2!important; color:#9DA49B!important;
+  cursor:default!important;
+}
+#readingPlanDialog .b72-cl-btn.is-enabled{
+  background:#FDF1F1!important; border-color:#DFB0B0!important; color:#8F2F2F!important;
+  cursor:pointer!important;
+}
+#readingPlanDialog .b72-cl-btn:disabled{opacity:1!important}
+#readingPlanDialog .rp-title .rp-today-btn{
+  height:28px!important; min-height:28px!important; max-height:28px!important;
+  padding:0 10px!important; font-size:12.5px!important; box-sizing:border-box!important;
+}
+#readingPlanDialog .rp-title .rp-close{
+  margin-left:auto!important; flex:0 0 auto!important;
+  height:28px!important; min-height:28px!important; max-height:28px!important;
+  padding:0 10px!important; font-size:15px!important; line-height:1!important;
+  display:inline-flex!important; align-items:center!important; justify-content:center!important;
+  box-sizing:border-box!important;
+}
+
+/* ══ ② 연도·1독·2독·신약추가 줄 — 아래 줄처럼 얇게(28px · 12px), 연도 글씨 잘림 없게 ══ */
+#readingPlanDialog .rp-year-row{
+  display:grid!important;
+  grid-template-columns:30px minmax(0,1.08fr) 30px minmax(0,.84fr) minmax(0,.84fr) minmax(0,1.25fr)!important;
+  align-items:center!important; gap:5px!important; margin-top:10px!important; flex-wrap:nowrap!important;
+}
+#readingPlanDialog .rp-year-row > *{min-width:0!important; max-width:100%!important; box-sizing:border-box!important}
+#readingPlanDialog .rp-year-row > button,
+#readingPlanDialog .rp-year-row > select{
+  height:28px!important; min-height:28px!important; max-height:28px!important;
+  font-size:12px!important; line-height:26px!important;
+  box-sizing:border-box!important; border-radius:8px!important; white-space:nowrap!important;
+}
+#readingPlanDialog .rp-year-row > button{
+  display:inline-flex!important; align-items:center!important; justify-content:center!important;
+  padding:0 6px!important; overflow:visible!important;
+}
+#readingPlanDialog .rp-year-row > button[data-rp-mode],
+#readingPlanDialog .rp-year-row > #rpAddNewTestament{
+  padding-left:2px!important; padding-right:2px!important; font-size:12px!important;
+}
+#readingPlanDialog .rp-year-row > select{
+  width:100%!important; padding:0 4px 0 6px!important; text-align:center!important;
+  font-weight:700!important; line-height:26px!important;
+}
+/* 기본 1독·2독 활성 색 — 확정 시안의 진녹색 #194c3c (25판 공통 .rp-btn.active 색을 이 줄에서만 되돌림) */
+#readingPlanDialog .rp-year-row > .rp-btn.active[data-rp-mode]{
+  background:#194c3c!important; border-color:#194c3c!important; color:#FFFFFF!important;
+}
+/* 업로드 후 1독은 2독과 완전히 같은 기본색 — 흐림·투명도 없음 */
+#readingPlanDialog .rp-year-row > .rp-btn:not(.active){opacity:1!important; filter:none!important}
+@media(max-width:420px){
+  #readingPlanDialog .rp-title{font-size:18px!important; gap:5px!important}
+  #readingPlanDialog .rp-title .rp-today-btn{padding:0 8px!important; font-size:12px!important}
+  #readingPlanDialog .b72-top-btn{font-size:11px!important; padding:0 8px!important}
+}
+@media(max-width:380px){
+  #readingPlanDialog .rp-year-row{
+    grid-template-columns:26px minmax(0,1.22fr) 26px minmax(0,.82fr) minmax(0,.82fr) minmax(0,1.12fr)!important;
+    gap:4px!important;
+  }
+  #readingPlanDialog .rp-year-row > select{padding:0 4px 0 5px!important}
+  #readingPlanDialog .rp-title{font-size:18px!important; gap:4px!important}
+  #readingPlanDialog .rp-title .rp-today-btn{padding:0 7px!important; font-size:11.5px!important}
+  #readingPlanDialog .b72-top-btn{padding:0 7px!important}
+}
+
+/* ══ ③ 업로드한 1년 읽기표 표 — 공휴일·쉬는 날 라벨 빨간색 ═══════════════════════════ */
+#readingPlanDialog .rp-table tr.rp-yp-holiday td .rp-holiday-label{
+  color:#d12f2f!important; font-weight:800!important; font-size:13px!important; letter-spacing:0!important;
+}
+#readingPlanDialog .rp-table tr.rp-holiday td .rp-weekend-label{font-size:13px!important}
+
+/* ══ ④ 1년 읽기표 확인·수정 창 ═══════════════════════════════════════════════════════ */
+#ypPreviewDialog{
+  width:min(440px,calc(100vw - 24px))!important;
+  max-width:min(440px,calc(100vw - 24px))!important;
+  border:0!important; border-radius:16px!important; padding:0!important;
+  background:#fff!important; color:#24352f!important;
+  box-shadow:0 20px 60px #0006!important;
+}
+#ypPreviewDialog::backdrop{background:#101b18a8!important}
+#ypPreviewDialog .yp-pv-head{display:flex!important; align-items:center!important; justify-content:space-between!important; gap:8px!important; padding:13px 12px 9px 15px!important; border-bottom:1px solid #e4ebe6!important}
+#ypPreviewDialog .yp-pv-head strong{font-size:16px!important; font-weight:800!important; color:#1d3b31!important}
+#ypPreviewDialog .yp-pv-close{border:0!important; border-radius:9px!important; background:#edf2ef!important; padding:6px 11px!important; font-size:15px!important; cursor:pointer!important}
+#ypPreviewDialog .yp-pv-msg{margin:10px 14px 0!important; font-size:12.5px!important; line-height:1.5!important; color:#3f5a4e!important; font-weight:600!important}
+#ypPreviewDialog #ypPreviewText{
+  display:block!important;
+  width:calc(100% - 28px)!important;
+  margin:9px 14px 0!important;
+  min-height:200px!important;
+  max-height:44vh!important;
+  box-sizing:border-box!important;
+  border:1px solid #c9d9cf!important; border-radius:10px!important;
+  padding:9px 10px!important;
+  background:#fbfdfc!important; color:#24352f!important;
+  font-family:inherit!important; font-size:14px!important; line-height:1.55!important;
+  resize:vertical!important; white-space:pre-wrap!important;
+}
+#ypPreviewDialog #ypPreviewText:focus{outline:2px solid #3e7c66!important; outline-offset:1px}
+#ypPreviewDialog .yp-pv-hint{margin:7px 14px 0!important; font-size:11.5px!important; line-height:1.45!important; color:#7b8d84!important}
+#ypPreviewDialog .yp-pv-hint b{color:#2e6b58!important; font-weight:800!important}
+#ypPreviewDialog .yp-pv-actions{display:flex!important; gap:8px!important; padding:11px 14px 13px!important}
+#ypPreviewDialog .yp-pv-btn{
+  flex:1!important; min-width:0!important; height:40px!important; border-radius:10px!important;
+  border:1px solid #d4dfd8!important; background:#f5f8f6!important; color:#29443a!important;
+  font-family:inherit!important; font-size:14px!important; font-weight:800!important; cursor:pointer!important;
+}
+#ypPreviewDialog .yp-pv-btn.yp-pv-apply{background:#3e7c66!important; border-color:#3e7c66!important; color:#ffffff!important}
+
+/* ══ ⑤ 해제 확인 창 ════════════════════════════════════════════════════════════════ */
+#ypClearDialog{
+  width:min(360px,calc(100vw - 28px))!important; max-width:min(360px,calc(100vw - 28px))!important;
+  border:0!important; border-radius:16px!important; padding:0!important;
+  background:#fff!important; color:#24352f!important; box-shadow:0 20px 60px #0006!important;
+}
+#ypClearDialog::backdrop{background:#101b18a8!important}
+#ypClearDialog .yp-cl-wrap{padding:20px 18px 15px!important; text-align:center!important}
+#ypClearDialog .yp-cl-title{display:block!important; font-size:16px!important; font-weight:800!important; color:#1d3b31!important}
+#ypClearDialog .yp-cl-text{margin:8px 0 0!important; font-size:12.5px!important; line-height:1.55!important; color:#596b62!important; word-break:keep-all!important}
+#ypClearDialog .yp-cl-actions{display:flex!important; gap:8px!important; margin-top:15px!important}
+#ypClearDialog .yp-pv-btn{
+  flex:1!important; min-width:0!important; height:40px!important; border-radius:10px!important;
+  border:1px solid #d4dfd8!important; background:#f5f8f6!important; color:#29443a!important;
+  font-family:inherit!important; font-size:14px!important; font-weight:800!important; cursor:pointer!important;
+}
+#ypClearDialog .yp-pv-btn.yp-cl-ok{background:#FDF1F1!important; border-color:#DFB0B0!important; color:#8F2F2F!important}
+</style>
+<script id="book72-yearplan-js">
+/* ── 72판 — 1년 읽기표 파일 업로드·해제 (PDF · JPG/PNG · TXT/CSV) ──────────────────
+   · 머리 줄 [업로드] → 1년치 성경읽기표 파일을 골라 날짜별 범위를 읽습니다.
+   · 저장: localStorage globalBibleYearPlanV1 — 해마다 { year, title, source,
+       days: { "YYYY-MM-DD": { rangeText, b, c, v, b2, c2, v2, label, isHoliday } } }
+   · 완료: localStorage globalBibleYearPlanDoneV1 — "YYYY-MM-DD" 별 (기본 1독/2독과 따로)
+   · PDF: 66판의 브라우저 안 PDF 글자 뽑기(__b66FilePlan.extractPdfText)를 그대로 씁니다.
+   · 이미지(JPG/JPEG/PNG): 66판의 온라인 OCR(__b66FilePlan.ocrImage) 뒤 확인·수정 창을
+     띄워 오인식된 날짜·범위를 고치고 [적용]할 수 있습니다.
+   · TXT/CSV/PDF 가 깨끗하게 읽히면 바로 저장·적용합니다.
+   · 날짜 표기: YYYY-MM-DD · YYYY.M.D · M/D · M월 D일 (연도는 제목의 '2027년' 등에서 찾음)
+   · 범위: '창 1 - 6' · '출 40 - 레 5' · '왕상22 - 왕하2' 같은 두 권에 걸친 범위,
+     교회 읽기표 약어 라(에스라)·더(에스더)·렘애(예레미야애가) 포함.
+   · 공휴일·쉬는 날(신정·설날·설 연휴·삼일절·대체공휴일·노동절·어린이날·현충일·제헌절·
+     수양회·광복절·추석·추석연휴·개천절·한글날·성탄절 등)은 빨간 라벨로 두고 단추를 숨깁니다. */
+(function () {
+ 'use strict';
+ if (window.__b72YearPlanInstalled) return;
+ window.__b72YearPlanInstalled = true;
+
+ var STORE_KEY = 'globalBibleYearPlanV1';
+ var DONE_KEY = 'globalBibleYearPlanDoneV1';
+ var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+ /* ── 책 약어 → 책 번호(1~66) — 66판 목록 + 72판 보강(라 15 · 더 17 · 렘애 25) ───── */
+ var BOOK_ALIAS_GROUPS = [
+  [1, ['창세기', '창세', '창']],
+  [2, ['출애굽기', '출애굽', '탈출기', '출']],
+  [3, ['레위기', '레위', '레']],
+  [4, ['민수기', '민수', '민']],
+  [5, ['신명기', '신명', '신']],
+  [6, ['여호수아', '여호', '수']],
+  [7, ['사사기', '사사', '삿']],
+  [8, ['룻기', '룻']],
+  [9, ['사무엘상', '삼상']],
+  [10, ['사무엘하', '삼하']],
+  [11, ['열왕기상', '왕상']],
+  [12, ['열왕기하', '왕하']],
+  [13, ['역대기상', '역대상', '대상']],
+  [14, ['역대기하', '역대하', '대하']],
+  [15, ['에스라', '에스', '스', '라']],
+  [16, ['느헤미야', '느헤', '느']],
+  [17, ['에스더', '에스', '에', '더']],
+  [18, ['욥기', '욥']],
+  [19, ['시편', '시']],
+  [20, ['잠언', '잠']],
+  [21, ['전도서', '전도', '전']],
+  [22, ['아가', '아']],
+  [23, ['이사야', '사']],
+  [24, ['예레미야서', '예레미야', '렘']],
+  [25, ['예레미야애가', '예레미야애', '애가', '렘애', '애']],
+  [26, ['에스겔', '겔']],
+  [27, ['다니엘', '단']],
+  [28, ['호세아', '호']],
+  [29, ['요엘', '욜']],
+  [30, ['아모스', '암']],
+  [31, ['오바댜', '옵']],
+  [32, ['요나', '욘']],
+  [33, ['미가', '미']],
+  [34, ['나훔', '나']],
+  [35, ['하박국', '합']],
+  [36, ['스바냐', '습']],
+  [37, ['학개', '학']],
+  [38, ['스가랴', '슥']],
+  [39, ['말라기', '말']],
+  [40, ['마태복음', '마태', '마']],
+  [41, ['마가복음', '마가', '막']],
+  [42, ['누가복음', '누가', '눅']],
+  [43, ['요한복음', '요한', '요']],
+  [44, ['사도행전', '행전', '행']],
+  [45, ['로마서', '롬']],
+  [46, ['고린도전서', '고린도전', '고전']],
+  [47, ['고린도후서', '고린도후', '고후']],
+  [48, ['갈라디아서', '갈라디아', '갈']],
+  [49, ['에베소서', '엡']],
+  [50, ['빌립보서', '빌립보', '빌']],
+  [51, ['골로새서', '골로새', '골']],
+  [52, ['데살로니가전서', '살전', '데살전']],
+  [53, ['데살로니가후서', '살후', '데살후']],
+  [54, ['디모데전서', '딤전']],
+  [55, ['디모데후서', '딤후']],
+  [56, ['디도서', '딛']],
+  [57, ['빌레몬서', '빌레몬', '몬']],
+  [58, ['히브리서', '히']],
+  [59, ['야고보서', '약']],
+  [60, ['베드로전서', '벧전', '베전']],
+  [61, ['베드로후서', '벧후', '베후']],
+  [62, ['요한일서', '요한1서', '요일', '요1']],
+  [63, ['요한이서', '요한2서', '요이', '요2']],
+  [64, ['요한삼서', '요한3서', '요삼', '요3']],
+  [65, ['유다서', '유']],
+  [66, ['요한계시록', '요한묵시록', '계시록', '묵시록', '계']]
+ ];
+ var ALIASES = [];
+ BOOK_ALIAS_GROUPS.forEach(function (g) {
+  g[1].forEach(function (a) { ALIASES.push({ alias: a, b: g[0] }); });
+ });
+ ALIASES.sort(function (x, y) { return y.alias.length - x.alias.length; });
+ var MAX_CH = (function () {
+  var m = {};
+  try {
+   if (typeof BIBLE_KRV_OLD !== 'undefined' && BIBLE_KRV_OLD) {
+    for (var i = 0; i < BIBLE_KRV_OLD.length; i++) {
+     var v = BIBLE_KRV_OLD[i];
+     if (!m[v.b] || v.c > m[v.b]) m[v.b] = v.c;
+    }
+   }
+  } catch (e) {}
+  return m;
+ })();
+
+ var HOLIDAY_KEYS = ['대체공휴일', '근로자의날', '추석연휴', '설연휴', '여름수련회', '겨울수련회', '맥추감사절',
+  '추수감사절', '어린이날', '전도집회', '정기휴무', '성탄절', '부활절', '삼일절', '노동절', '현충일',
+  '제헌절', '광복절', '개천절', '한글날', '수양회', '수련회', '감사절', '총동원', '부흥회', '기도회',
+  '공휴일', '휴무일', '신정', '설날', '추석', '성탄', '휴무', '휴일'];
+ var NOT_LABEL = /^(점검|성경|범위|날짜|요일|월|일|구분|비고|제목|특징|성경범위)$/;
+
+ function pad2(n) { return (n < 10 ? '0' : '') + n; }
+ function isoOf(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+ function normText(s) {
+  return String(s == null ? '' : s)
+   .replace(/[\uFEFF\u200B]/g, ' ')
+   .replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+   .replace(/[：﹕]/g, ':')
+   .replace(/[〜～~–—−﹣－]/g, '-')
+   .replace(/[，]/g, ',')
+   .replace(/\r\n?/g, '\n');
+ }
+ function stripEdgeSep(s) {
+  return String(s == null ? '' : s)
+   .replace(/^[\s,;|·•"'“”‘’\-]+/, '')
+   .replace(/[\s,;|·•"'“”‘’]+$/, '')
+   .trim();
+ }
+ function isWeekdayToken(t) {
+  return /^\(?[일월화수목금토]\)?$/.test(t) || /^[일월화수목금토]요일$/.test(t);
+ }
+ function cleanCell(raw) {
+  var t = String(raw == null ? '' : raw).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+  t = stripEdgeSep(t);
+  var parts = t.split(' ').filter(Boolean);
+  /* 뒤에 붙은 요일 한 글자(다음 줄의 요일 칸이 섞인 것)는 뗍니다.
+     앞쪽은 떼지 않습니다 — '수 9 - 12'의 '수'는 요일이 아니라 여호수아 책 약어입니다. */
+  while (parts.length && isWeekdayToken(parts[parts.length - 1])) parts.pop();
+  return stripEdgeSep(parts.join(' '));
+ }
+
+ /* ── 범위 하나 읽기: '창 1 - 6' · '출 40 - 레 5' · '왕상22 - 왕하2' · '민 29:12-40' ── */
+ function parseEndpoint(raw, allowNoBook) {
+  var orig = String(raw == null ? '' : raw).trim();
+  if (!orig) return null;
+  function cleanNum(x) { return String(x || '').replace(/[.,;:'"()\[\]{}]/g, '').replace(/(\d)장$/, '$1').replace(/(\d)편$/, '$1').replace(/(\d)절$/, '$1'); }
+  /* ① 띄어 쓴 꼴 — '요 11' → 책 '요' + 번호 '11'. ('요1' 이라는 약어가 '요 11'을 삼키지 않게) */
+  var wsToks = orig.split(/\s+/).filter(Boolean);
+  if (wsToks.length >= 2) {
+   var bookPart = wsToks.slice(0, wsToks.length - 1).join('').replace(/[.,;:'"()\[\]{}]/g, '');
+   var numPart = cleanNum(wsToks[wsToks.length - 1]);
+   var hitT = null;
+   for (var t = 0; t < ALIASES.length; t++) { if (ALIASES[t].alias === bookPart) { hitT = ALIASES[t]; break; } }
+   if (hitT) {
+    var mt = numPart.match(/^(\d{1,3})(?::(\d{1,3}))?$/);
+    if (mt) {
+     var ct = +mt[1], vt = mt[2] ? +mt[2] : 0;
+     if (ct >= 1 && ct <= 200 && !(MAX_CH[hitT.b] && ct > MAX_CH[hitT.b]) && !(mt[2] && vt < 1))
+      return { alias: hitT.alias, b: hitT.b, c: ct, v: vt };
+    }
+   }
+  }
+  /* ② 붙여 쓴 꼴 — '왕상22' · '요11' · '요일5' */
+  var s = orig.replace(/[\s\u00a0\u2000-\u200b]+/g, '').replace(/[.,;:'"()\[\]{}]/g, '');
+  if (!s) return null;
+  s = cleanNum(s);
+  var cands = [];
+  for (var i = 0; i < ALIASES.length; i++) {
+   var a = ALIASES[i].alias;
+   if (s.slice(0, a.length) !== a) continue;
+   var rest = s.slice(a.length);
+   if (!/^\d/.test(rest)) continue;
+   var m = rest.match(/^(\d{1,3})(?::(\d{1,3}))?$/);
+   if (!m) continue;
+   var c = +m[1], v = m[2] ? +m[2] : 0;
+   if (c < 1 || c > 200) continue;
+   if (m[2] && v < 1) continue;
+   if (MAX_CH[ALIASES[i].b] && c > MAX_CH[ALIASES[i].b]) continue;
+   cands.push({ alias: a, b: ALIASES[i].b, c: c, v: v });
+  }
+  if (cands.length) {
+   /* '요1'·'요2'·'요3' 처럼 숫자로 끝나는 약어보다 '요'·'요한' 같은 약어를 먼저 (예: '요11' = 요한복음 11장) */
+   cands.sort(function (x, y) {
+    var xd = /\d$/.test(x.alias) ? 1 : 0, yd = /\d$/.test(y.alias) ? 1 : 0;
+    if (xd !== yd) return xd - yd;
+    return y.alias.length - x.alias.length;
+   });
+   return cands[0];
+  }
+  if (allowNoBook) {
+   var m2 = s.match(/^(\d{1,3})(?::(\d{1,3}))?$/);
+   if (m2) {
+    var c2 = +m2[1], v2 = m2[2] ? +m2[2] : 0;
+    if (c2 >= 1 && c2 <= 200 && !(m2[2] && v2 < 1)) return { alias: '', b: 0, c: c2, v: v2 };
+   }
+  }
+  return null;
+ }
+ function fmtRefText(alias, c, v) {
+  return alias + ' ' + c + (v ? ':' + v : '');
+ }
+ function parseVerseRange(s) {
+  var compact = s.replace(/\s+/g, '');
+  var hi = compact.indexOf('-');
+  var left = hi >= 0 ? compact.slice(0, hi) : compact;
+  var right = hi >= 0 ? compact.slice(hi + 1) : '';
+  var L = parseEndpoint(left, false);
+  if (!L || !L.v) return null;
+  var b2 = L.b, c2 = L.c, v2 = 0;
+  if (right) {
+   var rHit = null;
+   for (var i = 0; i < ALIASES.length; i++) {
+    var a = ALIASES[i].alias;
+    if (right.slice(0, a.length) === a && /^\d/.test(right.slice(a.length))) { rHit = ALIASES[i]; break; }
+   }
+   if (rHit) {
+    var R = parseEndpoint(right, false);
+    if (!R) return null;
+    b2 = R.b; c2 = R.c; v2 = R.v || 0;
+   } else {
+    var m = right.match(/^(\d{1,3})(?::(\d{1,3}))?$/);
+    if (!m) return null;
+    if (m[2]) { c2 = +m[1]; v2 = +m[2]; }
+    else { c2 = L.c; v2 = +m[1]; if (v2 < L.v) return null; }
+    if (b2 === L.b && MAX_CH[b2] && c2 > MAX_CH[b2]) return null;
+   }
+  }
+  var txt = fmtRefText(L.alias, L.c, L.v);
+  if (v2) {
+   if (b2 !== L.b) txt += ' - ' + fmtRefText(L.alias ? aliasForBook(b2) : '', c2, v2);
+   else if (c2 !== L.c) txt += '-' + c2 + ':' + v2;
+   else txt += '-' + v2;
+  }
+  return { rangeText: txt, b: L.b, c: L.c, v: L.v, b2: b2, c2: c2, v2: v2 };
+ }
+ function aliasForBook(b) {
+  for (var i = 0; i < ALIASES.length; i++) if (ALIASES[i].b === b) return ALIASES[i].alias;
+  return '';
+ }
+ function parseRange(raw) {
+  var s = String(raw == null ? '' : raw).trim();
+  if (!s) return null;
+  s = s.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  s = stripEdgeSep(s);
+  if (!s) return null;
+  if (s.indexOf(':') >= 0) return parseVerseRange(s);
+  var parts = s.split('-');
+  if (parts.length === 2) {
+   var L = parseEndpoint(parts[0], false);
+   if (!L) return null;
+   var R = parseEndpoint(parts[1], true);
+   if (!R) return null;
+   if (R.b && R.b !== L.b) {
+    /* 두 권에 걸친 범위 — 예: 출 40 - 레 5, 왕상22 - 왕하2, 렘52 - 렘애3 */
+    var txt2 = fmtRefText(L.alias, L.c, L.v || 0) + ' - ' + fmtRefText(R.alias, R.c, R.v || 0);
+    return { rangeText: txt2, b: L.b, c: L.c, v: L.v || 1, b2: R.b, c2: R.c, v2: R.v || 0 };
+   }
+   /* 같은 책 안의 장 범위 — 예: 창 1 - 6 */
+   var c2 = R.c;
+   if (!c2 || c2 < L.c) return null;
+   if (L.b && MAX_CH[L.b] && c2 > MAX_CH[L.b]) return null;
+   if (c2 === L.c) return { rangeText: fmtRefText(L.alias, L.c, L.v || 0), b: L.b, c: L.c, v: L.v || 1, b2: L.b, c2: L.c, v2: L.v || 0 };
+   return { rangeText: fmtRefText(L.alias, L.c, L.v || 0) + '-' + c2, b: L.b, c: L.c, v: L.v || 1, b2: L.b, c2: c2, v2: 0 };
+  }
+  if (parts.length === 1) {
+   /* 장 하나 또는 장:절 하나 — 예: 막 16, 시 143 */
+   var E = parseEndpoint(parts[0], false);
+   if (!E) return tryNoHyphenRange(s);
+   return { rangeText: fmtRefText(E.alias, E.c, E.v || 0), b: E.b, c: E.c, v: E.v || 1, b2: E.b, c2: E.c, v2: E.v || 0 };
+  }
+  return null;
+ }
+ /* OCR 이 하이픈을 빠뜨린 '출 40 레 5' / '창 1 6' 같은 꼴을 살짝 구제합니다. */
+ function tryNoHyphenRange(s) {
+  var toks = s.split(/\s+/).filter(Boolean);
+  if (toks.length === 4) {
+   var L = parseEndpoint(toks[0] + toks[1], false), R = parseEndpoint(toks[2] + toks[3], false);
+   if (L && R) {
+    if (R.b !== L.b) {
+     return { rangeText: fmtRefText(L.alias, L.c, 0) + ' - ' + fmtRefText(R.alias, R.c, 0),
+      b: L.b, c: L.c, v: 1, b2: R.b, c2: R.c, v2: 0 };
+    }
+    if (R.c >= L.c) return { rangeText: fmtRefText(L.alias, L.c, 0) + '-' + R.c, b: L.b, c: L.c, v: 1, b2: L.b, c2: R.c, v2: 0 };
+   }
+  }
+  if (toks.length === 3) {
+   var L2 = parseEndpoint(toks[0] + toks[1], false);
+   if (L2 && /^\d{1,3}$/.test(toks[2])) {
+    var c2 = +toks[2];
+    if (c2 >= L2.c && !(MAX_CH[L2.b] && c2 > MAX_CH[L2.b]))
+     return { rangeText: fmtRefText(L2.alias, L2.c, 0) + '-' + c2, b: L2.b, c: L2.c, v: 1, b2: L2.b, c2: c2, v2: 0 };
+   }
+  }
+  return null;
+ }
+ function holidayLabelOf(content) {
+  var c = String(content == null ? '' : content).replace(/\s+/g, ' ').trim();
+  c = stripEdgeSep(c);
+  if (!c) return '';
+  if (/\d/.test(c)) return '';
+  c = c.replace(/^\(?\s*(?:[일월화수목금토]\s*요일|[일월화수목금토])\s*\)?\s+/, '').trim();
+  c = stripEdgeSep(c);
+  if (!c) return '';
+  var compact = c.replace(/\s+/g, '');
+  for (var i = 0; i < HOLIDAY_KEYS.length; i++) {
+   if (compact.indexOf(HOLIDAY_KEYS[i]) >= 0) return c.length <= 30 ? c : HOLIDAY_KEYS[i];
+  }
+  if (c.length <= 12 && /^[가-힣\s]+$/.test(c) && !NOT_LABEL.test(compact)) return c;
+  return '';
+ }
+ function processCell(content, iso, days) {
+  if (!content) return false;
+  var range = parseRange(content);
+  if (!range) {
+   /* PDF 쪽이 바뀌는 자리에서 다음 쪽 머리글('날짜 성경범위 …')이 범위 뒤에 붙는 일이 있어,
+      뒤 토막을 하나씩 떼어 보며 범위를 찾습니다. */
+   var ctoks = content.split(' ').filter(Boolean);
+   for (var k = ctoks.length - 1; k >= 1; k--) {
+    var cand = stripEdgeSep(ctoks.slice(0, k).join(' '));
+    var rTail = cand ? parseRange(cand) : null;
+    if (rTail) { range = rTail; content = cand; break; }
+   }
+  }
+  if (!range) {
+   var parts = content.split(' ').filter(Boolean);
+   var trimmed = parts.slice();
+   while (trimmed.length && isWeekdayToken(trimmed[0])) trimmed.shift();
+   if (trimmed.length && trimmed.length !== parts.length) {
+    content = stripEdgeSep(trimmed.join(' '));
+    range = parseRange(content);
+   }
+  }
+  if (range) {
+   if (!days[iso] || !days[iso].rangeText) {
+    days[iso] = { rangeText: range.rangeText, b: range.b, c: range.c, v: range.v || 1,
+     b2: range.b2 || range.b, c2: range.c2 || range.c, v2: range.v2 || 0, label: '', isHoliday: false };
+    return true;
+   }
+   return false;
+  }
+  var lab = holidayLabelOf(content);
+  if (lab) {
+   if (days[iso] && days[iso].rangeText) return false;
+   days[iso] = { rangeText: '', b: 0, c: 0, v: 1, b2: 0, c2: 0, v2: 0, label: lab, isHoliday: true };
+   return true;
+  }
+  return false;
+ }
+ function detectTitle(text) {
+  var lines = text.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+  for (var i = 0; i < Math.min(lines.length, 8); i++) {
+   if (/(읽기표|성경\s*읽기|성경읽기)/.test(lines[i]) && lines[i].length <= 90) return lines[i];
+  }
+  for (var j = 0; j < lines.length; j++) {
+   if (/(?:19|20)\d{2}\s*년/.test(lines[j]) && lines[j].length <= 90) return lines[j];
+  }
+  return '';
+ }
+ function detectYear(text, fallback) {
+  var m = text.match(/((?:19|20)\d{2})\s*년/);
+  if (m) return +m[1];
+  m = text.match(/\b((?:19|20)\d{2})\b/);
+  if (m) return +m[1];
+  return Number(fallback) || new Date().getFullYear();
+ }
+ function parseYearPlanText(rawText, defaultYear, sourceName) {
+  var text = normText(rawText);
+  var title = detectTitle(text);
+  var year = detectYear(text, defaultYear);
+  /* '2027년 1월 4일' → 2027-01-04 · '1월 4일' → 1/4 */
+  var scan = text
+   .replace(/((?:19|20)\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/g, function (m, y, mo, d) { return y + '-' + pad2(+mo) + '-' + pad2(+d); })
+   .replace(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/g, function (m, mo, d) { return (+mo) + '/' + (+d); });
+  var re = /(?:((?:19|20)\d{2})\s*[-.\/]\s*)?(\d{1,2})\s*[\/.]\s*(\d{1,2})(?:\s*(?:\(\s*([일월화수목금토])\s*\)|([일월화수목금토])요일))?|((?:19|20)\d{2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})(?:\s*(?:\(\s*([일월화수목금토])\s*\)|([일월화수목금토])요일))?/g;
+  var matches = [], m;
+  while ((m = re.exec(scan))) {
+   var y, mo, dd;
+   if (m[6]) { y = +m[6]; mo = +m[7]; dd = +m[8]; }
+   else { y = m[1] ? +m[1] : year; mo = +m[2]; dd = +m[3]; }
+   if (mo < 1 || mo > 12 || dd < 1 || dd > 31) continue;
+   var dt = new Date(y, mo - 1, dd);
+   if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== dd) continue;
+   if (m.index > 0 && /[0-9]/.test(scan.charAt(m.index - 1))) continue;
+   if (m.index + m[0].length < scan.length && /[0-9]/.test(scan.charAt(m.index + m[0].length))) continue;
+   matches.push({ index: m.index, end: m.index + m[0].length, y: y, mo: mo, dd: dd });
+  }
+  var days = {};
+  for (var i = 0; i < matches.length; i++) {
+   var cur = matches[i], nxt = matches[i + 1];
+   var content = cleanCell(scan.slice(cur.end, nxt ? nxt.index : scan.length));
+   if (!content) continue;
+   processCell(content, isoOf(cur.y, cur.mo, cur.dd), days);
+  }
+  var count = Object.keys(days).length;
+  return { year: year, title: title, source: sourceName || '', days: days, count: count, raw: text };
+ }
+ function formatEntriesForEdit(result) {
+  return Object.keys(result.days).sort().map(function (iso) {
+   var it = result.days[iso];
+   return iso + ' ' + (it.isHoliday ? (it.label || '휴일') : it.rangeText);
+  }).join('\n');
+ }
+
+ /* ── 저장소 ─────────────────────────────────────────────────────────────────── */
+ function loadAll() {
+  try {
+   var o = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+   return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  } catch (e) { return {}; }
+ }
+ function saveAll(o) { try { localStorage.setItem(STORE_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+ function loadPlan(y) {
+  var p = loadAll()[String(y)];
+  return (p && p.days) ? p : null;
+ }
+ function loadDone() {
+  try {
+   var o = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+   return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+  } catch (e) { return {}; }
+ }
+ function saveDone(o) { try { localStorage.setItem(DONE_KEY, JSON.stringify(o)); } catch (e) {} }
+ function removePlan(y) {
+  var all = loadAll();
+  if (all[String(y)]) { delete all[String(y)]; saveAll(all); }
+  var d = loadDone(), changed = false;
+  /* 1년 읽기표 완료 열쇠는 ISO 날짜('2027-01-04')만 지웁니다.
+     기본 읽기표 완료 열쇠('2027-1-2027-01-04')는 앞 네 글자가 같아도 건드리지 않습니다. */
+  Object.keys(d).forEach(function (iso) {
+   if (/^\d{4}-\d{2}-\d{2}$/.test(iso) && String(iso).slice(0, 4) === String(y)) { delete d[iso]; changed = true; }
+  });
+  if (changed) saveDone(d);
+ }
+ function notifyAll() {
+  try { window.dispatchEvent(new CustomEvent('bible-year-plan-changed')); } catch (e) {}
+  try { window.dispatchEvent(new CustomEvent('bible-file-plan-changed')); } catch (e) {}
+  try { window.dispatchEvent(new CustomEvent('bible-reading-plan-done-changed')); } catch (e) {}
+ }
+ function toast(msg) {
+  try { if (typeof window.__b66Toast === 'function') { window.__b66Toast(msg); return; } } catch (e) {}
+ }
+ function $(id) { return document.getElementById(id); }
+ function coreState() {
+  try { if (window.__b72YearPlanCore && typeof window.__b72YearPlanCore.stateOf === 'function') return window.__b72YearPlanCore.stateOf(); } catch (e) {}
+  return { year: new Date().getFullYear(), month: new Date().getMonth() + 1 };
+ }
+ function setBusy(busy, text) {
+  var up = $('ypUploadBtn');
+  if (up) { up.disabled = !!busy; up.textContent = busy ? '읽는 중…' : '업로드'; }
+  if (busy && text) toast(text);
+ }
+
+ /* ── 확인·수정 창 · 해제 확인 창 ──────────────────────────────────────────────── */
+ var pending = null;
+ function openDialogEl(dlg) { if (!dlg) return; try { if (!dlg.open) dlg.showModal(); } catch (e) { try { dlg.setAttribute('open', ''); } catch (_) {} } }
+ function closeDialogEl(dlg) { if (!dlg) return; try { if (dlg.open) dlg.close(); } catch (e) { try { dlg.removeAttribute('open'); } catch (_) {} } }
+ function openPreview(opts) {
+  var dlg = $('ypPreviewDialog');
+  if (!dlg) return;
+  pending = { year: opts.year, source: opts.source || '' };
+  $('ypPreviewMsg').textContent = opts.msg || '';
+  $('ypPreviewText').value = opts.text || '';
+  openDialogEl(dlg);
+  var ta = $('ypPreviewText');
+  if (ta) { try { ta.scrollTop = 0; ta.setSelectionRange(0, 0); } catch (e) {} }
+  setTimeout(function () { try { ta.focus(); ta.scrollTop = 0; ta.setSelectionRange(0, 0); } catch (e) {} }, 60);
+ }
+ function closePreview() { closeDialogEl($('ypPreviewDialog')); }
+ function applyFromEdit() {
+  var raw = $('ypPreviewText').value || '';
+  var y = pending ? pending.year : (coreState().year || new Date().getFullYear());
+  var res = parseYearPlanText(raw, y, pending ? pending.source : '');
+  if (!res.count) {
+   $('ypPreviewMsg').textContent = '날짜와 성경 범위를 찾지 못했습니다. 예: 2027-01-04 창 1-6 — 한 줄에 하나씩 적어 주세요.';
+   return false;
+  }
+  closePreview();
+  return applyPlan(res, pending ? pending.source : '');
+ }
+ function applyPlan(res, sourceName) {
+  if (!res || !res.count) return false;
+  var plan = { year: res.year, title: res.title || (res.year + '년 성경읽기표'), source: sourceName || res.source || '', days: res.days };
+  var all = loadAll();
+  all[String(plan.year)] = plan;
+  if (!saveAll(all)) { toast('1년 읽기표를 저장하지 못했습니다.'); return false; }
+  try {
+   if (window.__b72YearPlanCore && typeof window.__b72YearPlanCore.setYearView === 'function')
+    window.__b72YearPlanCore.setYearView(plan.year, null);
+  } catch (e) {}
+  notifyAll();
+  toast(plan.year + '년 1년 읽기표를 불러왔습니다 — ' + Object.keys(plan.days).length + '개 항목');
+  return true;
+ }
+ function openClear() {
+  var st = coreState();
+  var yp = loadPlan(st.year);
+  if (!yp) return;
+  var t = $('ypClearTitle'), txt = $('ypClearText');
+  if (t) t.textContent = (yp.year || st.year) + '년 1년 읽기표를 해제할까요?';
+  if (txt) txt.textContent = '올린 1년 읽기표(' + (yp.title || yp.source || '파일') + ')와 이 해의 완료 표시가 지워지고, 기본 1독 읽기표로 돌아갑니다.';
+  openDialogEl($('ypClearDialog'));
+ }
+ function doClear() {
+  var st = coreState();
+  var y = st.year;
+  removePlan(y);
+  closeDialogEl($('ypClearDialog'));
+  try { if (window.__b72YearPlanCore && typeof window.__b72YearPlanCore.releaseYearView === 'function') window.__b72YearPlanCore.releaseYearView(); } catch (e) {}
+  notifyAll();
+  toast(y + '년 1년 읽기표를 해제했습니다 — 기본 1독으로 돌아왔습니다');
+ }
+
+ /* ── 파일 고르기 → 읽기 ─────────────────────────────────────────────────────── */
+ async function handleFile(file) {
+  if (!file) return;
+  var name = file.name || '', lower = name.toLowerCase(), type = file.type || '';
+  var isPdf = /\.pdf$/.test(lower) || type === 'application/pdf';
+  var isImg = /\.(jpe?g|png)$/.test(lower) || /^image\/(jpeg|png)$/.test(type);
+  var view = coreState();
+  var defYear = view.year || new Date().getFullYear();
+  var api = window.__b66FilePlan || {};
+  try {
+   if (isPdf) {
+    setBusy(true, 'PDF에서 1년 읽기표를 읽는 중…');
+    var buf = await file.arrayBuffer();
+    var text = (typeof api.extractPdfText === 'function') ? await api.extractPdfText(buf) : '';
+    var res = parseYearPlanText(text || '', defYear, name);
+    setBusy(false, '');
+    if (res.count >= 20) { applyPlan(res, name); }
+    else {
+     openPreview({ year: res.year, source: name,
+      msg: res.count ? 'PDF에서 ' + res.count + '개 항목을 찾았습니다. 내용을 확인·수정한 뒤 [적용]을 눌러 주세요.'
+                     : 'PDF 글자를 읽었지만 1년 읽기표를 찾지 못했습니다. 아래에서 날짜와 범위를 확인·수정하거나 붙여넣어 주세요.',
+      text: res.count ? formatEntriesForEdit(res) : (text || '') });
+    }
+    return;
+   }
+   if (isImg) {
+    setBusy(true, '이미지에서 글자를 인식하는 중… (온라인 OCR)');
+    var ocrText = '', ocrErr = '';
+    try {
+     if (typeof api.ocrImage === 'function') ocrText = await api.ocrImage(file);
+     else ocrErr = 'OCR 기능을 쓸 수 없습니다';
+    } catch (e) { ocrErr = (e && e.message) || 'OCR 실패'; }
+    setBusy(false, '');
+    var resI = parseYearPlanText(ocrText || '', defYear, name);
+    if (resI.count > 0) {
+     openPreview({ year: resI.year, source: name,
+      msg: '이미지에서 ' + resI.count + '개 항목을 읽었습니다. 확인·수정한 뒤 [적용]을 눌러 주세요.',
+      text: formatEntriesForEdit(resI) });
+    } else {
+     openPreview({ year: defYear, source: name,
+      msg: (ocrErr ? '이미지 글자 인식을 하지 못했습니다(' + ocrErr + '). ' : '이미지에서 1년 읽기표를 찾지 못했습니다. ') +
+           '아래에 날짜와 성경 범위를 입력하거나 붙여넣은 뒤 [적용]을 눌러 주세요. 예: 2027-01-04 창 1-6',
+      text: '' });
+    }
+    return;
+   }
+   /* TXT · CSV 등 */
+   setBusy(true, '파일에서 1년 읽기표를 읽는 중…');
+   var plain = await file.text();
+   var resT = parseYearPlanText(plain, defYear, name);
+   setBusy(false, '');
+   if (resT.count > 0) { applyPlan(resT, name); }
+   else {
+    openPreview({ year: defYear, source: name,
+     msg: '파일에서 1년 읽기표를 찾지 못했습니다. 아래에 날짜와 범위를 확인·입력한 뒤 [적용]을 눌러 주세요.',
+     text: plain });
+   }
+  } catch (err) {
+   setBusy(false, '');
+   openPreview({ year: defYear, source: name,
+    msg: '파일을 읽는 중 문제가 있었습니다(' + ((err && err.message) || '오류') + '). 아래에 날짜와 범위를 붙여넣어 주세요.', text: '' });
+  }
+ }
+
+ /* ── 이벤트 연결 ───────────────────────────────────────────────────────────── */
+ function bind() {
+  var up = $('ypUploadBtn'), input = $('ypFileInput'), cl = $('ypClearBtn');
+  if (up && input) {
+   up.addEventListener('click', function (e) {
+    e.preventDefault();
+    try { input.value = ''; } catch (er) {}
+    input.click();
+   });
+   input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    if (f) handleFile(f);
+   });
+  }
+  if (cl) cl.addEventListener('click', function (e) { e.preventDefault(); if (cl.disabled) return; openClear(); });
+  var pv = $('ypPreviewDialog');
+  if (pv) {
+   var closeBtn = $('ypPreviewClose'), cancelBtn = $('ypPreviewCancel'), applyBtn = $('ypPreviewApply');
+   if (closeBtn) closeBtn.addEventListener('click', closePreview);
+   if (cancelBtn) cancelBtn.addEventListener('click', closePreview);
+   if (applyBtn) applyBtn.addEventListener('click', function (e) { e.preventDefault(); applyFromEdit(); });
+  }
+  var cd = $('ypClearDialog');
+  if (cd) {
+   var cc = $('ypClearCancel'), co = $('ypClearOk');
+   if (cc) cc.addEventListener('click', function () { closeDialogEl(cd); });
+   if (co) co.addEventListener('click', function () { doClear(); });
+   cd.addEventListener('click', function (e) { if (e.target === cd) closeDialogEl(cd); });
+  }
+ }
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+
+ window.__b72YearPlan = {
+  parseRange: parseRange,
+  parseYearPlanText: parseYearPlanText,
+  formatEntriesForEdit: formatEntriesForEdit,
+  handleFile: handleFile,
+  applyPlan: applyPlan,
+  loadPlan: loadPlan,
+  removePlan: removePlan,
+  openPreview: openPreview,
+  openClear: openClear,
+  doClear: doClear,
+  ALIASES: ALIASES,
+  STORE_KEY: STORE_KEY,
+  DONE_KEY: DONE_KEY
  };
 })();
 </script>
