@@ -2408,7 +2408,7 @@ dialog#memoryDialog .mem-done{
 <div class="controls compact-controls">
  <div class="field compact-field"><label for="translationPickerBtn">번역</label><button class="book-picker-btn translation-picker-btn" id="translationPickerBtn" type="button">개역개정 <span aria-hidden="true">▾</span></button><select id="translation" class="visually-hidden" aria-label="성경 번역 선택" tabindex="-1"><option value="KRV">개역개정</option><option value="KRV_OLD">개역한글</option><option value="NRSV" disabled>새번역</option><option value="EASY" disabled>쉬운성경</option></select><button type="button" id="hlToggleBtn" class="hl-toggle-btn" aria-pressed="false" aria-label="형광펜 밑줄" title="형광펜 밑줄 켜기">밑줄</button></div>
  <div class="field compact-field"><label for="bookPickerBtn">성경</label><button class="book-picker-btn" id="bookPickerBtn" type="button">창세기 <span aria-hidden="true">▾</span></button><select id="book" class="visually-hidden" aria-hidden="true" tabindex="-1"></select></div>
- <div class="field compact-field"><label for="chapterPickerBtn">장</label><button class="book-picker-btn chapter-picker-btn" id="chapterPickerBtn" type="button">1장 <span aria-hidden="true">▦</span></button><select id="chapter" class="visually-hidden" aria-hidden="true" tabindex="-1"></select></div>
+ <div class="field compact-field"><label for="chapterPickerBtn">장</label><button class="book-picker-btn chapter-picker-btn" id="chapterPickerBtn" type="button">1장 <small class="chapter-verse-count">31절</small></button><select id="chapter" class="visually-hidden" aria-hidden="true" tabindex="-1"></select></div>
  <div class="chapter-nav compact-nav"><button type="button" class="memory-btn" id="memoryBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="보던 곳 기억하기">메모리</button><button class="btn secondary navicon" id="prev" type="button" title="이전 장" aria-label="이전 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="btn secondary navicon" id="next" type="button" title="다음 장" aria-label="다음 장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5 7 7-7 7"/></svg></button></div>
 </div>
 <dialog id="translationDialog" class="book-dialog">
@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 72판 (v44)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 73판 (v45)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -3781,7 +3781,7 @@ $("bookFilter").addEventListener("input",e=>filterBooks(e.target.value));
 
 function updateChapterPicker(){
  const b=+bookSel.value,c=+chapterSel.value;
- const btn=$("chapterPickerBtn");if(btn)btn.innerHTML=c+"장 <small class=\"chapter-verse-count\">"+($("chapterInfo")?.textContent||"")+"</small> <span aria-hidden=\"true\">▦</span>";
+ const btn=$("chapterPickerBtn");if(btn){btn.innerHTML=c+"장 <small class=\"chapter-verse-count\">"+($("chapterInfo")?.textContent||"")+"</small>";if(window.__b73FitChapterBtn)try{window.__b73FitChapterBtn(btn);}catch(e){}}
  const title=$("chapterDialogTitle");if(title)title.textContent=BOOKS[b-1]+" 장 선택";
  document.querySelectorAll(".chapter-option").forEach(x=>x.classList.toggle("active",+x.dataset.chapter===c));
 }
@@ -7331,7 +7331,7 @@ html,body{overscroll-behavior-y:contain}
    pickers[1].setAttribute("aria-label",(bookName(b)||"성경")+" 선택");
   }
   if(pickers[2]){
-   pickers[2].innerHTML=c+'장 <small class="chapter-verse-count">'+list.length+'절</small> <span aria-hidden="true">▦</span>';
+   pickers[2].innerHTML=c+'장 <small class="chapter-verse-count">'+list.length+'절</small>';
    pickers[2].setAttribute("aria-label",(bookName(b)?bookName(b)+" ":"")+c+"장");
   }
   var navs=header.querySelectorAll(".navicon");
@@ -19444,6 +19444,7 @@ html.b34-dragging body{
  }
 
  function fitLine(el){
+  if(el&&el.classList&&el.classList.contains('chapter-picker-btn')&&typeof window.__b73FitChapterBtn==='function')return window.__b73FitChapterBtn(el);
   el.style.removeProperty('font-size');
   el.style.removeProperty('text-overflow');
   clearWrap(el);
@@ -20371,8 +20372,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='72판';
- var SW_VERSION='v44';
+ var APP_VERSION='73판';
+ var SW_VERSION='v45';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -30403,7 +30404,13 @@ var jumpBtn = el('qtJumpBtn');
     setBusy(true, '이미지에서 글자를 인식하는 중… (온라인 OCR)');
     var ocrText = '', ocrErr = '';
     try {
-     if (typeof api.ocrImage === 'function') ocrText = await api.ocrImage(file);
+     /* 73판 — 다열 표 사진: 표 선을 지우고 열 묶음으로 잘라 열별 OCR (단일 열이면 기존 OCR 로 폴백) */
+     var t73 = window.__b73TableOcr;
+     if (t73 && typeof t73.ocrImageWithFallback === 'function') {
+      ocrText = await t73.ocrImageWithFallback(file, function (idx, total) {
+       setBusy(true, '표 읽는 중... ' + idx + '/' + total + '열');
+      });
+     } else if (typeof api.ocrImage === 'function') ocrText = await api.ocrImage(file);
      else ocrErr = 'OCR 기능을 쓸 수 없습니다';
     } catch (e) { ocrErr = (e && e.message) || 'OCR 실패'; }
     setBusy(false, '');
@@ -30488,5 +30495,776 @@ var jumpBtn = el('qtJumpBtn');
 })();
 </script>
 
+<style id="book73-color-style">
+/* ── 73판 — 색상 선택 창: 안내 글씨를 제목 옆 같은 줄로 · 여백을 조금 줄여 스크롤 없이 ──
+   사용자(2026-12-19): "색상 선택 창도 색상 선택 글자 밑에 작은 글씨를 위로 올려서
+   색상 선택 글자 옆에 두고 스크롤 없이 창 전체가 보이게 해줘"
+   ① `.b33c-head` 를 가로 한 줄(flex · baseline)로 — h3 '색상 선택' 오른쪽에 작은 안내 글씨.
+      안내 글씨는 360px 에서도 한 줄에 들어가도록 clamp(9.5px, 2.8vw, 11px).
+   ② 칸 이름·격자·색코드 입력·색고르기·안내 줄·아래 단추의 여백과 높이를 조금씩 줄여
+      360×780 · 390×844 · 1280×800 에서 창 안(.b33c-body)이 스크롤 없이 모두 보이게.
+   ③ 창 최대 높이는 min(560 → 600px, 100dvh - 12px). */
+dialog.b33-color-dialog{
+  max-height:min(600px,calc(100dvh - 12px))!important;
+}
+dialog.b33-color-dialog .b33c-head{
+  display:flex!important;align-items:baseline!important;gap:8px!important;
+  padding:10px 16px 4px!important;flex-wrap:nowrap!important;min-width:0!important;
+}
+dialog.b33-color-dialog .b33c-head h3{
+  flex:0 0 auto!important;margin:0!important;
+}
+dialog.b33-color-dialog .b33c-head p.b33c-sub{
+  flex:1 1 auto!important;min-width:0!important;margin:0!important;
+  font-size:clamp(9.5px,2.8vw,11px)!important;line-height:1.3!important;
+  color:#6f7d78!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;word-break:keep-all!important;
+}
+dialog.b33-color-dialog .b33c-body{
+  padding:0 16px 0!important;
+}
+dialog.b33-color-dialog .b33c-label{
+  margin:6px 0 4px!important;
+}
+dialog.b33-color-dialog .b33c-grid{
+  gap:4px!important;margin:0 0 1px!important;
+}
+dialog.b33-color-dialog .b33-slot{
+  padding:3px!important;gap:1px!important;border-radius:9px!important;
+}
+dialog.b33-color-dialog .b33-slot .b33-sw{
+  height:30px!important;border-radius:6px!important;
+}
+dialog.b33-color-dialog .b33-slot.active{
+  padding:2px!important;
+}
+dialog.b33-color-dialog .b33c-hint{
+  margin:1px 0 1px!important;font-size:10px!important;line-height:1.25!important;
+}
+dialog.b33-color-dialog .b33c-row{
+  grid-template-columns:42px minmax(0,1fr) auto!important;
+  gap:7px!important;margin:0 0 1px!important;
+}
+dialog.b33-color-dialog .b33c-swatch{
+  width:42px!important;height:38px!important;min-height:38px!important;
+}
+dialog.b33-color-dialog .b33c-hex{
+  height:38px!important;font-size:14px!important;
+}
+dialog.b33-color-dialog .b33c-save{
+  height:38px!important;min-width:52px!important;padding:0 11px!important;font-size:12.5px!important;
+}
+dialog.b33-color-dialog .b33-ctl{
+  margin:4px 0!important;font-size:11.5px!important;
+}
+dialog.b33-color-dialog .b33c-msg{
+  min-height:16px!important;padding:2px 16px 3px!important;
+  font-size:11px!important;line-height:1.35!important;
+}
+dialog.b33-color-dialog .b33c-actions{
+  padding:7px 16px 10px!important;
+}
+dialog.b33-color-dialog .b33c-cancel,
+dialog.b33-color-dialog .b33c-apply{
+  height:42px!important;font-size:14.5px!important;
+}
+@media(max-width:380px){
+  dialog.b33-color-dialog .b33c-head{padding:9px 13px 3px!important}
+  dialog.b33-color-dialog .b33c-body{padding:0 13px 0!important}
+  dialog.b33-color-dialog .b33c-msg{padding:2px 13px 3px!important}
+  dialog.b33-color-dialog .b33c-actions{padding:6px 13px 9px!important}
+  dialog.b33-color-dialog .b33-slot .b33-sw{height:27px!important}
+}
+</style>
+<style id="book73-chapter-style">
+/* ── 73판 — 장 단추: 바둑판 아이콘(▦) 없음 · '장/편' 글씨는 고정, '절' 글씨만 작아짐 ──
+   사용자(2026-12-19): "장 버튼에서 글자 수가 많아지면 장 나타내는 글자들 크기는 바뀌지 않고
+   절을 나타내는 글자가 작아지게 해 주고 바둑판 모양 이미지는 삭제해줘."
+   · 단추 글씨(.book-picker-btn 의 '119장' 부분)는 13.333px 그대로 — 자동 축소는 '절' 칸에만.
+   · .chapter-verse-count(절 수) 기본 11px — JS(__b73FitChapterBtn)가 길면 10px 부터 맞춰 줄입니다. */
+.chapter-picker-btn{
+  justify-content:center!important;
+  gap:2px!important;
+  white-space:nowrap!important;
+}
+.chapter-picker-btn .chapter-verse-count{
+  flex:0 0 auto!important;
+  font-size:11px!important;
+  line-height:1.1!important;
+  margin-left:3px!important;
+  font-weight:500!important;
+  color:var(--muted)!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+}
+</style>
+<script id="book73-tableocr-js">
+/* ── 73판 — 다열 표 사진 열 분할 OCR ───────────────────────────────────────────
+   · 성경읽기표 사진(예: 2027년 6열 표)을 브라우저 Canvas 에서 분석합니다.
+     1) 어두운 픽셀 비율(projection profile)로 가로 표 선(행)과 세로 표 선(열)을 찾고
+        제목 줄·헤더(요일 줄) 아래 본문 영역과 날짜+성경범위 열 묶음의 x 범위를 구합니다.
+     2) 긴 가로·세로 격자선을 흰색으로 지웁니다.
+     3) 열 묶음마다 잘라 2~3배 키우고 휘도/빨간 글씨(채도) 기반 이진화로 선명하게 만든 뒤
+        Tesseract(kor, tessedit_pageseg_mode=6 단일 텍스트 블록)로 한 열씩 순서대로 읽습니다.
+     4) 각 열에서 읽은 줄을 모아 날짜별로 중복 제거·정렬하고 흔한 오인식을 보정합니다.
+   · 표 선이 없거나 단일 열 사진이면 null 을 돌려주고, 부르는 쪽이 기존 전체 이미지
+     OCR(__b66FilePlan.ocrImage)로 자연스럽게 넘어갑니다.
+   · 다른 UI·기존 기능은 건드리지 않는 덧붙임 스크립트입니다. */
+(function () {
+ 'use strict';
+ if (window.__b73TableOcrInstalled) return;
+ window.__b73TableOcrInstalled = true;
+
+ var OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+ var PSM_SINGLE_BLOCK = '6';
+
+ /* ── Tesseract 불러오기 (66판 OCR 과 같은 주소 · 같은 조건) ─────────────────── */
+ function loadOcrScript() {
+  return new Promise(function (resolve, reject) {
+   if (window.Tesseract) return resolve();
+   var old = document.querySelector('script[data-b66-ocr],script[data-b73-ocr]');
+   if (old) {
+    old.addEventListener('load', function () { resolve(); });
+    old.addEventListener('error', function () { reject(new Error('OCR 엔진을 내려받지 못했습니다')); });
+    if (window.Tesseract) resolve();
+    return;
+   }
+   var s = document.createElement('script');
+   s.src = OCR_SRC; s.async = true; s.dataset.b73Ocr = '1';
+   var done = false;
+   s.onload = function () { if (!done) { done = true; resolve(); } };
+   s.onerror = function () { if (!done) { done = true; reject(new Error('OCR 엔진을 내려받지 못했습니다')); } };
+   document.head.appendChild(s);
+   setTimeout(function () { if (!done && !window.Tesseract) { done = true; reject(new Error('OCR 엔진 응답이 없습니다')); } }, 15000);
+  });
+ }
+
+ /* ── 작은 계산 도우미 ───────────────────────────────────────────────────────── */
+ function otsu(hist, total) {
+  var sum = 0, sumB = 0, wB = 0, best = 0, thr = 128;
+  for (var i = 0; i < 256; i++) sum += i * hist[i];
+  for (var t = 0; t < 256; t++) {
+   wB += hist[t]; if (!wB) continue;
+   var wF = total - wB; if (!wF) break;
+   sumB += t * hist[t];
+   var mB = sumB / wB, mF = (sum - sumB) / wF;
+   var between = wB * wF * (mB - mF) * (mB - mF);
+   if (between > best) { best = between; thr = t; }
+  }
+  return thr;
+ }
+ function groupIdx(idx, gap) {
+  var out = [];
+  for (var i = 0; i < idx.length; i++) {
+   var v = idx[i];
+   if (out.length && v <= out[out.length - 1].x1 + gap) out[out.length - 1].x1 = v;
+   else out.push({ x0: v, x1: v });
+  }
+  return out;
+ }
+ function bitmapOf(file) {
+  if (typeof createImageBitmap === 'function') {
+   return createImageBitmap(file).catch(function () { return imgElOf(file); });
+  }
+  return imgElOf(file);
+ }
+ function imgElOf(file) {
+  return new Promise(function (resolve, reject) {
+   var img = new Image(), u = URL.createObjectURL(file);
+   img.onload = function () { try { URL.revokeObjectURL(u); } catch (e) {} resolve(img); };
+   img.onerror = function (e) { try { URL.revokeObjectURL(u); } catch (er) {} reject(new Error('이미지를 열지 못했습니다')); };
+   img.src = u;
+  });
+ }
+
+ /* ── 1) 사진 → 휘도/빨간글씨 잉크 지도 ──────────────────────────────────────────
+    검은 글씨는 휘도로, 빨간 공휴일 글씨(신정·삼일절·추석·성탄절 등)는 채도(빨강)로
+    잉크로 봅니다. 밝은 배경과 옅은 회색 선은 잉크에서 빠집니다. */
+ function buildInkMap(data, w, h) {
+  var n = w * h, lum = new Uint8Array(n), hist = new Int32Array(256);
+  for (var i = 0, p = 0; i < n; i++, p += 4) {
+   var r = data[p], g = data[p + 1], b = data[p + 2];
+   var l = (r * 299 + g * 587 + b * 114) / 1000 | 0;
+   lum[i] = l; hist[l]++;
+  }
+  var thr = otsu(hist, n);
+  thr = Math.max(80, Math.min(185, thr));
+  var ink = new Uint8Array(n);
+  for (var j = 0, q = 0; j < n; j++, q += 4) {
+   var rr = data[q], gg = data[q + 1], bb = data[q + 2];
+   var redInk = (rr - gg > 45 && rr - bb > 40 && gg < 175 && bb < 185 && lum[j] < 205);
+   ink[j] = (lum[j] < thr || redInk) ? 1 : 0;
+  }
+  return { ink: ink, lum: lum, thr: thr };
+ }
+
+ /* ── 2) 표 구조 찾기 — 가로·세로 표 선(projection profile) · 열 묶음 ─────────
+    반환: { w,h, hLines:[{y0,y1}], vLines:[{x0,x1}], groups:[{x0,x1}], title, header, body } 또는 null */
+ function analyzeLayout(ink, w, h) {
+  var x, y;
+  var rowCnt = new Int32Array(h);
+  for (y = 0; y < h; y++) {
+   var c = 0, base = y * w;
+   for (x = 0; x < w; x++) c += ink[base + x];
+   rowCnt[y] = c;
+  }
+  var hIdx = [];
+  for (y = 0; y < h; y++) if (rowCnt[y] > w * 0.5) hIdx.push(y);
+  var hLines = groupIdx(hIdx, 2).map(function (g) { return { y0: g.x0, y1: g.x1 }; });
+  if (hLines.length < 3) return null;            /* 가로 표 선이 없으면 표 아님 */
+  var tableTop = hLines[0].y0, tableBot = hLines[hLines.length - 1].y1;
+  var headerTop = hLines[0].y0, headerBot = hLines[1].y1;
+  var bodyTop = headerBot + 1, bodyBot = hLines[hLines.length - 1].y0 - 1;
+  if (bodyBot - bodyTop < 20) return null;
+
+  /* 세로 표 선 — 표 전체 높이에서 어두운 픽셀 비율(좌우 1px 여유) */
+  var tableH = tableBot - tableTop + 1;
+  var colCnt = new Int32Array(w);
+  for (x = 0; x < w; x++) {
+   var xa = x > 0 ? x - 1 : x, xb = x < w - 1 ? x + 1 : x, n2 = 0;
+   for (y = tableTop; y <= tableBot; y++) {
+    var o = y * w;
+    if (ink[o + x] || ink[o + xa] || ink[o + xb]) n2++;
+   }
+   colCnt[x] = n2;
+  }
+  var vIdx = [];
+  for (x = 0; x < w; x++) if (colCnt[x] > tableH * 0.55) vIdx.push(x);
+  var vLines = groupIdx(vIdx, 3);
+  if (vLines.length < 4) return null;            /* 세로 칸이 없으면 단일 열 → 폴백 */
+
+  /* 표 선 경계로 칸(cell) 나누기 */
+  var bounds = [0];
+  for (var vi = 0; vi < vLines.length; vi++) bounds.push(Math.round((vLines[vi].x0 + vLines[vi].x1) / 2));
+  bounds.push(w);
+  var cells = [];
+  for (var bi = 0; bi < bounds.length - 1; bi++) {
+   var x0 = bounds[bi], x1 = bounds[bi + 1];
+   if (x1 - x0 >= 12) cells.push({ x0: x0, x1: x1, ink: 0 });
+  }
+  /* 본문 칸의 잉크 양 — 점검(체크) 칸은 비어 있고 날짜·범위 칸은 글자가 있습니다.
+     가로 표 선 행은 빼고 글자만 셉니다. */
+  var hMask = new Uint8Array(h);
+  for (var hm = 0; hm < hLines.length; hm++) {
+   var hya = Math.max(0, hLines[hm].y0 - 1), hyb = Math.min(h - 1, hLines[hm].y1 + 1);
+   for (var hy = hya; hy <= hyb; hy++) hMask[hy] = 1;
+  }
+  for (var ci = 0; ci < cells.length; ci++) {
+   var cell = cells[ci], cnt = 0;
+   for (y = bodyTop; y <= bodyBot; y++) {
+    if (hMask[y]) continue;
+    var o2 = y * w;
+    for (x = cell.x0 + 3; x <= cell.x1 - 3; x++) cnt += ink[o2 + x];
+   }
+   cell.ink = cnt;
+  }
+  /* 3칸(날짜 · 성경범위 · 점검) 묶음 정렬 찾기 — 0(요일 칸 없음) 또는 1(맨 앞 요일 칸 있음) */
+  var bestA = -1, bestScore = Infinity;
+  for (var a = 0; a <= 1; a++) {
+   var n = cells.length - a;
+   if (n < 3 || n % 3 !== 0) continue;
+   var ok = true, checkInk = 0, bodyInk = 0;
+   for (var k = 0; k < n; k += 3) {
+    var d = cells[a + k], rg = cells[a + k + 1], ch = cells[a + k + 2];
+    if (d.ink < 30 || rg.ink < 30) { ok = false; break; }
+    checkInk += ch.ink; bodyInk += d.ink + rg.ink;
+   }
+   if (!ok) continue;
+   if (checkInk > bodyInk * 0.06) continue;      /* 점검 칸이 글자로 차 있으면 이 정렬이 아님 */
+   if (checkInk < bestScore) { bestScore = checkInk; bestA = a; }
+  }
+  if (bestA < 0) return null;
+  var groups = [];
+  var nn = cells.length - bestA;
+  for (var g = 0; g < nn; g += 3) {
+   var gx0 = cells[bestA + g].x0, gx1 = cells[bestA + g + 2].x1;
+   if (gx1 - gx0 < 40) continue;
+   groups.push({ x0: gx0, x1: gx1 });
+  }
+  if (groups.length < 1) return null;
+  var titleBot = Math.max(0, hLines[0].y0 - 2);
+  return {
+   w: w, h: h, hLines: hLines, vLines: vLines, cells: cells, groups: groups,
+   title: { x0: 0, y0: 0, x1: w, y1: Math.max(8, titleBot) },
+   header: { x0: 0, y0: headerTop, x1: w, y1: headerBot },
+   body: { x0: 0, y0: bodyTop, x1: w, y1: bodyBot },
+   alignment: bestA
+  };
+ }
+
+ /* ── 3) 긴 표 선 지우기 — 격자선 자리를 흰색(잉크 0)으로 ─────────────────────── */
+ function eraseGridLines(ink, w, h, layout) {
+  var x, y, o;
+  for (var hi = 0; hi < layout.hLines.length; hi++) {
+   var hl = layout.hLines[hi];
+   var ya = Math.max(0, hl.y0 - 1), yb = Math.min(h - 1, hl.y1 + 1);
+   for (y = ya; y <= yb; y++) { o = y * w; for (x = 0; x < w; x++) ink[o + x] = 0; }
+  }
+  var ty = layout.hLines[0].y0, by = layout.hLines[layout.hLines.length - 1].y1;
+  for (var vi = 0; vi < layout.vLines.length; vi++) {
+   var vl = layout.vLines[vi];
+   var xa = Math.max(0, vl.x0 - 1), xb = Math.min(w - 1, vl.x1 + 1);
+   for (y = ty; y <= by; y++) { o = y * w; for (x = xa; x <= xb; x++) ink[o + x] = 0; }
+  }
+  return ink;
+ }
+
+ /* ── 4) 지운 잉크 지도 → 전체 크기 흑백 Canvas ─────────────────────────────────── */
+ function inkToCanvas(ink, w, h) {
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var g = cv.getContext('2d');
+  var imd = g.createImageData(w, h), d = imd.data;
+  for (var i = 0, p = 0; i < w * h; i++, p += 4) {
+   var v = ink[i] ? 0 : 255;
+   d[p] = v; d[p + 1] = v; d[p + 2] = v; d[p + 3] = 255;
+  }
+  g.putImageData(imd, 0, 0);
+  return cv;
+ }
+
+ /* ── 5) 열 조각 자르기 + 확대 + 대비(이진화) ───────────────────────────────────
+    srcCanvas(전체 흑백)에서 [x0..x1]×[y0..y1] 를 잘라 scale 배로 키웁니다.
+    binarize=true 이면 확대 뒤 한 번 더 또렷하게 흑/백으로 정리합니다(빨간 글씨는 이미 잉크). */
+ function cropColumnCanvas(srcCanvas, x0, x1, y0, y1, scale, binarize, binThr, pad) {
+  var sw = Math.max(1, x1 - x0), sh = Math.max(1, y1 - y0 + 1);
+  var dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+  pad = Math.max(0, Math.floor(pad || 0));
+  var cv = document.createElement('canvas'); cv.width = dw + pad * 2; cv.height = dh + pad * 2;
+  var g = cv.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(srcCanvas, x0, y0, sw, sh, pad, pad, dw, dh);
+  if (binarize) {
+   var imd = g.getImageData(0, 0, cv.width, cv.height), d = imd.data;
+   var bt = binThr || 150;
+   for (var p = 0, i = 0; i < cv.width * cv.height; i++, p += 4) {
+    var l = (d[p] * 299 + d[p + 1] * 587 + d[p + 2] * 114) / 1000;
+    var v = l < bt ? 0 : 255;
+    d[p] = v; d[p + 1] = v; d[p + 2] = v; d[p + 3] = 255;
+   }
+   g.putImageData(imd, 0, 0);
+  }
+  return cv;
+ }
+ /* 제목 줄 조각 — 전체 폭, 표 첫 선 위 */
+ function cropTitleCanvas(srcCanvas, layout, scale) {
+  var t = layout.title;
+  var sw = t.x1 - t.x0, sh = Math.max(1, t.y1 - t.y0);
+  var dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+  var cv = document.createElement('canvas'); cv.width = dw; cv.height = dh;
+  var g = cv.getContext('2d');
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, dw, dh);
+  g.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+  g.drawImage(srcCanvas, t.x0, t.y0, sw, sh, 0, 0, dw, dh);
+  return cv;
+ }
+
+ function canvasToBlob(cv) {
+  return new Promise(function (resolve, reject) {
+   try {
+    cv.toBlob(function (b) { if (b) resolve(b); else reject(new Error('이미지를 만들지 못했습니다')); }, 'image/png');
+   } catch (e) { reject(e); }
+  });
+ }
+ async function recognizeCanvas(worker, canvas) {
+  var blob = await canvasToBlob(canvas);
+  var ret = await worker.recognize(blob);
+  return (ret && ret.data && ret.data.text) || '';
+ }
+
+ /* ── 6) OCR 글 보정 — 흔한 오인식 · 공백/구분자 정규화 ──────────────────────── */
+ /* 공휴일·쉬는 날 라벨 — 한두 글자가 바뀌어 읽힌 것을 가장 가까운 낱말로 붙여 줍니다
+    (더체공휴일→대체공휴일 · 주석→추석 · 수응회→수양회 · 풍복절→광복절 · 동절→노동절). */
+ var HOLIDAY_WORDS = ['대체공휴일', '근로자의날', '추석연휴', '설연휴', '여름수련회', '겨울수련회', '맥추감사절',
+  '추수감사절', '어린이날', '전도집회', '정기휴무', '성탄절', '부활절', '삼일절', '노동절', '현충일',
+  '제헌절', '광복절', '개천절', '한글날', '수양회', '수련회', '감사절', '총동원', '부흥회', '기도회',
+  '공휴일', '휴무일', '신정', '설날', '추석', '성탄', '휴무', '휴일'];
+ /* 글자 하나가 바뀌어 읽힌 책 약어 — 약어가 아닌 글자들만 (요→묘·브, 욥→읍, 욜→을, 욘→은, 슥→숙 …) */
+ var ALIAS_FIX = {
+  '묘': '요', '브': '요', '읍': '욥', '을': '욜', '은': '욘', '숙': '슥', '엠': '엡', '릇': '룻', '롯': '룻',
+  '줄': '출', '같': '갈', '후': '딤후', '벤전': '벧전', '벨전': '벧전', '범전': '벧전', '벨후': '벧후', '범후': '벧후',
+  '벤후': '벧후', '님후': '딤후', '팀후': '딤후'
+ };
+ function editDist(a, b) {
+  var la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 1) return 9;
+  var prev = [], cur = [], i, j;
+  for (j = 0; j <= lb; j++) prev[j] = j;
+  for (i = 1; i <= la; i++) {
+   cur[0] = i;
+   for (j = 1; j <= lb; j++) {
+    var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+    cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+   }
+   for (j = 0; j <= lb; j++) prev[j] = cur[j];
+  }
+  return prev[lb];
+ }
+ function snapHoliday(rest) {
+  var compact = String(rest || '').replace(/\s+/g, '');
+  if (!compact || /\d/.test(compact) || !/^[가-힣]+$/.test(compact) || compact.length > 8) return rest;
+  var best = '', bd = 99;
+  for (var i = 0; i < HOLIDAY_WORDS.length; i++) {
+   var w = HOLIDAY_WORDS[i];
+   if (Math.abs(w.length - compact.length) > 1) continue;
+   var d = editDist(compact, w);
+   if (d < bd) { bd = d; best = w; }
+  }
+  if (bd === 0) return rest;
+  if (bd === 1) return best;
+  /* 긴 낱말(5자 이상)은 두 글자까지 바뀌어 읽힐 수 있습니다 — 더처공휴일→대체공휴일 */
+  if (bd === 2 && compact.length >= 5) return best;
+  return rest;
+ }
+ function fixAliasTokens(rest) {
+  var toks = rest.split(' ');
+  for (var i = 0; i < toks.length; i++) {
+   var t = toks[i];
+   if (Object.prototype.hasOwnProperty.call(ALIAS_FIX, t)) toks[i] = ALIAS_FIX[t];
+  }
+  var s = toks.join(' ');
+  /* '스 9 - 14' — 에스라는 10장까지라 끝 장이 10을 넘으면 스가랴(슥) */
+  s = s.replace(/(^|\s)스(?=\s*\d+\s*-\s*(?:1[1-9]|[2-9]\d|\d{3}))/g, '$1슥');
+  return s;
+ }
+ function fixDateLine(line) {
+  var m = String(line).match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*(.*)$/);
+  if (!m) return line;
+  var rest = m[3].trim();
+  if (!rest) return line;
+  rest = fixAliasTokens(rest);
+  rest = snapHoliday(rest);
+  return m[1] + '/' + m[2] + ' ' + rest;
+ }
+
+ function normalizeOcrText(raw) {
+  var text = String(raw == null ? '' : raw).replace(/\r\n?/g, '\n');
+  var lines = text.split('\n'), out = [];
+  for (var i = 0; i < lines.length; i++) {
+   var s = lines[i];
+   /* 긴 줄표·물결표 → 하이픈 */
+   s = s.replace(/[\u2014\u2013\u2212\uFF0D〜～~]/g, '-');
+   /* I/4 · l/4 · |/4 · ㅣ/4 · ｜/4 → 1/4 */
+   s = s.replace(/(^|[^0-9A-Za-z가-힣])([Il|ㅣ｜│])(?=\s*\/\s*\d)/g, function (m, a) { return a + '1'; });
+   /* 율 1 → 욜 1 (요엘 약어 오인식) */
+   s = s.replace(/[율울](?=\s*\d)/g, '욜');
+   /* 따로 놀던 세로줄은 지웁니다 */
+   s = s.replace(/[│｜]/g, ' ');
+   /* 한글과 숫자 사이 띄우기 — '창1~6' → '창 1 - 6', '민13- 15' → '민 13 - 15' */
+   s = s.replace(/([가-힣])\s*(?=\d)/g, '$1 ');
+   /* 하이픈 앞뒤 한 칸으로 */
+   s = s.replace(/\s*-\s*/g, ' - ');
+   /* 숫자와 하이픈 사이가 벌어진 것 '1 - 6' 은 그대로, 여러 칸은 한 칸으로 */
+   s = s.replace(/[ \t\u00a0]+/g, ' ').trim();
+   /* 날짜 뒤에 끼어든 OCR 군더더기(. 、 。 , _ · ; -) 정리 — '1/8 .창 24 - 26' → '1/8 창 24 - 26' */
+   s = s.replace(/^(\d{1,2}\s*\/\s*\d{1,2})[\s.、。,_·:;\-]+/g, '$1 ');
+   s = s.replace(/(\d{1,2}\s*\/\s*\d{1,2})\s*[.、。,_·:;\-]+\s*/g, '$1 ');
+   s = s.replace(/^[.、。,_·:;\-\s]+/, '');
+   s = s.replace(/(^|\s)[.、。,_·:;]+(?=\s|$)/g, '$1');
+   s = s.replace(/[ \t\u00a0]+/g, ' ').trim();
+   /* 양 끝의 군더더기 */
+   s = s.replace(/^[\s,;·•\-]+/, '').replace(/[\s,;·•]+$/, '');
+   s = fixDateLine(s);
+   out.push(s);
+  }
+  return out.join('\n');
+ }
+
+ function dateKeyOfLine(line) {
+  var m = String(line).match(/(?:^|[^0-9])(\d{1,2})\s*[\/.]\s*(\d{1,2})(?![0-9])/);
+  if (!m) return null;
+  var mo = +m[1], dd = +m[2];
+  if (mo < 1 || mo > 12 || dd < 1 || dd > 31) return null;
+  return mo * 100 + dd;
+ }
+
+ /* 각 열에서 읽은 줄을 합치기 — 날짜별 중복 제거 · 날짜 순 정렬 */
+ function mergeColumnTexts(titleText, columnTexts) {
+  var title = normalizeOcrText(titleText || '').split('\n').filter(function (s) { return s.trim(); });
+  var seen = {}, rows = [];
+  for (var c = 0; c < columnTexts.length; c++) {
+   var lines = normalizeOcrText(columnTexts[c] || '').split('\n');
+   for (var i = 0; i < lines.length; i++) {
+    var ln = lines[i].trim();
+    if (!ln) continue;
+    var key = dateKeyOfLine(ln);
+    if (key == null) continue;                 /* 날짜가 없는 줄은 버림(표 선 조각 등) */
+    if (seen[key]) continue;                   /* 같은 날짜 중복 */
+    seen[key] = ln;
+    rows.push({ key: key, line: ln });
+   }
+  }
+  rows.sort(function (a, b) { return a.key - b.key; });
+  var body = rows.map(function (r) { return r.line; });
+  return title.concat(body).join('\n');
+ }
+
+ /* ── 7) 열 분할 OCR 전체 흐름 ───────────────────────────────────────────────── */
+ async function ocrYearPlanImage(file, onProgress, opts) {
+  opts = opts || {};
+  var debug = { stages: [] };
+  try { window.__b73LastOcr = debug; } catch (e) {}
+  await loadOcrScript();
+  if (!window.Tesseract) throw new Error('OCR 엔진이 없습니다');
+
+  var bmp = await bitmapOf(file);
+  var W0 = bmp.width, H0 = bmp.height;
+  /* 아주 큰 사진은 분석용으로 줄입니다 — 원래 1281×1697 정도면 그대로 1배 */
+  var base = 1;
+  var MAXD = opts.maxDim || 2600;
+  if (Math.max(W0, H0) > MAXD) base = MAXD / Math.max(W0, H0);
+  var w = Math.max(1, Math.round(W0 * base)), h = Math.max(1, Math.round(H0 * base));
+  var full = document.createElement('canvas'); full.width = w; full.height = h;
+  var fg = full.getContext('2d', { willReadFrequently: true });
+  fg.drawImage(bmp, 0, 0, w, h);
+  var imgData = fg.getImageData(0, 0, w, h);
+  var inkMap = buildInkMap(imgData.data, w, h);
+  var layout = analyzeLayout(inkMap.ink, w, h);
+  debug.layout = layout ? {
+   w: layout.w, h: layout.h, thr: inkMap.thr, alignment: layout.alignment,
+   hLines: layout.hLines.length, vLines: layout.vLines.length,
+   groups: layout.groups, title: layout.title, body: layout.body
+  } : null;
+  if (!layout) { debug.stages.push('no-table'); return null; }
+
+  eraseGridLines(inkMap.ink, w, h, layout);
+  var cleanCanvas = inkToCanvas(inkMap.ink, w, h);
+
+  /* 열 확대 배율 — 열 폭이 좁을수록 크게(2~3배). 2027년 표(열 폭 198px)는 2배 */
+  var gw = layout.groups[0].x1 - layout.groups[0].x0;
+  var scale = opts.scale || Math.round(Math.max(2, Math.min(3, 360 / gw)) * 10) / 10;
+  if (scale > 3) scale = 3;
+  debug.scale = scale;
+
+  var worker = await window.Tesseract.createWorker('kor');
+  var titleText = '', colTexts = [];
+  try {
+   await worker.setParameters({ tessedit_pageseg_mode: opts.psm || PSM_SINGLE_BLOCK });
+   /* 제목 줄 — 해(year)·제목을 읽어 둡니다 */
+   try {
+    var tcv = cropTitleCanvas(cleanCanvas, layout, 1.5);
+    titleText = await recognizeCanvas(worker, tcv);
+   } catch (e) { titleText = ''; }
+   debug.titleText = titleText;
+
+   var N = layout.groups.length;
+   for (var gi = 0; gi < N; gi++) {
+    var g = layout.groups[gi];
+    if (typeof onProgress === 'function') { try { onProgress(gi + 1, N); } catch (e) {} }
+    var left = Math.max(0, g.x0 - 2), right = Math.min(w, g.x1 + 2);
+    var cv = cropColumnCanvas(cleanCanvas, left, right, layout.body.y0 - 2, layout.body.y1 + 2,
+     scale, opts.binarize !== false, opts.binThr || 170, opts.pad);
+    var txt = await recognizeCanvas(worker, cv);
+    colTexts.push(txt);
+    debug.stages.push('col' + (gi + 1));
+   }
+  } finally {
+   try { await worker.terminate(); } catch (e) {}
+  }
+  debug.columns = colTexts;
+  debug.titleText = titleText;
+  var merged = mergeColumnTexts(titleText, colTexts);
+  debug.merged = merged;
+  return merged;
+ }
+
+ /* 실패·단일 열이면 기존 전체 이미지 OCR 로 폴백 */
+ async function ocrImageWithFallback(file, onProgress) {
+  var merged = null;
+  try { merged = await ocrYearPlanImage(file, onProgress); } catch (e) { merged = null; }
+  if (merged && countDates(merged) > 0) return merged;
+  var api = window.__b66FilePlan || {};
+  if (typeof api.ocrImage === 'function') {
+   return await api.ocrImage(file);
+  }
+  if (merged) return merged;
+  throw new Error('OCR 을 하지 못했습니다');
+ }
+ function countDates(text) {
+  var m = String(text || '').match(/(?:^|[^0-9])(\d{1,2})\s*[\/.]\s*(\d{1,2})(?![0-9])/g);
+  return m ? m.length : 0;
+ }
+
+ window.__b73TableOcr = {
+  ocrYearPlanImage: ocrYearPlanImage,
+  ocrImageWithFallback: ocrImageWithFallback,
+  analyzeLayout: analyzeLayout,
+  buildInkMap: buildInkMap,
+  eraseGridLines: eraseGridLines,
+  inkToCanvas: inkToCanvas,
+  cropColumnCanvas: cropColumnCanvas,
+  normalizeOcrText: normalizeOcrText,
+  mergeColumnTexts: mergeColumnTexts,
+  countDates: countDates
+ };
+})();
+</script>
+<script id="book73-ui-js">
+/* ── 73판 — 탭 전환(번역대조) · 장 단추 글씨 맞춤 (바둑판 아이콘 없음) ─────────────
+   사용자(2026-12-19):
+    ① "검색 버튼을 누르는 상태에서 번역대조 버튼을 누르면 둘 다 진녹색 되는데 창은 검색
+       상태야. 번역대조 버튼을 누르면 검색창이 닫히고 번역대조 화면이 보이게 해 줘."
+       — 다른 탭(검색·묵상 기록·설정)이 열려 있을 때 번역대조를 누르면 먼저 읽기 화면으로
+         돌아가고(검색·다른 탭 닫힘) 대조를 켭니다. 대조가 켜져 있는 동안 상단 탭은
+         번역대조만 진녹색입니다.
+    ② "장 버튼에서 글자 수가 많아지면 장 나타내는 글자들 크기는 바뀌지 않고 절을 나타내는
+       글자가 작아지게 해 주고 바둑판 모양 이미지는 삭제해줘."
+       — 43판 자동 글씨 축소가 장 단추 전체 글씨를 줄이던 것을, '장/편' 은 그대로 두고
+         '절'(.chapter-verse-count)만 칸에 맞춰 줄이도록 바꿉니다. */
+(function () {
+ 'use strict';
+ if (window.__b73UiInstalled) return;
+ window.__b73UiInstalled = true;
+
+ /* ════════════════════════════════════════════════════════════════════════════
+    ① 번역대조 탭 — 다른 탭에서 눌러도 검색창을 닫고 읽기/대조 화면으로
+    ════════════════════════════════════════════════════════════════════════════ */
+ function readPanelShown() {
+  var r = document.getElementById('read');
+  return !!r && !r.classList.contains('hidden');
+ }
+ function compareOn() {
+  try {
+   if (window.__b30CompareTabState && typeof window.__b30CompareTabState.modeOn === 'function')
+    return !!window.__b30CompareTabState.modeOn();
+  } catch (e) {}
+  var b = document.getElementById('compareTranslationBtn');
+  return !!(b && (b.classList.contains('active') || b.getAttribute('aria-pressed') === 'true'));
+ }
+ function tabButtons() {
+  return document.querySelectorAll('.tab[data-tab]');
+ }
+ function syncTabActive() {
+  var tabs = tabButtons();
+  if (!tabs.length) return;
+  if (compareOn()) {
+   /* 번역대조가 켜져 있으면 상단 탭 중 번역대조만 진녹색 */
+   for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+   return;
+  }
+  if (readPanelShown()) {
+   var any = false;
+   for (var j = 0; j < tabs.length; j++) if (tabs[j].classList.contains('active')) any = true;
+   if (!any) {
+    var rt = document.querySelector('.tabs .tab[data-tab="read"]');
+    if (rt) rt.classList.add('active');
+   }
+  }
+ }
+ /* window 의 capture 단계 — 30판 비교 스크립트(document capture)보다 먼저 받습니다.
+    다른 탭이 열려 있으면 showTab('read') 로 검색·묵상 기록·설정을 닫고 읽기 화면을 보인 뒤,
+    이어지는 앱 처리가 번역대조를 켭니다. */
+ window.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  if (!t.closest('#compareTranslationBtn')) return;
+  if (!readPanelShown()) {
+   try { if (typeof window.showTab === 'function') window.showTab('read'); } catch (er) {}
+  }
+  setTimeout(syncTabActive, 0);
+  setTimeout(syncTabActive, 60);
+  setTimeout(syncTabActive, 240);
+ }, true);
+ document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  if (t.closest('.tabs .tab')) {
+   setTimeout(syncTabActive, 0);
+   setTimeout(syncTabActive, 90);
+  }
+ }, false);
+ try {
+  var moTab = new MutationObserver(function () { setTimeout(syncTabActive, 0); });
+  var cb = document.getElementById('compareTranslationBtn');
+  if (cb) moTab.observe(cb, { attributes: true, attributeFilter: ['class', 'aria-pressed'] });
+ } catch (e) {}
+
+ /* ════════════════════════════════════════════════════════════════════════════
+    ② 장 단추 — '장/편' 글씨 크기는 그대로, '절' 글씨만 맞춰 줄임
+    ════════════════════════════════════════════════════════════════════════════ */
+ function clearFitStyles(el) {
+  el.style.removeProperty('font-size');
+  el.style.removeProperty('text-overflow');
+  el.style.removeProperty('white-space');
+  el.style.removeProperty('overflow-wrap');
+  el.style.removeProperty('line-height');
+  el.style.removeProperty('padding-right');
+  el.style.removeProperty('letter-spacing');
+ }
+ function fitChapterBtn(el) {
+  if (!el || !el.classList || !el.classList.contains('chapter-picker-btn')) return true;
+  clearFitStyles(el);                       /* 43판이 단추 글씨를 줄여 둔 것이 있으면 되돌림 */
+  var small = el.querySelector('.chapter-verse-count');
+  if (!small) return true;
+  small.style.removeProperty('font-size');
+  small.style.removeProperty('letter-spacing');
+
+  var tn = el.firstChild;
+  var chapTxt = (tn && tn.nodeType === 3) ? String(tn.nodeValue || '') : '';
+  var volTxt = String(small.textContent || '');
+  var dC = (chapTxt.match(/\d/g) || []).length, dV = (volTxt.match(/\d/g) || []).length;
+  /* 기본 11px — 119장 176절처럼 길면 10px 에서 시작해 칸에 맞춰 더 줄입니다 */
+  var size = (dC >= 3 || dV >= 3) ? 10 : 11;
+  small.style.setProperty('font-size', size + 'px', 'important');
+
+  function measure() {
+   var cs = getComputedStyle(el);
+   var inner = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+   var tw = 0;
+   if (tn && tn.nodeType === 3) {
+    try { var rg = document.createRange(); rg.selectNodeContents(tn); tw = rg.getBoundingClientRect().width; } catch (e) {}
+   }
+   var sw = small.getBoundingClientRect().width;
+   var gap = parseFloat(cs.gap) || parseFloat(cs.columnGap) || 0;
+   var ml = parseFloat(getComputedStyle(small).marginLeft) || 0;
+   return { need: tw + gap + ml + sw, inner: inner };
+  }
+  function over() {
+   var m = measure();
+   return m.need > m.inner + 0.1 || el.scrollWidth > el.clientWidth + 0.5 || small.scrollWidth > small.clientWidth + 0.5;
+  }
+  var guard = 0;
+  while (over() && size > 7.5 && guard++ < 30) {
+   size = Math.max(7.5, Math.round((size - 0.25) * 100) / 100);
+   small.style.setProperty('font-size', size + 'px', 'important');
+  }
+  if (over()) {
+   var ls = 0;
+   while (over() && ls > -0.5) {
+    ls = Math.round((ls - 0.1) * 100) / 100;
+    small.style.setProperty('letter-spacing', ls + 'px', 'important');
+   }
+  }
+  return !over();
+ }
+ window.__b73FitChapterBtn = fitChapterBtn;
+
+ /* 장 단추가 새로 그려질 때(장을 넘길 때 · 붙인 머리말 · 책 너비 변화)마다 다시 맞춥니다. */
+ var pending = 0;
+ function scheduleFit() {
+  if (pending) return;
+  var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+  pending = raf(function () {
+   pending = 0;
+   var list = document.querySelectorAll('.chapter-picker-btn');
+   for (var i = 0; i < list.length; i++) { try { fitChapterBtn(list[i]); } catch (e) {} }
+  });
+ }
+ window.addEventListener('resize', scheduleFit, { passive: true });
+ window.addEventListener('orientationchange', scheduleFit, { passive: true });
+ window.addEventListener('load', scheduleFit);
+ try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit); } catch (e) {}
+ try {
+  var moFit = new MutationObserver(function () { scheduleFit(); });
+  moFit.observe(document.body, { childList: true, subtree: true, characterData: true });
+ } catch (e) {}
+ [0, 80, 300, 800, 1600, 3000].forEach(function (ms) { setTimeout(scheduleFit, ms); });
+
+ syncTabActive();
+ window.__b73Ui = { syncTabActive: syncTabActive, fitChapterBtn: fitChapterBtn, scheduleFit: scheduleFit };
+})();
+</script>
 </html>
 
