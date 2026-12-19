@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 70판 (v42)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 71판 (v43)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -3825,7 +3825,8 @@ function animateBiblePageTurn(oldKey,newKey,snapshot){
  const copy=(node)=>{if(!node)return null;const clone=node.cloneNode(true);clone.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));clone.removeAttribute("id");clone.querySelectorAll("button,input,select").forEach(el=>{el.setAttribute("tabindex","-1");});return clone;};
  const stripBars=(root)=>{if(!root)return root;root.querySelectorAll(".controls,.compact-controls").forEach(el=>el.remove());return root;};
  const headingCopy=stripBars(copy(headForCopy)),versesCopy=stripBars(copy(versesForCopy));
- if(headingCopy){const title=headingCopy.querySelector("h2");if(title)title.textContent=BOOKS[newParts[0]-1]+" "+newParts[1]+"장 · "+(getTranslationName(translationSel.value)||translationSel.options[translationSel.selectedIndex]?.textContent||"개역개정");content.appendChild(headingCopy);}
+ /* 71판 — 실제 읽기 화면의 장 제목 줄(.chapterhead)은 숨겨져 있으므로 넘김 종이에도 넣지 않습니다.
+    (예전에는 새 장 제목을 강제로 보여 종이 안 글씨와 실제 화면이 달랐습니다.) */
  /* 65판 — 넘김 종이 안 본문 여백을 진짜 읽기 화면(#read)의 실제 padding 으로 그대로 가져옵니다.
     (예전 12px 14px 30px 은 모바일 #read 의 6px 9px 24px 9px 와 달라 본문 폭이 좁아지고 줄바꿈이
      달라졌다가 애니메이션이 끝나면 원래 폭으로 돌아왔습니다.) */
@@ -3865,6 +3866,15 @@ function animateBiblePageTurn(oldKey,newKey,snapshot){
  };
  window.__biblePageTurnFitSheet=fitSheet;
  fitSheet();
+ /* 71판 — 본문 중간에서 넘길 때: 종이 안 옛 본문을 지금 화면에 보이던 그 위치에 맞춥니다.
+    (예전에는 1절부터 다시 보여, 스크롤 중간에서 넘기면 종이가 엉뚱한 곳에서 시작했습니다.) */
+ try{
+  if(snapshot&&typeof snapshot.versesTop==="number"){
+   const _desired71=snapshot.versesTop-(snapshot.barBottom||0);
+   const _cur71=versesCopy.getBoundingClientRect().top-sheet.getBoundingClientRect().top;
+   versesCopy.style.setProperty("margin-top",(_desired71-_cur71).toFixed(2)+"px","important");
+  }
+ }catch(e){}
  const fitUntil=performance.now()+1150;
  const fitLoop=()=>{if(!overlay.isConnected)return;fitSheet();if(performance.now()<fitUntil)requestAnimationFrame(fitLoop);};
  requestAnimationFrame(fitLoop);
@@ -3946,7 +3956,7 @@ if(turning){
  suppressPreviousHistoryPush=false;
  updatePreviousBodyButton();
  /* 65판 — 새 장을 그리고 맨 위로 옮긴 '뒤에' 넘김 종이를 띄우려고, 바뀌기 전 옛 장 화면을 미리 떠 둡니다. */
- if(!window.__suppressBiblePageTurn){try{turnSnapshot={verses:$("verses").cloneNode(true),heading:(function(){const h=document.querySelector("#read .chapterhead");return h?h.cloneNode(true):null;})()};}catch(e){turnSnapshot=null;}}
+ if(!window.__suppressBiblePageTurn){try{const _vs71=$("verses").getBoundingClientRect();const _cb71=document.querySelector("#read > .controls");const _cr71=_cb71&&_cb71.getBoundingClientRect();turnSnapshot={verses:$("verses").cloneNode(true),heading:(function(){const h=document.querySelector("#read .chapterhead");return h?h.cloneNode(true):null;})(),versesTop:_vs71.top,barBottom:(_cr71&&_cr71.height>0)?_cr71.bottom:0,scrollY:(window.scrollY||window.pageYOffset||0)};}catch(e){turnSnapshot=null;}}
  highlightedVerses.clear();saveVerseHighlights();expandedCompareVerses.clear();}
 lastRenderedChapterKey=chapterKey;$("chapterTitle").textContent=BOOKS[b-1]+" "+c+"장 · "+getDisplayedTranslationName(b,c,list);$("chapterInfo").textContent=list.length+"절";updateChapterPicker();updateBookPicker();$("prev").disabled=(b===1&&c===1);$("next").disabled=(b===66&&c===chapterCounts[66]);
 const compareBible1=getCompareBible(compareTranslation1);const compareBible2=getCompareBible(compareTranslation2);const compareMap1=compareBible1?new Map(compareBible1.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareMap2=compareBible2?new Map(compareBible2.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareName1=getTranslationName(compareTranslation1);const compareName2=getTranslationName(compareTranslation2);
@@ -8443,6 +8453,19 @@ html,body{overscroll-behavior-y:contain}
 }
 </style>
 <script id="interactive-page-curl">
+/* ── 71판 추가 ────────────────────────────────────────────────────────────────
+   ① 밑줄 활성 중 손 장 넘김 (53판의 전면 잠금을 풀음)
+     · 일반 밑줄: 글자 바깥(좌우 여백·절 사이 빈틈·절 번호 칸)에서 시작하면 바로 책장 말림.
+                  글자 위에서 시작하면 밑줄 긋기가 우선이고, 빠른 수평 플릭(이동 ≥ max(64px, 폭×18%, 최대 120),
+                  최근 속도 ≥ 0.65px/ms, 가로/세로 ≥ 1.5)이면 밑줄 손짓을 __b52Hl.cancelGesture() 로
+                  취소하고 장 넘김으로 넘겨받습니다.
+     · [자유] 그리기: 좌우 가장자리 여백(왼 36px·오 44px)에서 시작한 가로 손짓만 책장 말림(그 곳은 그리지 않음).
+   ② 본문 중간에서 장 넘길 때 '중간 공백' 제거
+     · 가로 스와이프 미리보기(.ipc-under-verses)를 스크롤 0 자리(flowTop=175)가 아니라
+       넘긴 직후 실제 페이지가 서는 스크롤 자리(stage 또는 현재 scrollY)에 배치합니다.
+       (예전에는 본문 중간에서 밀면 고정 줄 아래∼미리보기 첫 줄 사이에 흰 빈 띠가 드러났다가 사라졌음)
+     · 짧은 장으로 스크롤이 덜 잡히는 경우에는 실제 최대 스크롤에 맞춰 미리보기 위치를 다시 잡습니다.
+   ─────────────────────────────────────────────────────────────────────────── */
 /* 손가락을 따라 책장이 접혀 넘어가는 애니메이션 (가로 손짓) — 삼각 모서리 접기
    - 본문을 오른쪽에서 왼쪽으로 밀면 **오른쪽 아래 모서리**가 종이처럼 삼각으로 접혀
      위로 올라오고, 그 아래(접힌 자리)로 다음 장이 드러납니다.
@@ -8469,6 +8492,11 @@ html,body{overscroll-behavior-y:contain}
  var COMMIT_PROGRESS=0.30;    // 손을 떼 때 넘길 진행률
  var FLICK_VELOCITY=0.5;      // 빠른 손짓(px/ms)
  var FLICK_MIN_DX=40;         // 빠른 손짓으로 인정할 최소 이동(px)
+ /* 71판 — 글자 위에서 시작한 밑줄 손짓을 장 넘김으로 넘겨받는 기준 */
+ var TEXT_FLICK_MIN=64;       // 최소 가로 이동(px) — 폭×18% 와 큰 쪽(최대 120)
+ var TEXT_FLICK_MIN_V=0.65;   // 최근 속도(px/ms) — 이보다 느리면 밑줄 긋기
+ var TEXT_FLICK_RATIO=1.50;   // 가로/세로 비율
+ var TEXT_FLICK_WIN=120;       // 최근 속도를 재는 창(ms)
  var COMMIT_MS=620;           // 넘길 때 마무리 애니메이션 (천천히 넘어가도록)
  var CANCEL_MS=420;           // 되돌릴 때 애니메이션
  var CREASE_SAMPLES=56;       // 접힘선을 이루는 점의 수 — 많을수록 곡선이 매끄럽습니다
@@ -8556,9 +8584,9 @@ html,body{overscroll-behavior-y:contain}
  function claimSwipe(){state.claim=true;state.claimAt=Date.now();}
  function releaseSwipe(){state.claim=false;state.claimAt=Date.now();}
  function blocksOldSwipe(){
-  /* 53판 — 형광펜(밑줄) 모드가 켜져 있는 동안에는 손으로 장을 넘기지 않습니다.
-     화살표(‹ ›)와 위아래 스크롤·장 이어 올리기는 그대로입니다. */
-  if(window.__b53SwipeLocked&&window.__b53SwipeLocked())return true;
+  /* 71판 — 53판의 '밑줄이 켜지면 가로 손짓 전부 잠금'은 없앴습니다.
+     장 넘김을 가져간 손짓(claim · pending/dragging/settling)만 옛 좌우 밀기를 막고,
+     밑줄 손짓·자유 그리기·허용된 장 넘김은 아래 새 규칙(onStart)이 판단합니다. */
   if(state.phase==="pending"||state.phase==="dragging"||state.phase==="settling")return true;
   if(state.claim&&Date.now()-state.claimAt<CLAIM_MAX_MS)return true;
   return !!state.claimAt&&Date.now()-state.claimAt<SWIPE_TAIL_MS;
@@ -8777,7 +8805,12 @@ html,body{overscroll-behavior-y:contain}
    list.style.setProperty("width",px(vr.width),"important");
    list.style.setProperty("margin","0","important");
    var flowTop=vr.top+(window.pageYOffset||window.scrollY||0);   /* 스크롤 0에서 #verses 윗변 */
-   list.style.setProperty("top",px(flowTop-(box?box.top:0)),"important");
+   /* 71판 — 미리보기를 넘긴 직후의 스크롤 자리에 놓습니다. 스크롤 0 자리에 두면 본문 중간에서
+      밀 때 고정 줄 아래에 흰 빈 띠(중간 공백)가 드러났다가 사라졌습니다. */
+   var previewScroll=previewLandingScroll();
+   list.setAttribute("data-preview-scroll",String(Math.round(previewScroll)));
+   list.setAttribute("data-flow-top",String(flowTop));
+   list.style.setProperty("top",px(flowTop-previewScroll-(box?box.top:0)),"important");
   }
   list.style.background=(realVerses&&realVerses.style&&realVerses.style.background)||"var(--reader-background,#fff)";
   var compareMap1=null,compareMap2=null,compareName1="",compareName2="";
@@ -9414,9 +9447,57 @@ html,body{overscroll-behavior-y:contain}
   state.fingerClientX=x;
   state.fingerClientY=y;
   state.phase="dragging";
+  fitPreviewLanding(overlay);   /* 71판 — 짧은 장이면 실제 최대 스크롤에 맞춰 미리보기 위치 보정 */
   updateVisual();
   fitOverlayToBar();
   return true;
+ }
+
+ /* 71판 — 가로 스와이프 미리보기의 스크롤 자리.
+    장을 넘긴 직후 __b70TurnScroll 이 실제 페이지를 여기에 세웁니다:
+      · 맨 위/reduced-motion → 0
+      · 220px 이하 → 지금 scrollY 에서 감속 스크롤 시작
+      · 220px 초과 → 고정 줄 붙박이 해제 지점 + 48px(stage)로 먼저 이동 */
+ function previewLandingScroll(){
+  var cur=window.pageYOffset||window.scrollY||0;
+  var red=false;
+  try{red=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);}catch(_){ }
+  if(red||cur<=1)return 0;
+  try{
+   var TS=window.__b70TurnScroll;
+   if(TS&&typeof TS.params==="function"&&typeof TS.threshold==="function"){
+    var P=TS.params();
+    if(cur>P.SHORT_MAX){
+     var st=TS.threshold()+P.STAGE_LEAD;
+     if(st<cur)return Math.max(0,st);
+    }
+   }
+  }catch(_){ }
+  return cur;
+ }
+
+ /* 71판 — 넘기는 장이 짧아 실제로는 stage 만큼 스크롤되지 못하면(최대 스크롤이 작으면)
+    미리보기 위치를 실제 최대 스크롤에 맞춥니다(빈 아래·어긋난 자리 방지). */
+ function fitPreviewLanding(overlay){
+  try{
+   var list=overlay?overlay.querySelector(".ipc-under-verses"):null;
+   if(!list)return;
+   var realV=versesEl();
+   if(!realV)return;
+   var ps=parseFloat(list.getAttribute("data-preview-scroll"));
+   if(!isFinite(ps))return;
+   var realH=realV.getBoundingClientRect().height;
+   var targetH=list.getBoundingClientRect().height;
+   var innerH=window.innerHeight||document.documentElement.clientHeight||0;
+   var docH=document.documentElement.scrollHeight||0;
+   var maxScroll=Math.max(0,docH-realH+targetH-innerH);
+   if(ps>maxScroll+1){
+    var ft=parseFloat(list.getAttribute("data-flow-top"))||0;
+    var boxTop=state.box?state.box.top:0;
+    list.style.setProperty("top",px(ft-maxScroll-boxTop),"important");
+    list.setAttribute("data-preview-scroll",String(Math.round(maxScroll)));
+   }
+  }catch(_){ }
  }
 
  /* 68판 — 말림 겹침 판을 진짜 고정바(#read > .controls)의 아래끝에서 시작하도록 잘라 냅니다.
@@ -9503,12 +9584,42 @@ html,body{overscroll-behavior-y:contain}
   if(s.reflect)s.overlay.setAttribute("data-flap-back-transform",s.reflect.css);
  }
 
+ /* ---------------------------------------------------------------- 71판 손짓 판정 도우미 */
+ function underlineOn(){
+  try{return !!(window.__b52Hl&&window.__b52Hl.isOn&&window.__b52Hl.isOn());}catch(_){return false;}
+ }
+ function freehandOn(){
+  try{return !!(window.__b54Freehand&&window.__b54Freehand.isOn&&window.__b54Freehand.isOn());}catch(_){return false;}
+ }
+ function edgeZoneAt(x,y){
+  try{ if(window.__b52Hl&&typeof window.__b52Hl.edgeSwipeZoneAt==="function")return !!window.__b52Hl.edgeSwipeZoneAt(x,y); }catch(_){ }
+  return false;
+ }
+ function onTextAt(x,y){
+  try{ if(window.__b52Hl&&typeof window.__b52Hl.isOnTextAt==="function")return !!window.__b52Hl.isOnTextAt(x,y); }catch(_){ }
+  return false;
+ }
+ function cancelUnderline(){
+  try{ if(window.__b52Hl&&typeof window.__b52Hl.cancelGesture==="function")window.__b52Hl.cancelGesture(); }catch(_){ }
+ }
+ function textFlickMinDx(){ return Math.max(TEXT_FLICK_MIN, Math.min(120, viewportWidth()*0.18)); }
+function canTurnDir(dir){
+  try{ if(!neighborChapter(dir))return false; }catch(_){ }
+  var btn=$(dir==="next"?"next":"prev");
+  return !!(btn&&!btn.disabled);
+ }
+ function recentVelocity(g,x,t){
+  var h=g.samples||(g.samples=[]);
+  h.push([t,x]);
+  while(h.length>2&&t-h[0][0]>TEXT_FLICK_WIN)h.shift();
+  var first=h[0],dt=t-first[0];
+  if(dt<16)return 0;
+  return Math.abs(x-first[1])/dt;
+ }
+
  /* ---------------------------------------------------------------- 손짓 */
  function onStart(e){
   if(!e||!e.touches)return;
-  /* 53판 — 형광펜(밑줄) 모드에서는 손가락 따라오는 책장 말림을 시작하지 않습니다.
-     (밑줄은 어절을 옆으로 끌어 긋는 손짓이라, 같은 가로 손짓이 장을 넘기면 안 됩니다.) */
-  if(window.__b53SwipeLocked&&window.__b53SwipeLocked())return;
   // 새 손짓: 이전 손짓이 남긴 표시를 지웁니다(기존 좌우 밀기와 겹치지 않게).
   window.__ipcSwipeHandledAt=0;
   if(e.touches.length!==1){
@@ -9529,10 +9640,26 @@ html,body{overscroll-behavior-y:contain}
   if(!inVerseAction&&isInteractive(target))return;
   if(dialogOpen())return;
   if(!readVisible())return;
+  var t=e.touches[0];
+  /* 71판 — 밑줄(형광펜) 활성 중 손 장 넘김 규칙 (53판의 전면 잠금을 풀음).
+     · [자유] 그리기: 좌우 가장자리 여백(왼 36px·오 44px)에서 시작한 가로 손짓만 장 넘김.
+     · 일반 밑줄: 글자 바깥(여백·절 사이·절 번호 칸)에서 시작하면 바로 장 넘김.
+                  글자 위에서 시작하면 밑줄 긋기가 우선 — 빠른 수평 플릭만 이 스크립트가
+                  밑줄 손짓을 취소하고 넘겨받습니다(onMove·onEnd). */
+  var textStart=false;
+  if(underlineOn()){
+   if(freehandOn()){
+    if(!edgeZoneAt(t.clientX,t.clientY))return;
+   }else if(!edgeZoneAt(t.clientX,t.clientY)&&onTextAt(t.clientX,t.clientY)){
+    textStart=true;
+   }
+  }
   // 움직임 줄이기를 켠 분에게는 말림 화면 없이 기존 좌우 밀기로 넘깁니다.
+  var reducedMotion=false;
   try{
-   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)reducedMotion=true;
   }catch(_){ }
+  if(reducedMotion&&!textStart)return;
   // 이 손가락은 말림 쪽이 가져갑니다 — 옛 좌우 밀기(#verses touchend)는 끼어들지 못합니다.
   claimSwipe();
   state.owner=false;
@@ -9549,7 +9676,6 @@ html,body{overscroll-behavior-y:contain}
     return;
    }
   }
-  var t=e.touches[0];
   state.gesture={
    startX:t.clientX,
    startY:t.clientY,
@@ -9557,7 +9683,11 @@ html,body{overscroll-behavior-y:contain}
    lastX:t.clientX,
    lastY:t.clientY,
    decided:false,
-   armed:false
+   armed:false,
+   textStart:textStart,
+   reduced:reducedMotion,
+   tookOver:false,
+   samples:[[Date.now(),t.clientX]]
   };
   state.owner=true;
   state.phase="pending";
@@ -9588,6 +9718,41 @@ html,body{overscroll-behavior-y:contain}
   var t=e.touches[0];
   var dx=t.clientX-g.startX,dy=t.clientY-g.startY;
   g.lastX=t.clientX;g.lastY=t.clientY;
+  var nowT=Date.now();
+  /* 71판 — 글자 위에서 시작한 밑줄 손짓: 느리면 밑줄, 빠른 수평 플릭이면 장 넘김으로 넘겨받음. */
+  if(g.textStart&&!g.tookOver){
+   g.samples=g.samples||[];g.samples.push([nowT,t.clientX]);
+   var tadx=Math.abs(dx),tady=Math.abs(dy);
+   if(tadx<LOCK&&tady<LOCK)return;
+   var thoriz=tadx>=LOCK&&tadx>tady*AXIS_RATIO&&tady<=MAX_VERTICAL;
+   if(!thoriz){
+    if(tady>=LOCK){
+     /* 세로로 흘렀다 — 장 넘김 아님. 밑줄·스크롤에 맡깁니다. */
+     g.textStart=false;
+     state.phase="idle";
+     state.gesture=null;
+     releaseSwipe();
+    }
+    return;
+   }
+   if(tadx<textFlickMinDx())return;
+   var tv=recentVelocity(g,t.clientX,nowT);
+   if(tv<TEXT_FLICK_MIN_V)return;
+   var tdir=dx<0?"next":"prev";
+   if(!canTurnDir(tdir))return;   /* 첫 장·마지막 장 끝 — 넘길 장이 없으면 밑줄 손짓을 그대로 둡니다 */
+   g.decided=true;
+   g.dir=tdir;
+   g.textStart=false;
+   g.tookOver=true;
+   cancelUnderline();              /* 밑줄 미리보기·손짓을 취소하고 장 넘김으로 */
+   if(g.reduced){
+    state.gesture=null;state.owner=false;state.phase="idle";
+    turnWithoutAnimation(g.dir);
+    releaseSwipe();
+    return;
+   }
+   g.armed="pending";            /* 아래 armed 처리로 이어서 책장 말림 판을 만듭니다 */
+  }
   if(!g.decided){
    var axis=decide(dx,dy);
    if(!axis)return;
@@ -9647,8 +9812,23 @@ html,body{overscroll-behavior-y:contain}
    if(e.changedTouches&&e.changedTouches.length){ex=e.changedTouches[0].clientX;ey=e.changedTouches[0].clientY;}
    var fdx=ex-g.startX,fdy=ey-g.startY;
    var wasDecided=g.decided;
+   var wasTextStart=!!g.textStart;
+   var wasStartTime=g.startTime;
    state.gesture=null;
    if(state.phase==="pending")state.phase="idle";
+   if(wasTextStart){
+    /* 71판 — 글자 위 밑줄 손짓은 touchmove 없는 아주 빠른 플릭일 때만 장 넘김(느린 밑줄 드래그는 그대로). */
+    var fMin=textFlickMinDx();
+    var fdt=Math.max(1,Date.now()-wasStartTime);
+    var fv=Math.abs(fdx)/fdt;
+    var fdir=fdx<0?"next":"prev";
+    if(Math.abs(fdx)>=fMin&&Math.abs(fdx)>=Math.abs(fdy)*TEXT_FLICK_RATIO&&fv>=TEXT_FLICK_MIN_V&&canTurnDir(fdir)){
+     cancelUnderline();
+     turnWithoutAnimation(fdir);
+    }
+    releaseSwipe();
+    return;
+   }
    if(!wasDecided&&Math.abs(fdx)>=OLD_SWIPE_MIN&&Math.abs(fdx)>=Math.abs(fdy)*OLD_SWIPE_RATIO){
     turnWithoutAnimation(fdx<0?"next":"prev");
    }
@@ -19942,8 +20122,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='70판';
- var SW_VERSION='v42';
+ var APP_VERSION='71판';
+ var SW_VERSION='v43';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -20541,7 +20721,21 @@ dialog#b52ResetDialog::backdrop{ background:rgba(18,32,26,.44); }
 }
 </style>
 <script id="book52-underline-js">
-/* ── 62판 — 밑줄 굵기 [얇게] · [굵게] · 막대의 `형광펜` 글씨 제거 ─────────────
+/* ── 71판 — ① 손가락 따라 **바로** 칠해지는 밑줄 미리보기 · ② 밑줄 활성 중에도 손으로 장 넘기기 ──
+   2026-12-19 사용자
+     · "밑줄 활성화 시에 손으로 장넘김이 잘 안되는데 확인해줘."
+     · "밑줄을 손으로 그을 때 손이 지나간 다음에야 색이 칠해지는데 터치에 따라 바로 칠해질 수 있나?"
+   ① 실시간 밑줄 — livePreview 가 손가락이 지나간 구간의 결과(applyToList)를 그 절에 곧바로
+      실제 밑줄 모양(hl-on)으로 다시 칠합니다(새로 긋기·덧그어 지우기 모두). 떼는 순간 같은
+      결과가 저장되어 모양이 그대로이며, 취소·장 넘김에 넘겨줄 때는 cancelGesture() 로 되돌립니다.
+   ② 손 장 넘김 — 53판의 '밑줄이 켜지면 가로 손짓 전체 잠금'을 71판에서 풀었습니다.
+      · 본문 글자 바깥(좌우 여백·절 사이 빈틈·절 번호 칸)에서 가로로 밀면 → 바로 장 넘김.
+      · 글자 위에서 시작해도 **빠른 수평 플릭**(IPC 가 판정)이면 밑줄 손짓을 cancelGesture() 로
+        취소하고 장 넘김으로 넘겨받습니다. 천천히 끌면 예전처럼 밑줄을 긋습니다.
+      · [자유] 그리기 중에는 좌우 가장자리 여백(왼 36px·오 44px)에서만 장 넘김(그 곳은 그리지 않음).
+      · 절 터치 선택 잠금·[닫기] 로 막대만 접힘·색·굵기 기억 등은 그대로입니다.
+
+   ── 62판 — 밑줄 굵기 [얇게] · [굵게] · 막대의 `형광펜` 글씨 제거 ─────────────
    2026-12-18 사용자: "형광펜 글자 지우고 4색다음 얇게,굵게 두버튼 만들어서
    현재보자 얇은거 하나더 만들어줘."
    · 색 막대 왼쪽 `형광펜` 글씨를 없애고, 4색 동그라미 다음에 [얇게] [굵게] 단추를 둡니다.
@@ -20925,12 +21119,25 @@ function inked(sp){ return !/^\s*$/.test(sp.textContent||''); }
   return (i>=0)?Math.max(0,Math.min(i,len-1)):-1;
  }
 
- function rebuild(el,raw,marks){
+ /* 71판 — keepEl: 지금 손가락이 닿고 있는 span 요소.
+    드래그 중 화면을 다시 칠할 때 이 요소를 꼭 이어진 채로 남깁니다. 터치의 대상 노드가
+    문서에서 빠지면 크롬이 그 손짓의 touchmove·touchend 를 더 보내지 않아(포인터 이벤트만 남음)
+    장 넘김이 '대기' 상태로 멈춥니다(실측). 그래서 미리보기·되돌림 때는 keepEl 을 빼고 다른
+    조각만 새로 만들어 keepEl 둘레에 끼워 넣고, keepEl 은 글자·속성만 바꿉니다. */
+ function rebuild(el,raw,marks,keepEl){
   /* 본문 글자(원래 text node 와 지난번에 만든 span)만 걷어 냅니다 — 대조 상자 등은 그대로. */
+  var keep=(keepEl&&keepEl.parentNode===el&&segOf(keepEl))?keepEl:null;
+  var keepOldS=keep?(parseInt(keep.getAttribute('data-s'),10)||0):0;
+  var tailAnchor=null;
+  if(keep){
+   for(var c=el.firstChild;c;c=c.nextSibling){
+    if(c!==keep&&c.nodeType===1&&!segOf(c)){tailAnchor=c;break;}
+   }
+  }
   var n=el.firstChild;
   while(n){
    var nx=n.nextSibling;
-   if(n.nodeType===3||segOf(n)){
+   if((n.nodeType===3||segOf(n))&&n!==keep){
     el.removeChild(n);
    }
    n=nx;
@@ -20945,21 +21152,51 @@ function inked(sp){ return !/^\s*$/.test(sp.textContent||''); }
   }
   cuts.sort(function(a,b){return a-b;});
 
-  var frag=document.createDocumentFragment();
-  for(i=0;i<cuts.length-1;i++){
-   var a=cuts[i],b=cuts[i+1];
-   if(b<=a)continue;
-   var txt=raw.slice(a,b);
-   var sp=document.createElement('span');
-   sp.className=/^\s+$/.test(txt)?'hl-g':'hl-w';
-   sp.setAttribute('data-s',a);
-   sp.setAttribute('data-e',b);
-   sp.textContent=txt;
-   frag.appendChild(sp);
+  if(!keep){
+   var frag=document.createDocumentFragment();
+   for(i=0;i<cuts.length-1;i++){
+    var a=cuts[i],b=cuts[i+1];
+    if(b<=a)continue;
+    var txt=raw.slice(a,b);
+    var sp=document.createElement('span');
+    sp.className=/^\s+$/.test(txt)?'hl-g':'hl-w';
+    sp.setAttribute('data-s',a);
+    sp.setAttribute('data-e',b);
+    sp.textContent=txt;
+    frag.appendChild(sp);
+   }
+   el.insertBefore(frag,el.firstChild);
+   paint(el,marks);
+   return;
   }
-  el.insertBefore(frag,el.firstChild);
+
+  /* keepEl 을 쓸 조각 고르기 — 예전에 keepEl 이 담당하던 글자 위치가 속한 조각. */
+  var pieces=[],ki=-1;
+  for(i=0;i<cuts.length-1;i++){
+   var pa=cuts[i],pb=cuts[i+1];
+   if(pb<=pa)continue;
+   pieces.push({a:pa,b:pb,txt:raw.slice(pa,pb)});
+  }
+  for(i=0;i<pieces.length;i++){
+   if(pieces[i].a<=keepOldS&&keepOldS<pieces[i].b){ki=i;break;}
+  }
+  if(ki<0)ki=0;
+  function fill(sp,pc){
+   sp.className=/^\s+$/.test(pc.txt)?'hl-g':'hl-w';
+   sp.setAttribute('data-s',pc.a);
+   sp.setAttribute('data-e',pc.b);
+   sp.textContent=pc.txt;
+  }
+  for(i=0;i<pieces.length;i++){
+   if(i===ki){ fill(keep,pieces[i]); continue; }
+   var nsp=document.createElement('span');
+   fill(nsp,pieces[i]);
+   if(i<ki)el.insertBefore(nsp,keep);
+   else if(tailAnchor)el.insertBefore(nsp,tailAnchor);
+   else el.appendChild(nsp);
+  }
   paint(el,marks);
-}
+ }
 
  function paint(el,marks){
   var spans=el.querySelectorAll('.hl-w,.hl-g');
@@ -21091,16 +21328,11 @@ function commit(key,list,raw){
   applyKey(key);
   return true;
 }
-function commitRange(row,s,e,single){
-  var key=keyOf(row);
-  if(!key)return false;
-  var raw=rawOf(row);
-  var len=raw.length;
-  if(!len)return false;
-  s=Math.max(0,Math.min(s,len));
-  e=Math.max(0,Math.min(e,len));
-  if(e<=s)return false;
-  var list=clipMarks(marksFor(key),raw);   /* 56판 — 빈칸을 걸친 밑줄은 미리 잘라 냄 */
+/* 71판 — [s,e) 구간(또는 single 톡)을 지금 저장 목록에 적용하면 **어떻게 되는지**를 계산만 합니다.
+   저장은 하지 않아요. 미리보기(livePreview)가 이 결과를 그대로 화면에 칠해, 손가락이 지나가는
+   대로 밑줄이 생기고 덧그은 자리가 지워지는 모습이 떼기 전에 바로 보입니다.
+   결과 목록(배열) 또는 바뀔 게 없으면 null 을 돌려줍니다. */
+function applyToList(list,raw,s,e,single){
   var i;
 
   /* ① 톡 누른 자리에 이미 밑줄이 있으면 — 그 글자가 속한 **어절**만큼 한 번에 지웁니다.
@@ -21122,14 +21354,15 @@ function commitRange(row,s,e,single){
      if(mm.s<wa)out.push({s:mm.s,e:wa,c:mm.c,k:normSize(mm.k)});
      if(mm.e>wb)out.push({s:wb,e:mm.e,c:mm.c,k:normSize(mm.k)});
     }
-    return commit(key,out,raw);
+    return out;
    }
   }
   /* ② 꼭 같은 구간이 이미 있으면 지웁니다. */
   for(i=0;i<list.length;i++){
    if(list[i].s===s&&list[i].e===e){
-    list.splice(i,1);
-    return commit(key,list,raw);
+    var rest=list.slice();
+    rest.splice(i,1);
+    return rest;
    }
   }
   /* ③ 지금 색 밑줄이 그 구간을 빈틈없이 덮고 있으면 — 덧그어 지우기(구간 빼기).
@@ -21142,12 +21375,12 @@ function commitRange(row,s,e,single){
     if(m.s<s)cut.push({s:m.s,e:s,c:m.c,k:normSize(m.k)});
     if(m.e>e)cut.push({s:e,e:m.e,c:m.c,k:normSize(m.k)});
    }
-   return commit(key,cut,raw);
+   return cut;
   }
   /* ④ 그 밖 — 겹친 부분만 잘라 내고(다른 색은 덮어쓰기) 시작 글자부터 끝 글자까지
         **글자 덩이마다** 새 밑줄을 긋습니다. 어절 사이 빈칸은 건너뜁니다. */
   var runs=wordRuns(raw,s,e);
-  if(!runs.length)return false;              /* 빈칸만 골랐으면 아무 일도 없음 */
+  if(!runs.length)return null;               /* 빈칸만 골랐으면 아무 일도 없음 */
   var keep=[];
   for(i=0;i<list.length;i++){
    var mk=list[i];
@@ -21157,38 +21390,79 @@ function commitRange(row,s,e,single){
   }
   /* 62판 — 새 밑줄은 지금 고른 굵기(size)로 저장합니다. */
   for(i=0;i<runs.length;i++)keep.push({s:runs[i].s,e:runs[i].e,c:color,k:size});
-  return commit(key,keep,raw);
-  return true;
- }
+  return keep;
+}
 
- function livePreview(row,s,e){
+function commitRange(row,s,e,single){
+  var key=keyOf(row);
+  if(!key)return false;
+  var raw=rawOf(row);
+  var len=raw.length;
+  if(!len)return false;
+  s=Math.max(0,Math.min(s,len));
+  e=Math.max(0,Math.min(e,len));
+  if(e<=s)return false;
+  var list=clipMarks(marksFor(key),raw);   /* 56판 — 빈칸을 걸친 밑줄은 미리 잘라 냄 */
+  var res=applyToList(list,raw,s,e,single);
+  if(!res)return false;
+  return commit(key,res,raw);
+}
+
+/* ── 71판 — 손가락을 따라 **바로** 칠해지는 밑줄 미리보기 ─────────────────────
+   지난 판까지는 이미 만들어 둔 hl-w 조각(저장된 밑줄 경계로만 나뉜 조각)에 hl-pv 를
+   켜고 끄기만 해서, 밑줄이 없는 절(조각 하나 = 절 전체)에서는 끌어도 아무 색이 없고
+   손을 뗀 뒤에야 칠해졌습니다. 이제는 손가락이 지나간 구간을 applyToList 로 계산해
+   그 결과를 **실제 밑줄과 똑같은 hl-on 모양**으로 그 절만 다시 칠합니다(real-time).
+   · 새로 긋기 → 지나간 글자까지 즉시 그 색·굵기로 칠해짐(빈칸 제외 규칙 그대로)
+   · 덧그어 지우기 → 지나간 자리가 즉시 지워짐
+   · 떼는 순간 commitRange 가 같은 결과를 저장하고 최종 모양으로 확정(모양이 같아 깜빡임 없음)
+   · 취소(pointercancel · 장 넘김에 넘겨줌) → 저장된 상태 그대로 되돌림 */
+function livePreview(row,a,b){
   var el=vtextOf(row);
-  if(!el)return;
-  var lo=Math.min(s,e),hi=Math.max(s,e);
-  if(hi<=lo){clearPreview(row);return;}
-  var spans=el.querySelectorAll('.hl-w,.hl-g');
-  var col=rgba(color);
-  for(var i=0;i<spans.length;i++){
-   var sp=spans[i];
-   var ss=+sp.getAttribute('data-s'),ee=+sp.getAttribute('data-e');
-   if(!inked(sp)){                        /* 56판 — 빈칸은 미리보기에서도 제외 */
-    if(sp.classList.contains('hl-pv'))sp.classList.remove('hl-pv');
-    continue;
+  if(!el)return false;
+  var key=keyOf(row);
+  if(!key)return false;
+  var raw=baseText(el);
+  var len=raw.length;
+  var lo=Math.max(0,Math.min(a,b,len)),hi=Math.max(0,Math.min(Math.max(a,b),len));
+  var keep=(g&&g.row===row)?g.keepEl:null;
+  if(hi<=lo){restoreRow(row,keep);return false;}
+  var list=clipMarks(marksFor(key),raw);
+  var res=applyToList(list,raw,lo,hi,false);
+  if(!res){restoreRow(row,keep);return false;}
+  rebuild(el,raw,res,keep);         /* 71판 — 손가락이 닿은 span 을 이어 둔 채(preview 가 touch 를 끊지 않게) */
+  row.setAttribute('data-hl-pv','1');
+  return true;
+}
+/* 71판 — 미리보기를 저장된 모습으로 되돌립니다. keepEl 을 넘기면 그 span 요소를 이어 둔 채로
+   (손가락 손짓이 끊기지 않게) 다시 칠합니다. */
+function restoreRow(row,keepEl){
+  if(!row)return;
+  if(row.getAttribute('data-hl-pv')!=='1')return;
+  row.removeAttribute('data-hl-pv');
+  try{
+   if(keepEl&&keepEl.parentNode){
+    var el=vtextOf(row);
+    if(!el)return;
+    var key=keyOf(row);
+    var raw=baseText(el);
+    var marks=clipMarks(marksFor(key),raw);
+    rebuild(el,raw,marks,keepEl);
+   }else{
+    applyRow(row,true);
    }
-   if(ss>=lo&&ee<=hi){
-    sp.classList.add('hl-pv');sp.style.setProperty('--hl-c',col);
-    /* 62판 — 미리보기도 지금 고른 굵기(얇게면 hl-pv-thin)로 보입니다. */
-    if(size==='thin')sp.classList.add('hl-pv-thin'); else sp.classList.remove('hl-pv-thin');
-   }
-   else if(sp.classList.contains('hl-pv')){sp.classList.remove('hl-pv');sp.classList.remove('hl-pv-thin');}
-  }
- }
- function clearPreview(row){
-  var el=row?vtextOf(row):null;
-  if(!el)return;
-  var pv=el.querySelectorAll('.hl-pv');
-  for(var i=0;i<pv.length;i++){pv[i].classList.remove('hl-pv');pv[i].classList.remove('hl-pv-thin');}
- }
+  }catch(e){}
+}
+function clearPreview(row){
+  restoreRow(row,null);
+}
+/* 71판 — 밑줄 그리던 손짓을 취소(장 넘김으로 넘겨줌·취소 등)하고 저장된 모습으로 되돌립니다. */
+function cancelGesture(){
+  if(!g)return false;
+  var gg=g;g=null;
+  restoreRow(gg.row,gg.keepEl);
+  return true;
+}
 
  /* ── 손가락 ──────────────────────────────────────────────────────────────── */
  var g=null;
@@ -21207,49 +21481,114 @@ function commitRange(row,s,e,single){
   if(idx<0)return null;
   return {row:row,el:el,idx:idx};
  }
+ /* 71판 — '글자 위' 판정. 글자 상자 안(±3px)에 실제로 닿았을 때만 참.
+    본문 글자 바깥 여백·절 번호 칸·절 사이 빈틈·줄 사이 틈은 거짓 → 이 자리에서 가로로 밀면
+    밑줄을 긋지 않고 장을 넘깁니다(IPC 가 장 넘김 판을 띄움). */
+ function isOnTextAt(x,y){
+  var hit=hitAtChar(x,y);
+  if(!hit)return false;
+  var raw=baseText(hit.el);
+  if(!raw)return false;
+  var i=charAtPoint(hit.el,x,y);
+  if(i<0||i>=raw.length)return false;
+  var r=rectOfRange(hit.el,i,i+1);
+  if(!r)return false;
+  return x>=r.left-3&&x<=r.right+3&&y>=r.top-4&&y<=r.bottom+4;
+ }
+ /* 71판 — 화면 좌우 가장자리 여백(카드 안쪽 왼쪽 36px · 오른쪽 44px). [자유] 그리기 중에도
+    여기서 시작한 가로 손짓은 그림을 그리지 않고 장을 넘깁니다. */
+ function edgeSwipeZoneAt(x,y){
+  try{
+   var read=$('read');
+   if(!read)return false;
+   var r=read.getBoundingClientRect();
+   if(!r||r.width<2)return false;
+   if(y<r.top||y>r.bottom)return false;
+   /* 왼쪽 36px(절 번호 칸까지, 본문 첫 글자 47px 앞) · 오른쪽 44px(본문 글자 끝 340px 뒤 여백) */
+   return x<=r.left+36||x>=r.right-44;
+  }catch(e){return false;}
+ }
+ window.__b71OnTextAt=isOnTextAt;
+ window.__b71EdgeZoneAt=edgeSwipeZoneAt;
 
  document.addEventListener('pointerdown',function(e){
   if(!on)return;
   /* 54판 — 자유 그리기 모드에서는 손가락이 그림을 그립니다(글자 밑줄 손짓은 쉼). */
   if(window.__b54Freehand&&window.__b54Freehand.isOn&&window.__b54Freehand.isOn())return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
+  /* 71판 — 실제 글자 위에서만 밑줄 손짓을 시작합니다. 여백·절 번호 칸·줄 틈은 장 넘김 자리. */
+  if(typeof __b71EdgeZoneAt==='function'&&__b71EdgeZoneAt(e.clientX,e.clientY))return;
+  if(typeof isOnTextAt==='function'&&!isOnTextAt(e.clientX,e.clientY))return;
   var hit=hitAtChar(e.clientX,e.clientY);
   if(!hit)return;
-  g={row:hit.row,el:hit.el,a:hit.idx,b:hit.idx,x0:e.clientX,y0:e.clientY,drag:false};
+  /* 71판 — 지금 손가락이 닿은 span 요소를 기억해 미리보기 중에도 문서에 이어 둡니다. */
+  var keepEl=null,tgt=e.target;
+  if(tgt&&tgt.closest){var kseg=tgt.closest('.hl-w,.hl-g');if(kseg&&hit.el.contains(kseg))keepEl=kseg;}
+  g={row:hit.row,el:hit.el,a:hit.idx,b:hit.idx,x0:e.clientX,y0:e.clientY,drag:false,lastA:hit.idx,lastB:hit.idx,pid:e.pointerId,keepEl:keepEl};
  },true);
 
  document.addEventListener('pointermove',function(e){
   if(!g)return;
+  if(g.pid!==undefined&&e.pointerId!==undefined&&e.pointerId!==g.pid)return;
   var dx=e.clientX-g.x0,dy=e.clientY-g.y0;
   if(!g.drag){
    if(Math.abs(dx)>6&&Math.abs(dx)>=Math.abs(dy))g.drag=true;
    else return;
   }
+  /* 71판 — 손가락이 글자 사이 틈·줄 사이로 지나가도 같은 절 안이면 가장 가까운 글자로 따라갑니다. */
   var hit=hitAtChar(e.clientX,e.clientY);
-  if(hit&&hit.row===g.row)g.b=hit.idx;
+  if(hit&&hit.row===g.row){
+   g.b=hit.idx;
+  }else if(!hit){
+   var t=null;try{t=document.elementFromPoint(e.clientX,e.clientY);}catch(err){}
+   if(t&&t.closest&&t.closest('.verse')===g.row){
+    var vr=g.el.getBoundingClientRect();
+    if(e.clientX>=vr.left-10&&e.clientX<=vr.right+24&&e.clientY>=vr.top-4&&e.clientY<=vr.bottom+4){
+     var ci=charAtPoint(g.el,e.clientX,e.clientY);
+     if(ci>=0)g.b=ci;
+    }
+   }
+  }
+  if(g.lastA===g.a&&g.lastB===g.b)return;
+  g.lastA=g.a;g.lastB=g.b;
+  /* 71판 — 떼기 전에도 손가락이 지나간 만큼 바로 칠해집니다. */
   livePreview(g.row,g.a,g.b);
  },true);
 
  document.addEventListener('pointerup',function(e){
   if(!g)return;
   var gg=g;g=null;
-  clearPreview(gg.row);
   if(gg.drag){
    var lo=Math.min(gg.a,gg.b),hi=Math.max(gg.a,gg.b);
-   commitRange(gg.row,lo,hi,false);
+   if(hi>lo){
+    var row=gg.row;
+    /* 71판 — 최종 그리기(노드 교체)를 다음 틱으로 미룹니다. 지금 노드를 바꾸면 그 손가락의
+       touchend 가 끊겨 장 넘김 쪽이 '대기'로 남습니다. 미리보기가 곧 최종 모양이라 화면은 그대로입니다. */
+    setTimeout(function(){
+     try{
+      var done=commitRange(row,lo,hi,false);
+      if(done)row.removeAttribute('data-hl-pv');
+      else restoreRow(row,null);
+     }catch(err){}
+    },0);
+   }else restoreRow(gg.row,gg.keepEl);
   }else{
-   var el=vtextOf(gg.row);
-   if(!el)return;
-   var i=charAtPoint(el,gg.x0,gg.y0);
-   if(i<0)return;
-   commitRange(gg.row,i,i+1,true);
+   var row2=gg.row,x0=gg.x0,y0=gg.y0;
+   setTimeout(function(){
+    try{
+     var el=vtextOf(row2);
+     if(!el)return;
+     var i=charAtPoint(el,x0,y0);
+     if(i<0)return;
+     commitRange(row2,i,i+1,true);
+     row2.removeAttribute('data-hl-pv');
+    }catch(err){}
+   },0);
   }
  },true);
 
  document.addEventListener('pointercancel',function(){
-  if(!g)return;
-  var gg=g;g=null;
-  clearPreview(gg.row);
+  cancelGesture();
  },true);
 
  /* 55판 — 형광펜 모드(글자 밑줄·자유 그리기)에서는 절 터치 선택이 아예 일어나지 않게 합니다.
@@ -21277,26 +21616,10 @@ function commitRange(row,s,e,single){
   if(e.stopImmediatePropagation)e.stopImmediatePropagation();
  },true);
 
- /* 가로지르기 손짓이 책장 넘김으로 가지 않게 — 세로(스크롤·장 이어 올리기)는 그대로 둡니다. */
- var tg={on:false,blocked:false,x:0,y:0};
- document.addEventListener('touchstart',function(e){
-  tg.on=false;tg.blocked=false;
-  if(!on||!e.touches||e.touches.length!==1)return;
-  var t=e.target;
-  if(!t||!t.closest||!t.closest('#verses .hl-w'))return;
-  tg.on=true;tg.x=e.touches[0].clientX;tg.y=e.touches[0].clientY;
- },true);
- document.addEventListener('touchmove',function(e){
-  if(!tg.on||!e.touches||!e.touches[0])return;
-  var dx=Math.abs(e.touches[0].clientX-tg.x),dy=Math.abs(e.touches[0].clientY-tg.y);
-  if(!tg.blocked&&dx>8&&dx>dy)tg.blocked=true;
-  if(tg.blocked)e.stopPropagation();
- },true);
- document.addEventListener('touchend',function(e){
-  if(tg.blocked)e.stopPropagation();
-  tg.on=false;tg.blocked=false;
- },true);
- document.addEventListener('touchcancel',function(){tg.on=false;tg.blocked=false;},true);
+ /* 71판 — 예전에는 여기서 글자 위 가로 touchmove 를 stopPropagation 으로 막아 가로지르기
+    손짓이 책장 넘김(IPC)에 닿지 못하게 했습니다. 이제는 밑줄이 켜져 있어도 글자 바깥 여백이나
+    글자 위의 빠른 플릭이면 장을 넘겨야 하므로 막지 않습니다. 장 넘김 쪽(IPC)이 손짓을
+    넘겨받을 때 window.__b52Hl.cancelGesture() 로 이 밑줄 손짓만 취소합니다. */
 
  /* ── 화면 — [밑줄] 단추 · 색 막대 · 확인 창 ──────────────────────────────── */
  function buildBar(){
@@ -21408,7 +21731,7 @@ function commitRange(row,s,e,single){
    btn.title=on?'형광펜 밑줄 끄기':'형광펜 밑줄 켜기';
   }
   syncBar();
-  if(!on){ if(g){clearPreview(g.row);g=null;} }
+  if(!on){ cancelGesture(); }
   saveSettings();
   applyAll(true);
   afterHeight();
@@ -21733,6 +22056,11 @@ function commitRange(row,s,e,single){
    return commitRange(row,s,e,false);
   },
   apply:function(){ return applyAll(true); },
+  /* 71판 — 장 넘김에 손짓을 넘겨줄 때 쓰는 취소 · 글자 위/가장자리 판정 */
+  cancelGesture:cancelGesture,
+  isOnTextAt:isOnTextAt,
+  edgeSwipeZoneAt:edgeSwipeZoneAt,
+  dragging:function(){ return !!g; },
   settingsKey:SET_KEY,
   settings:function(){ return {on:on,color:color,size:size,barOpen:barOpen,stored:loadSettings()}; }
  };
@@ -22609,6 +22937,14 @@ function commitRange(row,s,e,single){
 }
 </style>
 <script id="book54-freehand-js">
+/* ── 71판 — [자유] 그리기 중에도 좌우 가장자리 여백에서 밀면 손으로 장을 넘깁니다 ──
+   2026-12-19 사용자: "밑줄 활성화 시에 손으로 장넘김이 잘 안되는데 확인해줘."
+   · 가장자리 여백(카드 안쪽 왼 36px·오 44px · window.__b71EdgeZoneAt)에서는 onDown 이 획을 시작하지
+     않아, 그 자리에서 시작한 한 손가락 가로 손짓이 IPC 책장 말림으로 장을 넘깁니다.
+   · 본문 글자 위에서는 예전처럼 즉시 자유 그리기 · 0.3초 길게 누르면 스크롤 · 두 손가락 스크롤.
+   · 오른쪽 가운데 세로 스크롤 바(#b61ScrollBar)는 그대로 스크롤입니다(바가 먼저 가로챔).
+   · [초기화] · 톡 지우기 · 획마다 굵기 저장은 그대로입니다. */
+
 /* ── 62판 — [얇게]/[굵게]에 맞춰 자유 그리기 선 굵기도 달라집니다 ─────────────
    2026-12-18 사용자: "형광펜 글자 지우고 4색다음 얇게,굵게 두버튼 만들어서
    현재보자 얇은거 하나더 만들어줘."
@@ -22830,10 +23166,13 @@ function commitRange(row,s,e,single){
   var r=v.getBoundingClientRect();
   return [num(e.clientX-r.left),num(e.clientY-r.top)];
  }
- function drawable(t){
+ function drawable(t,x,y){
   if(!t||!t.closest)return false;
   if(!t.closest('#verses'))return false;
   if(t.closest('button,a,input,select,label,textarea'))return false;
+  /* 71판 — 화면 좌우 가장자리 여백(왼 36px·오 44px)에서는 그림을 그리지 않고 손 장 넘김에 맡깁니다.
+     (그 곳에서 시작한 한 손가락은 IPC 가 책장 말림을 띄웁니다.) */
+  if(typeof window.__b71EdgeZoneAt==='function'&&window.__b71EdgeZoneAt(x,y))return false;
   return true;
  }
  function stopHold(){
@@ -22886,7 +23225,7 @@ function commitRange(row,s,e,single){
   if(!on)return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(twoFinger)return;
-  if(!drawable(e.target))return;
+  if(!drawable(e.target,e.clientX,e.clientY))return;
   if(g)return;                          /* 둘째 손가락 — 그리던 획은 두 손가락 손짓이 거둡니다 */
   var pt=localPoint(e);
   if(!pt)return;
@@ -28238,7 +28577,7 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
    · 제목 `경건의 시간 묵상 기록` · 부제 `2026.12.19(토) · 민 29:12-40`
      (파일 읽기표에 오늘 말씀이 없으면 오늘 날짜만)
    · [저장] → 오늘 날짜에 저장 + 알림 `묵상 기록을 저장했습니다`
-   · [공유] → `경건의 시간` / 말씀 범위 / 빈 줄 / 묵상 내용 텍스트로 navigator.share(지원 시) 또는
+   · [공유] → `경건의 시간` / 말씀 범위 / 묵상 내용 텍스트로 navigator.share(지원 시) 또는
      클립보드 복사(fallback) + 알림
    · [이전 묵상 보기] → 저장된 날짜를 최신순으로 보는 창(#qtHistoryDialog).
      항목을 누르면 전체 내용 확인·수정·저장·공유·삭제, ‹ 목록으로 돌아가기. */
@@ -28405,12 +28744,12 @@ var jumpBtn = el('qtJumpBtn');
 
  /* ── 공유 / 클립보드 ────────────────────────────────────────────────────────── */
  function buildShareText(entry) {
-  /* 68판 — 공유 글 형식: `경건의 시간` / `민 29:12-40` / 빈 줄 / 묵상 내용.
+  /* 71판 — 공유 글 형식: `경건의 시간` / `민 29:12-40` / 묵상 내용 (구절 다음 빈 줄 없음).
      날짜·'묵상 기록' 문구는 넣지 않습니다. 범위(ref)가 없는 날은 범위 줄을 뺍니다. */
   var head = '경건의 시간';
   var ref = String(entry.ref || '').replace(/\s+/g, ' ').trim();
   var body = String(entry.text || '').replace(/\r\n/g, '\n').trim();
-  return head + (ref ? '\n' + ref : '') + '\n\n' + body;
+  return head + (ref ? '\n' + ref : '') + '\n' + body;
  }
  function legacyCopyText(text) {
   try {
