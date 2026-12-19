@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 76판 (v48)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 77판 (v49)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20407,8 +20407,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='76판';
- var SW_VERSION='v48';
+ var APP_VERSION='77판';
+ var SW_VERSION='v49';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -25586,7 +25586,7 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
 </style>
 
 <style id="book61-scrollbar-style">
-/* ── 76판 — [자유] 그리기 세로 스크롤 막대 개편 ──────────────────────────────
+/* ── 77판 — [자유] 그리기 세로 스크롤 막대 (76판 개편 + 길이 1cm 확대) ────────────
    2026-12-19~20 사용자 요청
      · "동그란 부분이 이동하는 방향과 드래그 방향이 반대니까 헛갈려.
         그냥 긴 막대형태로만 만들어 거기를 스크롤하게 해줘."
@@ -25594,7 +25594,10 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
      · "삼각 위아래에 맨 위 맨밑 버튼 하나씩 만들어줘" → ⤒ ▲ 트랙 ▼ ⤓
      · "4-5줄로" → ▲▼ 한 번 120px · "부드럽게 움직이게" → easeOutCubic 감속
 
-   ① 막대(#b61ScrollBar) — 오른쪽 5px · 세로 가운데 · 폭 28px · 높이 255px 알약.
+   77판 (2026-12-20): 사용자 "자유 그리기 스크롤바 길이를 1cm 더 늘려줘" → 255px → 295px.
+      위·아래 버튼(⤒ ▲ ▼ ⤓) 크기·간격은 그대로, 가운데 트랙(flex:1)만 101px → 141px 로 길어집니다.
+
+   ① 막대(#b61ScrollBar) — 오른쪽 5px · 세로 가운데 · 폭 28px · 높이 295px 알약.
       [밑줄]과 [자유]가 모두 켜져 있을 때만 보입니다(.is-on).
       성경 읽기 탭이 아니거나, 번역대조가 켜져 있거나, 창이 열려 있으면 숨김.
    ② 모양 — 크림/세이지 반투명(rgba(255,253,248,.92)), 얇은 세이지 테두리,
@@ -25619,9 +25622,9 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   width:28px!important;
   min-width:28px!important;
   max-width:28px!important;
-  height:255px!important;
-  min-height:255px!important;
-  max-height:255px!important;
+  height:295px!important;
+  min-height:295px!important;
+  max-height:295px!important;
   margin:0!important;
   padding:4px 0!important;
   box-sizing:border-box!important;
@@ -34380,5 +34383,20 @@ body:has(#hlStickyBar .hl-free-btn[aria-pressed="true"]) #verses .verse .vtext{
  };
 })();
 </script>
+<style id="book77-qtjournal-style">
+/* ── 77판 — 경건의 시간 묵상 기록 입력창(#qtJournalInput) 높이 3줄 확대 ─────────
+   2026-12-20 사용자: "경건의 시간 묵상 기록 입력창 3줄 늘려줘"
+
+   76판 실측(Playwright Chromium):
+     #saved .qt-input  font-size 14.5px · line-height 1.6(= 23.2px)
+                       height 112px · min-height 112px · padding 10px 12px · border 1px · border-box
+   3줄 = 3 × 23.2px = 69.6px
+     → height / min-height 112px + 69.6px = 181.6px
+   카드·단추 줄([본문 이동][+ 말씀 넣기] … [공유][저장])·정렬은 76판 그대로 둡니다. */
+#saved .qt-input{
+  height:181.6px!important;
+  min-height:181.6px!important;
+}
+</style>
 </html>
 

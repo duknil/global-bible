@@ -340,9 +340,15 @@
  * v47 → v48 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 77판([자유] 그리기 세로 스크롤 막대 길이 +1cm — 255px → 295px(트랙 101px → 141px, 위·아래 버튼 그대로) ·
+ * 경건의 시간 묵상 기록 입력창(#qtJournalInput) 높이 3줄 확대 — 112px → 181.6px(3 × 23.2px = +69.6px))에서
+ * v48 → v49 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v48';
+const CACHE = 'global-bible-pwa-v49';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
