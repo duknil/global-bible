@@ -408,9 +408,18 @@
  * v56 → v57 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 86판(다음 장으로 밀어 올릴 때 글자 선택(파란 블록) 방지 — 하단 안내 영역·이어 읽기 머리말·
+ * 이전 장 경계 줄은 영구 선택 금지 · 본문 맨 아래에서 위로(또는 맨 위에서 아래로) 6px+ 움직이거나
+ * pull-up 상태가 consuming/committed 에 들면 b86-pulling 클래스로 본문 선택 즉시 잠금 ·
+ * 이미 생긴 선택 블록은 removeAllRanges 로 즉시 해제 · 손을 뗀 뒤 120ms 후 복구 ·
+ * [밑줄] 꺼짐의 길게 눌러 복사·번역은 그대로)에서
+ * v57 → v58 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v57';
+const CACHE = 'global-bible-pwa-v58';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

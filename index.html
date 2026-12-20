@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 85판 (v57)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 86판 (v58)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20473,8 +20473,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='85판';
- var SW_VERSION='v57';
+ var APP_VERSION='86판';
+ var SW_VERSION='v58';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -37460,6 +37460,233 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",queue);else queue();
   window.__b85PinnedGap={sync:sync,band:function(){return {l:lastL,r:lastR};}};
+})();
+</script>
+<style id="book86-pull-select-guard-style">
+/* ── 86판 — 다음 장으로 밀어 올릴 때 글자 선택(파란 블록) 방지 ─────────────────────────
+   사용자 (#10867 · #10874 · #10899):
+     "본문 올려 다음 장을 올리려고 할 때 자꾸 터치의 블록이 씌워지는데 좋은 방법이 없을까?"
+     "근데 0.5초 눌러야 되는데 1번이 될까?" → "1번으로 해줘"
+   둘 다 살리기:
+     · 가만히 길게 눌러 복사·번역(움직임 < 6px · pull-up/down 미진입)은 그대로 되고(75판 규칙 유지)
+     · 위로 밀어 올리거나 아래로 당길 때는 블록이 생기지 않거나 이미 생겼어도 즉시 지우고 잠급니다.
+     · 다음 장 불러오기(pull-up) 안내 영역과 장 경계 줄은 영구적으로 선택 금지.
+
+   [밑줄] 켜짐 상태의 기존 user-select:none 규칙(#verses.b55-select-lock · #hlToggleBtn
+   aria-pressed=true · 자유 그리기)은 여기서 건드리지 않습니다. */
+
+/* ① 다음 장 불러오기(pull-up) 힌트/안내 영역(#read 끝의 하단 버튼 줄) ·
+      이어 읽기 머리말(.contin-chapter-header) · 이전 장 경계 줄(.pull-prev-boundary) ·
+      흐려지는 복제 줄(#continFadeBar) — 영구 선택 금지 */
+#read > .back-to-top-wrap,
+#read > .back-to-top-wrap *,
+.back-to-top-wrap.b83-dock,
+.back-to-top-wrap.b83-dock *,
+#verses .contin-chapter-header,
+#verses .contin-chapter-header *,
+#verses .pull-prev-boundary,
+#verses .pull-prev-boundary *,
+#continFadeBar,
+#continFadeBar *{
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+}
+
+/* 82·83·84판 유지 — 하단 바(.back-to-top-wrap.b83-dock) 복제 줄(#continFadeBar)의
+   shape/위치/z-index 규칙에는 손대지 않습니다(이 선택자는 user-select 만 겁니다). */
+
+/* ② 밀어 올리기(pull-up)·당기기(pull-down)가 시작된 순간 ~ 손을 뗀 뒤 약 120ms 동안
+      본문 글자 선택 잠금. body 와 #read 둘 다에 b86-pulling 클래스가 붙습니다.
+      [밑줄] 꺼짐의 75판 #verses / #verses .verse .vtext user-select:text!important 보다
+      뒤에 와서(이 스타일이 문서 맨 끝) 더 높은 특이도로 이깁니다. */
+body.b86-pulling #verses,
+body.b86-pulling #verses *,
+#read.b86-pulling #verses,
+#read.b86-pulling #verses *{
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+}
+</style>
+<script id="book86-pull-select-guard-js">
+/* ── 86판 — 본문 맨 아래에서 위로 밀어 다음 장을 올리거나(또는 맨 위에서 아래로 당겨
+      이전 장을 붙일 때) 터치의 글자 선택 블록(파란 블록)이 생기지 않게/이미 생겼으면
+      즉시 지우고 손을 뗀 뒤 120ms 동안 잠급니다. ─────────────────────────────────────
+
+   · 기존 __pullUpNextChapterState 의 터치 흐름(touchstart → touchmove → touchend/touchcancel)을
+     그대로 두고, 그 앞(capture)에서 같은 손짓을 지켜봅니다.
+   · 감지 — 본문 맨 아래(또는 맨 위)에서 시작한 세로 손짓이 약 6px 이상 수직으로 움직이거나
+     상태의 gesture 가 consuming/committed 에 들면:
+       ① body · #read 에 b86-pulling 클래스를 붙여 #verses / #verses * 의 글자 선택을 끕니다.
+       ② window.getSelection() 의 범위를 곧바로 지웁니다(0.5초 hold 로 이미 생긴 블록도 즉시).
+       ③ b86-pulling 이 붙어 있는 동안만 selectstart · contextmenu 를 막습니다.
+   · 복구 — touchend · touchcancel 뒤 120ms 후 b86-pulling 을 떼어 다시 글자를 고를 수 있습니다.
+   · [밑줄] 꺼짐 상태에서 가만히 길게 누르기(움직임 < 6px · pull-up/down 미진입)는 손대지
+     않으므로 복사·번역이 그대로 됩니다. [밑줄] 켜짐의 기존 규칙도 건드리지 않습니다. */
+(function(){
+ "use strict";
+ if(window.__b86PullSelectGuard)return;
+ var MOVE_TOL=6;        // 이만큼(px) 이상 수직으로 움직이면 밀어 올리기/당기기로 봅니다
+ var RELEASE_MS=120;    // 손을 뗀 뒤 잠금을 풀기까지의 여유(ms)
+ var BOTTOM_TOL=24;     // 44판 pull-up 과 같은 바닥 여유(px)
+ var TOP_TOL=1.5;       // 44판 pull-down 과 같은 맨 위 여유(px)
+
+ var body=null, read=null;
+ var st={active:false,tracking:false,id:null,startX:0,startY:0,
+         atBottom:false,atTop:false,timer:0,
+         activated:0,released:0,lastReason:"",lastActiveAt:0};
+
+ function readEl(){ if(!read||!read.isConnected)read=document.getElementById("read"); return read; }
+ function bodyEl(){ if(!body||!body.isConnected)body=document.body; return body; }
+
+ function scrollState(){
+  try{
+   var docEl=document.documentElement,b=document.body;
+   var doc=document.scrollingElement||docEl;
+   var top=Math.max((doc&&doc.scrollTop)||0,window.pageYOffset||0,docEl.scrollTop||0,b?(b.scrollTop||0):0,0);
+   var view=Math.max((doc&&doc.clientHeight)||0,window.innerHeight||0,docEl.clientHeight||0);
+   var total=Math.max((doc&&doc.scrollHeight)||0,docEl.scrollHeight||0,b?(b.scrollHeight||0):0);
+   var overflow=total-view;
+   var remaining=Math.max(0,overflow-top);
+   return {top:top,atTop:top<=TOP_TOL,atBottom:overflow<=4||remaining<=BOTTOM_TOL};
+  }catch(_){return {top:0,atTop:true,atBottom:true};}
+ }
+ function readVisible(){
+  var r=readEl();
+  if(!r||r.classList.contains("hidden"))return false;
+  var rect=r.getBoundingClientRect?r.getBoundingClientRect():null;
+  return !rect||rect.height>0||rect.width>0;
+ }
+ function clearSelection(){
+  try{
+   var sel=window.getSelection&&window.getSelection();
+   if(sel&&sel.rangeCount){
+    sel.removeAllRanges();
+    if(sel.rangeCount&&typeof sel.empty==="function")sel.empty();
+   }
+  }catch(_){}
+ }
+ function setPullingClass(on){
+  var b=bodyEl(),r=readEl();
+  if(b){ if(on)b.classList.add("b86-pulling"); else b.classList.remove("b86-pulling"); }
+  if(r){ if(on)r.classList.add("b86-pulling"); else r.classList.remove("b86-pulling"); }
+ }
+ function activate(reason){
+  if(st.active)return;
+  st.active=true;
+  if(st.timer){clearTimeout(st.timer);st.timer=0;}
+  setPullingClass(true);
+  clearSelection();
+  st.activated++;
+  st.lastReason=reason||"";
+  st.lastActiveAt=Date.now();
+ }
+ function release(){
+  if(st.timer){clearTimeout(st.timer);st.timer=0;}
+  if(!st.active)return;
+  st.active=false;
+  setPullingClass(false);
+  st.released++;
+ }
+ function scheduleRelease(){
+  if(!st.active)return;
+  if(st.timer)clearTimeout(st.timer);
+  st.timer=setTimeout(function(){st.timer=0;release();},RELEASE_MS);
+ }
+ function gesturePulling(){
+  try{
+   var pu=window.__pullUpNextChapterState;
+   var g=pu&&pu.gesture;
+   return !!(g&&(g.consuming||g.committed));
+  }catch(_){return false;}
+ }
+ function touchById(list,id){
+  if(!list||!list.length)return null;
+  if(id!=null){
+   for(var i=0;i<list.length;i++){ if(list[i].identifier===id)return list[i]; }
+  }
+  return list[0];
+ }
+ function onStart(e){
+  /* 새 손가락이 닿으면 앞 손짓이 남긴 잠금은 곧바로 풀고 새로 지켜봅니다. */
+  if(st.timer){clearTimeout(st.timer);st.timer=0;}
+  if(st.active)release();
+  st.tracking=false;st.id=null;
+  if(!e||!e.touches||e.touches.length!==1)return;
+  if(document.querySelector&&document.querySelector("dialog[open]"))return;
+  if(!readVisible())return;
+  var r=readEl(),tgt=e.target;
+  if(r&&tgt&&!(r===tgt||r.contains(tgt)))return;
+  if(tgt&&tgt.closest&&tgt.closest(".controls,dialog,button,select,input,textarea,a,label,summary,option"))return;
+  var t=e.touches[0];
+  var info=scrollState();
+  /* 본문 맨 아래(다음 장으로 밀어 올리기) 또는 맨 위(이전 장으로 당기기)에서 시작한 손짓만 */
+  if(!info.atBottom&&!info.atTop)return;
+  st.tracking=true;
+  st.id=(t.identifier!=null)?t.identifier:null;
+  st.startX=t.clientX;st.startY=t.clientY;
+  st.atBottom=info.atBottom;st.atTop=info.atTop;
+ }
+ function inspectMove(t){
+  if(!t)return;
+  /* pull-up 상태가 이미 소비 중이면 이동량과 무관하게 즉시 잠급니다. */
+  if(gesturePulling()){activate("gesture");return;}
+  if(!st.tracking||st.active)return;
+  var dx=t.clientX-st.startX,dy=t.clientY-st.startY;
+  var ay=Math.abs(dy),ax=Math.abs(dx);
+  if(ay<MOVE_TOL||ay<ax)return;            /* 작은 흔들림·가로 손짓(책장 넘김)은 그대로 */
+  if(dy<0&&st.atBottom){activate("pull-up");return;}
+  if(dy>0&&st.atTop){activate("pull-down");return;}
+ }
+ function onMove(e){
+  if(!e||!e.touches||!e.touches.length)return;
+  var t=st.id!=null?touchById(e.touches,st.id):e.touches[0];
+  inspectMove(t);
+  if(st.active){clearSelection();return;}
+  if(st.tracking){
+   /* 이 이벤트 뒤 pull-up 스크립트가 gesture.consuming/committed 로 바꾸는 경우까지 확인 */
+   setTimeout(function(){
+    if(!st.active&&gesturePulling())activate("gesture");
+   },0);
+  }
+ }
+ function onEnd(){
+  st.tracking=false;st.id=null;
+  if(st.active)scheduleRelease();
+ }
+ function isBlockable(e){
+  if(!st.active)return false;
+  try{ if(e&&e.cancelable===false)return false; }catch(_){}
+  return true;
+ }
+ function onSelectStart(e){ if(isBlockable(e)){ try{e.preventDefault();}catch(_){} } }
+ function onContextMenu(e){ if(isBlockable(e)){ try{e.preventDefault();}catch(_){} } }
+ function onSelectionChange(){
+  if(!st.active)return;
+  try{
+   var sel=window.getSelection&&window.getSelection();
+   if(sel&&sel.rangeCount)sel.removeAllRanges();
+  }catch(_){}
+ }
+
+ document.addEventListener("touchstart",onStart,{capture:true,passive:true});
+ document.addEventListener("touchmove",onMove,{capture:true,passive:true});
+ document.addEventListener("touchend",onEnd,{capture:true,passive:true});
+ document.addEventListener("touchcancel",onEnd,{capture:true,passive:true});
+ document.addEventListener("selectstart",onSelectStart,true);
+ document.addEventListener("contextmenu",onContextMenu,true);
+ document.addEventListener("selectionchange",onSelectionChange);
+ window.addEventListener("pagehide",function(){ if(st.active)release(); },{passive:true});
+
+ window.__b86PullSelectGuard={
+  MOVE_TOL:MOVE_TOL,RELEASE_MS:RELEASE_MS,BOTTOM_TOL:BOTTOM_TOL,TOP_TOL:TOP_TOL,
+  isActive:function(){return st.active;},
+  isTracking:function(){return st.tracking;},
+  state:function(){return {active:st.active,tracking:st.tracking,atBottom:st.atBottom,atTop:st.atTop,
+    activated:st.activated,released:st.released,lastReason:st.lastReason,lastActiveAt:st.lastActiveAt};},
+  activate:activate,release:release,clearSelection:clearSelection
+ };
 })();
 </script>
 </html>
