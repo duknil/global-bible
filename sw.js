@@ -401,9 +401,16 @@
  * v55 → v56 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 85판('번역·성경·장' 바 위·아래 흰 여백을 5px 로 통일 — 일반 스크롤 고정 줄은 sticky top 5px ·
+ * 위·아래 흰 띠 5px(폰 4px·넓은 화면 0px → 5px) · 위로 밀어 올리는 새 장 머리말은 위 5px·아래 1px 선+5px ·
+ * 아래로 당기는 경계 줄도 같은 5px)에서
+ * v56 → v57 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v56';
+const CACHE = 'global-bible-pwa-v57';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

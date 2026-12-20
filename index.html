@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 84판 (v56)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 85판 (v57)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20473,8 +20473,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='84판';
- var SW_VERSION='v56';
+ var APP_VERSION='85판';
+ var SW_VERSION='v57';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -37361,6 +37361,105 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
    var ct=controlsEl();if(ct)ro.observe(ct);
   }catch(_){}
  }
+})();
+</script>
+<style id="book85-pinned-gap-style">
+/* ── 85판 — '번역·성경·장' 바 위·아래 흰 여백을 5px 로 통일 ──────────────────────────
+   사용자(#10845): "장을 올릴 때 번역 제목 장 고정바와 위아래 본문 사이의 여백이 없는데
+                   그것도 5로 맞춰줘."
+
+   진단(84판 실측):
+     · 일반 스크롤 고정 줄(폰 390·360): 위 4px(::before 4px · top:4px) · 아래 4px(::after 4px)
+     · 일반 스크롤 고정 줄(넓은 화면 1280): 위 0px(top:0) · 아래 0px(흰 띠 없음 — 본문 글씨가 바로 붙음)
+     · 위로 밀어 올리는 새 장 머리말(.contin-chapter-header): 위 0px(이전 장 마지막 절에 맞닿음) ·
+       아래 5px(margin-bottom 5px 이지만 1px 구분선이 흰 여백을 1px 먹어 실제 흰 픽셀 4px)
+     · 아래로 당겨 붙이는 경계 줄(.pull-prev-boundary): 위 0px · 아래 실제 흰 픽셀 4px
+
+   85판:
+     · 고정 줄은 화면 맨 위에서 5px 내려 앉습니다(sticky top: 5px) → 위쪽 흰 여백 5px.
+     · 고정된 동안 줄 위·아래에 5px 흰 띠(::before · ::after) — 좌우는 #read 카드 안쪽 경계까지.
+       (폰 9px · 넓은 화면 14px, 스크립트가 실제 좌표로 0.1px 보정: --b85-band-l/r)
+     · 새 장 머리말: margin-top 5px(위 흰 여백 5px) · margin-bottom 6px(아래 1px 구분선 + 흰 5px).
+     · 아래로 당길 때 경계 줄도 위 5px · 아래(1px 선 + 흰 5px) — 위로 올릴 때와 같은 모양. */
+
+@media (max-width:650px),(max-height:520px){
+  #read{ --b85-band-l:9px; --b85-band-r:9px; }
+  /* 고정 줄을 화면 맨 위에서 5px 내려 — 위쪽 흰 여백 5px (진도 막대가 열려 있으면 그 아래 5px) */
+  #read > .controls{ top:calc(5px + var(--rtb-sticky-h,0px))!important; }
+  /* 장 제목 줄은 5px 내려간 고정 줄 아래끝(줄 높이 + 5px)에서 */
+  #read > .chapterhead{ top:calc(var(--controls-sticky-height,55px) + 5px + var(--rtb-sticky-h,0px))!important; }
+}
+@media (min-width:651px) and (min-height:521px){
+  #read{ --b85-band-l:14px; --b85-band-r:14px; }
+  #read > .controls{ top:calc(5px + var(--rtb-sticky-h,0px))!important; }
+  #read > .chapterhead{ top:calc(var(--controls-sticky-height,55px) + 5px + var(--rtb-sticky-h,0px))!important; }
+}
+
+/* 고정된 동안 줄 위·아래 5px 흰 띠 — 폰(45판 4px 띠)과 넓은 화면 모두 */
+#read.b45-pinned > .controls::before,
+#read.b45-pinned > .controls::after{
+  content:""!important;
+  position:absolute!important;
+  height:5px!important;
+  left:calc(-1 * var(--b85-band-l, 9px))!important;
+  right:calc(-1 * var(--b85-band-r, 9px))!important;
+  background:inherit!important;
+  pointer-events:none!important;
+}
+#read.b45-pinned > .controls::before{ top:-5px!important; bottom:auto!important; }
+#read.b45-pinned > .controls::after{ bottom:-5px!important; top:auto!important; }
+
+/* 위로 밀어 올리는 새 장 머리말 — 위 5px · 아래 1px 선 + 흰 5px */
+#verses .contin-chapter .contin-chapter-header{
+  margin:5px 0 6px!important;
+}
+
+/* 아래로 당겨 붙이는 장 경계 줄 — 위로 올릴 때와 같은 위 5px · 아래 1px 선 + 흰 5px */
+#verses .pull-prev-chapter{ padding:0 0 6px!important; }
+#verses .pull-prev-chapter .pull-prev-boundary{ margin:5px 0 0!important; }
+</style>
+<script id="book85-pinned-gap-js">
+/* ── 85판 — 고정 줄 위·아래 5px 흰 띠의 좌우 끝을 #read 카드 안쪽 경계에 맞춥니다 ─────────
+   · 폰 390·360 → 9px (카드 테두리 1px 안쪽부터 줄까지), 넓은 화면 1280 → 14px.
+   · 창 크기를 바꾸거나 회전해도 실제 좌표로 다시 맞춥니다(--b85-band-l · --b85-band-r).
+   · 값이 바뀔 때만 style 을 건드립니다. 화면에는 다른 변화 없음. */
+(function(){
+  "use strict";
+  var read=document.getElementById("read");
+  if(!read)return;
+  var ctl=read.querySelector(":scope > .controls");
+  if(!ctl)return;
+  var lastL=null,lastR=null,queued=false;
+  function raf(fn){
+    if(typeof window.requestAnimationFrame==="function")return window.requestAnimationFrame(fn);
+    return setTimeout(fn,16);
+  }
+  function sync(){
+    queued=false;
+    try{
+      var rr=read.getBoundingClientRect(),cr=ctl.getBoundingClientRect();
+      if(!(rr.width>0)||!(cr.width>0))return;
+      var l=Math.max(0,Math.round((cr.left-(rr.left+1))*10)/10);
+      var r=Math.max(0,Math.round(((rr.right-1)-cr.right)*10)/10);
+      if(l===lastL&&r===lastR)return;
+      lastL=l;lastR=r;
+      read.style.setProperty("--b85-band-l",l+"px");
+      read.style.setProperty("--b85-band-r",r+"px");
+    }catch(e){}
+  }
+  function queue(){
+    if(queued)return;
+    queued=true;
+    raf(sync);
+  }
+  window.addEventListener("resize",queue,{passive:true});
+  window.addEventListener("orientationchange",queue,{passive:true});
+  window.addEventListener("pageshow",queue);
+  if(window.ResizeObserver){
+    try{var ro=new ResizeObserver(queue);ro.observe(read);ro.observe(ctl);}catch(_){}
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",queue);else queue();
+  window.__b85PinnedGap={sync:sync,band:function(){return {l:lastL,r:lastR};}};
 })();
 </script>
 </html>
