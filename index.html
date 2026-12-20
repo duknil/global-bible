@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 78판 (v50)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 79판 (v51)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -2714,7 +2714,7 @@ dialog#memoryDialog .mem-done{
  <div class="rp-filebox" id="rpFileBox">
   <div class="fp-head">
    <span class="fp-title">경건의 시간 말씀</span>
-   <button type="button" class="fp-upload-btn" id="fpUploadBtn">파일 불러오기</button>
+   <button type="button" class="fp-upload-btn" id="fpUploadBtn">업로드</button>
    <input type="file" id="fpFileInput" accept=".pdf,.jpg,.jpeg,.png,.txt,.csv" hidden>
   </div>
   <div class="fp-list" id="fpFileList" aria-live="polite"></div>
@@ -5447,6 +5447,12 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  var gestureSeen=false;
  var banner=null, order=0;
  var trace=[];                 /* 검증용 기록(최근 40개) */
+ /* 79판 — 겹침 이정표. 성경 읽기에서 창을 열거나 다른 탭에 있는 동안 이정표 항목을 하나 더 올려 두어,
+    뒤로 가기가 창·탭을 닫은 뒤에도 다음 뒤로 가기가 곧바로 종료 안내를 받게 합니다(앱이 바로 꺼지지 않음).
+    손가락으로 창·탭을 닫으면 그 항목을 history.back() 으로 되돌려 깊이를 맞춥니다. */
+ var tabLayer=false;
+ var collapsePending=0;
+ var inPop=false;
 
  function isObj(v){return !!v&&typeof v==='object';}
  function hstate(){try{return history.state;}catch(e){return null;}}
@@ -5520,8 +5526,9 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
     지나쳐 버립니다. 그런데 state 에는 우리 표시가 남아 다음 손가락의 이정표까지 막았습니다
     (38판의 '창 열었다가 뒤로 가기 → 앱 종료'). 그래서 활성화가 없으면 needArm 만 세워 두고,
     다음 손가락이 올 때 그 손가락의 활성화로 올립니다. */
- function pushGuard(tag){
-  if(hasRealGuard()){ armed=true; needArm=false; counters.skip++; note('push-skip:'+tag); return true; }
+ function pushGuard(tag, forceLayer){
+  /* 79판 — forceLayer: 이미 이정표가 있어도 겹침 항목을 하나 더 올립니다(같은 pushState 한 곳만 사용). */
+  if(!forceLayer && hasRealGuard()){ armed=true; needArm=false; counters.skip++; note('push-skip:'+tag); return true; }
   if(!isActive()){
    armed=false; guardActivated=false; needArm=true;
    counters.blocked++;
@@ -5559,6 +5566,24 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  function armOnGesture(){
   return ensureArm('gesture');
  }
+ /* 79판 — 현재 이정표 위에 겹침 이정표 항목을 하나 더 올립니다(손가락 활성화가 있을 때만).
+    실제 pushState 는 pushGuard 한 곳에서만 부릅니다. */
+ function pushGuardLayer(tag){
+  if(!isActive()){ note('layer-wait:'+tag); return false; }
+  if(!hasRealGuard()){
+   if(!pushGuard(tag)) return false;
+  }
+  if(!pushGuard('layer:'+tag, true)) return false;
+  note('layer-push:'+tag+':'+armSeq);
+  return true;
+ }
+ function collapseLayer(tag){
+  collapsePending++;
+  note('layer-collapse:'+tag);
+  try{ history.back(); }
+  catch(e){ collapsePending=Math.max(0,collapsePending-1); return false; }
+  return true;
+ }
 
  /* ── ② 앱의 창 닫기 ───────────────────────────────────────────────────────────── */
  /* 창을 연 차례를 기억해 '맨 위 창'을 고릅니다(문서 차례와 다를 수 있음). */
@@ -5572,6 +5597,13 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
     /* 38판 — 창이 열려 있는 동안에는 이정표가 반드시 있어야 합니다.
        (없으면 그 창에서 뒤로 가기가 앱을 닫습니다.) */
     ensureArm('showModal');
+    /* 79판 — 성경 읽기에서 연 창: 뒤로 가기로 닫은 뒤 다음 뒤로 가기가 종료 안내를 받도록
+       겹침 이정표를 하나 더 올려 둡니다(손가락 활성화가 살아 있을 때만). */
+    try{
+     if(currentTab()==='read' && !tabLayer && isActive()){
+      if(pushGuardLayer('dialog')){ try{ this.__b79Layer=true; }catch(e){} }
+     }
+    }catch(e){}
     return origShow.apply(this,arguments);
    };
   }
@@ -5605,6 +5637,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  var syntheticCancel=false;
  function closeDialog(d){
   if(!d)return false;
+  if(d.__b79Layer){ try{ delete d.__b79Layer; }catch(e){} note('layer-used:dialog'); }
   /* 앱의 '취소(Esc)' 처리를 먼저 불러 줍니다 — 색상 창은 고른 색을 버리고 닫습니다. */
   syntheticCancel=true;
   try{ d.dispatchEvent(new Event('cancel',{cancelable:true,bubbles:false})); }catch(e){}
@@ -5693,7 +5726,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  }
 
  /* ── ④ popstate — 뒤로 가기 한 번을 여기서 받습니다 ─────────────────────────────── */
- function handlePop(){
+ function handlePopInner(){
   var had=armed;
   armed=hasKey();
   note('pop:'+(had?'guarded':'plain'));
@@ -5725,6 +5758,21 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
      (활성화가 남아 있어도 크롬이 popstate 에서 올린 항목을 '건너뛸 수 있는 항목'으로
       표시할 수 있어, 38판의 '창 닫고 뒤로 가기 → 앱 종료'가 되살아납니다.
       다음 손가락(pointerdown·touchstart·click…)에서 그 손가락의 활성화로 올립니다.) */
+ }
+
+ /* 79판 — popstate 진입점: 우리가 단추로 닫으며 되돌린 항목이면 화면은 그대로 두고
+    이정표 상태만 맞춥니다. 그 밖에는 원래 처리(창·탭 닫기 / 종료 안내)를 그대로 부릅니다. */
+ function handlePop(){
+  if(collapsePending>0){
+   collapsePending--;
+   syncGuard();
+   armed=hasRealGuard(); needArm=!armed;
+   note('pop-collapse');
+   return;
+  }
+  inPop=true;
+  try{ handlePopInner(); }
+  finally{ inPop=false; }
  }
 
  /* ── ⑤ 손가락 — click · touchend · pointerup · Esc 아닌 keydown ───────────────── */
@@ -5802,6 +5850,39 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   },80);
  },true);
 
+ /* 79판 — 손가락으로 창을 닫은 경우(닫기 단추·Esc): 그 창이 올려 둔 겹침 항목을 되돌립니다. */
+ document.addEventListener('close', function(e){
+  var t=e.target;
+  if(!t||t.tagName!=='DIALOG')return;
+  if(t.__b79Layer){
+   try{ delete t.__b79Layer; }catch(_){}
+   if(!inPop) collapseLayer('dialog-close');
+  }
+ }, true);
+
+ /* 79판 — 다른 탭에 있는 동안 겹침 이정표를 하나 더 올려 둡니다.
+    성경 읽기로 손가락으로 돌아오면 그 항목을 되돌리고, 뒤로 가기로 돌아오면 방금 소비된 항목을 그대로 씁니다. */
+ (function(){
+  var _origShowTab = window.showTab;
+  if (typeof _origShowTab !== 'function') return;
+  var _w = function(name){
+   var out = _origShowTab.apply(this, arguments);
+   try{
+    if (name && name !== 'read') {
+     if (!tabLayer && !inPop && currentTab() === name) {
+      if (pushGuardLayer('tab')) tabLayer = true;
+     }
+    } else if (name === 'read' && tabLayer) {
+     tabLayer = false;
+     if (!inPop) collapseLayer('tab');
+    }
+   }catch(e){}
+   return out;
+  };
+  _w.__b79wrapped = true;
+  window.showTab = _w;
+ })();
+
  /* ── 검증용 ──────────────────────────────────────────────────────────────────── */
  window.__b40ExitGuardState={
   mode:function(){return MODE;},
@@ -5844,6 +5925,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   push:function(){return pushGuard('manual');},
   step:goBackStep,
   disarm:function(){armed=false;guardActivated=false;needArm=true;},
+  layers:function(){return {tab:tabLayer,pending:collapsePending,inPop:inPop};},
   openedAgo:function(){return openAt?Date.now()-openAt:null;}
  };
  /* 30~39판 검증이 보던 이름도 그대로(없으면 오류로 멈추지 않게). */
@@ -13321,6 +13403,7 @@ dialog.b28-frozen[open] [data-b28-body]{
   if(d.id==='readingPlanDialog')return;       /* 27판이 이미 잠금 */
   if(d.id==='b51UpdateDialog')return;          /* 51판 — '업데이트 중...' 으로 내용이 줄면 창도 줄어야 함 */
   if(d.id==='savedColorDialog')return;         /* 75판 — 색상 선택 창은 내용 높이에 맞춰 줄어듭니다(fitToView) */
+  if(d.id==='qtHistoryDialog')return;          /* 79판 — 이전 묵상 보기 창은 목록·상세에 따라 높이가 바뀌므로 고정하지 않음 */
   if(!d.getBoundingClientRect().height)return;
   clearSize(d);                                /* 지난번 값 지우고 지금 그대로 다시 재기 */
   var r=d.getBoundingClientRect();
@@ -20407,8 +20490,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='78판';
- var SW_VERSION='v50';
+ var APP_VERSION='79판';
+ var SW_VERSION='v51';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -28505,7 +28588,7 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
 
  function setUploadBusy(busy, text) {
   var btn = el('fpUploadBtn'); var msg = el('fpFileMsg');
-  if (btn) { btn.disabled = !!busy; btn.textContent = busy ? '읽는 중…' : '파일 불러오기'; }
+  if (btn) { btn.disabled = !!busy; btn.textContent = busy ? '읽는 중…' : '업로드'; }
   if (msg) {
    if (text) { msg.hidden = false; msg.textContent = text; } else { msg.hidden = true; msg.textContent = ''; }
   }
@@ -29224,7 +29307,6 @@ var jumpBtn = el('qtJumpBtn');
  /* ── 이전 묵상 보기 창 ──────────────────────────────────────────────────────── */
  var histDlg = null, histBody = null, histClose = null;
  var detailDate = null;
- var delConfirmAt = 0, delConfirmTimer = 0;
 
  function ensureDialog() {
   if (histDlg && histDlg.isConnected) return histDlg;
@@ -29234,9 +29316,6 @@ var jumpBtn = el('qtJumpBtn');
   histClose = el('qtHistClose');
   if (histClose) histClose.addEventListener('click', function (e) { e.preventDefault(); closeHistory(); });
   if (histBody) histBody.addEventListener('click', onBodyClick);
-  if (histBody) histBody.addEventListener('input', function (e) {
-   if (e.target && e.target.id === 'qtHistText') resetDeleteConfirm();
-  });
   histDlg.addEventListener('close', function () { detailDate = null; });
   histDlg.addEventListener('cancel', function () { detailDate = null; });
   return histDlg;
@@ -29249,14 +29328,9 @@ var jumpBtn = el('qtJumpBtn');
  function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
  }
- function resetDeleteConfirm() {
-  delConfirmAt = 0;
-  if (delConfirmTimer) { clearTimeout(delConfirmTimer); delConfirmTimer = 0; }
-  var btn = el('qtHistDel');
-  if (btn) { btn.classList.remove('is-confirm'); btn.textContent = '삭제'; btn.removeAttribute('data-confirm'); }
- }
  function renderList() {
   if (!histBody) return;
+  if (histBody.classList) histBody.classList.remove('is-detail');
   detailDate = null;
   var map = readAll(), list = sortedEntries(map);
   if (!list.length) {
@@ -29302,8 +29376,7 @@ var jumpBtn = el('qtJumpBtn');
   var map = readAll(), e = map[date];
   if (!e) { renderList(); return; }
   detailDate = date;
-  resetDeleteConfirm();
-  var rng = rangeForDate(date);
+  /* 79판 — 상세 하단은 [수정저장] 하나만. 삭제·공유·본문 이동 단추 없음 */
   histBody.innerHTML = '<div class="qt-hist-detail" data-qt-date="' + esc(date) + '">'
    + '<div class="qt-hist-dtop"><button type="button" class="qt-hist-back" id="qtHistBack">‹ 목록</button>'
    + '<span class="qt-hist-date">' + esc(fmtKo(date)) + '</span>'
@@ -29311,16 +29384,14 @@ var jumpBtn = el('qtJumpBtn');
    + '</div>'
    + '<textarea class="qt-hist-text" id="qtHistText" spellcheck="false" aria-label="묵상 기록 내용"></textarea>'
    + '<div class="qt-hist-actions">'
-   + (rng ? '<button type="button" class="qt-btn qt-jump qt-hist-jump" id="qtHistJump">본문 이동</button>' : '')
-   + '<button type="button" class="qt-btn qt-hist-del" id="qtHistDel">삭제</button>'
-   + '<span class="qt-hist-spacer"></span>'
-   + '<button type="button" class="qt-btn qt-share" id="qtHistShare">공유</button>'
-   + '<button type="button" class="qt-btn qt-save" id="qtHistSave">저장</button>'
+   + '<button type="button" class="qt-btn qt-save" id="qtHistSave">수정저장</button>'
    + '</div></div>';
+  if (histBody.classList) histBody.classList.add('is-detail');
   var ta = el('qtHistText');
   if (ta) { ta.value = e.text; try { ta.scrollTop = 0; ta.setSelectionRange(0, 0); } catch (er) {} }
   histBody.scrollTop = 0;
  }
+
  function openHistory() {
   ensureDialog();
   if (!histDlg) return false;
@@ -29359,26 +29430,6 @@ var jumpBtn = el('qtJumpBtn');
  }
  function saveDetail() {
   saveDetailToStorage(true);
- } function shareDetail() {
-  if (!detailDate) return;
-  var map = readAll(), e = map[detailDate];
-  if (!e) return;
-  var ta = el('qtHistText');
-  var text = ta ? String(ta.value || '').replace(/\r\n/g, '\n') : e.text;
-  if (!text.trim()) { toast('공유할 묵상 내용이 없습니다'); return; }
-  /* 78판 — 상세 창이 편집 가능하면(읽기 전용이 아니면) 공유 전에 자동 저장, 읽기 전용이면 기존 그대로 */
-  var saved = null;
-  if (ta && !ta.readOnly && !ta.disabled) saved = saveDetailToStorage(false);
-  shareEntry({ date: detailDate, ref: (saved && saved.ref) || e.ref || '', text: text });
- } function deleteDetail() {
-  if (!detailDate) return;
-  var map = readAll(), e = map[detailDate];
-  if (!e) { renderList(); return; }
-  delete map[detailDate];
-  writeAll(map);
-  if (detailDate === todayIso() && inputEl) inputEl.value = '';
-  toast('묵상 기록을 삭제했습니다');
-  renderList();
  }
  function onBodyClick(e) {
   var t = e.target;
@@ -29391,37 +29442,8 @@ var jumpBtn = el('qtJumpBtn');
   }
   var back = t.closest('#qtHistBack');
   if (back) { e.preventDefault(); renderList(); return; }
-  var hj = t.closest('#qtHistJump');
-  if (hj) {
-   e.preventDefault();
-   var jd = detailDate;
-   var rng = rangeForDate(jd);
-   if (!rng) { toast('이 날의 경건의 시간 말씀 범위가 없습니다'); return; }
-   closeHistory();
-   if (typeof window.__b66JumpToVerse === 'function') window.__b66JumpToVerse(rng.b, rng.c, rng.v || 1);
-   return;
-  }
   var save = t.closest('#qtHistSave');
   if (save) { e.preventDefault(); saveDetail(); return; }
-  var share = t.closest('#qtHistShare');
-  if (share) { e.preventDefault(); shareDetail(); return; }
-  var del = t.closest('#qtHistDel');
-  if (del) {
-   e.preventDefault();
-   var now = Date.now();
-   if (del.classList.contains('is-confirm') && now - delConfirmAt <= 3000) {
-    resetDeleteConfirm();
-    deleteDetail();
-    return;
-   }
-   del.classList.add('is-confirm');
-   del.textContent = '한 번 더 누르면 삭제';
-   del.setAttribute('data-confirm', '1');
-   delConfirmAt = now;
-   if (delConfirmTimer) clearTimeout(delConfirmTimer);
-   delConfirmTimer = setTimeout(resetDeleteConfirm, 3000);
-   return;
-  }
  }
 
  /* ── 묶기 ───────────────────────────────────────────────────────────────────── */
@@ -31951,21 +31973,53 @@ dialog.b33-color-dialog .b33c-apply{
   return true;
  }
  /* 75판 — 오늘 묵상 기록의 저장 상태(versesText)로 버튼을 정합니다(양방향 연동). */
+ /* 79판 — 74판 이전에 저장됐거나 직접 붙여넣은 글: 맨 첫 줄이 `책이름 장:절` 꼴이면
+    말씀 블록이 들어 있는 기록으로 봅니다(versesText·verseKeys 메타가 없어도). */
+ function looksLikeVerseBlockStart(text) {
+  var first = String(text == null ? '' : text).split('\n')[0] || '';
+  try {
+   if (typeof BOOKS !== 'undefined' && BOOKS) {
+    for (var i = 0; i < BOOKS.length; i++) {
+     var bn = BOOKS[i];
+     if (bn && first.indexOf(bn + ' ') === 0 && /^\d+:\d/.test(first.slice(bn.length + 1))) return true;
+    }
+   }
+  } catch (e) {}
+  return false;
+ }
  function savedVersesInfo() {
   var e = readMap()[todayIso()];
-  if (e && typeof e.versesText === 'string' && e.versesText) {
+  if (!e) return null;
+  if (typeof e.versesText === 'string' && e.versesText) {
    return { entry: e, text: e.versesText,
     keys: (Array.isArray(e.verseKeys) ? e.verseKeys.slice() : []).sort() };
+  }
+  if (typeof e.text === 'string' && looksLikeVerseBlockStart(e.text)) {
+   return { entry: e, text: e.text,
+    keys: (Array.isArray(e.verseKeys) ? e.verseKeys.slice() : []).sort(), derived: true };
   }
   return null;
  }
  /* 오늘 기록에 말씀(versesText)이 있으면 [넣기완료].
     doneSig = 마지막으로 말씀을 넣었을 때(또는 앱을 열었을 때) 본문에서 고르고 있던 절.
     그 뒤 본문에서 다른 새 절을 고르면(선택이 바뀌면) [구절 넣기]로 돌아갑니다(74판 규칙). */
+ /* 79판 — 오늘 기록에 말씀이 저장돼 있으면 [넣기완료].
+    · 본문에서 고른 절이 없으면(새로 열기·장 넘김·탭 전환 뒤에도) 저장된 말씀 = [넣기완료]
+    · 마지막으로 넣은 선택 그대로이거나 저장된 verseKeys 와 같은 절을 고르면 [넣기완료]
+    · 그 밖의 새 절을 고르면 [구절 넣기]로 돌아가 새 절로 교체할 수 있음(74~75판 규칙) */
  function isDoneNow() {
   var sv = savedVersesInfo();
   if (!sv) return false;
-  return sigOfKeys(keysOfRows(selectedRows())) === doneSig;
+  var sel = keysOfRows(selectedRows());
+  if (!sel.length) return true;
+  var selSig = sigOfKeys(sel);
+  if (doneSig && selSig === doneSig) return true;
+  if (sv.keys && sv.keys.length && selSig === sigOfKeys(sv.keys)) return true;
+  try {
+   var cur = verseTextOfRows(selectedRows());
+   if (cur && sv.text && cur === sv.text) return true;
+  } catch (e) {}
+  return false;
  }
  function todayRefText(prev) {
   var ref = '';
@@ -31995,6 +32049,16 @@ dialog.b33-color-dialog .b33c-apply{
   var prev = map[iso];
   if (!prev) { syncBarButton(); return false; }
   var vt = typeof prev.versesText === 'string' ? prev.versesText : '';
+  if (!vt) {
+   /* 79판 — text-only 기록: 오늘 경건의 시간 범위 말씀 글이 맨 앞에 있으면 그 블록만 지웁니다 */
+   try {
+    var rng0 = todayRangeInfo();
+    if (rng0) {
+     var canonical0 = textFromItems(itemsForRange(rng0));
+     if (canonical0 && String(prev.text || '').indexOf(canonical0) === 0) vt = canonical0;
+    }
+   } catch (e) {}
+  }
   if (!vt) { syncBarButton(); return false; }
   var base = currentDraftText(prev);
   var out = textWithoutVerses(base, vt);
@@ -32016,10 +32080,13 @@ dialog.b33-color-dialog .b33c-apply{
   if (!addBtn) return;
   state = isDoneNow() ? 'done' : 'idle';
   var done = state === 'done';
-  addBtn.textContent = done ? '넣기완료' : '구절 넣기';
-  addBtn.classList.toggle('is-done', done);
-  addBtn.setAttribute('aria-pressed', done ? 'true' : 'false');
-  addBtn.setAttribute('aria-label', done ? '오늘 묵상 기록에 구절을 넣었습니다' : '선택한 절을 오늘 묵상 기록에 넣기');
+  var label = done ? '넣기완료' : '구절 넣기';
+  if (addBtn.textContent !== label) addBtn.textContent = label;
+  if (addBtn.classList.contains('is-done') !== done) addBtn.classList.toggle('is-done', done);
+  var pressed = done ? 'true' : 'false';
+  if (addBtn.getAttribute('aria-pressed') !== pressed) addBtn.setAttribute('aria-pressed', pressed);
+  var aria = done ? '오늘 묵상 기록에 구절을 넣었습니다' : '선택한 절을 오늘 묵상 기록에 넣기';
+  if (addBtn.getAttribute('aria-label') !== aria) addBtn.setAttribute('aria-label', aria);
  }
  function onAddVerseClick() {
   /* 75판 — [넣기완료] 상태에서 누르면 넣음 해제: 구절 블록만 지우고 묵상 글은 보존 */
@@ -32056,7 +32123,7 @@ dialog.b33-color-dialog .b33c-apply{
      (새로고침·탭 전환 뒤에도 유지 · 다른 새 절을 고르면 isDoneNow 가 [구절 넣기]로 바꿈) */
   try {
    var sv = savedVersesInfo();
-   doneSig = sv ? sigOfKeys(keysOfRows(selectedRows())) : '';
+   doneSig = '';
    lastInsertedKeys = sv ? sv.keys.slice() : [];
   } catch (er) {}
   syncBarButton();
@@ -32298,11 +32365,18 @@ dialog.b33-color-dialog .b33c-apply{
   if (barEl && window.MutationObserver) {
    try {
     new MutationObserver(function () {
-     if (!el('rtbAddVerseBtn')) { ensureBarButton(); syncBarButton(); }
-    }).observe(barEl, { subtree: true, childList: true });
+     if (!el('rtbAddVerseBtn')) ensureBarButton();
+     syncBarButton();     /* 79판 — 노란 박스를 닫았다 열거나 다시 그려도 저장된 말씀 상태로 맞춤 */
+    }).observe(barEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
    } catch (e) {}
   }
   window.addEventListener('bible-file-plan-changed', function () { setTimeout(syncBarButton, 0); });
+  /* 79판 — 다른 탭·창에서 묵상 저장소가 바뀌거나 앱으로 돌아오면 버튼을 다시 맞춤 */
+  window.addEventListener('storage', function (e) {
+   if (!e || !e.key || e.key === 'globalBibleQtJournalV1') { try { initStateFromSaved(); } catch (er) {} }
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { syncBarButton(); } catch (e) {} } });
+  window.addEventListener('pageshow', function () { try { syncBarButton(); } catch (e) {} });
   /* 카드가 나중에 만들어지는 경우 대비 */
   if (!el('qtAddVerseBtn')) setTimeout(ensureCardButton, 300);
   if (!el('rtbAddVerseBtn')) setTimeout(function () { ensureBarButton(); syncBarButton(); }, 300);
@@ -36069,5 +36143,108 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
  };
 })();
 </script>
+<style id="book79-histdialog-style">
+/* ── 79판 — 이전 묵상 보기 창(#qtHistoryDialog) 크기 조정 ────────────────────────────
+   사용자(#10166): "이전묵상 보기에서 그날묵상 누르면 뜨는 창에서 버튼들까지 한눈에 보이게 창크기를 맞춰줘."
+   · 원인: 28판 고정(b28 freeze)이 목록을 열 때의 높이(233px)를 인라인 max-height!important 로
+     못 박아, 상세 화면(253px)의 하단 버튼이 창 밖으로 82.5px 잘렸습니다.
+   · 창은 세로 flex — 머리·상단·버튼은 제자리, 목록(.qt-hist-list)은 몸통이, 상세 글은 textarea 안에서만 스크롤. */
+#qtHistoryDialog[open]{
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  width:min(460px,calc(100vw - 24px))!important;
+  max-width:min(460px,calc(100vw - 24px))!important;
+  max-height:min(86vh,86dvh)!important;
+  height:fit-content!important;
+  margin:auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:16px!important;
+  background:#ffffff!important;
+  color:#24352f!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+#qtHistoryDialog .qt-hist-head{
+  flex:0 0 auto!important;
+  box-sizing:border-box!important;
+}
+#qtHistoryDialog .qt-hist-body{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow-y:auto!important;
+  padding:10px 12px 14px!important;
+  box-sizing:border-box!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+/* 상세 화면 — 몸통을 flex 로 만들어 textarea만 늘고 줄며 스크롤, 버튼 줄은 절대 밀리지 않음 */
+#qtHistoryDialog .qt-hist-body.is-detail{
+  display:flex!important;
+  flex-direction:column!important;
+  overflow-y:hidden!important;
+}
+#qtHistoryDialog .qt-hist-detail{
+  display:flex!important;
+  flex-direction:column!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+}
+#qtHistoryDialog .qt-hist-dtop{
+  flex:0 0 auto!important;
+  margin:0 0 8px!important;
+  box-sizing:border-box!important;
+}
+#qtHistoryDialog .qt-hist-text{
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-height:120px!important;
+  max-height:none!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+  overflow-y:auto!important;
+  resize:vertical!important;
+}
+#qtHistoryDialog .qt-hist-actions{
+  flex:0 0 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex-wrap:nowrap!important;
+  gap:7px!important;
+  margin-top:10px!important;
+  padding-bottom:2px!important;
+  box-sizing:border-box!important;
+}
+#qtHistoryDialog .qt-hist-actions .qt-btn.qt-save{
+  flex:0 0 auto!important;
+}
+/* 낮은 가로 화면(844×390 등) — 글칸 최소 높이를 줄여 버튼까지 한눈에 */
+@media (max-height:520px) and (orientation:landscape){
+  #qtHistoryDialog .qt-hist-text{min-height:96px!important}
+}
+@media (max-height:430px){
+  #qtHistoryDialog .qt-hist-text{min-height:84px!important}
+  #qtHistoryDialog .qt-hist-dtop{margin-bottom:6px!important}
+  #qtHistoryDialog .qt-hist-actions{margin-top:8px!important}
+}
+</style>
+<style id="book79-readingplan-style">
+/* ── 79판 — 성경읽기표 [1독] 활성 버튼 색을 다른 활성 초록 버튼과 같게 (#10279) ──────────
+   사용자: "읽기표에서도 일독 버튼만 찐한데 다른 버튼처럼 초록색으로 맞춰주고 파일 불러오기도 업로드 버튼으로 바꿔줘."
+   · 73판 덧붙임 스타일이 연도 줄의 활성 rp-mode 버튼만 진한 숲색(#194c3c)으로 되돌리고 있었습니다.
+   · 같은 창의 다른 활성 버튼(.rp-btn.active · 닫기 등)과 같은 초록 #3E7C66 으로 맞춥니다.
+   · 비활성 1독·2독 기본 색과 나머지 디자인은 그대로입니다. */
+#readingPlanDialog .rp-year-row > .rp-btn.active[data-rp-mode]{
+  background:#3E7C66!important;
+  border-color:#3E7C66!important;
+  color:#FFFFFF!important;
+}
+</style>
 </html>
 
