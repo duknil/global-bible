@@ -2493,7 +2493,7 @@ dialog#memoryDialog .mem-done{
 <div id="savedList" class="results"></div>
 </section>
 <section id="settings" class="panel hidden">
-<h2 class="settings-title">앱 설정</h2>
+<div class="b35-panel-head"><h2 class="b35-panel-title settings-title">앱 설정</h2><button type="button" class="b35-panel-close" id="b80SettingsClose" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
 <p class="settings-intro">바꾼 설정은 이 브라우저에 저장됩니다.</p>
 <div class="setting-group sg-font-top"><div class="sg-head"><h3>글씨체 · 굵기</h3><p class="setting-help sg-desc">고르면 본문에 바로 적용</p></div><div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="font-family-label" id="fontFamilyLabel">글씨체</span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="bareun" style="font-family:'Hakgyoansim Bareondotum','Hakgyoansim Bareondotum Web','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">바른돋움</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div><p class="font-family-note">바른돋움 = 윤고딕 계열 무료 글씨체(교육부·KERIS OFL)</p></div></div><div class="setting-row font-weight-row"><div class="font-family-head"><span class="font-family-label" id="fontWeightLabel">글씨 굵기</span><span class="font-family-current" id="fontWeightValue" aria-live="polite">보통</span></div><div class="weight-choice-grid" id="fontWeightChoices" role="radiogroup" aria-labelledby="fontWeightLabel"><button type="button" class="weight-choice" role="radio" aria-checked="true" data-weight="normal">보통</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="medium">약간 진하게</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="bold">진하게</button></div></div></div>
 <div class="setting-group b53-split-group" id="b53SplitGroup"><div class="b53-split-col b53-split-left"><div class="sg-head"><h3>본문 편집</h3><p class="setting-help sg-desc">구절을 고쳐 BDB로 내보내기</p></div><button class="btn" id="openBibleEditor" type="button">본문 수정</button></div><div class="b53-split-col b53-split-right"><div class="sg-head"><h3 id="b53AnimTitle">애니메이션 효과</h3><p class="setting-help sg-desc">읽기 완료 축하 영상</p></div><button type="button" class="b53-anim-toggle" id="b53AnimToggle" role="switch" aria-checked="true" aria-labelledby="b53AnimTitle" title="읽기를 마치면 축하 영상이 나옵니다"><span class="b53-anim-track" aria-hidden="true"><span class="b53-anim-knob"></span></span><span class="b53-anim-state" id="b53AnimState">켜짐</span></button></div></div>
@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 79판 (v51)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 80판 (v52)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -2634,7 +2634,7 @@ dialog#memoryDialog .mem-done{
 
 <dialog id="bibleEditDialog" class="bible-edit-dialog" aria-labelledby="bibleEditTitle">
  <div class="bible-edit-wrap">
-  <div class="bible-edit-head"><h2 id="bibleEditTitle">본문 수정</h2><button type="button" id="bibleEditClose" aria-label="닫기">✕</button></div>
+  <div class="bible-edit-head"><h2 id="bibleEditTitle">본문 수정</h2><button type="button" id="bibleEditClose" aria-label="닫기">닫기</button></div>
   <p id="bibleEditLocation" class="bible-edit-location"></p>
   <p class="bible-edit-help">각 절의 글자를 직접 수정한 뒤 <b>수정 내용 저장</b>을 누르세요. 저장한 내용은 이 기기에 보관됩니다.</p>
   <div id="bibleEditRows" class="bible-edit-rows"></div>
@@ -2649,7 +2649,7 @@ dialog#memoryDialog .mem-done{
 
 <dialog id="readingPlanDialog" aria-labelledby="readingPlanTitle">
  <div class="rp-head">
-  <div class="rp-title"><span id="readingPlanTitle">성경읽기표</span><button type="button" class="rp-today-btn" id="rpTodayBtn" aria-label="오늘 날짜로 돌아가기" title="오늘 날짜로 돌아가기">오늘</button><div class="b72-head-actions"><button type="button" class="b72-top-btn b72-up-btn" id="ypUploadBtn" aria-label="1년 읽기표 파일 올리기" aria-pressed="false">업로드</button><button type="button" class="b72-top-btn b72-cl-btn" id="ypClearBtn" aria-label="올린 1년 읽기표 해제" disabled aria-disabled="true">해제</button><input type="file" id="ypFileInput" accept=".pdf,.jpg,.jpeg,.png,.txt,.csv,.xlsx,.xls,application/pdf,image/jpeg,image/png,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></div><button type="button" class="rp-close" id="readingPlanCloseBtn" aria-label="닫기">✕</button></div>
+  <div class="rp-title"><span id="readingPlanTitle">성경읽기표</span><button type="button" class="rp-today-btn" id="rpTodayBtn" aria-label="오늘 날짜로 돌아가기" title="오늘 날짜로 돌아가기">오늘</button><div class="b72-head-actions"><button type="button" class="b72-top-btn b72-up-btn" id="ypUploadBtn" aria-label="1년 읽기표 파일 올리기" aria-pressed="false">업로드</button><button type="button" class="b72-top-btn b72-cl-btn" id="ypClearBtn" aria-label="올린 1년 읽기표 해제" disabled aria-disabled="true">해제</button><input type="file" id="ypFileInput" accept=".pdf,.jpg,.jpeg,.png,.txt,.csv,.xlsx,.xls,application/pdf,image/jpeg,image/png,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden></div><button type="button" class="rp-close" id="readingPlanCloseBtn" aria-label="닫기">닫기</button></div>
   <div class="rp-year-row">
    <button type="button" class="rp-btn" id="rpPrevYear">‹</button><select id="rpYear" aria-label="읽기표 연도"></select><button type="button" class="rp-btn" id="rpNextYear">›</button>
    <button type="button" class="rp-btn active" data-rp-mode="1">1독</button><button type="button" class="rp-btn" data-rp-mode="2">2독</button>
@@ -2666,7 +2666,7 @@ dialog#memoryDialog .mem-done{
  </div>
  <div class="rp-sheet" id="rpMonthPanel" aria-hidden="true">
   <div class="rp-card rp-month-card" role="dialog" aria-modal="true" aria-labelledby="rpMonthPanelTitle">
-   <div class="rp-card-head"><strong id="rpMonthPanelTitle">2026년</strong><span class="rp-card-sub">월 선택</span><button type="button" class="rp-close" id="rpMonthClose" aria-label="월 선택 닫기">✕</button></div>
+   <div class="rp-card-head"><strong id="rpMonthPanelTitle">2026년</strong><span class="rp-card-sub">월 선택</span><button type="button" class="rp-close" id="rpMonthClose" aria-label="월 선택 닫기">닫기</button></div>
    <div class="rp-month-grid" id="rpMonthGrid">
      <button type="button" class="rp-month-opt" data-rp-month="0">1월</button>
      <button type="button" class="rp-month-opt" data-rp-month="1">2월</button>
@@ -2685,7 +2685,7 @@ dialog#memoryDialog .mem-done{
  </div>
  <div class="rp-sheet" id="rpExceptionPanel" aria-hidden="true">
   <div class="rp-card rp-exception-card" role="dialog" aria-modal="true" aria-labelledby="rpExceptionTitle">
-   <div class="rp-card-head"><strong id="rpExceptionTitle">예외일</strong><span class="rpx-count" id="rpExceptionCount">0일</span><button type="button" class="rp-close" id="rpExceptionClose" aria-label="예외일 닫기">✕</button></div>
+   <div class="rp-card-head"><strong id="rpExceptionTitle">예외일</strong><span class="rpx-count" id="rpExceptionCount">0일</span><button type="button" class="rp-close" id="rpExceptionClose" aria-label="예외일 닫기">닫기</button></div>
    <p class="rpx-note">쉬고 싶은 날을 눌러 고르세요. 고른 날은 읽기표에서 빠지고, 남은 날에 읽을 분량을 다시 나눕니다.</p>
    <!-- 50판 ③ — 달을 눌러 고르기 (1월~12월) -->
    <div class="rpx-month-head"><span>월 선택</span><strong id="rpExceptionYear">2027년</strong></div>
@@ -2725,7 +2725,7 @@ dialog#memoryDialog .mem-done{
 </dialog>
 <!-- 66판 — 파일에서 읽은 날짜·말씀 확인·수정 창 -->
 <dialog id="fpPreviewDialog" aria-labelledby="fpPreviewTitle">
- <div class="fp-pv-head"><strong id="fpPreviewTitle">파일 읽기표 확인</strong><button type="button" class="fp-pv-close" id="fpPreviewClose" aria-label="닫기">✕</button></div>
+ <div class="fp-pv-head"><strong id="fpPreviewTitle">파일 읽기표 확인</strong><button type="button" class="fp-pv-close" id="fpPreviewClose" aria-label="닫기">닫기</button></div>
  <p class="fp-pv-msg" id="fpPreviewMsg"></p>
  <div class="fp-pv-diag" id="fpPreviewDiag" aria-live="polite" hidden></div>
  <textarea id="fpPreviewText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="날짜와 말씀 범위"></textarea>
@@ -2734,7 +2734,7 @@ dialog#memoryDialog .mem-done{
 </dialog>
 <!-- 72판 — 1년 읽기표 확인·수정 창 · 해제 확인 창 -->
 <dialog id="ypPreviewDialog" aria-labelledby="ypPreviewTitle">
- <div class="yp-pv-head"><strong id="ypPreviewTitle">1년 읽기표 확인</strong><button type="button" class="yp-pv-close" id="ypPreviewClose" aria-label="닫기">✕</button></div>
+ <div class="yp-pv-head"><strong id="ypPreviewTitle">1년 읽기표 확인</strong><button type="button" class="yp-pv-close" id="ypPreviewClose" aria-label="닫기">닫기</button></div>
  <p class="yp-pv-msg" id="ypPreviewMsg"></p>
  <div class="yp-pv-diag" id="ypPreviewDiag" aria-live="polite" hidden></div>
  <textarea id="ypPreviewText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="날짜와 성경 범위"></textarea>
@@ -16066,7 +16066,7 @@ html.b34-dragging body{
  if(window.__b35PanelClose)return;
  window.__b35PanelClose=1;
 
- var PAIRS=[['b35SearchClose','search'],['b35SavedClose','saved']];
+ var PAIRS=[['b35SearchClose','search'],['b35SavedClose','saved'],['b80SettingsClose','settings']];  /* 80판 — 앱 설정 창 [닫기] */
 
  function toRead(){
   try{
@@ -20490,8 +20490,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b51Update)return;
  window.__b51Update=1;
 
- var APP_VERSION='79판';
- var SW_VERSION='v51';
+ var APP_VERSION='80판';
+ var SW_VERSION='v52';
  var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
  var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
 
@@ -32243,7 +32243,7 @@ dialog.b33-color-dialog .b33c-apply{
   pickDlg.innerHTML =
    '<div class="qvp-head"><div class="qvp-head-text"><strong id="qtVersePickTitle">말씀 선택</strong>'
    + '<span class="qvp-range" id="qtVersePickRange"></span></div>'
-   + '<button type="button" class="qvp-close" id="qtVersePickClose" aria-label="말씀 선택 창 닫기">✕</button></div>'
+   + '<button type="button" class="qvp-close" id="qtVersePickClose" aria-label="말씀 선택 창 닫기">닫기</button></div>'
    + '<p class="qvp-note" id="qtVersePickNote" hidden></p>'
    + '<div class="qvp-list" id="qtVersePickList"></div>'
    + '<div class="qvp-foot"><button type="button" class="qvp-cancel" id="qtVersePickCancel">취소</button>'
@@ -36245,6 +36245,248 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   border-color:#3E7C66!important;
   color:#FFFFFF!important;
 }
+</style>
+<style id="book80-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   80판 덧붙임 — 성경 읽기 범위 진하게(#10352) · 앱 설정 [닫기](#10352) ·
+                  엑스 닫기 → [닫기] 통일 · 저장/적용/업로드 → 연두색 '진행중'(#10422) ·
+                  경건의 시간 묵상 기록 카드 [이전 묵상 보기]·[공유] 노란색(#10436)
+   기준 파일: 성경_책장79.html (79판 v51) — 다른 규칙·배치·폰트는 건드리지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 성경읽기표 '성경 읽기 범위' 글씨를 경건의 시간 말씀 범위처럼 진하게 ─────
+   위쪽 #rpFileBox .fp-range( #24352f · 굵기 800 ) · 오늘 줄( #5a430b )과 같은 값.
+   · 일요일/공휴일/수양회 등 빨간 라벨(.rp-weekend-label/.rp-holiday-label)은 기존 빨강 유지
+   · 글자 수(.rp-char-count)는 연한 회색 · 굵기 400 그대로 (부모의 800 이 상속되지 않게) */
+#readingPlanDialog .rp-table td.rp-range,
+#readingPlanDialog .rp-range-fit{
+  color:#24352f!important;
+  font-weight:800!important;
+}
+#readingPlanDialog .rp-table tr.rp-today td.rp-range,
+#readingPlanDialog .rp-table tr.rp-today .rp-range-fit{
+  color:#5a430b!important;
+}
+#readingPlanDialog .rp-range-fit .rp-char-count,
+#readingPlanDialog .rp-range .rp-char-count{
+  color:#8b9a92!important;
+  font-weight:400!important;
+}
+#readingPlanDialog .rp-range-fit .rp-weekend-label,
+#readingPlanDialog .rp-range-fit .rp-holiday-label,
+#readingPlanDialog .rp-table tr.rp-holiday td .rp-weekend-label,
+#readingPlanDialog .rp-table tr.rp-holiday td .rp-holiday-label{
+  color:#d12f2f!important;
+}
+#readingPlanDialog .rp-range-fit .rp-exception-label{
+  color:#a2533f!important;
+}
+
+/* ── 2) 앱 설정 창 오른쪽 맨 위 [닫기] (#10352) ───────────────────────────────
+   제목을 검색·즐겨찾기와 같은 .b35-panel-head / .b35-panel-title 구조로 감쌌습니다.
+   설정 창의 압축된 제목(18px · 굵기 700)과 바로 아래 설명 줄 여백은 그대로 지킵니다. */
+#settings .b35-panel-head{
+  margin:0 0 1px!important;
+}
+#settings .b35-panel-head .b35-panel-title.settings-title{
+  margin:0!important;
+  font-size:18px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  letter-spacing:-.5px!important;
+  color:#20312d!important;
+}
+
+/* ── ③ 엑스(✕) 닫기 버튼 → 기존 [닫기] 버튼(진녹색 #3E7C66 채움 · 흰 글씨) ────
+   바꾼 창: 성경읽기표 · 월 선택 · 예외일 · 파일 읽기표 확인 · 1년 읽기표 확인 ·
+            본문 수정 · 말씀 선택 (7곳 모두 ✕ → 닫기) */
+#readingPlanDialog #readingPlanCloseBtn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  width:auto!important;min-width:0!important;
+  height:28px!important;min-height:28px!important;max-height:28px!important;
+  margin-left:auto!important;flex:0 0 auto!important;
+  padding:0 11px!important;
+  border:1px solid #3E7C66!important;border-radius:9px!important;
+  background:#3E7C66!important;color:#FFFFFF!important;
+  font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;
+  line-height:1!important;letter-spacing:-.2px!important;white-space:nowrap!important;
+  box-shadow:none!important;cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#readingPlanDialog #readingPlanCloseBtn:active{background:#356B58!important;border-color:#356B58!important}
+#readingPlanDialog #readingPlanCloseBtn:focus-visible{outline:3px solid #9dbfae!important;outline-offset:1px}
+
+#readingPlanDialog #rpMonthClose,
+#readingPlanDialog #rpExceptionClose{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  width:auto!important;min-width:0!important;
+  height:28px!important;min-height:28px!important;
+  margin-left:auto!important;flex:0 0 auto!important;
+  padding:0 11px!important;
+  border:1px solid #3E7C66!important;border-radius:9px!important;
+  background:#3E7C66!important;color:#FFFFFF!important;
+  font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;
+  line-height:1!important;letter-spacing:-.2px!important;white-space:nowrap!important;
+  box-shadow:none!important;cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#readingPlanDialog #rpMonthClose:active,
+#readingPlanDialog #rpExceptionClose:active{background:#356B58!important;border-color:#356B58!important}
+
+#fpPreviewDialog #fpPreviewClose,
+#ypPreviewDialog #ypPreviewClose{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  width:auto!important;min-width:0!important;
+  height:30px!important;min-height:30px!important;
+  padding:0 12px!important;flex:0 0 auto!important;
+  border:1px solid #3E7C66!important;border-radius:9px!important;
+  background:#3E7C66!important;color:#FFFFFF!important;
+  font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;
+  line-height:1!important;letter-spacing:-.2px!important;white-space:nowrap!important;
+  box-shadow:0 2px 6px rgba(20,60,48,.16)!important;cursor:pointer!important;
+}
+#fpPreviewDialog #fpPreviewClose:active,
+#ypPreviewDialog #ypPreviewClose:active{background:#356B58!important;border-color:#356B58!important}
+
+#bibleEditDialog #bibleEditClose{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  width:auto!important;min-width:56px!important;
+  height:34px!important;min-height:34px!important;
+  padding:0 12px!important;flex:0 0 auto!important;
+  border:1px solid #3E7C66!important;border-radius:9px!important;
+  background:#3E7C66!important;color:#FFFFFF!important;
+  font-family:inherit!important;font-size:12.5px!important;font-weight:800!important;
+  line-height:1!important;letter-spacing:-.2px!important;white-space:nowrap!important;
+  box-shadow:0 2px 6px rgba(20,60,48,.16)!important;cursor:pointer!important;
+}
+#bibleEditDialog #bibleEditClose:active{background:#356B58!important;border-color:#356B58!important}
+
+/* 말씀 선택 창 — 이미 같은 진녹색이므로 글씨만 [닫기] · 다른 창 [닫기]와 같은 높이 30px */
+#qtVersePickDialog #qtVersePickClose{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  height:30px!important;min-height:30px!important;
+  padding:0 12px!important;
+}
+
+/* ── ④ 저장 · 수정저장 · 적용 · 업로드 → 연두색 '진행중' 버튼 디자인 (#10422) ────
+   기준 — 성경읽기표 .rp-done('진행중') 을 390×844 에서 잰 computed style:
+     background #c9efad (rgb 201,239,173) · border 1px solid #8fc66d (rgb 143,198,109) ·
+     color #315b25 (rgb 49,91,37) · font-weight 800 · border-radius 7px · box-shadow none
+   각 버튼의 크기·자리·글씨 크기는 그대로 두고 색·테두리·굵기만 '진행중' 결로 맞춥니다. */
+#saved .qt-btn.qt-save,
+#qtHistoryDialog .qt-btn.qt-save{
+  background:#c9efad!important;
+  border:1px solid #8fc66d!important;
+  color:#315b25!important;
+  font-weight:800!important;
+  box-shadow:none!important;
+}
+#saved .qt-btn.qt-save:active,
+#qtHistoryDialog .qt-btn.qt-save:active{
+  background:#b5e391!important;border-color:#7ab556!important;color:#2a4f20!important;
+}
+#saved .qt-btn.qt-save:focus-visible,
+#qtHistoryDialog .qt-btn.qt-save:focus-visible{outline:2px solid #6aa845!important;outline-offset:1px}
+
+/* 메모리 1~5번 [저장] */
+#memoryDialog .mem-btn.mem-save{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;
+}
+#memoryDialog .mem-btn.mem-save:active{background:#b5e391!important;border-color:#7ab556!important}
+
+/* 경건의 시간 말씀 [업로드] */
+#readingPlanDialog #rpFileBox #fpUploadBtn.fp-upload-btn{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+#readingPlanDialog #rpFileBox #fpUploadBtn.fp-upload-btn:active{background:#b5e391!important;border-color:#7ab556!important}
+#readingPlanDialog #rpFileBox #fpUploadBtn.fp-upload-btn[disabled]{opacity:.65!important;cursor:default!important}
+
+/* 1년 읽기표 [업로드] — 평소엔 '진행중' 연두색,
+   올린 1년 읽기표가 이 해에 적용 중일 때(.is-upload-active · aria-pressed=true)는
+   한 단계 더 짙은 연두 채움 + 진한 연두 테두리로 구분합니다(글자 폭 그대로라 1독·2독 정렬 유지). */
+#readingPlanDialog #ypUploadBtn.b72-top-btn,
+#readingPlanDialog #ypUploadBtn.b72-up-btn{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+#readingPlanDialog #ypUploadBtn.b72-top-btn:active{background:#b5e391!important;border-color:#7ab556!important}
+#readingPlanDialog #ypUploadBtn.b72-up-btn.is-upload-active{
+  background:#aedc85!important;border-color:#5f9d3d!important;color:#204213!important;
+  box-shadow:inset 0 0 0 1px #7fbb5c!important;
+}
+#readingPlanDialog #ypUploadBtn.b72-up-btn.is-upload-active:active{background:#a0d374!important;border-color:#568f36!important}
+
+/* 파일 읽기표 확인 · 1년 읽기표 확인 [적용] */
+#fpPreviewDialog #fpPreviewApply.fp-pv-btn,
+#ypPreviewDialog #ypPreviewApply.yp-pv-btn{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+#fpPreviewDialog #fpPreviewApply.fp-pv-btn:active,
+#ypPreviewDialog #ypPreviewApply.yp-pv-btn:active{background:#b5e391!important;border-color:#7ab556!important;color:#2a4f20!important}
+
+/* 색상 선택 창 [저장] · [적용] */
+dialog.b33-color-dialog #b33Save,
+dialog.b33-color-dialog #b33Apply{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+dialog.b33-color-dialog #b33Save:active,
+dialog.b33-color-dialog #b33Apply:active{background:#b5e391!important;border-color:#7ab556!important;color:#2a4f20!important}
+
+/* 번역본 이름 바꾸기 [저장] */
+.b34-rename-dialog #b34RenameSave{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+.b34-rename-dialog #b34RenameSave:active{background:#b5e391!important;border-color:#7ab556!important;color:#2a4f20!important}
+
+/* 본문 수정 [수정 내용 저장] · [수정본 저장] */
+#bibleEditDialog #bibleEditSave,
+#bibleEditDialog #bibleEditExport{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+#bibleEditDialog #bibleEditSave:active,
+#bibleEditDialog #bibleEditExport:active{background:#b5e391!important;border-color:#7ab556!important;color:#2a4f20!important}
+
+/* 설정 내보내기 [파일로 저장] · 옛 색상 만들기 [색상 저장] */
+#b60ExportDialog #b60ExportFileBtn{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+#b60ExportDialog #b60ExportFileBtn:active{background:#b5e391!important;border-color:#7ab556!important;color:#2a4f20!important}
+.hsv-color-dialog .hsv-save{
+  background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;
+  box-shadow:none!important;font-weight:800!important;
+}
+
+/* ── ⑤ 경건의 시간 묵상 기록 카드 — [이전 묵상 보기] · [공유] 노란색 (#10436) ───
+   읽기표 '오늘 줄'(#fff4bd·#e3b83c·#5a4a17)과 노란 진도 박스(#fff6c4·#e5c96b·#5a430b)
+   사이의 밝은 노랑 바탕 + 황토 테두리 + 진한 갈색 글씨.
+   같은 카드의 [저장]은 위 ④의 연두색 그대로 · [본문 이동]·[+ 말씀 넣기]는 건드리지 않음. */
+#saved .qt-history-btn,
+#saved .qt-btn.qt-share{
+  background:#fff3bf!important;
+  border:1px solid #e2c15d!important;
+  color:#5a430b!important;
+  box-shadow:0 1px 2px rgba(150,110,20,.12)!important;
+}
+#saved .qt-history-btn:hover,
+#saved .qt-btn.qt-share:hover{background:#ffeda6!important}
+#saved .qt-history-btn:active,
+#saved .qt-btn.qt-share:active{
+  background:#ffe792!important;border-color:#cfa93d!important;color:#4a3605!important;
+}
+#saved .qt-history-btn:focus-visible,
+#saved .qt-btn.qt-share:focus-visible{outline:2px solid #d9b646!important;outline-offset:1px}
 </style>
 </html>
 
