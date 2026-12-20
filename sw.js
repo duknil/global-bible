@@ -379,9 +379,24 @@
  * v52 → v53 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 82판(51판의 [나중에]/[업데이트] 선택창 제거 → 조용히 내려받아 waiting 이 되면 자동 전환 ·
+ * 전환 직전 상태(탭·번역본·책·장·스크롤·묵상 초안·커서·포커스·검색어)를 sessionStorage 에 1회 저장 ·
+ * "업데이트 중입니다…" 반투명 안내 카드 → {type:'SKIP_WAITING'} → controllerchange 에서 한 번만 새로 고침 ·
+ * 새 판 로딩 뒤 보던 자리·초안 복원 + `82판으로 업데이트됐어요` 알림)에서
+ * v53 → v54 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 83판(본문 하단 버튼 줄 ↑ 맨 위로 · ☝ 터치절로 · 이전본문 을 화면 맨 아래에 고정 ·
+ * 번역·성경·장 고정 줄과 연동해 맨 위·다음 장 밀어 올리기·이전 장 당기기·가로 스와이프 중 숨김 ·
+ * 상단 줄이 고정되면 부드럽게 등장 · 하얀 여백 최소화(바 39px · #read 아래 여백 바 높이+6px))에서
+ * v54 → v55 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v53';
+const CACHE = 'global-bible-pwa-v55';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
@@ -582,11 +597,15 @@ self.addEventListener('fetch', (event) => {
 });
 
 /* ── 판 확인용 (선택) ──────────────────────────────────────────────────── */
-/* 51판 — 화면의 [업데이트]가 보내는 'SKIP_WAITING' 으로 기다리던 새 판이 그때 활성화됩니다.
-   'VERSION' 은 화면이 '지금 어떤 캐시를 쓰는지' 물을 때 답합니다. */
+/* 51판 — 화면이 보낸 'SKIP_WAITING' 으로 기다리던 새 판이 그때 활성화됩니다.
+ * 82판 — 화면이 {type:'SKIP_WAITING'}·{type:'VERSION'} 꼴로 보내도 알아듣습니다(문자열도 그대로).
+ * 'VERSION' 은 화면이 '지금 어떤 캐시를 쓰는지' 물을 때 답합니다. */
 self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING') self.skipWaiting();
-  if (event.data === 'VERSION' && event.source) {
-    event.source.postMessage({ type: 'VERSION', cache: CACHE });
+  const data = event.data;
+  if (data === 'SKIP_WAITING' || (data && data.type === 'SKIP_WAITING')) self.skipWaiting();
+  if (data === 'VERSION' || (data && data.type === 'VERSION')) {
+    const reply = { type: 'VERSION', cache: CACHE };
+    if (event.source) event.source.postMessage(reply);
+    if (event.ports && event.ports[0]) event.ports[0].postMessage(reply);
   }
 });

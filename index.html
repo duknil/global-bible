@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 81판 (v53)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 83판 (v55)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -2595,18 +2595,6 @@ dialog#memoryDialog .mem-done{
 <div class="actions"><button class="btn secondary" id="resetSettings" type="button">설정 초기화</button></div>
 </section>
 <div class="footer">본문 데이터: 사용자가 제공한 개역개정·개역한글 BDB 파일에서 변환 · 각 66권 / 31,102절<br>기기 또는 브라우저 데이터를 삭제하면 저장한 즐겨찾기와 묵상 노트가 사라질 수 있습니다.</div>
-
-<dialog id="b51UpdateDialog" tabindex="-1" aria-labelledby="b51UpdateTitle" aria-describedby="b51UpdateText">
- <div class="b51-u-wrap">
-  <div class="b51-u-badge" id="b51UpdateBadge" aria-hidden="true">✦</div>
-  <h2 class="b51-u-title" id="b51UpdateTitle">새 버전이 있습니다</h2>
-  <p class="b51-u-text" id="b51UpdateText">지금 업데이트 하시겠습니까?</p>
-  <div class="b51-u-actions">
-   <button type="button" class="b51-u-later" id="b51UpdateLater">나중에</button>
-   <button type="button" class="b51-u-now" id="b51UpdateNow">업데이트</button>
-  </div>
- </div>
-</dialog>
 
 <style id="bible-edit-style">
 .bible-edit-dialog{width:min(760px,calc(100vw - 20px));max-width:calc(100vw - 20px);max-height:88vh;border:0;border-radius:16px;padding:0;background:#fff;color:#20312d;box-shadow:0 16px 55px #0005}
@@ -7696,8 +7684,8 @@ html,body{overscroll-behavior-y:contain}
   if(!host)return false;
   var list=chapterRows(nx.b,nx.c);
   if(!list.length)return false;
-  // 붙이기 전 화면에 보이던 하단 버튼 줄의 자리를 먼저 적어 둡니다(붙이면 새 장의 맨 밑으로 내려가므로).
-  var barRect=captureBarRect();
+  // 83판 — 하단 버튼 줄은 화면 맨 아래에 고정되어 있어 복제 줄(#continFadeBar)을 만들지 않습니다.
+  //        새 장이 올라오는 동안 진짜 줄이 부드럽게 사라지고, 새 장이 위에 고정되면 다시 나타납니다.
   var block=document.createElement("div");
   block.className="contin-chapter";
   block.setAttribute("data-chapter-key",keyOf(nx.b,nx.c));
@@ -7710,10 +7698,7 @@ html,body{overscroll-behavior-y:contain}
   host.appendChild(block);
   state.blocks.push({b:nx.b,c:nx.c,el:block,header:header});
   setContinFlag(true);
-  // 하단 버튼 줄은 새 장의 맨 밑으로 내려갑니다. 새 내용은 화면 아래에 덧붙기만 하므로
-  // 스크롤 위치가 튀지 않고, 미끄러지는 애니메이션도 걸지 않습니다(손가락에만 1:1로 따름).
-  // 대신 그 자리에 같은 모양의 복제 줄을 고정해 두고 새 장이 올라오는 만큼 서서히 흐려지게 합니다.
-  startFadeBar(barRect,header);
+  // 새 내용은 화면 아래에 덧붙기만 하므로 스크롤 위치가 튀지 않고, 미끄러지는 애니메이션도 걸지 않습니다(손가락에만 1:1로 따름).
   updateScrollEffects();
   return true;
  }
@@ -12869,64 +12854,8 @@ html #bookDialog .book-groups > section:nth-of-type(2) .book-option.active{
 </style>
 
 <style id="book51-update-style">
-/* ── 51판 — 새 판 알림 창 · 설정의 앱 버전 ──────────────────────────────────────
-   2026-12-17 사용자: "새 판이 있으면 '업데이트 하시겠습니까?' 묻고, [업데이트]를 누르면
-   바로 새 판이 되게 해 줘."
-   · 창은 앱의 다른 창(#verseCopyDialog)과 같은 밝은 흰 바탕에 연한 숲색(세이지) 단추.
-   · 폭 min(100% - 32px, 392px) — 360px 폭에서도 좌우로 넘치지 않고, 가로 화면
-     (844×390·800×360)에서도 창 높이가 화면 안에 들어갑니다.
-   · .b51-u-now = [업데이트](숲색 #3E7C66) · .b51-u-later = [나중에](연한 회록색). */
-dialog#b51UpdateDialog{
-  width:min(100% - 32px,392px);max-width:392px;max-height:calc(100dvh - 24px);
-  padding:0;border:0;border-radius:20px;background:#FFFFFF;color:#20312d;
-  box-shadow:0 16px 48px rgba(0,0,0,.30);overflow:auto;
-  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
-}
-dialog#b51UpdateDialog::backdrop{background:rgba(18,32,26,.44)}
-#b51UpdateDialog .b51-u-wrap{padding:20px 18px 16px;box-sizing:border-box;text-align:center}
-#b51UpdateDialog .b51-u-badge{
-  width:46px;height:46px;margin:0 auto 12px;border-radius:999px;
-  display:flex;align-items:center;justify-content:center;
-  background:#EAF3ED;color:#2F6B55;font:800 21px/1 inherit;
-}
-#b51UpdateDialog[data-mode="updating"] .b51-u-badge{animation:b51spin 1.05s linear infinite}
-@keyframes b51spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){
-  #b51UpdateDialog[data-mode="updating"] .b51-u-badge{animation:none}
-}
-#b51UpdateDialog .b51-u-title{
-  margin:0 0 6px;font-size:17px;font-weight:800;line-height:1.3;
-  letter-spacing:-.4px;color:#173d35;
-}
-#b51UpdateDialog .b51-u-text{margin:0;font-size:13px;line-height:1.55;color:#5E7269;letter-spacing:-.2px}
-#b51UpdateDialog .b51-u-actions{display:flex;gap:8px;margin-top:16px}
-#b51UpdateDialog .b51-u-actions button{
-  flex:1 1 0;min-width:0;min-height:46px;border:0;border-radius:11px;cursor:pointer;
-  font:800 14px/1 inherit;letter-spacing:-.3px;-webkit-tap-highlight-color:transparent;
-}
-#b51UpdateDialog .b51-u-later{background:#F2F6F3;color:#41584E;border:1px solid #DCE7DF!important}
-#b51UpdateDialog .b51-u-later:active{background:#E6EFE9}
-#b51UpdateDialog .b51-u-now{background:#3E7C66;color:#FFFFFF;box-shadow:0 3px 12px rgba(62,124,102,.28)}
-#b51UpdateDialog .b51-u-now:active{background:#336954}
-/* 초점 테두리는 브라우저 기본(검정) 대신 앱의 숲색으로. 창을 열 때는 창 자체가 초점을 받아
-   어느 단추도 테두리가 보이지 않고, 손가락·Tab 으로 단추에 닿을 때만 숲색 테두리가 돕니다. */
-#b51UpdateDialog .b51-u-actions button:focus-visible{outline:2px solid #3E7C66;outline-offset:2px}
-#b51UpdateDialog:focus,#b51UpdateDialog:focus-visible{outline:none}
-#b51UpdateDialog[data-mode="updating"] .b51-u-actions{display:none}
-@media(max-width:380px){
-  #b51UpdateDialog .b51-u-wrap{padding:17px 14px 14px}
-  #b51UpdateDialog .b51-u-title{font-size:16px}
-  #b51UpdateDialog .b51-u-text{font-size:12.5px}
-}
-@media(max-height:420px){
-  #b51UpdateDialog .b51-u-wrap{padding:13px 14px 11px}
-  #b51UpdateDialog .b51-u-badge{width:38px;height:38px;margin-bottom:8px;font-size:18px}
-  #b51UpdateDialog .b51-u-title{font-size:15.5px;margin-bottom:3px}
-  #b51UpdateDialog .b51-u-text{font-size:12px;line-height:1.45}
-  #b51UpdateDialog .b51-u-actions{margin-top:11px}
-  #b51UpdateDialog .b51-u-actions button{min-height:42px}
-}
-
+/* ── 82판 — 51판의 [나중에]/[업데이트] 선택창 규칙은 걷어 냈습니다(자동 업데이트).
+   설정 맨 아래 앱 버전 · [업데이트 확인] 규칙만 그대로 둡니다. */
 /* ── 설정 맨 아래 — 앱 버전 · [업데이트 확인] ────────────────────────────────── */
 #settings .b51-version-row{
   display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;
@@ -13462,7 +13391,6 @@ dialog.b28-frozen[open] [data-b28-body]{
  function freeze(d){
   if(!d||!d.open||!d.id)return;
   if(d.id==='readingPlanDialog')return;       /* 27판이 이미 잠금 */
-  if(d.id==='b51UpdateDialog')return;          /* 51판 — '업데이트 중...' 으로 내용이 줄면 창도 줄어야 함 */
   if(d.id==='savedColorDialog')return;         /* 75판 — 색상 선택 창은 내용 높이에 맞춰 줄어듭니다(fitToView) */
   if(d.id==='qtHistoryDialog')return;          /* 79판 — 이전 묵상 보기 창은 목록·상세에 따라 높이가 바뀌므로 고정하지 않음 */
   if(!d.getBoundingClientRect().height)return;
@@ -20518,54 +20446,55 @@ dialog#memoryDialog .mem-close{order:2}
 </script>
 
 <script id="book51-update-js">
-/* ── 51판 — 새 판 확인과 '업데이트 하시겠습니까?' 창 ─────────────────────────────
-   사용자(2026-12-17)
-     · "홈 화면에 설치한 앱이 새 판이 올라왔는지 스스로 확인해서, 있으면
-        '새 버전이 있습니다. 업데이트 하시겠습니까?' 하고 물어보게 해 줘."
-     · "[업데이트]를 누르면 앱을 껐다 켜지 않아도 바로 새 판이 되게."
-
+/* ── 82판 — 조용히 새 판 받기 · 자동 전환 · 보던 자리/묵상 초안 복원 ────────────────
+   사용자 확정 요구(2026-12-20: #10573 · #10589 · #10594)
+     · 51판의 [나중에]/[업데이트] 선택창은 더 이상 띄우지 않습니다 — 새 판은 자동으로 바뀝니다.
+     · 앱을 열 때(load) · 화면으로 돌아올 때(visibilitychange→visible) · 설정의 [업데이트 확인]
+       버튼을 눌렀을 때 새 sw.js 를 확인하고, 내려받기는 뒤에서 조용히 합니다.
+     · 새 서비스 워커가 waiting 이 되면(다 받아졌으면) 사용자 클릭 없이 자동으로 전환합니다.
+         ① 전환 직전 상태(활성 탭 · 번역본 · 책 · 장 · 스크롤 위치 · 묵상 입력칸 초안/커서/포커스 ·
+            검색어)를 sessionStorage `globalBibleAutoUpdateStateV1` 에 1회 저장하고
+         ② 화면 가운데 "업데이트 중입니다…" 카드를 즉시 띄운 뒤
+         ③ waiting 워커에 {type:'SKIP_WAITING'} → controllerchange 에서 딱 한 번 새로 고침.
+     · 새 판이 열리면 그 상태를 꺼내 곧바로 지우고(1회성), 보던 탭·책·장·스크롤과 묵상 입력칸의
+       미저장 초안(커서·포커스 포함)을 되돌린 뒤 `82판으로 업데이트됐어요` 알림을 3.5초 띄웁니다.
+     · controllerchange 가 5초 넘게 오지 않으면 오버레이만 내리고 사용자가 앱을 계속 쓸 수 있게 합니다.
+     · 무한 새로 고침 방지: ① 복원 상태는 꺼내는 즉시 삭제(1회성) ② reloading/updating/pendingReload
+       깃발 ③ 60초 안에 자동 새로 고침은 두 번까지만(globalBibleAutoUpdateGuardV1).
    ── 무엇을 하나 ───────────────────────────────────────────────────────────────
-   ① 확인 — 앱을 열 때(load)와 화면으로 돌아올 때(visibilitychange → visible)마다
-      reg.update() 를 부릅니다. 자동 확인은 15초에 한 번까지만 합니다(손가락으로 여러 번
-      오가도 요청이 쌓이지 않게).
-      sw.js 는 GitHub Pages 의 HTTP 캐시(10분)를 건너뛰도록 등록 때
-      {updateViaCache:'none'} 을 주었습니다(위 등록 스크립트).
-   ② 알림 — 새 워커가 waiting 에 서거나(reg.waiting) installing → installed 가 되면,
-      화면을 이미 워커가 맡고 있을 때(controller 있음)에만 창을 띄웁니다.
-      처음 설치(controller 없음)일 때는 곧바로 활성화되므로 물을 것이 없습니다.
-      (controller 는 처음 설치 뒤 클레임으로 늦게 채워질 수 있어, 값은 그때그때 봅니다.)
-   ③ [나중에] — 창만 닫습니다. 이번 세션에서는 다시 묻지 않고(asked), 설정의
-      [업데이트 확인]을 누를 때만 다시 물어봅니다. 뒤로 가기도 같은 뜻입니다
-      (<dialog> 라서 book40-back-exit-js 가 이 창을 먼저 닫습니다 — 앱은 꺼지지 않음).
-   ④ [업데이트] — '업데이트 중...' 으로 바뀌고 reg.waiting 에 SKIP_WAITING 을 보냅니다.
-      새 워커가 activate → clients.claim 하면 controllerchange 가 오고, 그때 한 번만
-      새로 고침합니다(reloading 표시). 5초 안에 오지 않으면 그냥 새로 고침합니다.
-      기다리는 워커가 없으면(이미 새 워커가 화면을 맡은 경우) 옛 캐시만 정리하고
-      새로 고침합니다.
-   ⑤ 설정 — 맨 아래 `앱 버전: 51판 (v23)` 과 [업데이트 확인]. 설치한 웹앱에서는
-      새 판이 있으면 ③의 창을, 없으면 `현재 최신 버전입니다`, 망이 끊겼으면
-      `오프라인 상태입니다`. 단일 파일(file://)에서는 `설치된 웹앱에서 사용할 수 있습니다`.
+   · 51판의 확인 주기(자동 확인은 15초에 한 번, load·visibilitychange·pageshow·[업데이트 확인])와
+     sw.js 등록 옵션({updateViaCache:'none'})은 그대로 이어 갑니다.
+   · 설정 맨 아래 `앱 버전: 82판 (v54)` 과 [업데이트 확인]:
+       이미 최신 → `최신 버전입니다 (82판)`, 새 판 → `새 버전을 내려받고 있어요…` 뒤 자동 전환,
+       망이 끊김 → `오프라인 상태입니다`, 단일 파일(file://) → `설치된 웹앱에서 사용할 수 있습니다`.
 */
 (function(){
  'use strict';
- if(window.__b51Update)return;
- window.__b51Update=1;
+ if(window.__b82Update)return;
+ window.__b82Update=1;
 
- var APP_VERSION='81판';
- var SW_VERSION='v53';
- var CHECK_GAP=15000;          /* 자동 확인은 15초에 한 번 */
- var RELOAD_FALLBACK=5000;     /* SKIP_WAITING 뒤 이만큼 기다려도 안 바뀌면 새로 고침 */
+ var APP_VERSION='83판';
+ var SW_VERSION='v55';
+ var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
+ var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
+ var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
+ var GUARD_WINDOW=60000;
+ var GUARD_MAX=2;
+ var OVERLAY_MIN_MS=900;           /* 안내 카드를 보이게 두는 최소 시간(깜빡임 방지) */
+ var CONTROLLER_TIMEOUT_MS=5000;   /* SKIP_WAITING 뒤 이만큼 기다려도 controllerchange 가 없으면 안내만 내림 */
+ var TOAST_MS=3500;                /* `82판으로 업데이트됐어요` 알림 */
+ var SCROLL_HOLD_MS=1600;          /* 복원한 스크롤 자리를 지키는 시간 */
 
  function $(id){return document.getElementById(id);}
- var dlg=$('b51UpdateDialog'), titleEl=$('b51UpdateTitle'), textEl=$('b51UpdateText'),
-     badgeEl=$('b51UpdateBadge'), laterBtn=$('b51UpdateLater'), nowBtn=$('b51UpdateNow'),
-     verEl=$('b51VersionLabel'), checkBtn=$('b51UpdateCheckBtn'), statusEl=$('b51UpdateStatus');
+ var verEl=$('b51VersionLabel'), checkBtn=$('b51UpdateCheckBtn'), statusEl=$('b51UpdateStatus');
 
- var reg=null, asked=false, updating=false, reloading=false, lastCheck=0;
- var pendingWorker=null, watching=null, fallbackTimer=0;
+ var reg=null, updating=false, reloading=false, lastCheck=0;
+ var watching=null, pendingWorker=null, failedWorker=null;
+ var fallbackTimer=0, reloadTimer=0, pendingReload=false, overlayShownAt=0;
+ var overlayEl=null, toastEl=null, toastTimer=0;
+ var lastCapturedState=null, lastRestoreInfo=null;
 
- /* 지금 화면을 워커가 맡고 있는가 — 처음 설치 직후에는 null 이었다가 클레임 뒤에 채워집니다.
-    (값을 한 번 잡아 두지 않고 그때그때 봅니다.) */
+ /* 지금 화면을 워커가 맡고 있는가 — 처음 설치 직후에는 null 이었다가 클레임 뒤에 채워집니다. */
  function controlled(){
   try{ return !!(navigator.serviceWorker&&navigator.serviceWorker.controller); }catch(e){ return false; }
  }
@@ -20577,114 +20506,244 @@ dialog#memoryDialog .mem-close{order:2}
   if(kind)statusEl.dataset.kind=kind; else statusEl.removeAttribute('data-kind');
  }
  function showVersion(){ if(verEl)verEl.textContent='앱 버전: '+APP_VERSION+' ('+SW_VERSION+')'; }
- function isModalOpen(el){
-  if(!el)return false;
-  return !!el.open||el.hasAttribute('open');
+
+ /* ── "업데이트 중입니다…" 안내 카드 (버튼 없음 · 반투명 오버레이) ──────────────── */
+ function ensureOverlay(){
+  if(overlayEl&&overlayEl.isConnected)return overlayEl;
+  overlayEl=document.createElement('div');
+  overlayEl.id='b82UpdateOverlay';
+  overlayEl.setAttribute('role','alertdialog');
+  overlayEl.setAttribute('aria-modal','true');
+  overlayEl.setAttribute('aria-label','업데이트 중입니다');
+  var card=document.createElement('div'); card.className='b82-u-card';
+  var spin=document.createElement('div'); spin.className='b82-u-spin'; spin.setAttribute('aria-hidden','true');
+  var title=document.createElement('div'); title.className='b82-u-title'; title.textContent='업데이트 중입니다…';
+  var sub=document.createElement('div'); sub.className='b82-u-sub'; sub.textContent='잠시만 기다려 주세요 · 보던 자리로 돌아옵니다';
+  card.appendChild(spin); card.appendChild(title); card.appendChild(sub);
+  overlayEl.appendChild(card);
+  document.body.appendChild(overlayEl);
+  return overlayEl;
  }
- function setMode(mode){
-  if(!dlg)return;
-  var on=(mode==='updating');
-  dlg.dataset.mode=on?'updating':'ask';
-  if(titleEl)titleEl.textContent=on?'업데이트 중...':'새 버전이 있습니다';
-  if(textEl)textEl.textContent=on
-    ?'앱을 새 판으로 바꾸고 있습니다. 잠시만 기다려 주세요.'
-    :'지금 업데이트 하시겠습니까?';
-  if(badgeEl)badgeEl.textContent=on?'\u21BB':'\u2726';
+ function showOverlay(){
+  var el=ensureOverlay();
+  el.classList.add('show');
+  try{ el.style.display='flex'; }catch(e){}
+  overlayShownAt=Date.now();
+ }
+ function hideOverlay(){
+  if(!overlayEl)return;
+  overlayEl.classList.remove('show');
+  try{ overlayEl.style.display='none'; }catch(e){}
  }
 
- /* ── 알림 창 열기 / 닫기 ─────────────────────────────────────────────────────── */
- function showPrompt(worker){
-  if(!dlg||updating||reloading)return false;
-  if(isModalOpen(dlg))return true;
-  pendingWorker=worker||null;
-  setMode('ask');
-  asked=true;
-  try{ if(dlg.showModal)dlg.showModal(); else dlg.setAttribute('open',''); }
-  catch(e){ try{ dlg.setAttribute('open',''); }catch(_){} }
-  /* 창 자체가 초점을 받게 해 두 단추에 테두리가 남지 않게(Tab 으로는 두 단추로 갑니다). */
+ /* ── 아래쪽 알림 띠 (앱의 기존 토스트 모양) ──────────────────────────────────── */
+ function showToast(msg,ms){
+  if(!toastEl||!toastEl.isConnected){
+   toastEl=document.createElement('div');
+   toastEl.id='b82UpdateToast';
+   toastEl.setAttribute('role','status');
+   toastEl.setAttribute('aria-live','polite');
+   document.body.appendChild(toastEl);
+  }
+  toastEl.textContent=String(msg||'');
+  try{ void toastEl.offsetWidth; }catch(e){}
+  toastEl.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ try{ toastEl.classList.remove('show'); }catch(e){} }, ms||TOAST_MS);
+ }
+
+ /* ── 전환 직전 상태 ──────────────────────────────────────────────────────────── */
+ function compareOn(){
+  try{ if(typeof compareVisible!=='undefined')return !!compareVisible; }catch(e){}
+  var b=$('compareTranslationBtn');
+  return !!(b&&(b.classList.contains('active')||b.getAttribute('aria-pressed')==='true'));
+ }
+ function currentTabName(){
+  if(compareOn())return 'compare';
+  var ids=['read','search','saved','settings'];
+  for(var i=0;i<ids.length;i++){
+   var p=$(ids[i]);
+   if(p&&!p.classList.contains('hidden'))return ids[i];
+  }
+  var act=document.querySelector('.tabs .tab.active[data-tab]');
+  return (act&&act.dataset&&act.dataset.tab)?act.dataset.tab:'read';
+ }
+ function firstVisibleVerse(){
   try{
-   if(typeof requestAnimationFrame==='function'){
-    requestAnimationFrame(function(){ try{ dlg.focus({preventScroll:true}); }catch(e){ try{dlg.focus();}catch(_){} } });
-   }else{ dlg.focus({preventScroll:true}); }
+   var vs=document.querySelectorAll('#verses .verse');
+   for(var i=0;i<vs.length;i++){
+    var r=vs[i].getBoundingClientRect();
+    if(r.height<=0)continue;
+    if(r.bottom>1){
+     var k=vs[i].getAttribute('data-verse-key');
+     if(k)return {key:k, top:Math.round(r.top*100)/100};
+     return null;
+    }
+   }
   }catch(e){}
-  return isModalOpen(dlg);
+  return null;
  }
- function closePrompt(){
-  asked=true;
-  if(!dlg)return;
-  try{ if(isModalOpen(dlg))dlg.close(); else dlg.removeAttribute('open'); }
-  catch(e){ try{ dlg.removeAttribute('open'); }catch(_){} }
-  if(!updating)setMode('ask');
+ function captureJournal(){
+  var inp=$('qtJournalInput');
+  if(!inp)return null;
+  var val=String(inp.value==null?'':inp.value);
+  var saved='';
+  try{
+   var j=window.__b67Journal;
+   if(j&&typeof j.readAll==='function'&&typeof j.todayIso==='function'){
+    var map=j.readAll(), e=map[j.todayIso()];
+    if(e&&typeof e.text==='string')saved=e.text;
+   }
+  }catch(e){}
+  var focused=false;
+  try{ focused=(document.activeElement===inp); }catch(e){}
+  var ss=null,se=null;
+  try{ ss=inp.selectionStart; se=inp.selectionEnd; }catch(e){}
+  function norm(s){return String(s==null?'':s).replace(/\r\n/g,'\n');}
+  return {
+   value:val,
+   savedValue:saved,
+   differsFromSaved:norm(val)!==norm(saved),
+   selStart:(typeof ss==='number')?ss:null,
+   selEnd:(typeof se==='number')?se:null,
+   focused:focused,
+   scrollTop:Math.max(0,Math.round(inp.scrollTop||0))
+  };
+ }
+ function captureSearch(){
+  var out={query:'',people:'',dict:''};
+  try{ var q=$('query'); if(q)out.query=String(q.value||''); }catch(e){}
+  try{ var p=$('b59PeopleQuery'); if(p)out.people=String(p.value||''); }catch(e){}
+  try{ var d=$('b63DictQuery'); if(d)out.dict=String(d.value||''); }catch(e){}
+  return out;
+ }
+ function captureState(){
+  var st={v:1, fromVersion:APP_VERSION, fromSwVersion:SW_VERSION, targetVersion:'', savedAt:Date.now(),
+          tab:'read', translation:'', book:0, chapter:0, scrollY:0, anchor:null, journal:null, search:null};
+  try{
+   var ts=$('translation'); st.translation=ts?String(ts.value||''):'';
+   var bk=$('book'), ch=$('chapter');
+   st.book=bk?(Number(bk.value)||0):0;
+   st.chapter=ch?(Number(ch.value)||0):0;
+   st.tab=currentTabName();
+   st.scrollY=Math.max(0,Math.round(window.scrollY||window.pageYOffset||0));
+   if(st.tab==='read'||st.tab==='compare')st.anchor=firstVisibleVerse();
+   st.journal=captureJournal();
+   st.search=captureSearch();
+  }catch(e){}
+  return st;
+ }
+ function writeState(st){
+  try{ sessionStorage.setItem(STATE_KEY, JSON.stringify(st)); lastCapturedState=st; return true; }
+  catch(e){ return false; }
+ }
+ /* 꺼내는 즉시 지웁니다 — 같은 상태로 두 번 복원하거나 새로 고침이 되풀이되지 않게(1회성). */
+ function takeState(){
+  try{
+   var raw=sessionStorage.getItem(STATE_KEY);
+   if(!raw)return null;
+   sessionStorage.removeItem(STATE_KEY);
+   var st=JSON.parse(raw);
+   return (st&&typeof st==='object')?st:null;
+  }catch(e){ return null; }
  }
 
- /* ── ④ 업데이트 적용 ─────────────────────────────────────────────────────────── */
+ /* ── 무한 새로 고침 방지 — 60초 안 자동 새로 고침은 두 번까지 ─────────────────── */
+ function readGuard(){
+  try{ var g=JSON.parse(sessionStorage.getItem(GUARD_KEY)||'null'); return (g&&typeof g==='object')?g:null; }catch(e){ return null; }
+ }
+ function canAutoReload(){
+  var g=readGuard();
+  if(!g)return true;
+  if(Date.now()-(g.t||0)>GUARD_WINDOW)return true;
+  return (g.n||0)<GUARD_MAX;
+ }
+ function markAutoReload(){
+  try{
+   var g=readGuard()||{n:0,t:0};
+   if(Date.now()-(g.t||0)>GUARD_WINDOW)g={n:0,t:0};
+   g.n=(g.n||0)+1; g.t=Date.now();
+   sessionStorage.setItem(GUARD_KEY, JSON.stringify(g));
+  }catch(e){}
+ }
+
+ /* ── 새로 고침은 딱 한 번 ────────────────────────────────────────────────────── */
  function reloadOnce(){
   if(reloading)return;
   reloading=true;
-  try{ window.location.reload(); }catch(e){}
+  if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=0;}
+  if(reloadTimer){clearTimeout(reloadTimer);reloadTimer=0;}
+  markAutoReload();
+  try{ window.location.reload(); }
+  catch(e){ reloading=false; }
  }
 
- /* 지금 화면을 맡은 워커의 캐시 이름(v22·v23…)을 물어봅니다 — 모르면 null */
- function askActiveCache(){
+ /* ── waiting 워커에 판 이름(v54…)을 물어봅니다 — 모르면 '' ───────────────────── */
+ function askWorkerCacheVersion(worker){
   return new Promise(function(resolve){
+   if(!worker||!('serviceWorker' in navigator)){ resolve(''); return; }
    var done=false;
    function finish(v){
     if(done)return;
     done=true;
     try{ navigator.serviceWorker.removeEventListener('message',onMsg); }catch(e){}
-    resolve(v||null);
+    resolve(v||'');
    }
    function onMsg(e){
     var d=e&&e.data;
-    if(d&&d.type==='VERSION'&&d.cache)finish(String(d.cache));
+    if(d&&d.type==='VERSION'&&d.cache)finish(String(d.cache).replace(/^global-bible-pwa-/,''));
    }
    try{
-    var ctrl=navigator.serviceWorker&&navigator.serviceWorker.controller;
-    if(!ctrl)return finish(null);
     navigator.serviceWorker.addEventListener('message',onMsg);
-    ctrl.postMessage('VERSION');
-   }catch(e){ return finish(null); }
-   setTimeout(function(){finish(null);},700);
+    worker.postMessage('VERSION');
+   }catch(e){ finish(''); return; }
+   setTimeout(function(){finish('');},400);
   });
  }
 
- /* 기다리는 워커가 없을 때 — 옛 캐시만 정리합니다.
-    화면을 맡은 워커의 캐시 이름을 확인했을 때만 지웁니다(오프라인에서 앱이 비지 않게). */
- function clearOtherCaches(){
-  return askActiveCache().then(function(keep){
-   /* 지금 화면을 맡은 워커가 이번 판(v23)일 때만 옛 캐시를 지웁니다.
-      다른 판이 화면을 맡고 있는데 지우면, 오프라인에서 앱이 비어 버릴 수 있습니다. */
-   if(keep!=='global-bible-pwa-'+SW_VERSION)return null;
-   if(!('caches' in window))return null;
-   return caches.keys().then(function(names){
-    var olds=names.filter(function(n){return n.indexOf('global-bible-')===0&&n!==keep;});
-    return Promise.all(olds.map(function(n){return caches.delete(n);}));
-   });
-  }).catch(function(){ return null; });
- }
-
- function applyUpdate(){
-  if(updating||reloading)return Promise.resolve(false);
-  updating=true;
-  setMode('updating');
-  setStatus('업데이트 중...','updating');
-  var worker=pendingWorker||(reg&&reg.waiting)||null;
-  if(worker){
-   try{ worker.postMessage('SKIP_WAITING'); }catch(e){}
+ /* ── 자동 전환 — 상태 저장 → 안내 카드 → SKIP_WAITING → controllerchange → reload ── */
+ function beginAutoUpdate(worker){
+  if(updating||reloading)return false;
+  if(!worker)return false;
+  if(!controlled())return false;          /* 첫 설치(활성 워커 없음)는 워커가 스스로 활성화합니다 */
+  if(!canAutoReload())return false;       /* 짧은 시간에 되풀이되지 않게 */
+  var st=captureState();
+  updating=true; pendingReload=false; pendingWorker=worker;
+  showOverlay();                          /* 즉시 띄운다 — 버튼 없음 */
+  askWorkerCacheVersion(worker).then(function(ver){
+   if(!updating||reloading)return;
+   if(ver)st.targetVersion=ver;
+   writeState(st);                        /* 전환 직전에 저장(1회성) */
+   try{ worker.postMessage({type:'SKIP_WAITING'}); }catch(e){}
    if(fallbackTimer)clearTimeout(fallbackTimer);
-   fallbackTimer=setTimeout(reloadOnce,RELOAD_FALLBACK);
-   return Promise.resolve(true);
-  }
-  return clearOtherCaches().then(function(){ reloadOnce(); return true; });
+   fallbackTimer=setTimeout(onControllerTimeout, CONTROLLER_TIMEOUT_MS);
+  });
+  return true;
+ }
+ /* 안전 타임아웃 — controllerchange 가 5초 넘게 오지 않으면 안내만 내리고 계속 쓸 수 있게 한다. */
+ function onControllerTimeout(){
+  if(reloading||!updating)return;
+  updating=false; pendingReload=false;
+  failedWorker=pendingWorker;              /* 같은 워커로 자동 전환이 되풀이되지 않게 */
+  hideOverlay();
+  try{ sessionStorage.removeItem(STATE_KEY); }catch(e){}   /* 쓰지 않은 상태는 버립니다 */
+  lastCapturedState=null;
+ }
+ function requestReloadOnControllerChange(){
+  if(reloading||!updating||pendingReload)return;
+  pendingReload=true;
+  if(fallbackTimer){clearTimeout(fallbackTimer);fallbackTimer=0;}
+  var wait=Math.max(0, OVERLAY_MIN_MS-(Date.now()-overlayShownAt));
+  reloadTimer=setTimeout(reloadOnce, wait);
  }
 
- /* ── ② 새 워커 감시 ─────────────────────────────────────────────────────────── */
+ /* ── 새 워커 감시 — installed(=waiting) 되면 곧바로 자동 전환 ─────────────────── */
  function watchWorker(w){
   if(!w||watching===w)return;
   watching=w;
   var onChange=function(){
    if(w.state==='installed'){
-    if(controlled()&&!asked)showPrompt(w);
+    if(controlled()&&w!==failedWorker)setTimeout(function(){ beginAutoUpdate(w); },0);
    }else if(w.state==='activated'||w.state==='redundant'){
     if(watching===w)watching=null;
    }
@@ -20696,18 +20755,16 @@ dialog#memoryDialog .mem-close{order:2}
  function wire(r){
   if(!r)return;
   reg=r;
-  if(!r.__b51Wired){
-   r.__b51Wired=true;
-   try{
-    r.addEventListener('updatefound',function(){ if(r.installing)watchWorker(r.installing); });
-   }catch(e){}
+  if(!r.__b82Wired){
+   r.__b82Wired=true;
+   try{ r.addEventListener('updatefound',function(){ if(r.installing)watchWorker(r.installing); }); }catch(e){}
   }
   if(r.installing)watchWorker(r.installing);
-  /* 새로 열었을 때 이미 기다리는 새 판이 있으면 곧바로 물어봅니다. */
-  if(r.waiting&&controlled()&&!asked)showPrompt(r.waiting);
+  /* 이미 기다리는 새 판이 있으면 곧바로 자동 전환합니다(선택창 없음). */
+  if(r.waiting&&controlled()&&r.waiting!==failedWorker)beginAutoUpdate(r.waiting);
  }
 
- /* ── ① 확인 ─────────────────────────────────────────────────────────────────── */
+ /* ── 확인 — 앱 열기 · 화면 돌아오기 · [업데이트 확인] ─────────────────────────── */
  function getReg(){
   if(reg)return Promise.resolve(reg);
   if(!('serviceWorker' in navigator)||!window.__biblePwaSecure)return Promise.resolve(null);
@@ -20740,18 +20797,23 @@ dialog#memoryDialog .mem-close{order:2}
     .then(function(){
      if(checkBtn)checkBtn.disabled=false;
      if(r.waiting){
-      if(manual||!asked)showPrompt(r.waiting);
-      if(manual)setStatus('새 버전이 있습니다','new');
+      if(manual){
+       failedWorker=null;                 /* 손으로 다시 확인하면 한 번 더 시도 */
+       setStatus('새 버전을 내려받고 있어요…','checking');
+       beginAutoUpdate(r.waiting);
+      }else if(r.waiting!==failedWorker){
+       beginAutoUpdate(r.waiting);
+      }
       return 'waiting';
      }
      if(r.installing){
       watchWorker(r.installing);
-      if(manual)setStatus('새 판을 받는 중...','checking');
+      if(manual)setStatus('새 버전을 내려받고 있어요…','checking');
       return 'installing';
      }
      if(manual){
       var offline=failed||(typeof navigator.onLine==='boolean'&&!navigator.onLine);
-      setStatus(offline?'오프라인 상태입니다':'현재 최신 버전입니다',offline?'offline':'latest');
+      setStatus(offline?'오프라인 상태입니다':'최신 버전입니다 ('+APP_VERSION+')',offline?'offline':'latest');
      }
      return 'latest';
     });
@@ -20764,14 +20826,152 @@ dialog#memoryDialog .mem-close{order:2}
 
  function autoCheck(first){
   var now=Date.now();
-  if(!first&&(now-lastCheck)<CHECK_GAP)return;
-  if(first&&(now-lastCheck)<CHECK_GAP)return;
+  if((now-lastCheck)<CHECK_GAP)return;
   lastCheck=now;
   check(false);
  }
 
+ /* ── 새 판 로딩 직후 — 보던 자리 · 묵상 초안 되돌리기 + 완료 알림 ──────────────── */
+ function restoreTab(name){
+  try{
+   if(name==='compare'){
+    var canCompare=true;
+    try{
+     if(typeof compareTranslation1!=='undefined'&&typeof compareTranslation2!=='undefined'
+        &&!compareTranslation1&&!compareTranslation2)canCompare=false;
+    }catch(e){}
+    if(!canCompare)name='read';
+   }
+   if(name==='compare'){
+    if(typeof window.showTab==='function')window.showTab('read');
+    try{ if(typeof compareVisible!=='undefined')compareVisible=true; }catch(e){}
+    try{ if(typeof updateCompareButton==='function')updateCompareButton(); }catch(e){}
+    try{ if(typeof window.renderChapter==='function')window.renderChapter(); }catch(e){}
+    try{ if(window.__b30CompareTabState&&typeof window.__b30CompareTabState.sync==='function')window.__b30CompareTabState.sync(); }catch(e){}
+    return true;
+   }
+   if(name==='read'||name==='search'||name==='saved'||name==='settings'){
+    if(typeof window.showTab==='function'){ window.showTab(name); return true; }
+   }
+  }catch(e){}
+  return false;
+ }
+ function restoreSearch(s){
+  if(!s)return;
+  try{ var q=$('query'); if(q&&s.query)q.value=s.query; }catch(e){}
+  try{ var p=$('b59PeopleQuery'); if(p&&s.people)p.value=s.people; }catch(e){}
+  try{ var d=$('b63DictQuery'); if(d&&s.dict)d.value=s.dict; }catch(e){}
+ }
+ function restoreJournal(j){
+  var out={applied:false, skippedEmpty:false, focus:false, selStart:null, selEnd:null};
+  if(!j)return out;
+  var inp=$('qtJournalInput');
+  if(!inp)return out;
+  var val=String(j.value==null?'':j.value);
+  /* 값은 '덮어쓰기'로만 되돌립니다(이어 붙이지 않음 — 저장된 글과 겹치지 않게).
+     빈 초안은 입력칸에 이미 불러온 저장 글을 지우지 않습니다. localStorage 는 건드리지 않습니다. */
+  if(val.trim()!==''){
+   if(inp.value!==val){ inp.value=val; out.applied=true; }
+  }else{
+   out.skippedEmpty=true;
+  }
+  var len=inp.value.length;
+  if(typeof j.selStart==='number'){
+   var a=Math.max(0,Math.min(len,j.selStart));
+   var b=(typeof j.selEnd==='number')?Math.max(a,Math.min(len,j.selEnd)):a;
+   try{ inp.setSelectionRange(a,b); out.selStart=a; out.selEnd=b; }catch(e){}
+  }
+  if(j.focused){
+   try{ inp.focus({preventScroll:true}); }catch(e){ try{ inp.focus(); }catch(er){} }
+   if(out.selStart!=null){ try{ inp.setSelectionRange(out.selStart,out.selEnd); }catch(e){} }
+   out.focus=true;
+  }
+  try{ if(typeof j.scrollTop==='number'&&j.scrollTop>0)inp.scrollTop=j.scrollTop; }catch(e){}
+  return out;
+ }
+ /* 저장해 둔 스크롤 위치로 되돌립니다 — 읽기/대조는 화면 맨 위 절(anchor)을 함께 맞춰
+   글꼴·노란 박스 높이가 조금 달라도 보던 줄이 같은 자리에 오게 합니다. */
+ function startScrollRestore(st){
+  var y0=Math.max(0,Math.round(Number(st.scrollY)||0));
+  var anchor=st.anchor||null;
+  var stopped=false, raf=0, started=Date.now();
+  function apply(){
+   if(stopped)return;
+   var y=y0;
+   var curTab=currentTabName();
+   if((curTab==='read'||curTab==='compare')&&anchor&&anchor.key){
+    try{
+     var row=document.querySelector('#verses .verse[data-verse-key="'+anchor.key+'"]');
+     if(row&&row.getBoundingClientRect().height>0){
+      var cur=window.scrollY||window.pageYOffset||0;
+      y=Math.round(cur+row.getBoundingClientRect().top-anchor.top);
+      if(y<0)y=0;
+     }
+    }catch(e){}
+   }
+   var now=Math.round(window.scrollY||window.pageYOffset||0);
+   if(Math.abs(now-y)>0.5){ try{ window.scrollTo(0,y); }catch(e){} }
+  }
+  function stop(){ stopped=true; if(raf)try{cancelAnimationFrame(raf);}catch(e){} }
+  ['pointerdown','touchstart','wheel','keydown'].forEach(function(t){
+   try{ document.addEventListener(t,stop,{capture:true,once:true,passive:true}); }catch(e){}
+  });
+  apply();
+  function step(){
+   if(stopped)return;
+   apply();
+   if(Date.now()-started<SCROLL_HOLD_MS)raf=requestAnimationFrame(step);
+  }
+  try{ raf=requestAnimationFrame(step); }catch(e){}
+  [40,120,300,600,1000].forEach(function(ms){ setTimeout(apply,ms); });
+  try{ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){ setTimeout(apply,0); }); }catch(e){}
+ }
+ function restoreFromAutoUpdate(){
+  var st=takeState();
+  if(!st)return false;
+  if(st.targetVersion&&st.targetVersion!==SW_VERSION&&st.targetVersion!==APP_VERSION)return false;
+  var info={at:Date.now(), tab:String(st.tab||'read'), book:Number(st.book)||0, chapter:Number(st.chapter)||0,
+            scrollY:Math.round(Number(st.scrollY)||0), journal:{applied:false}, toast:false};
+  /* ① 번역본 */
+  try{
+   var ts=$('translation');
+   if(ts&&st.translation&&ts.value!==st.translation){
+    var has=false;
+    for(var i=0;i<ts.options.length;i++){ if(ts.options[i].value===st.translation){ has=true; break; } }
+    if(has){ ts.value=st.translation; ts.dispatchEvent(new Event('change')); }
+   }
+  }catch(e){}
+  /* ② 책·장 */
+  var b=Number(st.book)||0, c=Number(st.chapter)||0;
+  if(b>0&&c>0){
+   try{
+    if(typeof window.__bibleJumpToChapter==='function'){
+     window.__bibleJumpToChapter(b,c,{noScroll:true});
+    }else if(typeof window.fillChapters==='function'&&typeof window.renderChapter==='function'){
+     var bk=$('book'), ch=$('chapter');
+     if(bk&&ch){ bk.value=String(b); window.fillChapters(c); ch.value=String(c); window.renderChapter(); }
+    }
+   }catch(e){}
+  }
+  /* ③ 탭 */
+  restoreTab(info.tab);
+  /* ④ 검색어 */
+  restoreSearch(st.search);
+  /* ⑤ 묵상 입력칸의 미저장 초안 · 커서 · 포커스 */
+  info.journal=restoreJournal(st.journal);
+  /* ⑥ 스크롤 위치 */
+  startScrollRestore(st);
+  /* ⑦ 완료 알림 — 실제 APP_VERSION 사용 */
+  showToast(APP_VERSION+'으로 업데이트됐어요', TOAST_MS);
+  info.toast=true;
+  lastRestoreInfo=info;
+  return true;
+ }
+
+ /* ── 묶기 ───────────────────────────────────────────────────────────────────── */
  function boot(){
   showVersion();
+  try{ restoreFromAutoUpdate(); }catch(e){}
   if(window.__bibleSwReg)wire(window.__bibleSwReg);
   else if('serviceWorker' in navigator&&window.__biblePwaSecure){
    getReg().then(function(r){ if(r)wire(r); }).catch(function(){});
@@ -20779,75 +20979,44 @@ dialog#memoryDialog .mem-close{order:2}
   autoCheck(true);
  }
 
- /* ── ⑤ 설정의 [업데이트 확인] · 창의 두 단추 ─────────────────────────────────── */
- if(checkBtn)checkBtn.addEventListener('click',function(){
-  asked=false;                 /* 손으로 누르면 이번 세션의 '나중에'를 풀고 다시 묻습니다 */
-  check(true);
- });
- if(nowBtn)nowBtn.addEventListener('click',function(){ applyUpdate(); });
- if(laterBtn)laterBtn.addEventListener('click',function(){
-  closePrompt();
-  setStatus('새 버전이 준비되어 있습니다','new');
- });
- if(dlg){
-  dlg.addEventListener('cancel',function(){ if(!updating)asked=true; });
-  dlg.addEventListener('close',function(){ if(!updating)setMode('ask'); });
- }
+ if(checkBtn)checkBtn.addEventListener('click',function(){ check(true); });
 
- /* ── 화면으로 돌아올 때마다 확인 (15초에 한 번) ──────────────────────────────── */
+ /* 화면으로 돌아올 때마다 확인 (15초에 한 번) — 조용히 내려받기만 */
  document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='visible')autoCheck(false);
  });
  window.addEventListener('pageshow',function(e){ if(e&&e.persisted)autoCheck(false); });
- window.addEventListener('load',function(){ showVersion(); autoCheck(true); });
+ window.addEventListener('load',function(){ setTimeout(boot,0); });
  document.addEventListener('b51swreg',function(e){ if(e&&e.detail)wire(e.detail); });
 
- /* ── 새 워커가 화면을 맡으면([업데이트]를 눌러 바뀐 경우) 한 번만 새로 고침 ──── */
+ /* 새 워커가 화면을 맡으면(자동 전환 뒤) 한 번만 새로 고침 */
  if('serviceWorker' in navigator){
-  try{
-   navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(reloading)return;
-    if(updating)reloadOnce();
-   });
-  }catch(e){}
+  try{ navigator.serviceWorker.addEventListener('controllerchange',requestReloadOnControllerChange); }catch(e){}
  }
 
  showVersion();
  if(document.readyState==='complete')setTimeout(boot,0);
- else window.addEventListener('load',function(){ setTimeout(boot,0); });
 
- /* ── 검증용 ──────────────────────────────────────────────────────────────────── */
- window.__b51UpdateState={
+ /* ── 검증용 ─────────────────────────────────────────────────────────────────── */
+ window.__b82UpdateState={
   version:function(){return APP_VERSION;},
   swVersion:function(){return SW_VERSION;},
   label:function(){return verEl?verEl.textContent:'';},
   status:function(){return statusEl?statusEl.textContent:'';},
   statusKind:function(){return statusEl?(statusEl.getAttribute('data-kind')||''):'';},
-  isOpen:function(){return isModalOpen(dlg);},
-  mode:function(){return dlg?(dlg.getAttribute('data-mode')||'ask'):'';},
-  title:function(){return titleEl?titleEl.textContent:'';},
-  text:function(){return textEl?textEl.textContent:'';},
-  asked:function(){return asked;},
   updating:function(){return updating;},
   reloading:function(){return reloading;},
-  secure:function(){return !!window.__biblePwaSecure;},
-  hadController:function(){return controlled();},
+  overlayOn:function(){return !!(overlayEl&&overlayEl.isConnected&&overlayEl.classList.contains('show'));},
+  overlayText:function(){return overlayEl?String(overlayEl.textContent||''):'';},
+  toastOn:function(){return !!(toastEl&&toastEl.classList.contains('show'));},
+  toastText:function(){return toastEl?String(toastEl.textContent||''):'';},
   check:function(manual){return check(manual!==false);},
-  show:function(){return showPrompt(null);},
-  close:function(){closePrompt();},
-  later:closePrompt,
-  apply:function(){return applyUpdate();},
-  simulate:function(){
-   var fake={sent:[],postMessage:function(m){this.sent.push(m);}};
-   pendingWorker=fake;
-   showPrompt(fake);
-   return fake;
-  },
-  fake:function(){return pendingWorker;},
-  controllerChange:function(){
-   try{ navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); }catch(e){}
-  },
-  resetAsked:function(){asked=false;},
+  stateKey:STATE_KEY,
+  guardKey:GUARD_KEY,
+  lastState:function(){return lastCapturedState;},
+  lastRestore:function(){return lastRestoreInfo;},
+  begin:beginAutoUpdate,
+  restoreNow:restoreFromAutoUpdate,
   wireNow:boot
  };
 })();
@@ -36753,5 +36922,349 @@ dialog.b33-color-dialog #b33Apply:active{background:#b5e391!important;border-col
   box-shadow:none!important;
 }
 </style>
+<style id="book82-autoupdate-style">
+/* ── 82판 — "업데이트 중입니다…" 안내 카드 · 완료 알림 띠 ──────────────────────────
+   · 51판의 [나중에]/[업데이트] 선택창을 대신하는, 버튼 없는 반투명 오버레이(앱 그린/크림 톤).
+   · 완료 알림 `82판으로 업데이트됐어요` 는 앱의 기존 토스트(#b67Toast)와 같은 모양. */
+#b82UpdateOverlay{
+  position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;
+  z-index:2147483000!important;display:none;align-items:center!important;justify-content:center!important;
+  padding:20px!important;box-sizing:border-box!important;
+  background:rgba(16,50,43,.42)!important;
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+}
+#b82UpdateOverlay.show{display:flex!important}
+#b82UpdateOverlay .b82-u-card{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  width:auto!important;max-width:min(300px,100%)!important;
+  margin:0!important;padding:22px 26px 20px!important;box-sizing:border-box!important;
+  border-radius:20px!important;border:1px solid #DCE7DF!important;
+  background:#FBF8EF!important;color:#173d35!important;
+  box-shadow:0 18px 46px rgba(9,30,24,.32)!important;
+  text-align:center!important;
+}
+#b82UpdateOverlay .b82-u-spin{
+  width:34px!important;height:34px!important;margin:0 0 12px!important;
+  border-radius:999px!important;border:3px solid #DCE7DF!important;border-top-color:#3E7C66!important;
+  box-sizing:border-box!important;animation:b82spin .9s linear infinite!important;
+}
+@keyframes b82spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#b82UpdateOverlay .b82-u-title{
+  margin:0!important;font-size:17px!important;font-weight:800!important;line-height:1.3!important;
+  letter-spacing:-.4px!important;color:#173d35!important;
+}
+#b82UpdateOverlay .b82-u-sub{
+  margin:6px 0 0!important;font-size:12.5px!important;font-weight:650!important;line-height:1.5!important;
+  letter-spacing:-.2px!important;color:#5E7269!important;word-break:keep-all!important;
+}
+@media (prefers-reduced-motion:reduce){
+  #b82UpdateOverlay .b82-u-spin{animation:none!important}
+}
+@media(max-width:360px){
+  #b82UpdateOverlay .b82-u-card{padding:19px 20px 17px!important}
+  #b82UpdateOverlay .b82-u-title{font-size:16px!important}
+}
+@media(max-height:420px){
+  #b82UpdateOverlay .b82-u-card{padding:14px 20px 13px!important}
+  #b82UpdateOverlay .b82-u-spin{width:28px!important;height:28px!important;margin-bottom:8px!important}
+  #b82UpdateOverlay .b82-u-title{font-size:15.5px!important}
+  #b82UpdateOverlay .b82-u-sub{font-size:12px!important;margin-top:4px!important}
+}
+
+#b82UpdateToast{
+  position:fixed!important;left:50%!important;bottom:26px!important;transform:translate(-50%,10px)!important;
+  z-index:2147483001!important;max-width:calc(100vw - 40px)!important;
+  padding:10px 16px!important;border-radius:999px!important;
+  background:#1d3b31f2!important;color:#ffffff!important;
+  font-size:13px!important;font-weight:700!important;line-height:1.35!important;text-align:center!important;
+  box-shadow:0 8px 24px #0004!important;
+  opacity:0!important;pointer-events:none!important;transition:opacity .18s ease,transform .18s ease!important;
+  white-space:normal!important;word-break:keep-all!important;
+  font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+}
+#b82UpdateToast.show{opacity:1!important;transform:translate(-50%,0)!important}
+</style>
+<style id="book83-bottom-bar-style">
+/* ── 83판 — 본문 하단 버튼 줄(↑ 맨 위로 · ☝ 터치절로 · 이전본문) 화면 맨 아래 고정 ──────
+   사용자(2026-12-20): "본문 맨 밑의 버튼들도 화면 맨 아래 고정되게 해줄수 있어?"
+     "밀어서 다음장이 올라올때는 자연스럽게 사라졌다가 번역 제목 장 줄이 맨 위에 고정될 때
+      메뉴로 터치절 이전 복문 버튼줄도 부드럽게 나타나 고정되게 해줘." "여백도 최대한 줄여줘"
+      "하얀 여백도 최대한 줄여줘"
+
+   · 진짜 줄(.back-to-top-wrap)에 스크립트가 b83-dock 을 붙이면 화면 맨 아래에 고정됩니다.
+   · .b83-hidden 이면 220ms(cubic-bezier(.22,1,.36,1)) 동안 opacity 0 + translateY(100%),
+     visibility:hidden, pointer-events:none 으로 부드럽게 숨고, 다시 나타날 때는 같은 시간으로
+     아래에서 올라옵니다. 첫 프레임(b83-boot)에는 전환을 끕니다.
+   · z-index 1000 — 본문 위, 상단 고정 줄(1002)·장 머리말(1001)보다 아래, 말림 판(12050)·
+     음성 줄(2000)·자유 그리기 스크롤 막대(3000)·토스트(9999)보다 아래, dialog(맨 위 레이어)보다
+     아래입니다.
+   · 여백 최소 — 위·아래 패딩 2px(+안전영역) · 버튼 높이 34px · gap 6px → 바 전체 높이 39px.
+   · #read 아래 여백은 이 바 높이 + 6px 뿐(마지막 절이 바에 가리지 않게). 성경 읽기 탭에서는
+     main.wrap 아래 여백(24px/50px)도 걷어 맨 끝 흰 여백을 더 줄입니다.
+   · 이어 듣기 줄(#bibleTtsPanel)이 떠 있으면 그 위로 올라가 겹치지 않습니다
+     (--b83-tts-h 는 스크립트가 그 줄의 실제 높이로 맞춥니다). */
+
+.back-to-top-wrap.b83-dock{
+  position:fixed!important;
+  left:0!important; right:0!important; bottom:0!important; top:auto!important;
+  width:100%!important; max-width:100%!important;
+  margin:0!important;
+  padding:2px 8px calc(2px + env(safe-area-inset-bottom, 0px))!important;
+  gap:6px!important;
+  display:flex!important; justify-content:center!important; align-items:center!important;
+  box-sizing:border-box!important;
+  background:rgba(251,248,239,0.94)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+  border-top:1px solid rgba(41,68,58,0.12)!important;
+  border-radius:0!important;
+  z-index:1000!important;
+  opacity:1;
+  transform:translateY(0);
+  visibility:visible;
+  pointer-events:auto;
+  transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  will-change:opacity, transform;
+}
+.back-to-top-wrap.b83-dock.b83-hidden{
+  opacity:0!important;
+  transform:translateY(100%)!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 220ms;
+}
+.back-to-top-wrap.b83-dock.b83-boot{ transition:none!important; }
+
+/* 버튼 3개 — 누르기 편한 34px 한 줄, 좌우 패딩만 남깁니다. */
+.back-to-top-wrap.b83-dock .back-to-top-btn{
+  height:34px!important; min-height:34px!important; max-height:34px!important;
+  padding:0 6px!important;
+  border-radius:17px!important;
+  font-size:13px!important;
+  gap:3px!important;
+  box-shadow:0 1px 4px rgba(0,0,0,.07)!important;
+}
+@media(max-width:420px){
+  .back-to-top-wrap.b83-dock .back-to-top-btn{ font-size:12px!important; }
+}
+
+/* 이어 듣기 줄이 떠 있으면 그 위로. 숨겨져 있으면(--b83-tts-h: 0px) 원래대로 맨 아래. */
+#read:has(#bibleTtsPanel:not([hidden])) > .back-to-top-wrap.b83-dock{
+  bottom:calc(14px + env(safe-area-inset-bottom, 0px) + var(--b83-tts-h, 0px))!important;
+}
+
+/* 본문 맨 끝 여백 — 고정 바 높이 + 6px. (마지막 절이 바에 가리지 않는 최소 여유) */
+#read.panel:not(.hidden){ padding-bottom:calc(var(--b83-bar-h, 39px) + 6px)!important; }
+#read.panel:not(.hidden):has(#bibleTtsPanel[hidden]){ padding-bottom:calc(var(--b83-bar-h, 39px) + 6px)!important; }
+#read.panel:not(.hidden):has(#bibleTtsPanel:not([hidden])){
+  padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px) + var(--b83-tts-h, 0px) + var(--b83-bar-h, 39px) + 6px)!important;
+}
+/* 성경 읽기 탭일 때는 카드(#read) 아래 main.wrap 바닥 여백(390px 24px · 1280px 50px)을 걷어
+   맨 끝 흰 여백을 고정 바 높이만큼으로 줄입니다. */
+main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
+
+/* 가로 책장 넘김 말림 판(#interactivePageCurlOverlay) 안에 복제된 줄 —
+   진짜 줄과 같은 모양·자리(스크립트가 left/top/width 를 복제 시점 좌표로 겁니다)로 두되
+   말림 판 위로 떠오르지 않게 z-index:auto, bottom/right 는 풀어 줍니다. */
+#interactivePageCurlOverlay .back-to-top-wrap.b83-dock{
+  right:auto!important; bottom:auto!important; z-index:auto!important;
+}
+</style>
+<script id="book83-bottom-bar-js">
+/* ── 83판 — 하단 버튼 줄(↑ 맨 위로 · ☝ 터치절로 · 이전본문) 하단 고정 + 상단 고정 줄 연동 ──
+   사용자(2026-12-20): "본문 맨 밑의 버튼들도 화면 맨 아래 고정되게 해줄수 있어?"
+     "밀어서 다음장이 올라올때는 자연스럽게 사라졌다가 번역 제목 장 줄이 맨 위에 고정될 때
+      메뉴로 터치절 이전 복문 버튼줄도 부드럽게 나타나 고정되게 해줘."
+
+   · 숨김(부드럽게 opacity 0 + 아래로 translateY(100%))
+       ① 페이지 맨 위라 번역·성경·장 줄(#read > .controls)이 아직 위에 고정되지 않았을 때
+       ② 사용자가 위로 밀어 다음 장을 잇는 중 / 아래로 당겨 이전 장을 붙이는 중 /
+          가로 스와이프 책장 넘김(말림·정리) 중 / 3D 책장 넘김·맨 위 복귀 스크롤 중
+          / 상단 줄이 다음 장 머리말에 밀려 올라가는 중(ctlApplied ≠ 0 · data-top-hidden)
+       ③ 성경 읽기 탭(#read)이 아니거나 번역대조(대조 펼침) 탭이 켜져 있을 때
+   · 등장(부드럽게 opacity 1 + translateY(0))
+       성경 읽기 탭이고 번역대조가 꺼져 있으며 전환 중이 아니고 번역·성경·장 줄이 위에 고정됐을 때
+   · 짧은 장(시편 23편·117편처럼 상단 줄이 고정될 만큼 스크롤 자체가 없는 장)은
+       고정될 날이 없으므로 이전본문·터치절로가 사라지지 않도록 늘 고정 표시합니다.
+
+   고정 판정은 45판의 __b45MeasurePinned 가 #read 에 다는 .b45-pinned 를 그대로 씁니다.
+   값이 바뀌는 순간(class 변경·controls transform 변경)은 MutationObserver 로 같은 마이크로태스크에서
+   맞추고, 손가락·스크롤·전환 중에는 rAF 로 이어 확인합니다. */
+(function(){
+ "use strict";
+ if(window.__b83BottomBar)return;
+ var read=document.getElementById("read");
+ var bar=(read&&read.querySelector)?read.querySelector(":scope > .back-to-top-wrap"):null;
+ if(!read||!bar)return;
+ window.__b83BottomBar=true;
+
+ var docEl=document.documentElement;
+ var HIDDEN="b83-hidden";
+ var barH=-1,ttsH=-1,lastHide=null,rafId=0;
+
+ function raf(fn){
+  if(typeof window.requestAnimationFrame==="function")return window.requestAnimationFrame(fn);
+  return setTimeout(fn,16);
+ }
+ function cancelRaf(id){
+  if(typeof window.cancelAnimationFrame==="function"){try{window.cancelAnimationFrame(id);}catch(_){}}
+  else{try{clearTimeout(id);}catch(_){}}
+ }
+ function byId(id){return document.getElementById(id);}
+ function controlsEl(){return read.querySelector(":scope > .controls");}
+ function ttsEl(){
+  var p=byId("bibleTtsPanel");
+  if(!p||p.hidden)return null;
+  try{ if(p.getClientRects&&p.getClientRects().length===0)return null; }catch(_){}
+  return p;
+ }
+ function setVar(name,val){try{docEl.style.setProperty(name,val);}catch(_){}}
+
+ /* ── 바 높이 · 이어 듣기 줄 높이 → CSS 변수 (바 높이+6px 여백, 듣기 줄 위로 이동) ── */
+ function measureHeights(){
+  var bh=Math.ceil(bar.getBoundingClientRect().height||0);
+  if(bh>0&&bh!==barH){barH=bh;setVar("--b83-bar-h",bh+"px");}
+  var p=ttsEl();
+  var th=p?Math.ceil(p.getBoundingClientRect().height||0):0;
+  if(th!==ttsH){ttsH=th;setVar("--b83-tts-h",th+"px");}
+ }
+
+ /* ── 고정 줄이 화면 위에 붙기 시작하는 스크롤 위치 (70판 unpinThreshold 와 같은 식) ── */
+ function pinThreshold(){
+  var c=controlsEl();
+  if(!c)return 0;
+  try{
+   var rcs=getComputedStyle(read),ccs=getComputedStyle(c);
+   var bt=parseFloat(rcs.borderTopWidth)||0,pt=parseFloat(rcs.paddingTop)||0;
+   var mt=parseFloat(ccs.marginTop)||0,st=parseFloat(ccs.top)||0;
+   var y=window.scrollY||window.pageYOffset||0;
+   var docTop=y+read.getBoundingClientRect().top+bt+pt+mt;
+   return Math.max(0,Math.round(docTop-st));
+  }catch(_){return 0;}
+ }
+ /* 이 장은 상단 줄이 고정될 만큼 스크롤할 수 있는가 — 아주 짧은 장이면 false */
+ function canPin(){
+  try{
+   var doc=document.scrollingElement||docEl;
+   var maxScroll=(doc.scrollHeight||0)-(doc.clientHeight||window.innerHeight||0);
+   return maxScroll>=pinThreshold()-1;
+  }catch(_){return true;}
+ }
+
+ /* ── 장 전환(밀어 잇기·당겨 붙이기·가로 넘김·3D 넘김·맨 위 복귀) 중인가 ── */
+ function transitioning(){
+  try{
+   var ipc=window.__interactivePageCurlState;
+   /* pending 은 손을 대기만 한 보통 스크롤 손짓도 포함하므로 dragging·settling 만 봅니다. */
+   if(ipc&&ipc.phase&&ipc.phase!=="idle"&&ipc.phase!=="pending")return true;
+  }catch(_){}
+  if(byId("biblePageTurnOverlay"))return true;              /* 3D 책장 넘김 종이 */
+  try{
+   var ts=window.__b70TurnScroll;
+   if(ts&&typeof ts.active==="function"&&ts.active())return true;   /* 장 넘긴 뒤 맨 위로 부드럽게 */
+  }catch(_){}
+  try{
+   var pu=window.__pullUpNextChapterState;
+   if(pu){
+    var g=pu.gesture;
+    if(g&&(g.consuming||g.committed))return true;          /* 위로 밀어 다음 장 / 아래로 당겨 이전 장 */
+    if(pu.promoting)return true;
+    if(pu.prevBlocks&&pu.prevBlocks.length)return true;    /* 아래로 당겨 붙인 이전 장이 남아 있는 동안 */
+    if(pu.ctlApplied&&Math.abs(pu.ctlApplied)>0.5)return true;  /* 상단 줄이 머리말에 밀려 올라가는 중 */
+   }
+  }catch(_){}
+  var c=controlsEl();
+  if(c&&c.getAttribute&&c.getAttribute("data-top-hidden")==="1")return true;
+  return false;
+ }
+
+ /* 번역대조(대조 펼침) 상태 — 대조 탭이 켜져 있는 동안에는 숨깁니다. */
+ function compareOn(){
+  try{
+   var b=byId("compareTranslationBtn");
+   return !!(b&&(b.classList.contains("active")||b.getAttribute("aria-pressed")==="true"));
+  }catch(_){return false;}
+ }
+
+ function wantShow(){
+  if(read.classList.contains("hidden"))return false;        /* ③ 성경 읽기 탭이 아님 */
+  if(compareOn())return false;                              /* 번역대조 펼침 상태 */
+  if(transitioning())return false;                          /* ② 전환 중 */
+  if(read.classList.contains("b45-pinned"))return true;     /* 상단 줄 고정 → 등장 */
+  if(!canPin())return true;                                 /* 고정될 수 없는 짧은 장 → 늘 표시 */
+  return false;                                             /* ① 맨 위(아직 미고정) → 숨김 */
+ }
+
+ /* 가로 책장 넘김 말림 판 안에 복제된 같은 줄도 진짜 줄과 함께 사라지게 합니다. */
+ function syncOverlayClone(hide){
+  try{
+   var list=document.querySelectorAll("#interactivePageCurlOverlay .back-to-top-wrap.b83-dock");
+   for(var i=0;i<list.length;i++){
+    if(hide)list[i].classList.add(HIDDEN);else list[i].classList.remove(HIDDEN);
+   }
+  }catch(_){}
+ }
+
+ function apply(){
+  if(rafId){cancelRaf(rafId);rafId=0;}
+  measureHeights();
+  var hide=!wantShow();
+  if(hide!==lastHide){
+   lastHide=hide;
+   if(hide){bar.classList.add(HIDDEN);bar.setAttribute("aria-hidden","true");}
+   else{bar.classList.remove(HIDDEN);bar.removeAttribute("aria-hidden");}
+  }
+  syncOverlayClone(hide);
+  if(transitioning())poll();   /* 전환이 끝날 때까지(또는 손을 뗄 때까지) 다음 프레임에 다시 맞춥니다 */
+ }
+ function poll(){
+  if(rafId)return;
+  rafId=raf(function(){rafId=0;apply();});
+ }
+ function onEvent(){poll();}
+ function onMut(){apply();}
+
+ /* 설치 */
+ bar.classList.add("b83-dock");
+ bar.classList.add("b83-boot");       /* 첫 프레임: 전환 없이 제자리 상태로 */
+ apply();
+ raf(function(){raf(function(){bar.classList.remove("b83-boot");});});
+
+ var EVENTS=["scroll","resize","orientationchange","pageshow","load","wheel","keydown",
+             "touchstart","touchmove","touchend","touchcancel","pointerdown","pointerup"];
+ /* 말림(가로 스와이프) 손짓은 #read 쪽에서 stopPropagation 으로 올려 보내는 이벤트를 막으므로
+    반드시 capture 단계에서 듣습니다. */
+ for(var i=0;i<EVENTS.length;i++){
+  try{window.addEventListener(EVENTS[i],onEvent,{passive:true,capture:true});}catch(_){window.addEventListener(EVENTS[i],onEvent,true);}
+ }
+ try{
+  window.addEventListener("DOMContentLoaded",onEvent,{passive:true});
+  document.addEventListener("visibilitychange",onEvent,{passive:true});
+ }catch(_){}
+
+ if(window.MutationObserver){
+  try{
+   new MutationObserver(onMut).observe(read,{attributes:true,attributeFilter:["class"]});   /* b45-pinned · 탭 hidden */
+   var ctl=controlsEl();
+   if(ctl)new MutationObserver(onMut).observe(ctl,{attributes:true,attributeFilter:["style","data-top-hidden","class"]});
+   var vs=byId("verses");
+   if(vs)new MutationObserver(onMut).observe(vs,{childList:true});                           /* 장 바뀜 */
+   var tts=byId("bibleTtsPanel");
+   if(tts)new MutationObserver(onMut).observe(tts,{attributes:true,attributeFilter:["hidden","style","class"]});
+   var cmp=byId("compareTranslationBtn");
+   if(cmp)new MutationObserver(onMut).observe(cmp,{attributes:true,attributeFilter:["class","aria-pressed"]});
+  }catch(_){}
+ }
+ if(window.ResizeObserver){
+  try{
+   var ro=new ResizeObserver(function(){apply();});
+   ro.observe(bar);
+   var tp=byId("bibleTtsPanel");if(tp)ro.observe(tp);
+   var ct=controlsEl();if(ct)ro.observe(ct);
+  }catch(_){}
+ }
+})();
+</script>
 </html>
 
