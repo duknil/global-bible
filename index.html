@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 86판 (v58)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 87판 (v59)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -7264,7 +7264,18 @@ html,body{overscroll-behavior-y:contain}
      경계 줄이 1절 자리(고정 줄 바로 뒤)까지 올라오면 고정 줄이 그 자리를 이어받습니다.
    - 여러 장을 이어 당겨도 마찬가지입니다 — 화면에 서 있는 번역·성경·장 줄은 늘 하나입니다.
    - 위로 올리기(다음 장 머리말이 아래에서 올라오며 이전 줄이 위로 밀려 사라지는 것)와
-     하얀 화면 방지(chromeLayoutHeight · updateCurtainHeight)는 건드리지 않았습니다. */
+     하얀 화면 방지(chromeLayoutHeight · updateCurtainHeight)는 건드리지 않았습니다.
+
+   87판(2026-12-20)에서 바꾼 것 — 0.5초 hold 대신 '60px 이상 끌면 그때부터' (#10970 · #10987):
+   - 사용자: "잘 안된다. 차라리 30이상 끌어 내리거나 올리면 그때부터 장이 넘겨지게 해줘" → "그럼 60으로"
+   - 44판 ②의 0.5초 누르기 판정(HOLD_MS=500 · HOLD_SLOP=10 → holdOk/holdDead)을 없앴습니다.
+   - 이제 본문 맨 아래에서 손가락을 위로 PULL_START_DIST(60px) 이상 끌어올리면(dy <= -60)
+     시간 대기 없이 그 즉시 다음 장을 잇기 시작합니다(consuming).
+     본문 맨 위(첫 화면)에서 아래로 60px 이상 끌어내리면(dy >= 60) 그 즉시 이전 장을 붙입니다.
+   - 60px 에 못 미치면(|dy| < 60) 다음/이전 장을 잇지 않으며, 손을 떼면 취소됩니다.
+   - 문턱을 넘은 순간부터 손가락이 더 움직인 만큼(60px 를 넘는 몫)만 1:1 로 따라오므로,
+     문턱을 넘기 전 60px 동안은 화면이 그대로인 여유 구간입니다.
+   - 86판의 글자 선택 방지(b86-pulling → 6px+ 수직 이동에서 이미 잠금)는 그대로 함께 동작합니다. */
 (function(){
  "use strict";
  if(window.__pullUpNextChapterInstalled)return;
@@ -7281,8 +7292,9 @@ html,body{overscroll-behavior-y:contain}
  var FADE_DROP=30;           // 흐려지는 동안 복제본이 아래로 살짝 내려가는 거리(px)
  var PRUNE_GAP=2;            // 붙인 장의 머리말이 이만큼(px) 화면 아래로 내려가면 붙였던 장을 뗍니다.
  var REVERSE_TOL=10;         // 한 손짓 안에서 손가락이 이만큼(px) 되돌아서면, 그 손짓으로는 다음 장을 잇지 않습니다.
- var HOLD_MS=500;            // 44판: 장 끝에서 손가락을 이만큼(ms) 누르고 있어야 다음/이전 장이 열립니다.
- var HOLD_SLOP=10;           // 44판: 누르고 있는 동안 이만큼(px) 넘게 움직이면 '누르기'가 취소됩니다(곧바로 미는 손짓).
+ var PULL_START_DIST=60;     // 87판(#10970 · #10987): 장 끝(또는 첫 화면)에서 손가락을 위로(아래로) 이만큼(px)
+                             // 이상 끌어올리면(내리면) 그때부터 다음 장(이전 장)을 잇습니다.
+                             // 44판의 0.5초 hold(HOLD_MS=500 · HOLD_SLOP=10) 판정은 없앴습니다.
  var PROMOTE_Y=3;            // 붙인 장의 머리말 윗변이 이 높이(px) 위로 오면 그 장을 기준 장으로 다시 그립니다.
  var PROMOTE_BAND=200;       // 빠른 손짓으로 한 프레임에 지나가도 놓치지 않도록 이만큼(px) 안이면 잡습니다.
  var AT_TOP_TOL=1.5;         // 이만큼(px) 안이면 '맨 위'(첫 화면)로 봅니다.
@@ -8491,9 +8503,8 @@ html,body{overscroll-behavior-y:contain}
    startAtTop:info.top<=AT_TOP_TOL,
    decided:false,vertical:false,consuming:false,
    mode:null,committed:false,
-   /* 44판 ② — 손가락이 닿은 때(startAt)부터 0.5초를 채웠는지(holdOk),
-      채우기 전에 10px 넘게 움직여 취소됐는지(holdDead), 그동안 가장 크게 움직인 거리(maxMove) */
-   startAt:Date.now(),holdOk:false,holdDead:false,maxMove:0,
+   /* 87판 — 0.5초 hold 판정 없음: onMove 에서 dy 가 PULL_START_DIST(60px) 를 넘는 순간
+      다음 장(consuming) 또는 이전 장(committed)을 잇습니다. */
    target:target
   };
   /* 첫 화면(맨 위)에서 한 번 더 내리면 이전 장 — 이전 장이 있을 때만 */
@@ -8514,19 +8525,7 @@ html,body{overscroll-behavior-y:contain}
   if(!e.touches||e.touches.length!==1){dropGesture();return;}
   var t=e.touches[0];
   var dx=t.clientX-g.startX, dy=t.clientY-g.startY;
-  /* 44판 ② — 0.5초 누르기 판정. 손가락이 닿은 뒤 HOLD_SLOP(10px) 안에서 HOLD_MS(500ms)를
-     채우면 holdOk, 채우기 전에 그보다 크게 움직이면 holdDead(그 손짓은 끝까지 스크롤).
-     움직임은 '이번 move 이전까지'의 최대값으로 봅니다 — 오래 누르고 있다가 한 번에 크게
-     미는 손짓도 누르기로 인정하고, 곧바로 미는 손짓은 첫 움직임에서 취소되게 하기 위해서입니다. */
-  if(!g.holdOk&&!g.holdDead){
-   if(g.maxMove>HOLD_SLOP){g.holdDead=true;}
-   else if(Date.now()-g.startAt>=HOLD_MS){g.holdOk=true;}
-  }
-  if(!g.holdOk&&!g.holdDead){
-   var mvx=Math.abs(t.clientX-g.startX),mvy=Math.abs(t.clientY-g.startY);
-   if(mvx>g.maxMove)g.maxMove=mvx;
-   if(mvy>g.maxMove)g.maxMove=mvy;
-  }
+  /* 87판 — 0.5초 hold 판정 없이, 이동 거리(dy)만으로 문턱(60px)을 넘는지 봅니다. */
   if(!g.decided){
    var ax=Math.abs(dx),ay=Math.abs(dy);
    if(ax<DIR_LOCK&&ay<DIR_LOCK)return;
@@ -8561,9 +8560,13 @@ html,body{overscroll-behavior-y:contain}
     }
     return;
    }
-   /* 44판 ② — 장 끝에서 0.5초를 채우지 않은 손짓은 다음 장을 잇지 않습니다(그냥 스크롤). */
-   if(!g.holdOk){g.lastY=t.clientY;return;}
+   /* 87판 (#10970 · #10987) — 장 끝에서 손가락을 위로 PULL_START_DIST(60px) 이상 끌어올리면
+      그때부터 다음 장을 잇습니다(0.5초 hold 대기 없음). 60px 에 못 미치면 시작하지 않고
+      손을 떼면 취소됩니다. 문턱을 넘은 순간부터 더 올라간 몫(60px 를 넘는 거리)만 1:1 로
+      움직이도록 기준점(lastY)을 문턱 자리(startY-60)로 둡니다. */
+   if(-dy<PULL_START_DIST){g.lastY=t.clientY;return;}
    g.consuming=true;
+   g.lastY=g.startY-PULL_START_DIST;
   }
   var blocked=false;
   if(e.cancelable){try{e.preventDefault();blocked=true;}catch(_){blocked=false;}}
@@ -8632,7 +8635,8 @@ html,body{overscroll-behavior-y:contain}
   }
   g.committed=true;
   g.consuming=true;
-  g.lastY=g.startY+pulled;
+  /* 87판 — pulled 는 60px 문턱을 넘은 몫이라, 손가락의 실제 위치는 startY+60+pulled 입니다. */
+  g.lastY=g.startY+PULL_START_DIST+pulled;
   state.lastTop=currentScrollTop();
   updateScrollEffects();
   return true;
@@ -8640,13 +8644,16 @@ html,body{overscroll-behavior-y:contain}
  function onPrevMove(e,g){
   if(!e.touches||e.touches.length!==1){dropGesture();return;}
   var t=e.touches[0];
-  /* 44판 ② — 내릴 때도 같습니다. 첫 화면에서 0.5초를 채우지 않은 손짓은 이전 장을 붙이지 않습니다. */
-  if(!g.committed&&!g.holdOk){g.lastY=t.clientY;return;}
+  /* 87판 (#10970 · #10987) — 첫 화면에서 손가락을 아래로 PULL_START_DIST(60px) 이상 끌어내리면
+     그때부터 이전 장을 붙입니다(0.5초 hold 대기 없음). 60px 에 못 미치면 붙이지 않고
+     손을 떼면 취소됩니다. 문턱을 넘은 순간부터 더 내려온 몫(60px 를 넘는 거리)만 1:1 로
+     내려오도록 pulled 에서 60px 를 덜어 넘깁니다. */
+  if(!g.committed&&(t.clientY-g.startY)<PULL_START_DIST){g.lastY=t.clientY;return;}
   var blocked=false;
   if(e.cancelable){try{e.preventDefault();blocked=true;}catch(_){blocked=false;}}
   if(!g.committed){
-   var pulled=t.clientY-g.startY;
-   if(!(pulled>0)){g.lastY=t.clientY;return;}
+   var pulled=(t.clientY-g.startY)-PULL_START_DIST;
+   if(pulled<0){g.lastY=t.clientY;return;}
    if(!beginPrevPull(g,pulled)){
     // 이전 장이 없거나 붙일 수 없으면 평소 스크롤에 맡깁니다.
     g.mode=null;g.vertical=false;disarmMove();return;
@@ -20473,8 +20480,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='86판';
- var SW_VERSION='v58';
+ var APP_VERSION='87판';
+ var SW_VERSION='v59';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
