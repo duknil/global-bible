@@ -394,9 +394,16 @@
  * v54 → v55 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 84판(하단 고정 바를 상단 고정 줄과 1:1 대칭인 둥근 흰 카드로 — #read 카드 좌우 경계와 0px 일치 ·
+ * 배경 #ffffff · 가로 구분선/그림자 없음 · 아래 모서리 18px · 둥근 모서리 바깥 틈을 덮는 앱 바탕색 마스크 ·
+ * 패딩 위 5px·좌우 9px·아래 6px · ↑ 맨 위로 연두색(#c9efad·#8fc66d·#315b25) · 버튼 3개 간결한 폭 32px)에서
+ * v55 → v56 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v55';
+const CACHE = 'global-bible-pwa-v56';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

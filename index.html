@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 83판 (v55)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 84판 (v56)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20473,8 +20473,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='83판';
- var SW_VERSION='v55';
+ var APP_VERSION='84판';
+ var SW_VERSION='v56';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -36986,39 +36986,41 @@ dialog.b33-color-dialog #b33Apply:active{background:#b5e391!important;border-col
 #b82UpdateToast.show{opacity:1!important;transform:translate(-50%,0)!important}
 </style>
 <style id="book83-bottom-bar-style">
-/* ── 83판 — 본문 하단 버튼 줄(↑ 맨 위로 · ☝ 터치절로 · 이전본문) 화면 맨 아래 고정 ──────
-   사용자(2026-12-20): "본문 맨 밑의 버튼들도 화면 맨 아래 고정되게 해줄수 있어?"
-     "밀어서 다음장이 올라올때는 자연스럽게 사라졌다가 번역 제목 장 줄이 맨 위에 고정될 때
-      메뉴로 터치절 이전 복문 버튼줄도 부드럽게 나타나 고정되게 해줘." "여백도 최대한 줄여줘"
-      "하얀 여백도 최대한 줄여줘"
+/* ── 84판 — 하단 고정 바(↑ 맨 위로 · ☝ 터치절로 · 이전본문)를 상단 고정 줄과 1:1 대칭인
+      '둥근 흰 카드 바닥'으로 완성 ──────────────────────────────────────────────────────
+   사용자(#10733 · #10764 · #10803):
+     "아래 고정된 디자인이 본문 옆 하얀 라인이 이어져서 위에 고정된 줄처럼 양옆이 둥글게
+      이어지게 해줘. 여백이 하얀색으로. 맨위로 버튼은 연두색 계열. 버튼 가로폭도 줄여서 간결해 보이게"
+     "양 옆 자연선이 이어지도록 선으로 막혀 있지 말고 다시 보여줘"
+     "위랑 똑같이 해줘"  (위 고정 줄 실측: 버튼 아래↔본문 흰 여백 5px · 카드 좌우 안쪽 9px)
 
-   · 진짜 줄(.back-to-top-wrap)에 스크립트가 b83-dock 을 붙이면 화면 맨 아래에 고정됩니다.
-   · .b83-hidden 이면 220ms(cubic-bezier(.22,1,.36,1)) 동안 opacity 0 + translateY(100%),
-     visibility:hidden, pointer-events:none 으로 부드럽게 숨고, 다시 나타날 때는 같은 시간으로
-     아래에서 올라옵니다. 첫 프레임(b83-boot)에는 전환을 끕니다.
-   · z-index 1000 — 본문 위, 상단 고정 줄(1002)·장 머리말(1001)보다 아래, 말림 판(12050)·
-     음성 줄(2000)·자유 그리기 스크롤 막대(3000)·토스트(9999)보다 아래, dialog(맨 위 레이어)보다
-     아래입니다.
-   · 여백 최소 — 위·아래 패딩 2px(+안전영역) · 버튼 높이 34px · gap 6px → 바 전체 높이 39px.
-   · #read 아래 여백은 이 바 높이 + 6px 뿐(마지막 절이 바에 가리지 않게). 성경 읽기 탭에서는
-     main.wrap 아래 여백(24px/50px)도 걷어 맨 끝 흰 여백을 더 줄입니다.
-   · 이어 듣기 줄(#bibleTtsPanel)이 떠 있으면 그 위로 올라가 겹치지 않습니다
-     (--b83-tts-h 는 스크립트가 그 줄의 실제 높이로 맞춥니다). */
+   · 좌우 경계는 스크립트가 #read 본문 카드의 실제 좌표(left · width)로 맞춥니다(0px 오차).
+     아래 CSS 의 left/width 는 첫 페인트 전 임시값입니다.
+   · 배경은 본문 카드와 같은 순백(#ffffff). 위쪽 가로 구분선(border-top)·그림자·blur 없음.
+     좌/우/아래 테두리는 #read 카드와 같은 var(--line) 1px, 아래 모서리는 카드와 같은 18px.
+   · 바 뒤(z-index 999)에 앱 바탕색 마스크 띠(.b84-dock-mask)를 두어 둥근 모서리 바깥 작은
+     틈으로 스크롤된 본문이 비치지 않게 합니다(바와 함께 숨고 나타남).
+   · 여백 — 위 5px · 좌우 9px · 아래 6px(+안전영역) · gap 8px · 버튼 32px → 바 전체 43px.
+   · #read 아래 여백은 바 실제 높이(--b83-bar-h) + 5px (마지막 절이 바에 가리지 않게). */
 
 .back-to-top-wrap.b83-dock{
   position:fixed!important;
-  left:0!important; right:0!important; bottom:0!important; top:auto!important;
-  width:100%!important; max-width:100%!important;
+  left:10px!important; right:auto!important; bottom:0!important; top:auto!important;
+  width:calc(100% - 20px)!important; max-width:none!important;
   margin:0!important;
-  padding:2px 8px calc(2px + env(safe-area-inset-bottom, 0px))!important;
-  gap:6px!important;
+  padding:5px 9px calc(6px + env(safe-area-inset-bottom, 0px))!important;
+  gap:8px!important;
   display:flex!important; justify-content:center!important; align-items:center!important;
   box-sizing:border-box!important;
-  background:rgba(251,248,239,0.94)!important;
-  -webkit-backdrop-filter:blur(8px)!important;
-  backdrop-filter:blur(8px)!important;
-  border-top:1px solid rgba(41,68,58,0.12)!important;
-  border-radius:0!important;
+  background:#ffffff!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-top:0!important;
+  border-left:1px solid var(--line,#e6e8e1)!important;
+  border-right:1px solid var(--line,#e6e8e1)!important;
+  border-bottom:1px solid var(--line,#e6e8e1)!important;
+  border-radius:0 0 18px 18px!important;
+  box-shadow:none!important;
   z-index:1000!important;
   opacity:1;
   transform:translateY(0);
@@ -37036,29 +37038,68 @@ dialog.b33-color-dialog #b33Apply:active{background:#b5e391!important;border-col
 }
 .back-to-top-wrap.b83-dock.b83-boot{ transition:none!important; }
 
-/* 버튼 3개 — 누르기 편한 34px 한 줄, 좌우 패딩만 남깁니다. */
+/* 둥근 모서리 바깥 아래 틈을 앱 바탕색으로 덮는 마스크 — 바 바로 뒤(z-index 999) */
+.b84-dock-mask{
+  position:fixed!important;
+  left:0!important; right:0!important; bottom:0!important; top:auto!important;
+  width:auto!important; max-width:none!important;
+  height:43px;
+  margin:0!important; padding:0!important;
+  background:var(--cream,#f7f6f1);
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+  z-index:999!important;
+  pointer-events:none!important;
+  opacity:1;
+  transform:translateY(0);
+  visibility:visible;
+  transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  will-change:opacity, transform;
+}
+.b84-dock-mask.b83-hidden{
+  opacity:0!important;
+  transform:translateY(100%)!important;
+  visibility:hidden!important;
+  transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 220ms;
+}
+.b84-dock-mask.b83-boot{ transition:none!important; }
+
+/* 버튼 3개 — 글씨 폭에 맞춘 간결한 폭(auto) · 높이 32px · 좌우 패딩 14px · 12px 글씨 */
 .back-to-top-wrap.b83-dock .back-to-top-btn{
-  height:34px!important; min-height:34px!important; max-height:34px!important;
-  padding:0 6px!important;
-  border-radius:17px!important;
-  font-size:13px!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:32px!important; min-height:32px!important; max-height:32px!important;
+  padding:0 14px!important;
+  border-radius:16px!important;
+  font-size:12px!important;
   gap:3px!important;
   box-shadow:0 1px 4px rgba(0,0,0,.07)!important;
 }
-@media(max-width:420px){
-  .back-to-top-wrap.b83-dock .back-to-top-btn{ font-size:12px!important; }
+
+/* ↑ 맨 위로 — 앱 표준 '진행중' 연두색 */
+.back-to-top-wrap.b83-dock #backToTopBtn{
+  background:#c9efad!important;
+  border:1px solid #8fc66d!important;
+  color:#315b25!important;
+  font-weight:800!important;
 }
+.back-to-top-wrap.b83-dock #backToTopBtn:active{
+  background:#b4e392!important;
+  border-color:#73ad4f!important;
+}
+/* ☝ 터치절로 · 이전본문 색은 83판 그대로 (여기서는 건드리지 않습니다). */
 
 /* 이어 듣기 줄이 떠 있으면 그 위로. 숨겨져 있으면(--b83-tts-h: 0px) 원래대로 맨 아래. */
 #read:has(#bibleTtsPanel:not([hidden])) > .back-to-top-wrap.b83-dock{
   bottom:calc(14px + env(safe-area-inset-bottom, 0px) + var(--b83-tts-h, 0px))!important;
 }
 
-/* 본문 맨 끝 여백 — 고정 바 높이 + 6px. (마지막 절이 바에 가리지 않는 최소 여유) */
-#read.panel:not(.hidden){ padding-bottom:calc(var(--b83-bar-h, 39px) + 6px)!important; }
-#read.panel:not(.hidden):has(#bibleTtsPanel[hidden]){ padding-bottom:calc(var(--b83-bar-h, 39px) + 6px)!important; }
+/* 본문 맨 끝 여백 — 고정 바 실제 높이 + 5px. (마지막 절이 바에 가리지 않는 최소 여유) */
+#read.panel:not(.hidden){ padding-bottom:calc(var(--b83-bar-h, 43px) + 5px)!important; }
+#read.panel:not(.hidden):has(#bibleTtsPanel[hidden]){ padding-bottom:calc(var(--b83-bar-h, 43px) + 5px)!important; }
 #read.panel:not(.hidden):has(#bibleTtsPanel:not([hidden])){
-  padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px) + var(--b83-tts-h, 0px) + var(--b83-bar-h, 39px) + 6px)!important;
+  padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px) + var(--b83-tts-h, 0px) + var(--b83-bar-h, 43px) + 5px)!important;
 }
 /* 성경 읽기 탭일 때는 카드(#read) 아래 main.wrap 바닥 여백(390px 24px · 1280px 50px)을 걷어
    맨 끝 흰 여백을 고정 바 높이만큼으로 줄입니다. */
@@ -37072,11 +37113,12 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
 }
 </style>
 <script id="book83-bottom-bar-js">
-/* ── 83판 — 하단 버튼 줄(↑ 맨 위로 · ☝ 터치절로 · 이전본문) 하단 고정 + 상단 고정 줄 연동 ──
-   사용자(2026-12-20): "본문 맨 밑의 버튼들도 화면 맨 아래 고정되게 해줄수 있어?"
-     "밀어서 다음장이 올라올때는 자연스럽게 사라졌다가 번역 제목 장 줄이 맨 위에 고정될 때
-      메뉴로 터치절 이전 복문 버튼줄도 부드럽게 나타나 고정되게 해줘."
+/* ── 84판 — 하단 버튼 줄(↑ 맨 위로 · ☝ 터치절로 · 이전본문) 하단 고정 + 상단 고정 줄 연동
+      + #read 본문 카드와 0px 로 이어지는 둥근 흰 카드 + 모서리 바탕 마스크 ──────────────
+   사용자(#10733 · #10764 · #10803): 아래 고정 줄이 본문 옆 하얀 선을 그대로 이어, 위 고정 줄처럼
+     양옆이 둥글게 마무리되고 여백은 하얀색. ↑ 맨 위로는 연두색, 버튼 가로폭은 간결하게.
 
+   83판에서 그대로 이어 가는 동작(숨김/등장 규칙 — 바뀐 것 없음):
    · 숨김(부드럽게 opacity 0 + 아래로 translateY(100%))
        ① 페이지 맨 위라 번역·성경·장 줄(#read > .controls)이 아직 위에 고정되지 않았을 때
        ② 사용자가 위로 밀어 다음 장을 잇는 중 / 아래로 당겨 이전 장을 붙이는 중 /
@@ -37086,11 +37128,17 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
    · 등장(부드럽게 opacity 1 + translateY(0))
        성경 읽기 탭이고 번역대조가 꺼져 있으며 전환 중이 아니고 번역·성경·장 줄이 위에 고정됐을 때
    · 짧은 장(시편 23편·117편처럼 상단 줄이 고정될 만큼 스크롤 자체가 없는 장)은
-       고정될 날이 없으므로 이전본문·터치절로가 사라지지 않도록 늘 고정 표시합니다.
+       이전본문·터치절로가 사라지지 않도록 늘 고정 표시합니다.
 
-   고정 판정은 45판의 __b45MeasurePinned 가 #read 에 다는 .b45-pinned 를 그대로 씁니다.
-   값이 바뀌는 순간(class 변경·controls transform 변경)은 MutationObserver 로 같은 마이크로태스크에서
-   맞추고, 손가락·스크롤·전환 중에는 rAF 로 이어 확인합니다. */
+   84판이 더한 것:
+   · 바의 left · width 를 #read 본문 카드의 실제 좌표(getBoundingClientRect)에 맞춥니다.
+     resize · orientationchange · ResizeObserver 로 다시 맞춰 390 · 360 · 1280 모두 0px 오차.
+   · 바 뒤(z-index 999)에 앱 바탕색(document.body 배경) 마스크 띠(.b84-dock-mask)를 만들어
+     바의 높이·바닥 자리와 함께 맞추고, 바가 숨겨질 때 마스크도 같은 전환으로 함께 숨깁니다.
+     (둥근 모서리 바깥 아래 틈으로 스크롤된 본문 글자가 비치지 않게)
+   · 바 높이(--b83-bar-h)는 실제 측정값(43px) → #read padding-bottom = 바 높이 + 5px.
+
+   고정 판정은 45판의 __b45MeasurePinned 가 #read 에 다는 .b45-pinned 를 그대로 씁니다. */
 (function(){
  "use strict";
  if(window.__b83BottomBar)return;
@@ -37102,6 +37150,7 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
  var docEl=document.documentElement;
  var HIDDEN="b83-hidden";
  var barH=-1,ttsH=-1,lastHide=null,rafId=0;
+ var mask=null,lastL=null,lastW=null,lastMaskH=-1,lastMaskB=-1,lastMaskBg="";
 
  function raf(fn){
   if(typeof window.requestAnimationFrame==="function")return window.requestAnimationFrame(fn);
@@ -37121,7 +37170,50 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
  }
  function setVar(name,val){try{docEl.style.setProperty(name,val);}catch(_){}}
 
- /* ── 바 높이 · 이어 듣기 줄 높이 → CSS 변수 (바 높이+6px 여백, 듣기 줄 위로 이동) ── */
+ /* ── 둥근 모서리 바깥 틈을 덮는 앱 바탕색 마스크(바 바로 뒤 z-index 999) ── */
+ function ensureMask(){
+  if(mask&&mask.parentNode)return mask;
+  mask=document.createElement("div");
+  mask.className="b84-dock-mask b83-boot"+((lastHide===null||lastHide===false)?"":" "+HIDDEN);
+  mask.setAttribute("aria-hidden","true");
+  (document.body||docEl).appendChild(mask);
+  window.__b84DockMask=mask;
+  raf(function(){raf(function(){ if(mask)mask.classList.remove("b83-boot"); });});
+  return mask;
+ }
+
+ /* ── 바 좌우 경계 → #read 본문 카드 실측 좌표 · 마스크 크기/자리/색 ── */
+ function syncGeometry(){
+  var m=ensureMask();
+  var rr=read.getBoundingClientRect();
+  if(rr&&rr.width>0&&isFinite(rr.left)){
+   var l=Math.round(rr.left*100)/100, w=Math.round(rr.width*100)/100;
+   if(l!==lastL||w!==lastW){
+    lastL=l;lastW=w;
+    bar.style.setProperty("left",l+"px","important");
+    bar.style.setProperty("width",w+"px","important");
+    bar.style.setProperty("right","auto","important");
+   }
+  }
+  var br=bar.getBoundingClientRect();
+  var bh=Math.round((br.height||0)*100)/100;
+  var bot=0,bg="";
+  try{
+   var bcs=getComputedStyle(bar);
+   bot=parseFloat(bcs.bottom); if(!isFinite(bot))bot=0;
+  }catch(_){}
+  if(bh>0&&(bh!==lastMaskH||bot!==lastMaskB)){
+   lastMaskH=bh;lastMaskB=bot;
+   m.style.setProperty("left","0","important");
+   m.style.setProperty("right","0","important");
+   m.style.setProperty("height",bh+"px","important");
+   m.style.setProperty("bottom",bot+"px","important");
+  }
+  try{bg=getComputedStyle(document.body).backgroundColor||"";}catch(_){}
+  if(bg&&bg!==lastMaskBg){lastMaskBg=bg;m.style.setProperty("background",bg,"important");}
+ }
+
+ /* ── 바 높이 · 이어 듣기 줄 높이 → CSS 변수 (바 높이+5px 여백, 듣기 줄 위로 이동) ── */
  function measureHeights(){
   var bh=Math.ceil(bar.getBoundingClientRect().height||0);
   if(bh>0&&bh!==barH){barH=bh;setVar("--b83-bar-h",bh+"px");}
@@ -37209,9 +37301,11 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
  function apply(){
   if(rafId){cancelRaf(rafId);rafId=0;}
   measureHeights();
+  syncGeometry();
   var hide=!wantShow();
   if(hide!==lastHide){
    lastHide=hide;
+   if(mask){if(hide)mask.classList.add(HIDDEN);else mask.classList.remove(HIDDEN);}
    if(hide){bar.classList.add(HIDDEN);bar.setAttribute("aria-hidden","true");}
    else{bar.classList.remove(HIDDEN);bar.removeAttribute("aria-hidden");}
   }
@@ -37228,6 +37322,7 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
  /* 설치 */
  bar.classList.add("b83-dock");
  bar.classList.add("b83-boot");       /* 첫 프레임: 전환 없이 제자리 상태로 */
+ ensureMask();
  apply();
  raf(function(){raf(function(){bar.classList.remove("b83-boot");});});
 
@@ -37260,6 +37355,8 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
   try{
    var ro=new ResizeObserver(function(){apply();});
    ro.observe(bar);
+   ro.observe(read);                                       /* 84판 — #read 카드 좌우 경계 다시 맞춤 */
+   if(read.parentElement)ro.observe(read.parentElement);   /* main.wrap 여백 변화(창 크기) */
    var tp=byId("bibleTtsPanel");if(tp)ro.observe(tp);
    var ct=controlsEl();if(ct)ro.observe(ct);
   }catch(_){}
