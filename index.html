@@ -2445,7 +2445,7 @@ dialog#memoryDialog .mem-done{
 </div>
 
 <div id="verses"></div>
-<div class="back-to-top-wrap"><button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="페이지 맨 위로 이동">↑ 맨 위로</button><button type="button" id="scrollToTouchedVerseBtn" class="back-to-top-btn" aria-label="이 장에서 터치한 가장 위 구절로 이동">☝ 터치절로</button><button type="button" id="previousBodyBtn" class="back-to-top-btn previous-body-btn" aria-label="이전에 읽은 성경 장으로 이동">이전본문</button></div>
+<div class="back-to-top-wrap"><button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="페이지 맨 위로 이동">↑ 맨 위로</button><button type="button" id="scrollToTouchedVerseBtn" class="back-to-top-btn" aria-label="이 장에서 터치한 가장 위 구절로 이동">☝ 터치절로</button><button type="button" id="previousBodyBtn" class="back-to-top-btn previous-body-btn" aria-label="이전에 읽은 성경 장으로 이동">이전본문</button><button type="button" id="b88TodayGauge" class="b88-gauge" aria-label="오늘 성경 읽기 진도"><span class="b88-top"><span class="b88-date">오늘 진도</span><b class="b88-pct">0%</b></span><span class="b88-bar"><i class="b88-fill"></i></span></button></div>
 </section>
 <section id="search" class="panel hidden">
 <div class="b35-panel-head"><h2 class="b35-panel-title">검색</h2><button type="button" class="b35-panel-close" id="b35SearchClose" aria-label="검색 닫고 성경 읽기로">닫기</button></div>
@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 87판 (v59)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 88판 (v60)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -6547,6 +6547,42 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    first:refs?{b:refs[0].b,c:refs[0].c}:null,
    extraText:extraItem?fmtRef(extraItem.refs):'',extraChars:extraItem?extraItem.chars:0};
  };
+ /* ── 88판 — 하단 '오늘의 진도' 게이지가 쓰는 오늘 배정 장 목록 · 장 글자 수 창구 ──────
+    · 기본 1독·2독·신약추가: planForYear(year,mode).map[iso].refs (+ 신약 추가 기간의 refs)
+    · 업로드한 1년 읽기표 보기(state.mode==='year'): 그 날 항목의 b,c ~ b2,c2 를 장 단위로 펼침
+      (주말·공휴일·휴일·범위 없음은 [] → 게이지는 'M/D 휴일')
+    · 글자 수는 읽기표가 날짜별 분량을 재는 것과 같은 chapterText(BIBLE_KRV_OLD 절 글자 수 합). */
+ window.__readingPlanTodayRefs=function(){
+  const now=new Date(),iso=isoDate(now),year=now.getFullYear(),mode=basicModeNow();
+  const out=[];
+  if(state.mode==='year'){
+   const yp=yearPlanOf(year);
+   if(yp&&yp.days&&Number(yp.year||year)===year){
+    const it=yp.days[iso]||null,offWeekend=(now.getDay()===0||now.getDay()===6);
+    if(!(it&&it.rangeText&&!it.isHoliday&&!offWeekend))return out;
+    const b1=Number(it.b)||0,c1=Number(it.c)||0,b2=Number(it.b2)||b1,c2=Number(it.c2)||c1;
+    if(b1>=1&&b1<=66&&c1>=1){
+     const endB=(b2>=b1&&b2<=66)?b2:b1;
+     if(b1===endB){
+      const mc=maxChapter[b1]||c1,ec=Math.min(mc,Math.max(c1,c2));
+      for(let c=c1;c<=ec&&out.length<240;c++)out.push({b:b1,c:c});
+     }else{
+      const mc1=maxChapter[b1]||c1;for(let c=c1;c<=mc1&&out.length<240;c++)out.push({b:b1,c:c});
+      for(let b=b1+1;b<endB&&out.length<240;b++){const mc=maxChapter[b]||1;for(let c=1;c<=mc&&out.length<240;c++)out.push({b:b,c:c});}
+      const mc2=maxChapter[endB]||1;for(let c=1;c<=Math.min(mc2,Math.max(1,c2))&&out.length<240;c++)out.push({b:endB,c:c});
+     }
+    }
+    return out;
+   }
+  }
+  const item=planForYear(year,mode).map[iso]||null;
+  const refs=(item&&item.refs)?item.refs:[];
+  for(const r of refs)out.push({b:Number(r.b),c:Number(r.c)});
+  const extra=extraPlanForYear(year),eitem=extra?extra.map[iso]:null;
+  if(eitem&&eitem.refs)for(const r of eitem.refs)out.push({b:Number(r.b),c:Number(r.c)});
+  return out;
+ };
+ window.__readingPlanChapterChars=function(b,c){return chapterText.get(Number(b)+':'+Number(c))||0;};
  /* ── 26판: 오늘 완료 — 진도 막대의 [완료] 와 읽기표의 오늘 줄 완료 단추 ──────────
     사용자: "오늘 읽기범위에서 구절 끝에 완료버튼도 만들어 줘서 읽기표 안의 완료버튼과
              연동이 되게 해줘."
@@ -7275,6 +7311,13 @@ html,body{overscroll-behavior-y:contain}
    - 60px 에 못 미치면(|dy| < 60) 다음/이전 장을 잇지 않으며, 손을 떼면 취소됩니다.
    - 문턱을 넘은 순간부터 손가락이 더 움직인 만큼(60px 를 넘는 몫)만 1:1 로 따라오므로,
      문턱을 넘기 전 60px 동안은 화면이 그대로인 여유 구간입니다.
+   - 86판의 글자 선택 방지(b86-pulling → 6px+ 수직 이동에서 이미 잠금)는 그대로 함께 동작합니다.
+
+   88판(2026-12-21)에서 바꾼 것 — 문턱을 60px → 90px 로 (#11106):
+   - 사용자: "2안이 좋네. 근데 1년 진행률이 아니라 하루 진행률이야. 시작해줘. 글구 90이상 끌면 다음 장 넘어가는 걸로 바꿔줘."
+   - PULL_START_DIST 를 60 → 90 으로 올렸습니다. 끌어올리기·끌어내리기 모두 90px 이상(dy <= -90 · dy >= 90)
+     끌면 87판처럼 시간 대기 없이 그 즉시 시작하고, 90px 를 넘은 몫만 1:1 로 따라옵니다.
+   - 90px 에 못 미치면(|dy| < 90) 시작하지 않고 손을 떼면 취소됩니다(식·흐름은 87판 그대로, 문턱 숫자만 바뀜).
    - 86판의 글자 선택 방지(b86-pulling → 6px+ 수직 이동에서 이미 잠금)는 그대로 함께 동작합니다. */
 (function(){
  "use strict";
@@ -7292,9 +7335,9 @@ html,body{overscroll-behavior-y:contain}
  var FADE_DROP=30;           // 흐려지는 동안 복제본이 아래로 살짝 내려가는 거리(px)
  var PRUNE_GAP=2;            // 붙인 장의 머리말이 이만큼(px) 화면 아래로 내려가면 붙였던 장을 뗍니다.
  var REVERSE_TOL=10;         // 한 손짓 안에서 손가락이 이만큼(px) 되돌아서면, 그 손짓으로는 다음 장을 잇지 않습니다.
- var PULL_START_DIST=60;     // 87판(#10970 · #10987): 장 끝(또는 첫 화면)에서 손가락을 위로(아래로) 이만큼(px)
+ var PULL_START_DIST=90;     // 88판(#11106): 장 끝(또는 첫 화면)에서 손가락을 위로(아래로) 이만큼(px)
                              // 이상 끌어올리면(내리면) 그때부터 다음 장(이전 장)을 잇습니다.
-                             // 44판의 0.5초 hold(HOLD_MS=500 · HOLD_SLOP=10) 판정은 없앴습니다.
+                             // 87판 60px → 88판 90px. 44판의 0.5초 hold 판정은 없앴습니다.
  var PROMOTE_Y=3;            // 붙인 장의 머리말 윗변이 이 높이(px) 위로 오면 그 장을 기준 장으로 다시 그립니다.
  var PROMOTE_BAND=200;       // 빠른 손짓으로 한 프레임에 지나가도 놓치지 않도록 이만큼(px) 안이면 잡습니다.
  var AT_TOP_TOL=1.5;         // 이만큼(px) 안이면 '맨 위'(첫 화면)로 봅니다.
@@ -8503,7 +8546,7 @@ html,body{overscroll-behavior-y:contain}
    startAtTop:info.top<=AT_TOP_TOL,
    decided:false,vertical:false,consuming:false,
    mode:null,committed:false,
-   /* 87판 — 0.5초 hold 판정 없음: onMove 에서 dy 가 PULL_START_DIST(60px) 를 넘는 순간
+   /* 88판 — 0.5초 hold 판정 없음: onMove 에서 dy 가 PULL_START_DIST(90px) 를 넘는 순간
       다음 장(consuming) 또는 이전 장(committed)을 잇습니다. */
    target:target
   };
@@ -8525,7 +8568,7 @@ html,body{overscroll-behavior-y:contain}
   if(!e.touches||e.touches.length!==1){dropGesture();return;}
   var t=e.touches[0];
   var dx=t.clientX-g.startX, dy=t.clientY-g.startY;
-  /* 87판 — 0.5초 hold 판정 없이, 이동 거리(dy)만으로 문턱(60px)을 넘는지 봅니다. */
+  /* 88판 — 0.5초 hold 판정 없이, 이동 거리(dy)만으로 문턱(90px)을 넘는지 봅니다. */
   if(!g.decided){
    var ax=Math.abs(dx),ay=Math.abs(dy);
    if(ax<DIR_LOCK&&ay<DIR_LOCK)return;
@@ -8560,10 +8603,10 @@ html,body{overscroll-behavior-y:contain}
     }
     return;
    }
-   /* 87판 (#10970 · #10987) — 장 끝에서 손가락을 위로 PULL_START_DIST(60px) 이상 끌어올리면
-      그때부터 다음 장을 잇습니다(0.5초 hold 대기 없음). 60px 에 못 미치면 시작하지 않고
-      손을 떼면 취소됩니다. 문턱을 넘은 순간부터 더 올라간 몫(60px 를 넘는 거리)만 1:1 로
-      움직이도록 기준점(lastY)을 문턱 자리(startY-60)로 둡니다. */
+   /* 88판 (#11106) — 장 끝에서 손가락을 위로 PULL_START_DIST(90px) 이상 끌어올리면
+      그때부터 다음 장을 잇습니다(0.5초 hold 대기 없음). 90px 에 못 미치면 시작하지 않고
+      손을 떼면 취소됩니다. 문턱을 넘은 순간부터 더 올라간 몫(90px 를 넘는 거리)만 1:1 로
+      움직이도록 기준점(lastY)을 문턱 자리(startY-90)로 둡니다. */
    if(-dy<PULL_START_DIST){g.lastY=t.clientY;return;}
    g.consuming=true;
    g.lastY=g.startY-PULL_START_DIST;
@@ -8635,7 +8678,7 @@ html,body{overscroll-behavior-y:contain}
   }
   g.committed=true;
   g.consuming=true;
-  /* 87판 — pulled 는 60px 문턱을 넘은 몫이라, 손가락의 실제 위치는 startY+60+pulled 입니다. */
+  /* 88판 — pulled 는 90px 문턱을 넘은 몫이라, 손가락의 실제 위치는 startY+90+pulled 입니다. */
   g.lastY=g.startY+PULL_START_DIST+pulled;
   state.lastTop=currentScrollTop();
   updateScrollEffects();
@@ -8644,10 +8687,10 @@ html,body{overscroll-behavior-y:contain}
  function onPrevMove(e,g){
   if(!e.touches||e.touches.length!==1){dropGesture();return;}
   var t=e.touches[0];
-  /* 87판 (#10970 · #10987) — 첫 화면에서 손가락을 아래로 PULL_START_DIST(60px) 이상 끌어내리면
-     그때부터 이전 장을 붙입니다(0.5초 hold 대기 없음). 60px 에 못 미치면 붙이지 않고
-     손을 떼면 취소됩니다. 문턱을 넘은 순간부터 더 내려온 몫(60px 를 넘는 거리)만 1:1 로
-     내려오도록 pulled 에서 60px 를 덜어 넘깁니다. */
+  /* 88판 (#11106) — 첫 화면에서 손가락을 아래로 PULL_START_DIST(90px) 이상 끌어내리면
+     그때부터 이전 장을 붙입니다(0.5초 hold 대기 없음). 90px 에 못 미치면 붙이지 않고
+     손을 떼면 취소됩니다. 문턱을 넘은 순간부터 더 내려온 몫(90px 를 넘는 거리)만 1:1 로
+     내려오도록 pulled 에서 90px 를 덜어 넘깁니다. */
   if(!g.committed&&(t.clientY-g.startY)<PULL_START_DIST){g.lastY=t.clientY;return;}
   var blocked=false;
   if(e.cancelable){try{e.preventDefault();blocked=true;}catch(_){blocked=false;}}
@@ -20480,8 +20523,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='87판';
- var SW_VERSION='v59';
+ var APP_VERSION='88판';
+ var SW_VERSION='v60';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -28672,6 +28715,8 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
    html += '<div class="fp-row' + (isToday ? ' fp-today' : '') + '" data-fp-day="' + day + '">' +
     '<span class="fp-date">' + currentView.month + '/' + day + '(' + wk + ')</span>' +
     '<span class="fp-range">' + escapeHtml(it.text || '') + '</span>' +
+    /* 88판 (#11152 · #11165) — [이동] 바로 왼쪽 옆에 [묵상기록] (본문 노란 박스의 묵상기록과 같은 디자인) */
+    '<button type="button" class="fp-journal" data-fp-journal="' + day + '" aria-label="이 날의 경건의 시간 묵상 기록 열기">묵상기록</button>' +
     '<button type="button" class="fp-go" data-fp-jump="' + day + '" aria-label="이 날의 경건의 시간 말씀으로 이동">이동</button></div>';
   });
   list.innerHTML = html;
@@ -28945,6 +28990,29 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   var list = el('fpFileList');
   if (list) {
    list.addEventListener('click', function (e) {
+    /* 88판 — 경건의 시간 말씀 줄 [묵상기록] (#11152 · #11165):
+       오늘 줄 → #saved 탭의 '경건의 시간 묵상 기록' 카드로 이동·포커스(__b67OpenJournal · 노란 박스 [묵상기록]과 같은 길)
+       다른 날 줄 → 그 날짜 묵상 기록이 있으면 #qtHistoryDialog 그 날짜 상세, 없으면 이전 묵상 목록 + 안내 */
+    var jb = e.target && e.target.closest ? e.target.closest('[data-fp-journal]') : null;
+    if (jb) {
+     e.preventDefault();
+     var jday = Number(jb.getAttribute('data-fp-journal'));
+     var jnow = new Date();
+     var jiso = currentView.year + '-' + String(currentView.month).padStart(2, '0') + '-' + String(jday).padStart(2, '0');
+     var jtoday = (jnow.getFullYear() === currentView.year && (jnow.getMonth() + 1) === currentView.month && jnow.getDate() === jday);
+     var jdlg = el('readingPlanDialog');
+     if (jdlg && jdlg.open) { try { jdlg.close(); } catch (er2) { jdlg.removeAttribute('open'); } }
+     if (jtoday && typeof window.__b67OpenJournal === 'function') { try { window.__b67OpenJournal(); return; } catch (er3) {} }
+     var jmod = window.__b67Journal;
+     if (jmod && typeof jmod.openHistory === 'function') {
+      var jall = (typeof jmod.readAll === 'function') ? jmod.readAll() : {};
+      try { jmod.openHistory(); } catch (er4) {}
+      if (jall && jall[jiso] && typeof jmod.renderDetail === 'function') { try { jmod.renderDetail(jiso); } catch (er5) {} }
+      else if (typeof jmod.toast === 'function') { try { jmod.toast('이 날짜에는 저장된 묵상 기록이 없습니다'); } catch (er6) {} }
+      return;
+     }
+     return;
+    }
     var b = e.target && e.target.closest ? e.target.closest('[data-fp-jump]') : null;
     if (!b) return;
     e.preventDefault();
@@ -37694,6 +37762,526 @@ body.b86-pulling #verses *,
     activated:st.activated,released:st.released,lastReason:st.lastReason,lastActiveAt:st.lastActiveAt};},
   activate:activate,release:release,clearSelection:clearSelection
  };
+})();
+</script>
+<style id="book88-today-gauge-style">
+/* ── 88판 — 하단 고정바 왼쪽 정렬 + 오른쪽 '오늘의 진도' 미니 게이지 바 (2안 · 하루 진행률) ──
+   사용자(#11051 · #11106): "본문 밑의 고정바를 왼쪽으로 밀고 오른쪽에 12/21 진도 몇 % ...
+   "2안이 좋네. 근데 1년 진행률이 아니라 하루 진행률이야. 시작해줘."
+
+   · 바 카드(84판): 순백 #ffffff · border-top 0 · 좌/우/아래 1px var(--line) · 아래 모서리 18px ·
+     패딩 5px 8px 6px 8px · 좌우 경계는 스크립트가 #read 카드 실측에 맞춤(0.00px) · .b84-dock-mask 유지.
+   · 안쪽 정렬만 왼쪽(justify-content:flex-start) · 버튼 사이 gap 5px.
+   · 왼쪽 버튼 3개: 높이 32px · 좌우 패딩 8.5px · 11.5px 글씨 · 한 줄(nowrap) · ↑ 맨 위로 연두색 그대로.
+   · 오른쪽 게이지(.b88-gauge): margin-left:auto 로 오른쪽 끝. 32px 카드 · 최소 폭 96px · 패딩 0 9px ·
+     radius 10px · 바탕 #f4f7f3 · 테두리 #d5e0d5.
+       윗줄 'M/D 진도'(10.5px · #2c4a38 · 700) + 굵은 '○%'(11.5px · #1b6b3f · 900)
+       아랫줄 4px 진행 막대(트랙 #dde7dd · 채움 #5aa448 · radius 999px)
+   · 배정 없는 날(is-rest): 'M/D 휴일' 한 줄 가운데 · ○% 와 막대 숨김.
+   · 복제 줄(#continFadeBar · 가로 말림 판)은 id 가 지워져 복제되므로 클래스(.b88-gauge)로 겁니다. */
+
+.back-to-top-wrap.b83-dock{
+  justify-content:flex-start!important;
+  gap:5px!important;
+  padding:5px 8px 6px 8px!important;
+}
+.back-to-top-wrap.b83-dock .back-to-top-btn{
+  height:32px!important; min-height:32px!important; max-height:32px!important;
+  padding:0 8.5px!important;
+  font-size:11.5px!important;
+  white-space:nowrap!important;
+}
+.back-to-top-wrap.b83-dock #backToTopBtn{
+  background:#c9efad!important;
+  border:1px solid #8fc66d!important;
+  color:#315b25!important;
+  font-weight:800!important;
+}
+
+/* 오른쪽 — 오늘의 진도 미니 게이지 바 카드 */
+.back-to-top-wrap.b83-dock .b88-gauge,
+#b88TodayGauge{
+  margin-left:auto!important; flex:0 0 auto!important;
+  display:flex!important; flex-direction:column!important; justify-content:center!important; align-items:stretch!important;
+  gap:3px!important;
+  height:32px!important; min-height:32px!important; max-height:32px!important;
+  min-width:96px!important; max-width:none!important;
+  padding:0 9px!important; box-sizing:border-box!important;
+  border-radius:10px!important;
+  background:#f4f7f3!important;
+  border:1px solid #d5e0d5!important;
+  color:#2c4a38!important;
+  font-family:inherit!important;
+  font-size:10.5px!important; font-weight:700!important; line-height:1!important;
+  letter-spacing:0!important;
+  white-space:nowrap!important;
+  text-align:left!important;
+  cursor:pointer!important;
+  -webkit-appearance:none!important; appearance:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  text-transform:none!important;
+}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-top,
+#b88TodayGauge .b88-top{
+  display:flex!important; justify-content:space-between!important; align-items:baseline!important;
+  gap:5px!important; width:100%!important; line-height:1!important;
+}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-date,
+#b88TodayGauge .b88-date{
+  color:#2c4a38!important; font-size:10.5px!important; font-weight:700!important; line-height:1!important;
+}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-pct,
+#b88TodayGauge .b88-pct{
+  color:#1b6b3f!important; font-size:11.5px!important; font-weight:900!important; line-height:1!important;
+  letter-spacing:-.2px!important;
+}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-bar,
+#b88TodayGauge .b88-bar{
+  display:block!important; width:100%!important; height:4px!important;
+  background:#dde7dd!important; border-radius:999px!important; overflow:hidden!important;
+}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-fill,
+#b88TodayGauge .b88-fill{
+  display:block!important; height:100%!important; width:0%;
+  background:#5aa448!important; border-radius:999px!important;
+  transition:width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.back-to-top-wrap.b83-dock .b88-gauge:active,
+#b88TodayGauge:active{ background:#e8f0e6!important; }
+.back-to-top-wrap.b83-dock .b88-gauge.is-done,
+#b88TodayGauge.is-done{ background:#edf6e9!important; border-color:#a6cf94!important; }
+
+/* 배정이 없는 날(주말·공휴일·예외일·쉬는 날) — 'M/D 휴일' 한 줄 가운데, ○%·막대 숨김 */
+.back-to-top-wrap.b83-dock .b88-gauge.is-rest,
+#b88TodayGauge.is-rest{ justify-content:center!important; align-items:center!important; }
+.back-to-top-wrap.b83-dock .b88-gauge.is-rest .b88-top,
+#b88TodayGauge.is-rest .b88-top{ justify-content:center!important; gap:0!important; }
+.back-to-top-wrap.b83-dock .b88-gauge.is-rest .b88-pct,
+#b88TodayGauge.is-rest .b88-pct{ display:none!important; }
+.back-to-top-wrap.b83-dock .b88-gauge.is-rest .b88-bar,
+#b88TodayGauge.is-rest .b88-bar{ display:none!important; }
+
+/* 좁은 폰(360px 등) — 여백·글씨를 살짝 좁혀 한 줄 유지 */
+@media (max-width:375px){
+  .back-to-top-wrap.b83-dock{ gap:4px!important; padding:5px 7px 6px 7px!important; }
+  .back-to-top-wrap.b83-dock .back-to-top-btn{ padding:0 7px!important; font-size:11px!important; }
+  .back-to-top-wrap.b83-dock .b88-gauge,
+  #b88TodayGauge{ min-width:88px!important; padding:0 7px!important; gap:2px!important; }
+  .back-to-top-wrap.b83-dock .b88-gauge .b88-date,
+  #b88TodayGauge .b88-date{ font-size:10px!important; }
+  .back-to-top-wrap.b83-dock .b88-gauge .b88-pct,
+  #b88TodayGauge .b88-pct{ font-size:11px!important; }
+}
+
+/* ── 88판 — 성경읽기표 '경건의 시간 말씀' 줄 [묵상기록] (#11152 · #11165) ──────────
+   본문 노란 진도 박스(#readTodayBar)의 [묵상기록] (.rtb-journal · 70판 book67-custom-style)과
+   똑같은 디자인: 배경 #e4f2eb · 테두리 1px solid #6b9e84 · 글씨 #1f523c · 12px 800 ·
+   둥글기 999px · 높이 21px · 좌우 패딩 9px · 문구 '묵상기록'. [이동] 바로 왼쪽 옆에 놓입니다. */
+#readingPlanDialog #rpFileBox .fp-row .fp-journal{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  height:21px!important; min-height:21px!important;
+  padding:0 9px!important;
+  border-radius:999px!important;
+  border:1px solid #6b9e84!important;
+  background:#e4f2eb!important;
+  color:#1f523c!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#readingPlanDialog #rpFileBox .fp-row .fp-journal:hover{ background:#d7ebe1!important; }
+#readingPlanDialog #rpFileBox .fp-row .fp-journal:active{ background:#c9e3d6!important; }
+#readingPlanDialog #rpFileBox .fp-row .fp-journal:focus-visible{ outline:2px solid #2e6b58!important; outline-offset:1px; }
+/* 좁은 폰(360px) — 날짜·여백을 살짝 줄여 범위 글씨 자리를 지키고, [묵상기록]은 본문
+   묵상기록(.rtb-journal)의 380px 이하 규칙과 같이 11.5px · 좌우 5px 로 맞춥니다 */
+@media (max-width:380px){
+  #readingPlanDialog #rpFileBox .fp-row{ gap:5px!important; padding:0 5px 0 7px!important; }
+  #readingPlanDialog #rpFileBox .fp-date{ min-width:64px!important; font-size:11.5px!important; }
+  #readingPlanDialog #rpFileBox .fp-row .fp-go{ padding:0 7px!important; }
+  #readingPlanDialog #rpFileBox .fp-row .fp-journal{ padding:0 5px!important; font-size:11.5px!important; }
+}
+
+/* ── 88판 — 메모리 창 [저장] · [이동] 글씨 한 단계 크게 (#11139) ────────────────
+   사용자: "메모리에 저장 이동 글씨도 좀 더 키워줘"
+   40·41·56판의 .mem-btn 은 800 12.5px/1 · 최소 높이 36px — 다른 창은 건드리지 않고
+   메모리 창의 [저장](.mem-save) · [이동](.mem-go) 만 14px · 높이 40px 로 키웁니다. */
+dialog#memoryDialog .mem-actions .mem-btn.mem-save,
+dialog#memoryDialog .mem-actions .mem-btn.mem-go{
+  font-size:14px!important;
+  min-height:40px!important;
+}
+
+/* ── 88판 — 본문 넘길 때 흰 카드 테두리 깜빡임 제거 (#11128) ──────────────────
+   사용자: "본문 넘길때 힌테두리가 잠시 없어졌다. 생기는데 힌테두리가 계속 보이게 해줘"
+   · 원인 — 가로 책장 넘김 판(#interactivePageCurlOverlay, z 12050)과 3D 넘김 종이
+     (#biblePageTurnOverlay, z 5000)가 #read 카드(left 10 · width 370)와 같은 자리에서
+     카드 테두리 1px(var(--line))까지 덮어, 넘기는 동안 테두리가 사라져 보였습니다.
+     (실측: 넘기는 중 왼쪽·오른쪽 테두리 픽셀이 rgb(230,232,225) → rgb(255,255,255) / 종이색)
+   · 고침 — 넘김 판들 위(z 12060)에 #read 카드 테두리만 그대로 다시 그리는 판
+     #b88ReadFrame 을 두어, 넘기는 내내 카드 테두리가 끊김 없이 보이게 합니다.
+     좌표·모서리·색·굵기는 스크립트가 #read 실측에서 1:1 로 복사하므로 평상시와 똑같습니다. */
+#b88ReadFrame{
+  position:fixed!important;
+  left:0; top:0; width:0; height:0;
+  box-sizing:border-box!important;
+  margin:0!important; padding:0!important;
+  background:transparent!important;
+  border-style:solid!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+  -webkit-user-select:none!important; user-select:none!important;
+  z-index:12060!important;
+  display:none;
+}
+#b88ReadFrame.is-on{ display:block!important; }
+</style>
+<script id="book88-today-gauge-js">
+/* ── 88판 — 하단 고정바 오른쪽 '오늘의 진도' 미니 게이지 바의 값 계산·갱신 (하루 진행률) ─────
+   · 하루 진행률 = 오늘 날짜에 배정된 읽기 범위(__readingPlanTodayRefs) 가운데
+     오늘 앱에서 본문에 열어 본 장의 글자 수(__readingPlanChapterChars — 읽기표가 날짜별 분량을
+     재는 것과 같은 chapterText) 비율 → 0~100%. 오늘 완료(__readingPlanTodayDone) 체크 시 100%.
+     1년 누적 진행률이 아닙니다.
+   · '오늘 읽음' 기록은 localStorage globalBibleTodayReadV1 — { "YYYY-MM-DD": { "책:장": 1 } }.
+     지난 날짜 기록은 지워 오늘 것만 둡니다. 오늘 배정 범위 밖의 장은 세지 않습니다.
+   · 배정이 없는 날(주말·공휴일·예외일·휴일)은 'M/D 휴일' 로 두고 막대를 숨깁니다(0 나눗셈·NaN 없음).
+   · 읽기표 완료 체크/해제 · 노란 진도 박스 완료 · 장 이동(renderChapter · 이어 읽기 활성 장 ·
+     책/장 선택) · 1년 읽기표 업로드/해제 · 예외일 변경 · 창 닫기 · 자정 날짜 변경에 맞춰 다시 그립니다.
+   · 게이지를 누르면 노란 '오늘의 진도' 박스를 열고, 이미 열려 있으면 읽기표 창을 엽니다.
+   · 이 단추는 <button> 이라 밀어 올리기/당기기(pull-up/pull-down)와 86판 글자 선택 가드가
+     이 단추에서 시작한 손짓을 무시합니다(오조작 없음). */
+(function(){
+ "use strict";
+ if(window.__b88TodayGauge)return;
+ var read=document.getElementById("read");
+ var bar=(read&&read.querySelector)?read.querySelector(":scope > .back-to-top-wrap"):null;
+ var btn=document.getElementById("b88TodayGauge");
+ if(!read||!bar||!btn)return;
+ window.__b88TodayGauge=true;
+
+ var STORE_KEY="globalBibleTodayReadV1";
+ var dateEl=btn.querySelector(".b88-date");
+ var pctEl=btn.querySelector(".b88-pct");
+ var fillEl=btn.querySelector(".b88-fill");
+ var lastIso="",readMap=null,lastSig="",schedTimer=0;
+
+ function pad2(n){return n<10?"0"+n:String(n);}
+ function isoOf(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+ function readTabVisible(){try{return !read.classList.contains("hidden");}catch(e){return false;}}
+ function loadReadMap(){
+  try{
+   var o=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");
+   if(o&&typeof o==="object"&&!Array.isArray(o))return o;
+  }catch(e){}
+  return {};
+ }
+ function saveReadMap(){try{localStorage.setItem(STORE_KEY,JSON.stringify(readMap||{}));}catch(e){}}
+
+ function todayRefs(){
+  try{
+   if(typeof window.__readingPlanTodayRefs==="function"){
+    var r=window.__readingPlanTodayRefs();
+    if(r&&r.length)return r;
+   }
+  }catch(e){}
+  return [];
+ }
+ function chapterChars(b,c){
+  try{
+   if(typeof window.__readingPlanChapterChars==="function"){
+    var n=window.__readingPlanChapterChars(b,c);
+    if(isFinite(n)&&n>0)return n;
+   }
+  }catch(e){}
+  return 0;
+ }
+ function inRefs(refs,b,c){
+  for(var i=0;i<refs.length;i++){if(refs[i].b===b&&refs[i].c===c)return true;}
+  return false;
+ }
+ /* 지금 화면에서 활성인 장 — 이어 읽기(pull-up)로 붙인 장까지 포함 */
+ function activeChapter(){
+  try{
+   var pu=window.__pullUpNextChapterState;
+   if(pu&&pu.activeKey){
+    var m=/^(\d+):(\d+)$/.exec(String(pu.activeKey));
+    if(m)return {b:+m[1],c:+m[2]};
+   }
+  }catch(e){}
+  try{
+   var b=Number((document.getElementById("book")||{}).value)||0;
+   var c=Number((document.getElementById("chapter")||{}).value)||0;
+   if(b&&c)return {b:b,c:c};
+  }catch(e){}
+  return null;
+ }
+ /* 오늘 배정 범위에 속한 장을 본문에서 보여 줄 때만 '오늘 읽음'으로 적어 둡니다. */
+ function recordCurrent(iso,refs){
+  if(!readTabVisible()||!refs.length)return false;
+  var cur=activeChapter();
+  if(!cur||!inRefs(refs,cur.b,cur.c))return false;
+  if(!readMap)readMap=loadReadMap();
+  var set=readMap[iso];
+  if(!set||typeof set!=="object"||Array.isArray(set)){set={};readMap[iso]=set;}
+  var k=cur.b+":"+cur.c;
+  if(set[k])return false;
+  set[k]=1;
+  for(var d in readMap){if(Object.prototype.hasOwnProperty.call(readMap,d)&&d!==iso)delete readMap[d];}
+  saveReadMap();
+  return true;
+ }
+ function compute(){
+  var now=new Date(),iso=isoOf(now),md=(now.getMonth()+1)+"/"+now.getDate();
+  var info=null;
+  try{if(typeof window.__readingPlanToday==="function")info=window.__readingPlanToday();}catch(e){}
+  var refs=todayRefs();
+  if(refs.length)recordCurrent(iso,refs);
+  var hasReading=refs.length>0&&(!info||!!info.hasReading);
+  if(!hasReading){
+   return {iso:iso,md:md,rest:true,hasReading:false,pct:0,checked:false,done:false,total:0,read:0,n:0,refs:[]};
+  }
+  var checked=false;
+  try{var ds=(typeof window.__readingPlanTodayDone==="function")?window.__readingPlanTodayDone():null;checked=!!(ds&&ds.checked);}catch(e){}
+  var set=(readMap&&readMap[iso])||{};
+  var total=0,read=0,n=0;
+  for(var i=0;i<refs.length;i++){
+   var b=refs[i].b,c=refs[i].c,w=chapterChars(b,c);
+   if(!(w>0))w=1;                         /* 글자 수를 못 재면 장 수 비례 */
+   total+=w;
+   if(set[b+":"+c]){read+=w;n++;}
+  }
+  var pct;
+  if(checked||total<=0||read>=total){pct=100;read=total;}
+  else pct=Math.min(99,Math.round(read/total*100));
+  if(!isFinite(pct)||pct<0)pct=0;
+  return {iso:iso,md:md,rest:false,hasReading:true,pct:pct,checked:checked,done:pct>=100,total:total,read:read,n:n,refs:refs};
+ }
+ function paint(st){
+  var sig=st.iso+"|"+(st.rest?1:0)+"|"+(st.hasReading?1:0)+"|"+st.pct+"|"+(st.checked?1:0);
+  if(sig===lastSig)return false;
+  lastSig=sig;
+  btn.classList.toggle("is-rest",!!st.rest);
+  btn.classList.toggle("is-done",!!st.done&&!st.rest);
+  if(st.rest){
+   dateEl.textContent=st.md+" 휴일";
+   pctEl.textContent="";
+   fillEl.style.width="0%";
+   btn.setAttribute("aria-label",st.md+" 휴일 — 오늘은 읽기 범위가 없습니다");
+  }else{
+   dateEl.textContent=st.md+" 진도";
+   pctEl.textContent=st.pct+"%";
+   fillEl.style.width=st.pct+"%";
+   btn.setAttribute("aria-label",st.md+" 오늘 성경 읽기 진도 "+st.pct+"% — 누르면 오늘의 진도 막대 열기");
+  }
+  try{
+   btn.setAttribute("data-pct",String(st.pct));
+   btn.setAttribute("data-rest",st.rest?"1":"0");
+   btn.setAttribute("data-checked",st.checked?"1":"0");
+  }catch(e){}
+  return true;
+ }
+ function refresh(){
+  var st=null;
+  try{
+   var iso=isoOf(new Date());
+   if(!readMap||iso!==lastIso){lastIso=iso;readMap=loadReadMap();}
+   st=compute();
+   paint(st);
+   window.__b88TodayGaugeState=st;
+  }catch(e){}
+  return st;
+ }
+ function schedule(){
+  if(schedTimer)return;
+  schedTimer=setTimeout(function(){schedTimer=0;refresh();},40);
+ }
+
+ /* ── 게이지를 누르면 — 노란 '오늘의 진도' 박스 열기 → 이미 열려 있으면 읽기표 창 ── */
+ btn.addEventListener("click",function(e){
+  try{e.preventDefault();e.stopPropagation();}catch(_){}
+  try{
+   var b67=window.__b67Bar;
+   if(b67&&typeof b67.isOpen==="function"&&typeof b67.open==="function"&&!b67.isOpen()){
+    b67.open();
+    schedule();
+    return;
+   }
+   var openBtn=document.getElementById("readingPlanOpenBtn");
+   if(openBtn)openBtn.click();
+  }catch(err){}
+ });
+
+ /* ── 바뀌는 순간마다 — 이벤트 + 0.7초마다 가볍게 확인(이어 읽기 활성 장 · 자정 날짜 변경) ── */
+ window.addEventListener("bible-reading-plan-done-changed",schedule);
+ window.addEventListener("bible-year-plan-changed",schedule);
+ window.addEventListener("bible-file-plan-changed",schedule);
+ window.addEventListener("change",schedule,true);
+ window.addEventListener("click",schedule,true);
+ window.addEventListener("touchend",schedule,{passive:true,capture:true});
+ window.addEventListener("pointerup",schedule,true);
+ window.addEventListener("focus",schedule);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh();});
+ window.addEventListener("storage",function(e){
+  if(e&&e.key&&e.key!==STORE_KEY)return;
+  readMap=loadReadMap();lastSig="";refresh();
+ });
+ try{
+  var rp=document.getElementById("readingPlanDialog");
+  if(rp)rp.addEventListener("close",schedule);
+ }catch(e){}
+ try{
+  if(window.MutationObserver){
+   var vs=document.getElementById("verses");
+   if(vs)new MutationObserver(schedule).observe(vs,{childList:true});
+   var rp2=document.getElementById("readingPlanDialog");
+   if(rp2)new MutationObserver(schedule).observe(rp2,{attributes:true,attributeFilter:["open"]});
+  }
+ }catch(e){}
+ setInterval(function(){if(!document.hidden)refresh();},700);
+
+ window.__b88TodayGauge={
+  STORE_KEY:STORE_KEY,
+  refresh:refresh,
+  schedule:schedule,
+  compute:compute,
+  state:function(){return window.__b88TodayGaugeState||null;},
+  recorded:function(){return readMap?JSON.parse(JSON.stringify(readMap)):null;},
+  activeChapter:activeChapter
+ };
+ refresh();
+})();
+
+/* ── 88판 — 넘기는 동안에도 #read 카드 테두리가 끊김 없이 보이게 (#11128) ───────────
+   · 넘김 판(#interactivePageCurlOverlay z 12050 · #biblePageTurnOverlay z 5000)이 카드
+     테두리까지 덮어 넘기는 동안 테두리가 사라져 보이는 것을, 판들 위(z 12060)에
+     카드 테두리만 다시 그리는 #b88ReadFrame 으로 막습니다.
+   · 자리·크기·모서리(18px)·굵기(1px)·색(var(--line) 실측)을 #read 에서 그대로 복사합니다.
+   · 넘김·밀어 잇기·당겨 붙이기 중에만 켜지고, 끝난 뒤 하단 고정 바가 다시 보이면 꺼집니다
+     (바 테두리가 카드와 0.00px 로 같은 자리라 바가 보이는 동안에는 판이 필요 없습니다). */
+(function(){
+ "use strict";
+ if(window.__b88ReadFrame)return;
+ var read=document.getElementById("read");
+ if(!read)return;
+ window.__b88ReadFrame=true;
+ var frame=null,on=false,spinId=0,keepUntil=0,lastSig="";
+ function nowMs(){try{return (window.performance&&performance.now)?performance.now():Date.now();}catch(e){return Date.now();}}
+ function bodyEl(){return document.body||document.documentElement;}
+ function ensureFrame(){
+  if(frame&&frame.isConnected)return frame;
+  frame=document.createElement("div");
+  frame.id="b88ReadFrame";
+  frame.setAttribute("aria-hidden","true");
+  bodyEl().appendChild(frame);
+  lastSig="";
+  return frame;
+ }
+ function inTransition(){
+  try{
+   if(document.getElementById("biblePageTurnOverlay"))return true;
+   if(document.getElementById("interactivePageCurlOverlay"))return true;
+   if(document.getElementById("continFadeBar"))return true;
+   if(document.getElementById("pullPrevCurtain"))return true;
+   var pu=window.__pullUpNextChapterState;
+   if(pu){
+    var g=pu.gesture;
+    if(g&&(g.consuming||g.committed))return true;
+    if(pu.promoting)return true;
+    if(pu.prevBlocks&&pu.prevBlocks.length)return true;
+    if(pu.ctlApplied&&Math.abs(pu.ctlApplied)>0.5)return true;
+   }
+   var ipc=window.__interactivePageCurlState;
+   if(ipc&&ipc.phase&&ipc.phase!=="idle"&&ipc.phase!=="pending")return true;
+   var ts=window.__b70TurnScroll;
+   if(ts&&typeof ts.active==="function"&&ts.active())return true;
+  }catch(e){}
+  return false;
+ }
+ function bottomBarShown(){
+  try{
+   var bar=read.querySelector(":scope > .back-to-top-wrap");
+   if(!bar)return true;
+   return !bar.classList.contains("b83-hidden");
+  }catch(e){return true;}
+ }
+ function hide(f){
+  if(on&&f){on=false;f.classList.remove("is-on");}
+ }
+ function syncFrame(want){
+  var f=ensureFrame();
+  if(read.classList.contains("hidden")){hide(f);return false;}
+  var rr=read.getBoundingClientRect();
+  if(!rr||!(rr.width>0)||!(rr.height>0)){hide(f);return false;}
+  var cs=getComputedStyle(read);
+  if(!(parseFloat(cs.borderLeftWidth)>0)){hide(f);return false;}
+  var sig=[rr.left,rr.top,rr.width,rr.height,
+           cs.borderTopLeftRadius,cs.borderTopRightRadius,cs.borderBottomRightRadius,cs.borderBottomLeftRadius,
+           cs.borderTopWidth,cs.borderRightWidth,cs.borderBottomWidth,cs.borderLeftWidth,
+           cs.borderTopColor,cs.borderRightColor,cs.borderBottomColor,cs.borderLeftColor].join("|");
+  if(sig!==lastSig){
+   lastSig=sig;
+   f.style.setProperty("left",rr.left+"px","important");
+   f.style.setProperty("top",rr.top+"px","important");
+   f.style.setProperty("width",rr.width+"px","important");
+   f.style.setProperty("height",rr.height+"px","important");
+   f.style.setProperty("border-top-left-radius",cs.borderTopLeftRadius,"important");
+   f.style.setProperty("border-top-right-radius",cs.borderTopRightRadius,"important");
+   f.style.setProperty("border-bottom-right-radius",cs.borderBottomRightRadius,"important");
+   f.style.setProperty("border-bottom-left-radius",cs.borderBottomLeftRadius,"important");
+   f.style.setProperty("border-top-width",cs.borderTopWidth,"important");
+   f.style.setProperty("border-right-width",cs.borderRightWidth,"important");
+   f.style.setProperty("border-bottom-width",cs.borderBottomWidth,"important");
+   f.style.setProperty("border-left-width",cs.borderLeftWidth,"important");
+   f.style.setProperty("border-top-color",cs.borderTopColor,"important");
+   f.style.setProperty("border-right-color",cs.borderRightColor,"important");
+   f.style.setProperty("border-bottom-color",cs.borderBottomColor,"important");
+   f.style.setProperty("border-left-color",cs.borderLeftColor,"important");
+  }
+  if(want){
+   if(!on){on=true;f.classList.add("is-on");}
+  }else hide(f);
+  return true;
+ }
+ function loop(){
+  spinId=0;
+  var live=inTransition();
+  if(live)keepUntil=nowMs()+600;
+  var want=live||(nowMs()<=keepUntil&&!bottomBarShown());
+  if(!want){if(frame)hide(frame);return;}
+  syncFrame(true);
+  spinId=requestAnimationFrame(loop);
+ }
+ function kick(){
+  if(inTransition()){
+   keepUntil=nowMs()+600;
+   if(!spinId){spinId=requestAnimationFrame(loop);}
+   else syncFrame(true);
+  }
+ }
+ var EVS=["touchstart","touchmove","touchend","touchcancel","pointerdown","pointerup","click","keydown","scroll"];
+ for(var i=0;i<EVS.length;i++){
+  try{window.addEventListener(EVS[i],kick,{passive:true,capture:true});}catch(_){window.addEventListener(EVS[i],kick,true);}
+ }
+ window.addEventListener("resize",kick,{passive:true});
+ window.addEventListener("orientationchange",kick,{passive:true});
+ window.addEventListener("pageshow",kick);
+ try{
+  if(window.MutationObserver){
+   new MutationObserver(kick).observe(bodyEl(),{childList:true,subtree:true});
+  }
+ }catch(e){}
+ window.__b88ReadFrameState=function(){return {on:!!on,lastSig:lastSig,keepUntil:keepUntil,spin:!!spinId,frame:!!frame};};
 })();
 </script>
 </html>
