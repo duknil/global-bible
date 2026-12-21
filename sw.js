@@ -487,9 +487,14 @@
  * v67 → v68 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 97판(개역한글 BIBLE_KRV_OLD 오타·단어·내용 차이 정정 — 적용 771 · 제외 61 · 부분적용 5,
+ * 개역개정 BIBLE_KRV 는 그대로)에서 v68 → v69 로 올렸습니다 — 껍데기(index.html)의 본문이 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v68';
+const CACHE = 'global-bible-pwa-v69';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
