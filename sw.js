@@ -568,9 +568,19 @@
  * ② 경건의 시간 범위 끝 표시(.b104-qt-end-line · 연노랑 6px 선 + `경건의 시간`) —
  *    오늘/어제의 장 중간 끝 절 아래에 표시, D+2 가 되면 자동으로 사라짐
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 105판(우측 회색 스크롤 선 완전 제거 · #13318)에서
+ * v76 → v77 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * ① 앱이 직접 그리던 우측 회색 스크롤 선(#b96ScrollLine, 96~104판) 완전 제거 —
+ *    book96-js ensureLine() 이 선 요소를 만들지 않음(DOM 0개) + book105-style 강제 숨김 +
+ *    book105-js 가 남은 요소를 DOM 에서 제거하고 다시 붙으면 즉시 제거
+ * ② 모든 스크롤 영역 기본 스크롤 막대 숨김 강화 — scrollbar-width:none · -ms-overflow-style:none ·
+ *    ::-webkit-scrollbar(-thumb/-track/-corner/-button) display:none · 0px · 투명
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v76';
+const CACHE = 'global-bible-pwa-v77';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

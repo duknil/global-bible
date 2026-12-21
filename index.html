@@ -2614,7 +2614,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 104판 (v76)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 105판 (v77)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -21112,8 +21112,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='104판';
- var SW_VERSION='v76';
+ var APP_VERSION='105판';
+ var SW_VERSION='v77';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -43413,6 +43413,8 @@ html.b96-sb body::-webkit-scrollbar{
     ══════════════════════════════════════════════════════════════════════════ */
  var line=null, lineOn=false, hideTimer=0, lineDrag=null, geom=null;
  function ensureLine(){
+  /* 105판 (#13318) — 우측 회색 스크롤 선 완전 제거: 요소를 만들지 않습니다. */
+  return null;
   if(line&&line.isConnected)return line;
   line=document.createElement("div");
   line.id="b96ScrollLine";
@@ -45050,6 +45052,159 @@ header .brand .logo img{
   refresh();
   window.__b104QtEnd={refresh:refresh,boundaries:boundaries};
  })();
+})();
+</script>
+<style id="book105-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   105판 (v77) — 우측 회색 스크롤 선 완전 제거 (#13318)
+
+   사용자 (#13318): "우측의 회색선이 아직도 남아있어. 없앨수 없나?"
+
+   ① 앱이 직접 만들던 회색 세로 선(#b96ScrollLine) — 96~104판에서 스크롤할 때마다
+      오른쪽 여백에 나타나던 선 — 을 완전히 없앱니다.
+      · book96-js 의 ensureLine() 이 요소를 아예 만들지 않게 패치(빌드) — DOM 0개
+      · 만에 하나 남은 요소·클래스가 있어도 보이지 않게 CSS 로 강제 숨김 + script105 가 DOM 에서 제거
+   ② 모든 스크롤 영역의 브라우저 기본 스크롤 막대 숨김을 한 겹 더 강화:
+      html · body(103판부터 유일한 세로 스크롤 상자, height:100dvh·overflow-y:auto 그대로) ·
+      #read · #verses · .wrap · #saved · #search · #read > .controls · dialog · .b96-scroll-box · *
+      · scrollbar-width:none · -ms-overflow-style:none
+      · ::-webkit-scrollbar · -thumb · -track · -corner · -button → display:none · 0px · 투명
+   ③ 스크롤 동작(overflow-y:auto 등)·104판 body 안쪽 스크롤·삼성 브라우저 pull-up 고정 줄·
+      경건의 시간 경계선·하단 진도 게이지는 한 글자도 건드리지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 앱이 그리던 회색 스크롤 선 — 완전 숨김 ─────────────────────────────── */
+#b96ScrollLine,
+#b96ScrollLine.is-on,
+#b96ScrollLine.b102-hidden,
+#b96ScrollLine.b102-fading,
+#b96ScrollLine.b102-instant{
+  display:none!important;
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  width:0!important;
+  height:0!important;
+  min-width:0!important;
+  max-width:0!important;
+  min-height:0!important;
+  max-height:0!important;
+  border:0!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  transition:none!important;
+  overflow:hidden!important;
+}
+
+/* ── ② 모든 스크롤 영역 — 기본 스크롤 막대 숨김 강화 ──────────────────────── */
+html, body, #read, #verses, .wrap, #saved, #search, #read > .controls, dialog,
+.b96-scroll-box, *{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#read::-webkit-scrollbar,
+#verses::-webkit-scrollbar,
+.wrap::-webkit-scrollbar,
+#saved::-webkit-scrollbar,
+#search::-webkit-scrollbar,
+#read > .controls::-webkit-scrollbar,
+dialog::-webkit-scrollbar,
+.b96-scroll-box::-webkit-scrollbar,
+*::-webkit-scrollbar{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  background:transparent!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+#read::-webkit-scrollbar-thumb,
+#verses::-webkit-scrollbar-thumb,
+.wrap::-webkit-scrollbar-thumb,
+#saved::-webkit-scrollbar-thumb,
+#search::-webkit-scrollbar-thumb,
+dialog::-webkit-scrollbar-thumb,
+.b96-scroll-box::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  background:transparent!important;
+  border:0!important;
+  -webkit-box-shadow:none!important;
+  box-shadow:none!important;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+#read::-webkit-scrollbar-track,
+#verses::-webkit-scrollbar-track,
+.wrap::-webkit-scrollbar-track,
+#saved::-webkit-scrollbar-track,
+#search::-webkit-scrollbar-track,
+dialog::-webkit-scrollbar-track,
+.b96-scroll-box::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track,
+html::-webkit-scrollbar-corner,
+body::-webkit-scrollbar-corner,
+*::-webkit-scrollbar-corner,
+html::-webkit-scrollbar-button,
+body::-webkit-scrollbar-button,
+*::-webkit-scrollbar-button{
+  display:none!important;
+  width:0!important;
+  height:0!important;
+  background:transparent!important;
+  border:0!important;
+}
+
+/* ── ③ 스크롤 상자 구조는 그대로 ( 값은 바꾸지 않음 — 주석만 남김 ) ───────────
+   103판: html{height:100%;overflow:hidden} · body{height:100dvh;overflow-y:auto}
+   104판: #read > .controls 는 script 가 위치·fixed 관리 · .b104-qt-end-line 경계선
+   — 이 블록은 위 규칙들을 덮지 않습니다. */
+</style>
+<script id="book105-js">
+/* ── 105판 (v77) — 우측 회색 스크롤 선(#b96ScrollLine) 완전 제거 (#13318) ─────────
+   book96-js 의 ensureLine() 이 105판 빌드에서 null 을 돌려주도록 패치되어 선 요소가
+   아예 만들어지지 않습니다(DOM 0개). 이 스크립트는 이중 안전장치로,
+     · 만에 하나 남아 있는 #b96ScrollLine 요소를 DOM 에서 떼어 내고
+     · 뒤늦게 다시 붙는 것이 있으면 즉시 다시 떼어 냅니다.
+   스크롤 동작·overflow·고정 줄·경건의 시간 경계선·진도 게이지는 건드리지 않습니다. */
+(function(){
+ "use strict";
+ if(window.__b105)return;
+ function strip(){
+  try{
+   var nodes=document.querySelectorAll("#b96ScrollLine");
+   for(var i=0;i<nodes.length;i++){
+    var n=nodes[i];
+    if(n&&n.parentNode)n.parentNode.removeChild(n);
+   }
+  }catch(_){}
+  return true;
+ }
+ window.__b105={installed:true,strip:strip,count:function(){return document.querySelectorAll("#b96ScrollLine").length;}};
+ strip();
+ try{
+  if(window.MutationObserver&&document.body){
+   var mo=new MutationObserver(function(){
+    try{ if(document.getElementById("b96ScrollLine"))strip(); }catch(_){}
+   });
+   mo.observe(document.body,{childList:true});
+   window.__b105.observer=mo;
+  }
+ }catch(_){}
+ if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",strip,{once:true});
+ }
+ window.addEventListener("load",function(){strip();},{once:true});
+ window.addEventListener("pageshow",function(){strip();});
+ document.addEventListener("visibilitychange",function(){ if(!document.hidden)strip(); });
 })();
 </script>
 </html>
