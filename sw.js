@@ -462,9 +462,16 @@
  * v63 → v64 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 93판(`노트백업` 폰 공유창 연동 — showDirectoryPicker → navigator.share+canShare({files}) → 다운로드 폴백 ·
+ * `묵상노트` 탭 박스 아래 작은 안내 글 제거 · 본문 동그라미 뱃지 24px → 20px ·
+ * `설정 내보내기` [파일로 저장] 도 같은 폴더 지정/공유창 우선순위)에서
+ * v64 → v65 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v64';
+const CACHE = 'global-bible-pwa-v65';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

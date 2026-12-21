@@ -2517,7 +2517,7 @@ dialog#memoryDialog .mem-done{
  <button type="button" class="b92-restore-btn" id="b92NoteRestoreBtn">백업불러오기</button>
  <input type="file" id="b92NoteRestoreFile" accept="application/json,.json" multiple class="hidden">
 </div>
-<p class="b92-backup-hint" id="b92BackupHint"></p>
+<!-- 93판 (#11905) — 박스 아래 작은 안내 글 제거 -->
 </section>
 <section id="settings" class="panel hidden">
 <div class="b35-panel-head"><h2 class="b35-panel-title settings-title">앱 설정</h2><!-- 91판 (#11770 · #11784) — 2안: 제목 옆 초소형 [세례 | 침례] 세그먼트 --><div class="b91-baptism-seg" id="b91BaptismSeg" role="group" aria-label="세례·침례 용어 선택"><button type="button" class="b91-bap-btn active" id="b91BapSe" data-term="세례" aria-pressed="true">세례</button><button type="button" class="b91-bap-btn" id="b91BapChim" data-term="침례" aria-pressed="false">침례</button></div><!-- 90판 (#11545) — [닫기] 바로 왼쪽에 [↓ 맨 아래로] --><button type="button" class="b90-settings-nav-btn" id="b90SettingsBottomBtn" aria-label="앱 설정 맨 아래로 가기">↓ 맨 아래로</button><button type="button" class="b35-panel-close" id="b80SettingsClose" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
@@ -2614,7 +2614,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 92판 (v64)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 93판 (v65)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20685,8 +20685,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='92판';
- var SW_VERSION='v64';
+ var APP_VERSION='93판';
+ var SW_VERSION='v65';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -42125,10 +42125,20 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
    return true;
   } catch (e3) { return false; }
  }
+ function backupFile(name, text) {
+  try { return new File([text], name, { type: 'application/json' }); } catch (e) { return null; }
+ }
+ function canShareBackup(files) {
+  try {
+   return !!(files && files[0] && files[1] && typeof navigator.share === 'function' &&
+             typeof navigator.canShare === 'function' && navigator.canShare({ files: files }));
+  } catch (e) { return false; }
+ }
  async function doBackup() {
   var pl = backupPayloads();
   var names = [pl.files[0].name, pl.files[1].name];
   var counts = [pl.files[0].count, pl.files[1].count];
+  /* ① PC 크롬/엣지 — 폴더 선택창에서 고른 폴더에 두 파일 직접 저장 */
   if (typeof window.showDirectoryPicker === 'function') {
    try {
     var dir = await window.showDirectoryPicker({ mode: 'readwrite' });
@@ -42144,6 +42154,22 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
     }
    }
   }
+  /* ② 안드로이드 폰 등 — 공유창으로 두 파일을 바로 첨부(내 파일 · 구글 드라이브 폴더 선택 저장) */
+  var shareFiles = [backupFile(pl.files[0].name, pl.files[0].text), backupFile(pl.files[1].name, pl.files[1].text)];
+  if (canShareBackup(shareFiles)) {
+   try {
+    await navigator.share({ files: shareFiles, title: '글로벌 바이블 노트 백업' });
+    state.lastBackup = { method: 'share', files: names, counts: counts, title: '글로벌 바이블 노트 백업' };
+    toast('노트백업 2개 파일을 공유창으로 보냈어요');
+    return state.lastBackup;
+   } catch (err2) {
+    if (err2 && err2.name === 'AbortError') {
+     state.lastBackup = { method: 'abort', files: [], counts: counts };
+     return state.lastBackup;
+    }
+   }
+  }
+  /* ③ 둘 다 없음 — 기존 순차 다운로드 폴백 */
   downloadText(pl.files[0].name, pl.files[0].text);
   await new Promise(function (r) { setTimeout(r, 160); });
   downloadText(pl.files[1].name, pl.files[1].text);
@@ -42271,10 +42297,7 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
   try { if (vhistDlg && vhistDlg.open && vhistView.mode === 'list') renderVHistList(); } catch (e4) {}
  }
  function updateBackupHint() {
-  var h = $('b92BackupHint');
-  if (!h) return;
-  var s = stamp8(new Date());
-  h.textContent = '• 저장 파일 2개: 경건의 시간 기록(' + s + ').json · 말씀묵상노트(' + s + ').json';
+  /* 93판 (#11905) — 박스 아래 작은 안내 글 제거: 글자를 채우지 않습니다. */
  }
 
  /* ── 묶기 ──────────────────────────────────────────────────────────────────── */
@@ -42354,6 +42377,236 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
   restoreFromFiles: restoreFromFiles,
   decorateAll: decorateAll,
   state: state
+ };
+})();
+
+</script>
+<style id="book93-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   93판 — (#11905)
+     ① 본문 절 오른쪽 동그라미 뱃지 크기 축소: 24px → 20px
+        (테두리 1.6px · 숫자 10.5px 굵게 정중앙 · 아래 `대조` 와 가운데 세로선 그대로)
+        누름 영역(hit-box)만 ::after 로 30px 확보 — 보이는 원과 배치 크기는 20px 그대로
+     ② 묵상노트 탭 박스 아래 작은 안내 글(저장 파일 2개 이름 안내) 제거
+        — HTML 의 안내 글 요소와 스크립트의 글자 채우기를 걷어 냈고,
+          혹시 남아도 보이지 않게 display:none
+     ③ `노트백업` 폰 공유창 연동 · `설정 내보내기` [파일로 저장] 폴더/공유창 연동은
+        book92-note-js 의 doBackup 과 book93-export-save-js 가 맡습니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 본문 절 동그라미 뱃지 — 20px × 20px ───────────────────────────────────── */
+.verse-actions .b92-circle{
+  position:relative!important;
+  width:20px!important;
+  height:20px!important;
+  min-width:20px!important;
+  max-width:20px!important;
+  padding:0!important;
+  border:1.6px solid #b6c8bf!important;
+  border-radius:50%!important;
+  font-size:10.5px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  letter-spacing:-.2px!important;
+}
+.verse-actions .b92-circle.has-notes{
+  border-color:#3E7C66!important;
+}
+
+/* 손가락으로 편하게 누를 수 있게 누름 영역만 30px 원형 (보이는 동그라미는 20px 그대로) */
+.verse-actions .b92-circle::after{
+  content:''!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  width:30px!important;
+  height:30px!important;
+  transform:translate(-50%,-50%)!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  pointer-events:auto!important;
+}
+/* 누름 영역이 아래 `대조` 단추 윗변을 3px 덮지 않도록 `대조` 를 위에 둡니다 */
+.verse-actions .verse-compare-toggle{
+  position:relative!important;
+  z-index:1!important;
+}
+
+/* ── ② 묵상노트 탭 작은 안내 글 — 남아도 보이지 않게 ─────────────────────────── */
+#saved .b92-backup-hint{display:none!important}
+
+</style>
+<script id="book93-export-save-js">
+/* ── 93판 — 설정 내보내기 창 [파일로 저장] (#11917 · #11922) ─────────────────────
+   사용자: "설정 내보내기 할때도 폴더 지정하게 될까?" → "그렇게 해줘."
+
+   `노트백업`(#b92NoteBackupBtn)과 똑같은 우선순위로 [파일로 저장](#b60ExportFileBtn) 을 바꿉니다:
+    1. window.showDirectoryPicker 지원 환경(PC 크롬/엣지 등):
+       폴더 선택창을 열어 `성경앱_설정백업_YYYYMMDD.json` 을 고른 폴더에 직접 저장.
+       사용자가 창을 닫으면(AbortError) 아무 안내도 없이 돌아옵니다.
+    2. showDirectoryPicker 미지원 환경(안드로이드 폰 등)에서
+       navigator.share · navigator.canShare({ files: [file] }) 지원 시:
+       navigator.share({ files: [file], title: '글로벌 바이블 설정 백업' }) 으로 폰 공유창을 열어
+       `내 파일` · `구글 드라이브` 등으로 폴더 선택 저장. (AbortError 무음)
+    3. 둘 다 미지원 환경: 기존처럼 .json 기본 다운로드 저장.
+       (공유 창이 AbortError 가 아닌 오류로 실패해도 다운로드로 안전하게 저장합니다.)
+
+   60판 스크립트의 [파일로 저장] 손잡이는 단추에 바로 붙어 있어, 문서 캡처 단계에서 먼저 받아
+   원래 손잡이가 두 번 저장하지 않게 막습니다(capture + stopImmediatePropagation).
+   검사용 — window.__b93ExportSave */
+(function () {
+ 'use strict';
+ if (window.__b93ExportSaveInstalled) return;
+ window.__b93ExportSaveInstalled = true;
+
+ var SHARE_TITLE = '글로벌 바이블 설정 백업';
+ var state = { calls: [], directories: [], fallbacks: [], aborted: 0, errors: [], busy: false, last: null };
+
+ function el(id) { return document.getElementById(id); }
+ function pad2(n) { return (n < 10 ? '0' : '') + n; }
+ function stamp(d) { return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+ function byteLen(text) {
+  try { return new Blob([text]).size; } catch (e) { return String(text || '').length; }
+ }
+
+ function setStatus(t, kind) {
+  var s = el('b60ExportStatus');
+  if (!s) return;
+  s.textContent = t || '';
+  if (kind) s.dataset.kind = kind; else s.removeAttribute('data-kind');
+ }
+
+ /* 60판 openExport() 가 담아 둔 지금 내보낸 .json 글과 파일 이름 */
+ function currentExport() {
+  var b = window.__b60Backup, text = '', filename = '';
+  try { if (b && typeof b.text === 'function') text = String(b.text() || ''); } catch (e) {}
+  try { if (b && typeof b.filename === 'function') filename = String(b.filename() || ''); } catch (e2) {}
+  if (!text && b && typeof b.buildPayload === 'function') {
+   try { text = JSON.stringify(b.buildPayload(), null, 2); } catch (e3) {}
+  }
+  if (!filename) filename = '성경앱_설정백업_' + stamp(new Date()) + '.json';
+  return { text: text, filename: filename };
+ }
+
+ function writeFileToDir(dir, name, text) {
+  return dir.getFileHandle(name, { create: true }).then(function (fh) {
+   return fh.createWritable().then(function (w) {
+    return w.write(text).then(function () { return w.close(); });
+   });
+  });
+ }
+
+ function downloadText(filename, text) {
+  try {
+   var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+   var url = URL.createObjectURL(blob);
+   var a = document.createElement('a');
+   a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+   document.body.appendChild(a);
+   a.click();
+   setTimeout(function () {
+    try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+    try { URL.revokeObjectURL(url); } catch (e2) {}
+   }, 2000);
+   return true;
+  } catch (e3) { return false; }
+ }
+
+ function makeFile(ex) {
+  try { return new File([ex.text], ex.filename, { type: 'application/json' }); } catch (e) { return null; }
+ }
+
+ function canShareFile(file) {
+  try {
+   return !!(file && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' &&
+             navigator.canShare({ files: [file] }));
+  } catch (e) { return false; }
+ }
+
+ async function saveExport() {
+  if (state.busy) return null;
+  var ex = currentExport();
+  if (!ex.text) { setStatus('내보낼 설정이 없습니다.', 'err'); return null; }
+  var bytes = byteLen(ex.text);
+
+  /* 1. PC 크롬/엣지 — 폴더 선택창에서 고른 폴더에 바로 저장 */
+  if (typeof window.showDirectoryPicker === 'function') {
+   state.busy = true;
+   try {
+    var dir = await window.showDirectoryPicker({ mode: 'readwrite' });
+    await writeFileToDir(dir, ex.filename, ex.text);
+    state.directories.push({ filename: ex.filename, bytes: bytes });
+    state.last = { method: 'directory', filename: ex.filename, bytes: bytes };
+    setStatus('“' + ex.filename + '” 파일을 선택한 폴더에 저장했습니다. 다른 기기에서 [설정 불러오기]로 불러오세요.', 'ok');
+    return state.last;
+   } catch (err) {
+    if (err && err.name === 'AbortError') {
+     state.aborted += 1;
+     state.last = { method: 'abort', filename: ex.filename };
+     return state.last;
+    }
+    state.errors.push(String((err && err.message) || err || ''));
+    /* AbortError 가 아닌 오류 → 공유창/다운로드로 계속 */
+   } finally { state.busy = false; }
+  }
+
+  /* 2. 안드로이드 폰 등 — 공유창으로 내 파일/구글 드라이브 폴더 선택 저장 */
+  var file = makeFile(ex);
+  if (canShareFile(file)) {
+   state.busy = true;
+   state.calls.push({ filename: ex.filename, type: file.type, size: file.size, title: SHARE_TITLE });
+   try {
+    await navigator.share({ files: [file], title: SHARE_TITLE });
+    state.last = { method: 'share', filename: ex.filename, bytes: bytes, title: SHARE_TITLE, type: file.type };
+    setStatus('설정 백업 파일을 공유했습니다.', 'ok');
+    return state.last;
+   } catch (err2) {
+    if (err2 && err2.name === 'AbortError') {
+     state.aborted += 1;
+     state.last = { method: 'abort', filename: ex.filename, title: SHARE_TITLE };
+     return state.last;
+    }
+    state.errors.push(String((err2 && err2.message) || err2 || ''));
+    /* AbortError 가 아닌 오류 → 다운로드로 계속 */
+   } finally { state.busy = false; }
+  }
+
+  /* 3. 둘 다 없음 — 기존 기본 다운로드 */
+  if (downloadText(ex.filename, ex.text)) {
+   state.fallbacks.push({ filename: ex.filename, bytes: bytes });
+   state.last = { method: 'download', filename: ex.filename, bytes: bytes };
+   setStatus('“' + ex.filename + '” 파일로 저장했습니다. 카톡 나와의 채팅·메일로 PC에 보내 다른 기기에서 불러오세요.', 'ok');
+  } else {
+   state.last = { method: 'error', filename: ex.filename };
+   setStatus('파일로 저장하지 못했습니다. 아래 [코드 복사]로 옮겨 주세요.', 'err');
+  }
+  return state.last;
+ }
+
+ function intercept(e) {
+  e.preventDefault();
+  if (e.stopImmediatePropagation) e.stopImmediatePropagation(); else e.stopPropagation();
+  saveExport();
+ }
+
+ function bind() {
+  var btn = el('b60ExportFileBtn');
+  if (!btn || btn.__b93SaveBound) return;
+  btn.__b93SaveBound = true;
+  btn.addEventListener('click', intercept, true);
+ }
+
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+ else bind();
+ setTimeout(function () { try { bind(); } catch (e) {} }, 350);
+
+ window.__b93ExportSave = {
+  save: saveExport,
+  state: function () {
+   return { calls: state.calls.slice(), directories: state.directories.slice(), fallbacks: state.fallbacks.slice(),
+            aborted: state.aborted, errors: state.errors.slice(), busy: state.busy, last: state.last };
+  },
+  reset: function () { state.calls = []; state.directories = []; state.fallbacks = []; state.aborted = 0; state.errors = []; state.busy = false; state.last = null; }
  };
 })();
 
