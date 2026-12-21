@@ -578,9 +578,21 @@
  * ② 모든 스크롤 영역 기본 스크롤 막대 숨김 강화 — scrollbar-width:none · -ms-overflow-style:none ·
  *    ::-webkit-scrollbar(-thumb/-track/-corner/-button) display:none · 0px · 투명
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 106판(스크롤 영역을 상단 바 아래로 · 대조/동그라미 정리 · pull-down/pull-up 고정 줄 하나만 ·
+ *        듣기 배경 일시정지 · 로고 아이콘 FOUC 제거 · #13354 · #13392 · #13435 · #13490 · #13531)에서
+ * v77 → v78 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * ① 헤더(글로벌 바이블·듣기·설정)와 탭 줄은 스크롤 상자 밖 flex 상단 바, 활성 탭 패널
+ *    (#read · #search · #saved · #settings)만 세로 스크롤 → 기본 스크롤 막대가 '설정' 버튼
+ *    높이까지 올라오지 않고 pull-up 중에도 탭 줄이 잘리지 않습니다.
+ * ② 절 오른쪽: 대조(위) · 동그라미(아래) — 빈 동그라미(○)는 터치 선택한 절에서만 표시.
+ * ③ pull-down/pull-up 중 번역·성경·장 줄(.controls)은 한 화면에 하나만.
+ * ④ 홈 버튼 등으로 앱을 내렸다 돌아와도 '일시정지 + ▶ 이어 듣기' 유지(음성 오류·장 듣기 리셋 없음).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v77';
+const CACHE = 'global-bible-pwa-v78';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
