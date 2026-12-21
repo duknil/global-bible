@@ -2614,7 +2614,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 94판 (v66)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 95판 (v67)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -18753,7 +18753,7 @@ html.b34-dragging body{
      같은 밝은 세이지 단추(.b35-panel-close)를 그대로 씁니다. 아래쪽 [닫기]는 없앴습니다. */
   dialog.innerHTML='<div class="mem-title"><h3>메모리</h3>'
     +'<button type="button" class="b35-panel-close mem-close" id="memoryClose" aria-label="메모리 창 닫기">닫기</button></div>'
-    +'<p class="mem-help">지금 보는 곳을 1~5번에 저장해 두면, 앱을 껐다 켠 뒤에도 [이동]으로 그 자리로 갑니다.</p>'
+    +'<p class="mem-help">보던 곳을 1~5번에 저장하고 [이동]으로 돌아갑니다.</p>'
     +'<div id="memorySlots"></div>';
   document.body.appendChild(dialog);
   listEl=dialog.querySelector('#memorySlots');
@@ -20685,8 +20685,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='94판';
- var SW_VERSION='v66';
+ var APP_VERSION='95판';
+ var SW_VERSION='v67';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -42623,6 +42623,191 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
 
 /* 빈 목록은 자리도 차지하지 않게 — 말씀 박스 ↔ 입력 칸 사이 빈 간격 0 */
 .b92-note-list:empty{display:none!important}
+
+</style>
+<style id="book95-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   95판 — 모든 창 스크롤 위 여백 고정 · 메모리 창 1줄×5줄 압축 ·
+           성경읽기표 [오늘] 노란색
+
+   사용자 (#12074): "본문 수정 창도 내리고 올릴때 여백이 움직여. 다른 모든 창들도
+                    모두 확인해서 같은 문제가 없도록 해줘. 메모리 창에서 글씨를 좀
+                    줄이고 버튼을 줄여서 한줄로 맞추고 간결하게 총 5줄로 만들어줘."
+   사용자 (#12088): "성경읽기표 창에서 오늘 버튼도 노란색 계열로 해줘."
+
+   ── ① 본문 수정 창(#bibleEditDialog) — 머리줄(.bible-edit-head)이 스크롤에 따라 위로
+      16px 올라가 잘리던 것 (94판: 스크롤 0 에서 12px(폰)·16px(넓은 화면), 스크롤하면
+      -4px·0px → Δtop 16px).
+      94판 `.bible-edit-head{position:sticky;top:-16px}` 는 `.bible-edit-wrap` 의
+      padding(폰 12px · 넓은 화면 16px)을 무시하고 위로 밀어붙였습니다.
+      브라우저의 sticky top 은 스크롤 칸의 내용 상자(패딩 안쪽)를 기준으로 하므로
+      `top:0` 이면 맨 위에서의 자연 위치(패딩만큼 내려온 자리) 그대로 붙습니다.
+      스크롤된 본문이 패딩 자리(머리줄 위 12·16px)로 비쳐 보이지 않게 같은 흰색
+      그림자로 덮습니다(92판 앱 설정과 같은 결). → 0 → 중간 → 맨 아래 → 0 어디서나 Δ0.
+
+   ── ② 성경읽기표 창(#readingPlanDialog) — 표 머리줄(.rp-table thead)이 스크롤하자마자
+      3px 위로 튀던 것 (표의 border-spacing:0 3px 만큼 위 여백이 접혀 Δtop 3px).
+      `top:3px` 으로 맨 위의 자연 위치(표 윗변 + 3px) 그대로 붙게 하고, 그 3px 틈으로
+      스크롤되는 줄이 비치지 않게 같은 바탕색 그림자로 덮습니다. → Δ0.
+      (다른 창들의 머리줄은 이미 스크롤 칸 밖의 flex 고정 줄이라 움직임 0 —
+       전수 실측 결과는 verify95.py 표 참고.)
+
+   ── ③ 메모리 창(#memoryDialog) — 다섯 자리(1~5번)를 한 줄씩, 총 5줄로 압축.
+      [번호] [번역 이름·구절(길면 말줄임)] [저장] [이동] 이 한 줄(flex-wrap:nowrap).
+      · 글씨: 구절 17 → 14px(빈 칸 13px), 번호 10.5px, 도움말 10.5px 한 줄
+      · 버튼: 14px·높이 40 → 12px·높이 30px(최소 폭 42px) · 저장 연두 · 이동 주황 · 닫기 진녹색 그대로
+      · 창 여백 16 → 12px, 슬롯 여백 10/11 → 5/6px, 슬롯 간격 8 → 4px
+      · 28·47·56·58·80·81·88판의 메모리 창 규칙(고정·닫기 위치·번역 이름표·버튼 색)은 그대로 덮어씀
+
+   ── ④ 성경읽기표 창 [오늘](#rpTodayBtn) — 연한 세이지(#EAF3EE) → 앱 노란색 계열
+      (묵상노트 [이전 묵상 보기]·[공유] 와 같은 값: 바탕 #fff3bf · 테두리 #e2c15d · 글씨 #5a430b).
+      1독·2독·경건의 시간 말씀·1년 읽기표 어느 모드에서나 같은 이 단추 하나라 늘 같은 노란 톤입니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 본문 수정 창 머리줄 — 맨 위 자연 위치(패딩) 그대로 붙임 ─────────────────── */
+#bibleEditDialog .bible-edit-head{
+  top:0!important;
+  box-shadow:0 -20px 0 0 #fff!important;
+}
+
+/* ── ② 성경읽기표 머리줄 — 표의 border-spacing(3px)만큼 내려온 자연 위치 그대로 붙임 ── */
+#readingPlanDialog .rp-table thead{
+  top:3px!important;
+  box-shadow:0 -3px 0 0 #ffffff!important;
+}
+
+/* ── ③ 메모리 창 — 1줄 × 5줄 ─────────────────────────────────────────────────── */
+dialog#memoryDialog{
+  padding:12px 12px 11px!important;
+  width:min(100% - 22px,430px)!important;
+  border-radius:15px!important;
+}
+dialog#memoryDialog .mem-title{
+  align-items:center!important;
+  margin:0 0 3px!important;
+  gap:6px!important;
+  min-width:0!important;
+}
+dialog#memoryDialog h3{font-size:15px!important;line-height:1.2!important;}
+dialog#memoryDialog .mem-help{
+  margin:0 0 6px!important;
+  font-size:10.5px!important;
+  line-height:1.35!important;
+  color:#7b8d84!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+dialog#memoryDialog #memorySlots{
+  display:block!important;
+  padding:0!important;
+  margin:0!important;
+}
+dialog#memoryDialog .mem-slot{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:5px!important;
+  padding:5px 6px 5px 7px!important;
+  margin:0 0 4px!important;
+  border-radius:10px!important;
+  min-height:0!important;
+  height:auto!important;
+  box-sizing:border-box!important;
+}
+dialog#memoryDialog .mem-slot:last-child{margin-bottom:0!important;}
+dialog#memoryDialog .mem-head{
+  display:flex!important;
+  flex:1 1 auto!important;
+  align-items:center!important;
+  gap:5px!important;
+  margin:0!important;
+  min-width:0!important;
+}
+dialog#memoryDialog .mem-no{
+  flex:0 0 auto!important;
+  font-size:10.5px!important;
+  padding:2px 6px!important;
+  line-height:1.2!important;
+  letter-spacing:-.2px!important;
+  border-radius:999px!important;
+}
+dialog#memoryDialog .mem-ref{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  display:block!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  letter-spacing:-.35px!important;
+  color:#1A2B22!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  word-break:normal!important;
+  overflow-wrap:normal!important;
+}
+dialog#memoryDialog .mem-slot:not(.is-filled) .mem-ref{
+  font-size:13px!important;
+  font-weight:600!important;
+  color:#98A69F!important;
+  letter-spacing:-.3px!important;
+}
+dialog#memoryDialog .mem-ref .mem-tr{
+  font-size:.8em!important;
+  padding:1px 5px 2px!important;
+  border-radius:6px!important;
+  margin-right:4px!important;
+  vertical-align:1px!important;
+  line-height:1.1!important;
+}
+dialog#memoryDialog .mem-actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  grid-template-columns:none!important;
+  gap:4px!important;
+  align-items:center!important;
+  margin:0!important;
+  padding:0!important;
+}
+dialog#memoryDialog .mem-actions .mem-btn.mem-save,
+dialog#memoryDialog .mem-actions .mem-btn.mem-go{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:42px!important;
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  padding:0 8px!important;
+  border-radius:8px!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  box-sizing:border-box!important;
+}
+
+/* ── ④ 성경읽기표 [오늘] — 노란색 계열 ──────────────────────────────────────── */
+#readingPlanDialog .rp-title .rp-today-btn,
+#readingPlanDialog .rp-today-btn{
+  background:#fff3bf!important;
+  border:1px solid #e2c15d!important;
+  color:#5a430b!important;
+  box-shadow:0 1px 2px rgba(150,110,20,.12)!important;
+  font-weight:800!important;
+}
+#readingPlanDialog .rp-title .rp-today-btn:active,
+#readingPlanDialog .rp-today-btn:active{
+  background:#ffe792!important;
+  border-color:#cfa93d!important;
+  color:#4a3605!important;
+}
+#readingPlanDialog .rp-title .rp-today-btn:focus-visible,
+#readingPlanDialog .rp-today-btn:focus-visible{
+  outline:2px solid #d9b646!important;
+  outline-offset:1px!important;
+}
 
 </style>
 </html>
