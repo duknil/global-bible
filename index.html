@@ -2614,7 +2614,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 97판 (v69)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 98판 (v70)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -7780,7 +7780,11 @@ html,body{overscroll-behavior-y:contain}
   body.appendChild(buildVerses(nx.b,nx.c));
   block.appendChild(body);
   host.appendChild(block);
-  state.blocks.push({b:nx.b,c:nx.c,el:block,header:header});
+  /* 98판(#12424) — 이 머리말이 화면 아래에서 처음 보인 높이(appeared0)를 기억해 둡니다.
+     고정 줄은 이 값에서부터 올라온 만큼(최대 줄 높이+5px) 부드럽게 위로 밀려 사라집니다. */
+  var blk98={b:nx.b,c:nx.c,el:block,header:header,appeared0:0};
+  try{blk98.appeared0=Math.max(0,viewportHeight()-header.getBoundingClientRect().top);}catch(_98a){blk98.appeared0=0;}
+  state.blocks.push(blk98);
   setContinFlag(true);
   // 새 내용은 화면 아래에 덧붙기만 하므로 스크롤 위치가 튀지 않고, 미끄러지는 애니메이션도 걸지 않습니다(손가락에만 1:1로 따름).
   updateScrollEffects();
@@ -8492,6 +8496,24 @@ html,body{overscroll-behavior-y:contain}
  }
 
  /* ---------------------------------------------------------------- 스크롤·화면 맞춤 */
+ /* 98판(#12424) — 위로 붙인 다음 장 머리말이 화면 아래에 나타나면(appeared > 0) 위 고정 줄을
+    머리말이 올라온 만큼 1:1 로 위로 밀어 올려 화면 맨 위 밖으로 완전히 사라지게 합니다.
+    · 이동 거리 = 고정 줄 높이(55px) + 줄 위 5px 흰 띠 = 60px.
+      95판은 줄 높이(55px)만 밀어 꼬리 5px 이 맨 위에 남았고, 96판은 아예 밀지 않아
+      아래에서 머리말이 올라와도 고정 줄이 top:5 에 남아 두 줄이 겹쳐 보였습니다.
+    · 다 밀려 올라가면 줄의 아래 5px 흰 띠(::after)가 화면 맨 위 0~5px 에 정확히 남아
+      위쪽 흰 여백이 끊기지 않고, 넘어가는 본문 글씨는 그 밑(5px 아래)으로만 지나갑니다.
+    · 손을 떼어 되돌리면(appeared → 0) 같은 식으로 부드럽게 제자리로 내려오고,
+      머리말 윗변이 1px 위로 올라와 장이 바뀌면 transform 이 풀려 새 장 줄이 top:5 에 안착합니다.
+    · ctlApplied 에는 실제 transform 값이 들어갑니다(하단 바 숨김 · #b88ReadFrame 판정 유지). */
+ var CONTROLS_BAND_PX=5;   // 고정 줄 위·아래 흰 띠 두께(85판)
+ function controlsSlideTravel(){
+  var c=controlsEl();
+  var h=0;
+  if(c&&c.getBoundingClientRect){try{var r=c.getBoundingClientRect();if(r.height>0)h=r.height;}catch(_){}}
+  if(!(h>0))h=controlsHeight();
+  return h+CONTROLS_BAND_PX;
+ }
  function setControlsTransform(ty){
   var controls=controlsEl();
   if(!controls)return;
@@ -8503,6 +8525,44 @@ html,body{overscroll-behavior-y:contain}
    controls.style.willChange="";
   }
   state.ctlApplied=Math.abs(ty)>0.5?ty:0;
+ }
+ /* 98판(#12424) — pull-up 동안 화면 맨 위 "줄 위 5px 흰 띠" 자리에 고정 흰 판(#b98TopMask)을
+    깔아 둡니다. 고정 줄이 그 밑으로 밀려 올라가며 사라지므로(줄이 맨 위 5px 띠 자리를
+    뚫고 나가지 않음) 위쪽 흰 여백은 모든 프레임에서 #ffffff 그대로입니다.
+    · 보통: 0~5px(맨 위) · 노란 진도 막대(#readTodayBar)가 떠 있으면 막대 아래끝~+5px.
+    · pull-up 이 끝나거나(shift → 0) 장이 바뀌면 곧바로 치웁니다. */
+ var topMask=null;
+ function ensureTopMask(){
+  if(topMask&&topMask.isConnected)return topMask;
+  var el=document.getElementById("b98TopMask");
+  if(!el){
+   el=document.createElement("div");
+   el.id="b98TopMask";
+   el.setAttribute("aria-hidden","true");
+   (document.body||document.documentElement).appendChild(el);
+  }
+  topMask=el;
+  return el;
+ }
+ function hidePullUpTopMask(){
+  if(topMask&&topMask.style.display!=="none")topMask.style.display="none";
+ }
+ function updatePullUpTopMask(shift){
+  if(!(shift>0.5)){hidePullUpTopMask();return;}
+  var read=readPanel();
+  if(!read||!read.getBoundingClientRect||(read.classList&&read.classList.contains("hidden"))){hidePullUpTopMask();return;}
+  var rr=read.getBoundingClientRect();
+  if(!(rr.width>0)){hidePullUpTopMask();return;}
+  var c=controlsEl();
+  var gap=CONTROLS_BAND_PX;
+  try{var t=c?parseFloat(window.getComputedStyle(c).top):NaN;if(isFinite(t)&&t>=0)gap=t;}catch(_){}
+  var top=Math.max(0,gap-CONTROLS_BAND_PX);
+  var el=ensureTopMask();
+  el.style.display="block";
+  el.style.left=(rr.left+1)+"px";
+  el.style.width=Math.max(0,rr.width-2)+"px";
+  el.style.top=top+"px";
+  el.style.height=CONTROLS_BAND_PX+"px";
  }
  function updateScrollEffects(){
   var nowTop=currentScrollTop();
@@ -8516,7 +8576,7 @@ html,body{overscroll-behavior-y:contain}
   /* 96판 — 아래로 당겨 이전 장: 고정 줄이 창(머리·탭)과 함께 움직이는 동안에도
      흰 띠·좌우 여백(b96-band)을 두릅니다(고정 줄 자체는 예전처럼 창을 따라 이동). */
   try{var _rd96=readPanel();if(_rd96){if(state.prevTotal>0)_rd96.classList.add("b96-band");else _rd96.classList.remove("b96-band");}}catch(_e96){}
-  var appeared=0,nextVisible=false;
+  var appeared=0,nextVisible=false,appeared0=0;
   if(state.prevBlocks.length||state.blocks.length){
    var r=computeActive();
    applyActive(r.index);
@@ -8528,13 +8588,22 @@ html,body{overscroll-behavior-y:contain}
    var H=viewportHeight();
    nextVisible=(r.index>=0)&&(r.index<state.blocks.length)&&isFinite(r.nextTop)&&r.nextTop<H;
    appeared=nextVisible?Math.max(0,H-r.nextTop):0;
+   /* 98판(#12424) — 지금 올라오는 다음 장 머리말이 붙을 때 화면 아래에서 몇 px 보였는지 */
+   if(nextVisible){var _nb98=state.blocks[r.index];appeared0=_nb98?(_nb98.appeared0||0):0;}
   }
   updatePrevBoundaries();
-  var shift=appeared>0?Math.min(controlsHeight(),appeared):0;
-  /* 96판 — 다음 장 머리말이 올라와도 상단 고정 줄은 위로 밀지 않습니다(제자리 top:5 · 5px 흰 띠 유지).
-     넘어가는 글씨만 고정 줄 밑 흰 여백 안쪽으로 지나갑니다. ctlApplied 는 기존 논리용 값 그대로 둡니다
-     (하단 고정 바 숨김 · 전환 판정이 이어지게). */
-  if(Math.abs(shift)>0.5)state.ctlApplied=Math.abs(ctlT-shift)>0.5?(ctlT-shift):0;
+  /* 98판(#12424) — 새 장 머리말이 아래에서 올라오면(appeared > 0) 위 고정 줄을
+     머리말이 붙은 뒤 더 올라온 높이(risen = appeared - appeared0)만큼 1:1 로 위로 밀어 올립니다.
+     최대 이동 거리 = 고정 줄 높이 + 줄 위 5px 흰 띠(보통 55+5=60px) — 다 밀리면 줄은 화면 맨 위
+     밖으로 완전히 나가고, 줄의 아래 5px 흰 띠(::after)가 맨 위 흰 띠 자리에 앉습니다.
+     되돌리면(risen → 0) 같은 식으로 제자리까지 부드럽게 내려옵니다. */
+  var shift=0;
+  if(appeared>0){
+   var risen=appeared-appeared0;   // 머리말이 붙은 뒤 더 올라온 높이
+   if(risen>0)shift=Math.min(controlsSlideTravel(),risen);
+  }
+  if(shift>0.5)setControlsTransform(ctlT-shift);
+  updatePullUpTopMask(shift);
   updateFadeBar(appeared,nextVisible);
   updateCurtainHeight();
  }
@@ -8769,6 +8838,7 @@ html,body{overscroll-behavior-y:contain}
    controls.style.transform="";
    controls.style.willChange="";
   }
+  hidePullUpTopMask();   // 98판 — pull-up 이 끝나면 맨 위 흰 띠 판도 함께 치웁니다.
   setContinFlag(false);
   cachedControlsH=0;
   state.base=currentBase();
@@ -20706,8 +20776,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='97판';
- var SW_VERSION='v69';
+ var APP_VERSION='98판';
+ var SW_VERSION='v70';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -43439,5 +43509,39 @@ html.b96-sb body::-webkit-scrollbar{
  window.__b97TranslationSelectGuard={clear:clearSel, inDialog:function(){return !!dlgEl();}, editable:isEditable};
 })();
 </script>
+<style id="book98-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   98판 (v70) — ① 위로 밀어 다음 장(pull-up): 새 장 머리말이 아래에서 올라오면
+                    위 고정 줄(.controls)이 부드럽게 위로 밀려 사라짐 + 흰 여백 유지 (#12424)
+                 ② 좌우 책장 넘김(page-curl): 미리보기 판(.ipc-under)의 `대조` 버튼
+                    (z-index:1)이 접힌 종이(.ipc-sheet) 위로 떠올라 두 개로 보이던 것 수정 (#12436)
+
+   ① 은 pull-up 스크립트(controlsSlideTravel · updateScrollEffects)가 맡고,
+      이 스타일은 ② 스태킹 문맥 격리만 담당합니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ① pull-up 동안 화면 맨 위 5px 흰 띠 자리에 깔리는 고정 판 — 고정 줄이 그 밑으로
+   밀려 올라가며 사라지므로 위쪽 흰 여백은 모든 프레임에서 #ffffff 그대로입니다.
+   (스크립트가 pull-up 중에만 display:block · left/width/top/height 를 맞춥니다.) */
+#b98TopMask{
+  position:fixed!important;
+  left:0; top:0; width:0; height:5px;
+  margin:0!important; padding:0!important; border:0!important;
+  background:var(--card,#fff);
+  pointer-events:none!important;
+  -webkit-user-select:none!important; user-select:none!important;
+  z-index:1003!important;   /* 고정 줄(1002) 위 · #b88ReadFrame(12060)·스크롤 선(12062) 아래 */
+  display:none;
+}
+
+/* ② 가로 책장 넘김 — 아래(미리보기) 판이 자기 스태킹 문맥을 갖게 합니다.
+   `.verse-actions .verse-compare-toggle{z-index:1}` 이 미리보기 판(.ipc-under) 안에서
+   바깥 겹침 판의 스태킹 문맥까지 올라가, transform 으로 스태킹 문맥을 만든 접힌 종이
+   (.ipc-sheet) 위로 `대조` 버튼만 따로 떠 보이던 문제를 막습니다.
+   (미리보기 판은 overlay 의 첫째 자식이라, 자기 문맥 안에 갇히면 언제나 접힌 종이 아래에 그려집니다.) */
+#interactivePageCurlOverlay .ipc-under{
+  isolation:isolate!important;
+}
+</style>
 </html>
 

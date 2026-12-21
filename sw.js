@@ -492,9 +492,16 @@
  * 개역개정 BIBLE_KRV 는 그대로)에서 v68 → v69 로 올렸습니다 — 껍데기(index.html)의 본문이 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 98판(① 위로 밀어 다음 장(pull-up): 새 장 머리말이 아래에서 올라오면 위 고정 줄이 부드럽게
+ * 위로 밀려 사라짐(95판 동작 복원 + 96판 흰 여백 유지 · 맨 위 흰 띠 고정 판 #b98TopMask) ·
+ * ② 좌우 책장 넘김(page-curl): 미리보기 판(.ipc-under)의 `대조` 버튼이 접힌 종이 위로 떠오르던 것 수정)에서
+ * v69 → v70 으로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v69';
+const CACHE = 'global-bible-pwa-v70';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
