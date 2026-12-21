@@ -2614,7 +2614,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 99판 (v71)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 100판 (v72)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20978,8 +20978,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='99판';
- var SW_VERSION='v71';
+ var APP_VERSION='100판';
+ var SW_VERSION='v72';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -43303,22 +43303,24 @@ html.b96-sb body::-webkit-scrollbar{
   var cr=ctl.getBoundingClientRect();
   if(!(cr.height>0)){ geom=null; return null; }
   var br=bar?bar.getBoundingClientRect():null;
-  /* 99판(#12508) — 1절(맨 위)로 올라갈 때 고정 줄이 풀리며 아래로 내려가도, 선의 트랙 위끝은
-     "붙박이로 붙어 있을 때의 고정 줄 아래 + 5px" 그대로 둡니다.
-     전에는 cr.bottom+5 라서, 고정 줄이 풀리는 순간 트랙 위끝이 65 → 175 로 내려가
-     오르던 선이 위에서 순간 꺾여 내려갔다 사라졌습니다.
-     · 고정 줄이 풀린 거리 rel 만큼 선이 자연스럽게 페이드아웃(--b96-fade, 200ms transition).
-     · scrollY <= 8 (1절 맨 위)에서는 opacity 0.
-     · 오르는 동안 top 은 늘 단조 감소(위로 역행·점프 0 · 65px 위로 침범 0). */
+  /* 100판 — 99판의 Math.min 클램프는 고정 줄이 아직 화면 위에 붙기 전(맨 위 근처)에도
+     트랙 위끝을 붙박이 위치(65px · 묵상노트 버튼 옆)로 끌어올려, 회색 선이
+     묵상노트·메모리·헤더 높이까지 침범했습니다.
+     · 트랙 위끝은 언제나 지금 고정 줄의 아래 + 5px 이상 — Math.max(cr.bottom, pinnedBottom)+5.
+       (붙박이일 때는 cr.bottom = pinnedBottom 이라 cr.bottom + 5 그대로입니다.)
+     · 선은 고정 줄이 붙어 있을 때(cr.top <= stickTop + 1)만 보입니다(opacity 1 · scrollY 비율).
+     · 고정 줄이 풀리기 시작하면(cr.top > stickTop + 1) 트랙 위끝을 cr.bottom+5 이상으로
+       유지한 채 즉시 is-on 을 떼고 --b96-fade 0 → 150ms opacity transition 으로 사라집니다.
+       (묵상노트 옆 침범 0px · 1절까지 올릴 때 순간 상향 점프 0건) */
   var stickTop=5;
   try{ var _tv=parseFloat(getComputedStyle(ctl).top); if(isFinite(_tv)&&_tv>=0)stickTop=_tv; }catch(_){}
   var pinnedBottom=stickTop+cr.height;
   var rel=Math.max(0,cr.top-stickTop);
-  var TOP_FADE_PX=100;
-  var fade=clamp(1-rel/TOP_FADE_PX,0,1);
+  var pinned=(cr.top<=stickTop+1);
+  var fade=pinned?1:0;
   if(y<=8)fade=0;
   ln.style.setProperty("--b96-fade",String(Math.round(fade*1000)/1000));
-  var trackTop=Math.min(cr.bottom,pinnedBottom)+5;       /* 붙박이일 때의 고정 줄 밑 5px 흰 여백 아래 */
+  var trackTop=Math.max(cr.bottom,pinnedBottom)+5;       /* 지금 고정 줄 아래 + 5px 이상(위로 침범 금지) */
   var trackBottom=br?Math.min(vh,br.top):vh;             /* 하단 고정 바 윗면 (숨김이면 화면 끝) */
   if(!(trackBottom>trackTop+30))trackBottom=Math.max(trackTop+30,vh);
   var trackH=trackBottom-trackTop;
@@ -43340,15 +43342,20 @@ html.b96-sb body::-webkit-scrollbar{
         trackBottom:Math.round(trackBottom*10)/10,trackH:Math.round(trackH*10)/10,
         progress:prog,max:Math.round(max*10)/10,y:Math.round(y*10)/10,
         fade:Math.round(fade*1000)/1000,rel:Math.round(rel*10)/10,stickTop:stickTop,
-        pinnedBottom:Math.round(pinnedBottom*10)/10};
+        pinned:pinned,pinnedBottom:Math.round(pinnedBottom*10)/10};
   ln.setAttribute("data-top-limit",String(geom.trackTop));
   ln.setAttribute("data-bottom-limit",String(geom.trackBottom));
   window.__b96LineGeom=geom;
+  /* 100판 — 고정 줄이 풀리기 시작하면(cr.top > stickTop+1) 즉시 is-on 을 뗍니다.
+     위 좌표(top >= cr.bottom+5)는 이미 갱신했으므로, 150ms 페이드아웃 중에도
+     선이 고정 줄·묵상노트 위로 올라가는 픽셀은 없습니다. */
+  if(!pinned)hideLine();
   return geom;
  }
  function showLine(){
   if(lineDrag)return;
-  if(!measureLine()){ hideLine(); return; }
+  var g=measureLine();
+  if(!g||!g.pinned){ hideLine(); return; }   /* 100판 — 고정 줄이 붙어 있을 때만 보임 */
   var ln=ensureLine();
   if(!lineOn){lineOn=true;ln.classList.add("is-on");}
   if(hideTimer)clearTimeout(hideTimer);
@@ -44023,5 +44030,96 @@ body::-webkit-scrollbar-thumb{
  window.__b99YearBar={sync:sync,label:function(){return lab.textContent;},text:optText};
 })();
 </script>
+<style id="book100-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   100판 (v72)
+
+   #b96ScrollLine — 고정 줄(.controls)이 아직 화면 위에 붙기 전(스크롤 맨 위 근처)에도
+   트랙 위끝을 붙박이 위치(65px · 묵상노트 버튼 옆)로 끌어올리던 99판의 Math.min 클램프를
+   없앴습니다.
+
+   · 트랙 위끝은 언제나 지금 고정 줄의 아래 + 5px 이상(trackTop = Math.max(cr.bottom, pinnedBottom)+5).
+   · 선은 #read.b45-pinned(고정 줄이 붙어 있을 때, cr.top <= stickTop+1)에만 보입니다(fade 1).
+   · 고정 줄이 풀리기 시작하면(cr.top > stickTop+1) trackTop 을 cr.bottom+5 이상으로 내려 둔 채
+     즉시 is-on 을 떼고 --b96-fade 0 — 아래 150ms opacity transition 으로 부드럽게 사라집니다.
+     (묵상노트·메모리·헤더 옆으로 올라가는 픽셀 0px · 1절까지 내렸을 때 순간 점프 0건)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 100판 — 바로 사라질 때도 150ms 부드럽게 (96판의 200ms transition 을 대신함) */
+#b96ScrollLine{
+  transition:opacity 150ms linear!important;
+}
+#b96ScrollLine.is-on{
+  opacity:var(--b96-fade,1)!important;
+}
+
+/* ── 성경읽기표 가운데 노란 박스 — 3안 확정(#12792 · #12812 · #12835 · #12860) ──────────────
+   2026-12-21 최종 사용자 확정:
+     "3안으로 해줘" · "년도도 박스를 좀더작게" → "세로폭" · "월 처럼 전체박스 안에 들어가게"
+   · 두 통합 바(#b99YearBar · #b91MonthBar) 바탕은 기존 크림 베이지 #faf6eb · 바깥 테두리 1px solid #d5cfc0 그대로.
+     (2026-12-21 #12871 "글구 양옆도 흰색이 아니라" — 흰색 #ffffff 대신 원래 이전달/다음달 크림 베이지로 되돌림)
+   · 양옆 ‹ › · 이전달/다음달은 투명 바탕 · 구분선 투명.
+   · 가운데 노란 박스(2026년▾ · 12월▾)는 3안 색: 바탕 #fff5b0 · inset 0 0 0 2px #f5c400 · 둥근 모서리.
+   · #b99YearBar 는 옆 1독·2독·신약추가와 같은 높이 28px · align-self center · 바깥 radius 9px ·
+     padding 2px 0 로 자식 노란 박스가 바깥 테두리 안쪽에 2px 여유를 두고 쏙 들어갑니다.
+     (노란 박스는 height 100% · margin 0 · border-radius 6px)
+   · #b91MonthBar 는 기존 높이 34px(예외일과 같음) · 바깥 radius 11px · padding 2px 0 ·
+     가운데 12월▾ 박스는 height 100% · margin 0 · border-radius 7px.
+   ※ 99판의 #fff1b8/#c9a23b · 앞서 검토한 #fff2c9/#e4b84e 규칙은 이 블록이 모두 덮어씁니다. */
+#readingPlanDialog .rp-year-row > #b99YearBar{
+  height:28px!important;
+  min-height:28px!important;
+  max-height:28px!important;
+  align-self:center!important;
+  background:#faf6eb!important;
+  border:1px solid #d5cfc0!important;
+  border-radius:9px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  padding:2px 0!important;
+}
+#readingPlanDialog #b99YearBar > #rpPrevYear,
+#readingPlanDialog #b99YearBar > #rpNextYear{
+  background:transparent!important;
+  background-color:transparent!important;
+  border-color:transparent!important;
+}
+#readingPlanDialog #b99YearBar > .b99-year-pick{
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  background:#fff5b0!important;
+  box-shadow:inset 0 0 0 2px #f5c400!important;
+  border-radius:6px!important;
+  box-sizing:border-box!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar#b91MonthBar{
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  background:#faf6eb!important;
+  border:1px solid #d5cfc0!important;
+  border-radius:11px!important;
+  padding:2px 0!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar#b91MonthBar > #rpPrevMonth,
+#readingPlanDialog .rp-month-row > .b91-month-bar#b91MonthBar > #rpNextMonth{
+  background:transparent!important;
+  background-color:transparent!important;
+  border-color:transparent!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar#b91MonthBar > #rpMonthLabel{
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  background:#fff5b0!important;
+  box-shadow:inset 0 0 0 2px #f5c400!important;
+  border-radius:7px!important;
+  border-right-color:transparent!important;
+  box-sizing:border-box!important;
+}
+</style>
 </html>
 

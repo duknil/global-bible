@@ -509,9 +509,19 @@
  * ④ 번역 선택 창 — 한 번 옮긴 뒤 다시 못 옮기던 문제(playFlip 클로저)
  * ⑤ 성경읽기표 연도·화살표 통합 바 1안(#b99YearBar) + 가운데 노란 사각형 테두리
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 100판(#b96ScrollLine 묵상노트 옆 침범 수정)에서
+ * v71 → v72 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * ① 고정 줄이 아직 화면 위에 붙기 전에도 트랙 위끝을 65px(묵상노트 옆)로 끌어올리던
+ *    Math.min 클램프 제거 — trackTop = Math.max(cr.bottom, pinnedBottom)+5
+ * ② 선은 .b45-pinned(고정 줄이 붙어 있을 때, cr.top <= stickTop+1)에만 표시
+ * ③ 고정 줄이 풀리기 시작하면 trackTop 을 cr.bottom+5 이상으로 유지한 채
+ *    즉시 is-on 제거 · --b96-fade 0 → 150ms opacity transition 으로 숨김
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v71';
+const CACHE = 'global-bible-pwa-v72';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
