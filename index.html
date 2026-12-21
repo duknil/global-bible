@@ -2587,7 +2587,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 88판 (v60)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 89판 (v61)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -2714,6 +2714,7 @@ dialog#memoryDialog .mem-done{
 <!-- 66판 — 파일에서 읽은 날짜·말씀 확인·수정 창 -->
 <dialog id="fpPreviewDialog" aria-labelledby="fpPreviewTitle">
  <div class="fp-pv-head"><strong id="fpPreviewTitle">파일 읽기표 확인</strong><button type="button" class="fp-pv-close" id="fpPreviewClose" aria-label="닫기">닫기</button></div>
+ <div class="fp-pv-year" id="fpPreviewYearBar" hidden><label for="fpPreviewYear">연도</label><select id="fpPreviewYear" aria-label="말씀표에 적용할 연도"></select><span class="pv-yearhint">표에 연도가 없어요</span></div>
  <p class="fp-pv-msg" id="fpPreviewMsg"></p>
  <div class="fp-pv-diag" id="fpPreviewDiag" aria-live="polite" hidden></div>
  <textarea id="fpPreviewText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="날짜와 말씀 범위"></textarea>
@@ -2723,6 +2724,7 @@ dialog#memoryDialog .mem-done{
 <!-- 72판 — 1년 읽기표 확인·수정 창 · 해제 확인 창 -->
 <dialog id="ypPreviewDialog" aria-labelledby="ypPreviewTitle">
  <div class="yp-pv-head"><strong id="ypPreviewTitle">1년 읽기표 확인</strong><button type="button" class="yp-pv-close" id="ypPreviewClose" aria-label="닫기">닫기</button></div>
+ <div class="yp-pv-year" id="ypPreviewYearBar" hidden><label for="ypPreviewYear">연도</label><select id="ypPreviewYear" aria-label="읽기표에 적용할 연도"></select><span class="yp-pv-yearhint">표에 연도가 없어요</span></div>
  <p class="yp-pv-msg" id="ypPreviewMsg"></p>
  <div class="yp-pv-diag" id="ypPreviewDiag" aria-live="polite" hidden></div>
  <textarea id="ypPreviewText" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="날짜와 성경 범위"></textarea>
@@ -4794,7 +4796,7 @@ $("bibleEditSave").addEventListener("click",async()=>{try{await saveBibleEdits()
 initializeCustomTranslations().then(()=>applySavedBibleEdits()).catch(e=>console.warn("본문 수정 내용 복원 실패",e));
 applyReadingSettings();
 document.getElementById("backToTopBtn")?.addEventListener("click",()=>{
-  window.scrollTo({top:0,behavior:"smooth"});
+  window.scrollTo({top:0,left:0,behavior:"smooth"});
 });
 // 현재 장에서 터치(강조)한 구절 중 가장 앞선 구절로 이동합니다.
 document.getElementById("previousBodyBtn")?.addEventListener("click",()=>{
@@ -11323,8 +11325,16 @@ function canTurnDir(dir){
   var info = todayInfo();
   rangeEl.className = 'rtb-range';
   rangeEl.textContent = '';
+  /* 89판(#11289) — '성경 읽기' 라벨과 ' · ' 를 따로 감쌀 수 있게 나눕니다.
+     범위가 길어 한 줄에 들어가지 않으면 fitBarText 가 main.rtb-nolabel 로 라벨만 감춥니다. */
+  function rtbLabeled(label, text) {
+   var lab = document.createElement('span'); lab.className = 'rtb-label'; lab.textContent = label;
+   var sep = document.createElement('span'); sep.className = 'rtb-labelsep'; sep.textContent = ' · ';
+   var rng = document.createElement('span'); rng.className = 'rtb-rangetext'; rng.textContent = text;
+   rangeEl.append(lab, sep, rng);
+  }
   if (info.hasReading && info.first) {
-   rangeEl.append(document.createTextNode('성경 읽기 · ' + info.text));
+   rtbLabeled('성경 읽기', info.text);
    if (info.extraText) {
     var extra = document.createElement('span');
     extra.className = 'rtb-extra';
@@ -11334,7 +11344,7 @@ function canTurnDir(dir){
    jumpBtn.disabled = false;
   } else {
    rangeEl.classList.add('rtb-none');
-   rangeEl.textContent = '성경 읽기 · 오늘은 읽기 범위가 없습니다';
+   rtbLabeled('성경 읽기', '오늘은 읽기 범위가 없습니다');
    jumpBtn.disabled = true;
   }
   var f = todayFileInfo();
@@ -11355,25 +11365,36 @@ function canTurnDir(dir){
   requestAnimationFrame(updateStickyMetrics);
  }
 
- /* 한 줄 유지 — 넘치면 글씨를 조금씩 줄여 폭에 맞춥니다. 두 줄 모두 따로 맞춥니다. */
+ /* 한 줄 유지 — 넘치면 글씨를 조금씩 줄여 폭에 맞춥니다. 두 줄 모두 따로 맞춥니다.
+    89판(#11289) — 아랫줄 '성경 읽기' 줄은 라벨을 넣은 그대로 한 줄에 안 들어가면
+    라벨('성경 읽기 · ')을 감추고 범위 글자를 끝까지 보이게 합니다(그래도 넘치면 글씨를 줄임). */
  function fitBarText() {
   if (bar.hidden) return;
   var base = window.innerWidth <= 380 ? 11.5 : 12.5;
   var floor = 9;
   [main, fileMain].forEach(function (m) {
    if (!m || !m.clientWidth) return;
+   m.classList.remove('rtb-nolabel');
    var cur = base;
    var guard = 0;
-   m.style.fontSize = cur + 'px';
+   var setFs = function (px) { m.style.fontSize = px + 'px'; m.style.setProperty('--rtb-fs', px + 'px'); };
+   setFs(cur);
+   if (m === main && m.scrollWidth > m.clientWidth + 1) {
+    m.classList.add('rtb-nolabel');
+    cur = base;
+    setFs(cur);
+   }
    while (m.scrollWidth > m.clientWidth + 1 && cur > floor && guard < 24) {
     cur = Math.max(floor, cur - 0.5);
-    m.style.fontSize = cur + 'px';
+    setFs(cur);
     guard += 1;
    }
    var row = m.parentElement;
    if (row) row.classList.toggle('rtb-tight', m.scrollWidth > m.clientWidth + 1);
   });
  }
+ try { window.__b89FitTodayBar = fitBarText; } catch (e) {}
+ try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(fitBarText); }); } catch (e) {}
 
  function setOpen(next) {
   open = !!next;
@@ -11579,6 +11600,12 @@ function canTurnDir(dir){
  });
  /* 파일 읽기표가 바뀌거나(불러오기·적용) 그 내용이 바뀌었을 때 */
  window.addEventListener('bible-file-plan-changed', function () {
+  if (!open) return;
+  renderBar();
+  requestAnimationFrame(fitBarText);
+ });
+ /* 89판 — 1년 읽기표를 올리거나 해제하면(오늘 범위가 바뀜) 노란 박스도 다시 그리고 줄 맞춤 */
+ window.addEventListener('bible-year-plan-changed', function () {
   if (!open) return;
   renderBar();
   requestAnimationFrame(fitBarText);
@@ -14764,13 +14791,24 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
  }
 
  function moveToTop(value){
-  var cellsAll=[].slice.call(area().querySelectorAll('.b32-tcell'));
-  var values=cellsAll.map(function(c){return c.getAttribute('data-value');});
-  var i=values.indexOf(value);
-  if(i<0)return;
-  values.splice(i,1);values.unshift(value);
-  saveOrder(values);
-  build();
+  /* 89판(#11328) — '맨위' 는 그 번역이 지금 있는 **그 열 안에서만** 위로 올립니다(좌우 이동 없음).
+     두 열은 저마다 위아래 열이고, 오른쪽 열의 칸은 왼쪽 열로 건너뛰지 않습니다. */
+  ensureCols();
+  var cell=null, ci=-1;
+  for(var c=0;c<2&&!cell;c++){
+   var arr=stateCols[c];
+   for(var k=0;k<arr.length;k++){
+    if(arr[k].getAttribute('data-value')===value){cell=arr[k];ci=c;break;}
+   }
+  }
+  if(!cell)return;
+  var idx=stateCols[ci].indexOf(cell);
+  if(idx<=0)return;
+  var next=[stateCols[0].slice(),stateCols[1].slice()];
+  next[ci].splice(idx,1);
+  next[ci].unshift(cell);
+  applyCols(next,true);
+  saveOrder(stateCols[0].concat(stateCols[1]).map(function(c2){return c2.getAttribute('data-value');}));
  }
 
  function saveOrder(values){
@@ -14835,6 +14873,8 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    cell.append(name,top,handle);
    a.append(cell);
   });
+  initColsFromDom();
+  placeCols();
 
   var note=document.getElementById('b32TranslationNote');
   if(!note){
@@ -14858,6 +14898,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    var t=b?String(b.textContent||'').toLocaleLowerCase('ko'):'';
    cellsAll[i].hidden=!!term&&t.indexOf(term)<0;
   }
+  try{ ensureCols(); placeVisible(); }catch(e){}
  };
 
  /* ── 끌어 옮기기 ────────────────────────────────────────────────────────────── */
@@ -14936,7 +14977,86 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   return out;
  }
 
- /* DOM 차례를 그대로 다시 놓습니다(굴림 위치는 지킵니다). */
+ /* ── 89판(#11328 · #11339) — 두 열을 '세로 열 두 개'로 두고 위아래로만 밀고 채웁니다 ──
+    · stateCols[0] = 왼쪽 열(위→아래), stateCols[1] = 오른쪽 열(위→아래).
+      화면 배치는 grid-column/grid-row 로 명시(두 열의 칸 수가 달라도 서로의 열을 지킵니다).
+    · 같은 열 안 이동: 그 열 안에서만 위아래로 밀리고(rotateInColumn) ,
+      열을 넘는 끌기(좌우로 옮길 때): 맞바꾸지 않고 — 떠난 열은 아래 칸이 위로 채우고,
+      들어온 열은 그 자리부터 아래로 밀려 들어갑니다(swapCells 이름은 그대로 두되 동작이 다름).
+    · 움직임은 translateY 만(가로 0px) — Web Animations 로 190ms. */
+ var stateCols=[[],[]];
+ function prefersNoMotion(){try{return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+ function initColsFromDom(){
+  var list=cells(),n=list.length,nl=Math.ceil(n/2);
+  stateCols=[list.slice(0,nl),list.slice(nl)];
+ }
+ function ensureCols(){
+  if(stateCols[0].length+stateCols[1].length!==cells().length)initColsFromDom();
+ }
+ function placeCols(){
+  for(var c=0;c<2;c++){
+   for(var r=0;r<stateCols[c].length;r++){
+    stateCols[c][r].style.gridColumn=String(c+1);
+    stateCols[c][r].style.gridRow=String(r+1);
+   }
+  }
+ }
+ function placeVisible(){
+  var a=area();
+  if(!a)return;
+  var anyHidden=!!a.querySelector('.b32-tcell[hidden]');
+  if(!anyHidden){placeCols();return;}
+  for(var c=0;c<2;c++){
+   var r=0;
+   for(var i=0;i<stateCols[c].length;i++){
+    var cell=stateCols[c][i];
+    if(cell.hidden)continue;
+    cell.style.gridColumn=String(c+1);
+    cell.style.gridRow=String(r+1);
+    r++;
+   }
+  }
+ }
+ function captureRects(){
+  var m=new Map(),all=stateCols[0].concat(stateCols[1]);
+  for(var i=0;i<all.length;i++){try{m.set(all[i],all[i].getBoundingClientRect());}catch(e){}}
+  return m;
+ }
+ function playFlip(prev,skip){
+  if(!prev||prefersNoMotion())return;
+  var all=stateCols[0].concat(stateCols[1]);
+  for(var i=0;i<all.length;i++){
+   var cell=all[i];
+   if(cell===skip||cell.hidden)continue;
+   var o=prev.get(cell);if(!o)continue;
+   var r=cell.getBoundingClientRect();
+   var dy=o.top-r.top;
+   if(Math.abs(dy)<0.5)continue;                 /* 세로로 움직인 칸만 — 가로 translateX 없음 */
+   try{
+    if(cell.animate){
+     cell.style.pointerEvents='none';        /* 움직이는 동안 손가락 판정(elementFromPoint)에 잡히지 않게 */
+     cell.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0px)'}],
+      {duration:190,easing:'cubic-bezier(0.2,0.7,0.2,1)'});
+     setTimeout(function(){try{cell.style.pointerEvents='';}catch(e){}},230);
+    }
+   }catch(e){}
+  }
+ }
+ function applyCols(nextCols,animate,skip){
+  var a=area();
+  if(!a)return;
+  var prev=animate?captureRects():null;
+  stateCols=[nextCols[0].slice(),nextCols[1].slice()];
+  var seq=stateCols[0].concat(stateCols[1]);
+  var st=a.scrollTop;
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<seq.length;i++)frag.appendChild(seq[i]);
+  a.appendChild(frag);
+  placeCols();
+  if(a.scrollTop!==st)a.scrollTop=st;
+  if(prev)playFlip(prev,skip||null);
+ }
+ /* DOM 차례를 그대로 다시 놓습니다(굴림 위치는 지킵니다). — 예전 판 호환용 */
  function applyOrder(seq){
   var a=area();
   if(!a)return;
@@ -14945,33 +15065,48 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   for(var i=0;i<seq.length;i++)frag.appendChild(seq[i]);
   a.appendChild(frag);
   if(a.scrollTop!==st)a.scrollTop=st;
+  initColsFromDom();placeCols();
  }
 
- /* 같은 열 안에서만 한 칸씩 돌립니다(step 2). 끌고 있는 칸이 `to` 자리로 들어가고,
-    그 사이 같은 열의 칸들이 한 줄씩 밀립니다 — 다른 열의 칸은 자리도 줄도 그대로입니다. */
+ /* 같은 열 안에서만 한 칸씩 돌립니다. 끌고 있는 칸이 `to` 자리로 들어가고,
+    그 사이 같은 열의 칸들이 위아래로 한 줄씩 밀립니다 — 다른 열은 그대로. */
  function rotateInColumn(from,to){
+  ensureCols();
   var list=cells();
   if(from<0||to<0||from>=list.length||to>=list.length||from===to)return false;
-  var col=columnOf(list[from]);
-  var pos=sameColumnPositions(col);
-  var pf=pos.indexOf(from),pt=pos.indexOf(to);
+  var moving=list[from],target=list[to],ci=-1;
+  for(var c=0;c<2;c++){if(stateCols[c].indexOf(moving)>=0){ci=c;break;}}
+  if(ci<0)return false;
+  var arr=stateCols[ci];
+  var pf=arr.indexOf(moving),pt=arr.indexOf(target);
   if(pf<0||pt<0)return false;          /* 다른 열이면 회전하지 않습니다 */
-  var seq=list.slice(),moving=seq[from],k;
-  if(pf>pt){ for(k=pf;k>pt;k--)seq[pos[k]]=seq[pos[k-1]]; }
-  else{ for(k=pf;k<pt;k++)seq[pos[k]]=seq[pos[k+1]]; }
-  seq[to]=moving;
-  applyOrder(seq);
+  var next=arr.slice(),k;
+  if(pf>pt){for(k=pf;k>pt;k--)next[k]=next[k-1];}
+  else{for(k=pf;k<pt;k++)next[k]=next[k+1];}
+  next[pt]=moving;
+  var nc=[stateCols[0].slice(),stateCols[1].slice()];
+  nc[ci]=next;
+  applyCols(nc,true,drag?drag.cell:null);
   return true;
  }
 
- /* 열을 넘어 끌었을 때 — 두 칸만 자리를 맞바꿉니다(나머지 줄은 그대로). */
+ /* 열을 넘어 끌었을 때 — 맞바꾸지 않고 삽입합니다(#11339).
+    떠난 열은 그 아래 칸들이 위로 올라와 빈 자리를 채우고, 들어온 열은 그 자리부터 아래로 밀려 들어갑니다. */
  function swapCells(a1,b1){
-  var list=cells();
-  var ia=list.indexOf(a1),ib=list.indexOf(b1);
-  if(ia<0||ib<0||ia===ib)return false;
-  var seq=list.slice();
-  seq[ia]=b1;seq[ib]=a1;
-  applyOrder(seq);
+  ensureCols();
+  if(a1===b1)return false;
+  var ci=-1,di=-1;
+  for(var c=0;c<2;c++){
+   if(stateCols[c].indexOf(a1)>=0)ci=c;
+   if(stateCols[c].indexOf(b1)>=0)di=c;
+  }
+  if(ci<0||di<0||ci===di)return false;
+  var next=[stateCols[0].slice(),stateCols[1].slice()];
+  next[ci].splice(next[ci].indexOf(a1),1);
+  var ti=next[di].indexOf(b1);
+  if(ti<0)ti=next[di].length;
+  next[di].splice(ti,0,a1);
+  applyCols(next,true,drag?drag.cell:null);
   return true;
  }
 
@@ -20523,8 +20658,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='88판';
- var SW_VERSION='v60';
+ var APP_VERSION='89판';
+ var SW_VERSION='v61';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -28822,7 +28957,8 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
  function openPreview(opts) {
   var dlg = el('fpPreviewDialog');
   if (!dlg) return;
-  pending = { year: opts.year, month: opts.month, source: opts.source || '' };
+  pending = { year: opts.year, month: opts.month, source: opts.source || '', template: String(opts.text || '') };
+  window.__b89FpPending = pending;
   el('fpPreviewMsg').textContent = opts.msg || '';
   el('fpPreviewText').value = opts.text || '';
   if (!dlg.open) dlg.showModal();
@@ -28838,7 +28974,8 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
  }
  function applyFromEdit() {
   var raw = el('fpPreviewText').value || '';
-  var y = pending ? pending.year : currentView.year;
+  /* 89판 — 확인 창의 연도 고르기를 바꿨으면 그 연도로 적용합니다 */
+  var y = window.__b89FpYearChoice || (pending ? pending.year : currentView.year);
   var m = pending ? pending.month : currentView.month;
   var res = parseSermonText(raw, y, m);
   if (!res.count) {
@@ -30779,16 +30916,19 @@ var jumpBtn = el('qtJumpBtn');
    else { y = m[1] ? +m[1] : year; mo = +m[2]; dd = +m[3]; }
    if (mo < 1 || mo > 12 || dd < 1 || dd > 31) continue;
    var dt = new Date(y, mo - 1, dd);
-   if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== dd) continue;
+   /* 89판 — 그 해에 없는 날짜(평년 2/29 등)도 '경계'로 남겨 다음 날 칸 글이 앞 날에 붙지 않게 합니다.
+      그 날짜 자체는 아래 loop 에서 건너뜁니다(연도를 윤년으로 바꾸면 그때 살아납니다). */
+   var validDate = (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === dd);
    if (m.index > 0 && /[0-9]/.test(scan.charAt(m.index - 1))) continue;
    if (m.index + m[0].length < scan.length && /[0-9]/.test(scan.charAt(m.index + m[0].length))) continue;
-   matches.push({ index: m.index, end: m.index + m[0].length, y: y, mo: mo, dd: dd });
+   matches.push({ index: m.index, end: m.index + m[0].length, y: y, mo: mo, dd: dd, valid: validDate });
   }
   var days = {};
   for (var i = 0; i < matches.length; i++) {
    var cur = matches[i], nxt = matches[i + 1];
    var content = cleanCell(scan.slice(cur.end, nxt ? nxt.index : scan.length));
    if (!content) continue;
+   if (!cur.valid) continue;             /* 평년 2/29 자유묵상 등 — 그 날은 건너뜁니다 */
    processCell(content, isoOf(cur.y, cur.mo, cur.dd), days);
   }
   var count = Object.keys(days).length;
@@ -30858,10 +30998,14 @@ var jumpBtn = el('qtJumpBtn');
  function openPreview(opts) {
   var dlg = $('ypPreviewDialog');
   if (!dlg) return;
-  pending = { year: opts.year, source: opts.source || '' };
+  pending = { year: opts.year, source: opts.source || '',
+   raw: (opts.raw != null ? String(opts.raw) : String(opts.text || '')),
+   yearGuessed: !!opts.yearGuessed, template: String(opts.text || '') };
+  try { window.__b89YpPending = pending; } catch (e) {}
   $('ypPreviewMsg').textContent = opts.msg || '';
   $('ypPreviewText').value = opts.text || '';
   openDialogEl(dlg);
+  try { if (window.__b89YearPlanUi && typeof window.__b89YearPlanUi.onYpPreviewOpen === 'function') window.__b89YearPlanUi.onYpPreviewOpen(opts, pending); } catch (e) {}
   var ta = $('ypPreviewText');
   if (ta) { try { ta.scrollTop = 0; ta.setSelectionRange(0, 0); } catch (e) {} }
   setTimeout(function () { try { ta.focus(); ta.scrollTop = 0; ta.setSelectionRange(0, 0); } catch (e) {} }, 60);
@@ -30952,11 +31096,43 @@ var jumpBtn = el('qtJumpBtn');
     setBusy(true, 'PDF에서 1년 읽기표를 읽는 중…');
     var buf = await file.arrayBuffer();
     var text = (typeof api.extractPdfText === 'function') ? await api.extractPdfText(buf) : '';
-    var res = parseYearPlanText(text || '', defYear, name);
+    /* 89판 — 표/파일명에 연도가 없으면 다가오는 해(예: 2027)로 두고 확인 창에서 고르게 */
+    var yinfoP = window.__b89YearPlanUi ? window.__b89YearPlanUi.yearInfo(text, name) : null;
+    var pdfDefYear = (yinfoP && !yinfoP.found) ? yinfoP.year : defYear;
+    var res = parseYearPlanText(text || '', pdfDefYear, name);
+    var pdfOcr = '';
+    if (res.count < 20 && (!text || text.replace(/\s+/g, '').length < 20)) {
+     /* 89판(#11186 · #11205 · #11224 · #11233) — 글자 없는 통이미지 PDF:
+        PDF 속 큰 이미지를 꺼내 가로 12열/6열 표 OCR 로 읽습니다 */
+     var t89p = window.__b89YearPlanOcr;
+     if (t89p && typeof t89p.ocrPdfPlan === 'function') {
+      try {
+       setBusy(true, 'PDF 속 이미지에서 1년 읽기표를 읽는 중… (온라인 OCR)');
+       var po89 = await t89p.ocrPdfPlan(buf, function (idx, total, phase) {
+        if (phase === 'refill') setBusy(true, '빈 칸 다시 읽는 중... (' + idx + '/' + total + ')');
+        else setBusy(true, '표 읽는 중... ' + idx + '/' + total + '열');
+       }, { year: pdfDefYear });
+       if (po89 && po89.text) pdfOcr = po89.text;
+      } catch (e89p) {}
+     }
+    }
     setBusy(false, '');
+    if (pdfOcr) {
+     var resP2 = parseYearPlanText(pdfOcr || '', pdfDefYear, name);
+     if (resP2.count > 0) {
+      var editTextP = formatEntriesForEdit(resP2);
+      if (window.__b78YpMissing && typeof window.__b78YpMissing.augment === 'function') {
+       editTextP = window.__b78YpMissing.augment(resP2.year || pdfDefYear, editTextP);
+      }
+      openPreview({ year: resP2.year, source: name, raw: pdfOcr, yearGuessed: !!(yinfoP && !yinfoP.found),
+       msg: 'PDF 이미지에서 ' + resP2.count + '개 항목을 읽었습니다. 확인·수정한 뒤 [적용]을 눌러 주세요.',
+       text: editTextP });
+      return;
+     }
+    }
     if (res.count >= 20) { applyPlan(res, name); }
     else {
-     openPreview({ year: res.year, source: name,
+     openPreview({ year: res.year, source: name, raw: text || '', yearGuessed: !!(yinfoP && !yinfoP.found),
       msg: res.count ? 'PDF에서 ' + res.count + '개 항목을 찾았습니다. 내용을 확인·수정한 뒤 [적용]을 눌러 주세요.'
                      : 'PDF 글자를 읽었지만 1년 읽기표를 찾지 못했습니다. 아래에서 날짜와 범위를 확인·수정하거나 붙여넣어 주세요.',
       text: res.count ? formatEntriesForEdit(res) : (text || '') });
@@ -30984,14 +31160,17 @@ var jumpBtn = el('qtJumpBtn');
      else ocrErr = 'OCR 기능을 쓸 수 없습니다';
     } catch (e) { ocrErr = (e && e.message) || 'OCR 실패'; }
     setBusy(false, '');
-    var resI = parseYearPlanText(ocrText || '', defYear, name);
+    /* 89판 — 표에 연도가 없으면(12열 JUM 표 등) 다가오는 해(2027)로 두고 확인 창에서 고르게 */
+    var yinfoI = window.__b89YearPlanUi ? window.__b89YearPlanUi.yearInfo(ocrText, name) : null;
+    var imgDefYear = (yinfoI && !yinfoI.found) ? yinfoI.year : defYear;
+    var resI = parseYearPlanText(ocrText || '', imgDefYear, name);
     if (resI.count > 0) {
      /* 78판 — 2/3차 재인식까지 마친 뒤에도 빠진 평일은 `YYYY-MM-DD ` 빈 줄로 남깁니다 */
      var editTextI = formatEntriesForEdit(resI);
      if (window.__b78YpMissing && typeof window.__b78YpMissing.augment === 'function') {
-      editTextI = window.__b78YpMissing.augment(resI.year || defYear, editTextI);
+      editTextI = window.__b78YpMissing.augment(resI.year || imgDefYear, editTextI);
      }
-     openPreview({ year: resI.year, source: name,
+     openPreview({ year: resI.year, source: name, raw: ocrText || '', yearGuessed: !!(yinfoI && !yinfoI.found),
       msg: '이미지에서 ' + resI.count + '개 항목을 읽었습니다. 확인·수정한 뒤 [적용]을 눌러 주세요.',
       text: editTextI });
     } else {
@@ -38042,33 +38221,58 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
   return true;
  }
  function compute(){
+  /* 89판(#11302) — 누적 방문(globalBibleTodayReadV1)이 아니라 **지금 보고 있는 장의 위치** 로
+     오늘 진도를 셉니다. 사용자: "진도 백을 갔더라도 다시 첫장으로 오면 진도가 0이 돼야 돼."
+       · 현재 장 = 오늘 배정 목록(refs)의 i번째(0-based)
+         i === 0            → 0%   (완료 체크와 상관없이 첫 장이면 0%)
+         0 < i < refs.length-1 → 앞 장들(0..i-1) 글자 수 합 / 전체 글자 수 (반올림, 1~99%)
+         i === refs.length-1   → 100% (마지막 장)
+       · refs 가 한 장뿐이면 그 장에서 100%.
+       · 현재 장이 오늘 배정 범위 밖(i<0)이면 0% (NaN 없음).
+       · 배정 없는 날(휴일·주말)은 그대로 'M/D 휴일' — %·막대 숨김.
+       · 완료 체크(__readingPlanTodayDone)는 읽기표 완료 상태만 알려 주고, 게이지 % 는 위치가 정합니다. */
   var now=new Date(),iso=isoOf(now),md=(now.getMonth()+1)+"/"+now.getDate();
   var info=null;
   try{if(typeof window.__readingPlanToday==="function")info=window.__readingPlanToday();}catch(e){}
   var refs=todayRefs();
-  if(refs.length)recordCurrent(iso,refs);
+  if(refs.length)recordCurrent(iso,refs);   /* '오늘 읽음' 기록은 남겨 두되 % 계산에는 쓰지 않음 */
   var hasReading=refs.length>0&&(!info||!!info.hasReading);
   if(!hasReading){
-   return {iso:iso,md:md,rest:true,hasReading:false,pct:0,checked:false,done:false,total:0,read:0,n:0,refs:[]};
+   return {iso:iso,md:md,rest:true,hasReading:false,pct:0,checked:false,done:false,total:0,read:0,n:0,idx:-1,refs:[]};
   }
   var checked=false;
   try{var ds=(typeof window.__readingPlanTodayDone==="function")?window.__readingPlanTodayDone():null;checked=!!(ds&&ds.checked);}catch(e){}
-  var set=(readMap&&readMap[iso])||{};
-  var total=0,read=0,n=0;
+  var total=0;
   for(var i=0;i<refs.length;i++){
-   var b=refs[i].b,c=refs[i].c,w=chapterChars(b,c);
+   var w=chapterChars(refs[i].b,refs[i].c);
    if(!(w>0))w=1;                         /* 글자 수를 못 재면 장 수 비례 */
    total+=w;
-   if(set[b+":"+c]){read+=w;n++;}
   }
-  var pct;
-  if(checked||total<=0||read>=total){pct=100;read=total;}
-  else pct=Math.min(99,Math.round(read/total*100));
+  var cur=activeChapter();
+  var idx=-1;
+  if(cur){
+   for(var k=0;k<refs.length;k++){if(refs[k].b===cur.b&&refs[k].c===cur.c){idx=k;break;}}
+  }
+  var pct=0,read=0,n=0;
+  if(idx<0){ pct=0; }
+  else if(refs.length===1){ pct=100; read=total; n=1; }
+  else if(idx===0){ pct=0; n=0; }
+  else if(idx===refs.length-1){ pct=100; read=total; n=refs.length; }
+  else {
+   for(var j=0;j<idx;j++){
+    var wj=chapterChars(refs[j].b,refs[j].c); if(!(wj>0))wj=1;
+    read+=wj;
+   }
+   pct=Math.round(read/total*100);
+   if(pct<1)pct=1; if(pct>99)pct=99;
+   n=idx;
+  }
   if(!isFinite(pct)||pct<0)pct=0;
-  return {iso:iso,md:md,rest:false,hasReading:true,pct:pct,checked:checked,done:pct>=100,total:total,read:read,n:n,refs:refs};
+  return {iso:iso,md:md,rest:false,hasReading:true,pct:pct,checked:checked,done:pct>=100,total:total,read:read,n:n,idx:idx,
+   chapter:cur?{b:cur.b,c:cur.c}:null,refs:refs};
  }
  function paint(st){
-  var sig=st.iso+"|"+(st.rest?1:0)+"|"+(st.hasReading?1:0)+"|"+st.pct+"|"+(st.checked?1:0);
+  var sig=st.iso+"|"+(st.rest?1:0)+"|"+(st.hasReading?1:0)+"|"+st.pct+"|"+(st.checked?1:0)+"|"+(st.idx==null?-1:st.idx);
   if(sig===lastSig)return false;
   lastSig=sig;
   btn.classList.toggle("is-rest",!!st.rest);
@@ -38088,6 +38292,7 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
    btn.setAttribute("data-pct",String(st.pct));
    btn.setAttribute("data-rest",st.rest?"1":"0");
    btn.setAttribute("data-checked",st.checked?"1":"0");
+   btn.setAttribute("data-idx",String(st.idx==null?-1:st.idx));
   }catch(e){}
   return true;
  }
@@ -38283,6 +38488,1210 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
  }catch(e){}
  window.__b88ReadFrameState=function(){return {on:!!on,lastSig:lastSig,keepUntil:keepUntil,spin:!!spinId,frame:!!frame};};
 })();
+</script>
+<style id="book89-todaybar-style">
+/* ── 89판 — 본문 위 노란 진도 박스(#readTodayBar) '성경 읽기' 라벨 자동 숨김 (#11289) ──
+   사용자(2026-12-21): "본문 위에 성경 읽기 표 나올 때 범위가 길어서 다 안 보이는데
+   범위가 길 때는 성경 읽기 글자를 지우고 다 보이게 해 줄 수 있어?"
+
+   · 평소(짧은 범위): `성경 읽기 · <범위>` 그대로.
+   · 범위가 길어 한 줄에 들어가지 않으면(fitBarText 가 실측: main.scrollWidth > main.clientWidth)
+     main.rtb-nolabel 을 붙여 `.rtb-label`('성경 읽기')과 `.rtb-labelsep`(' · ')를 감춥니다.
+     그러고도 넘치면 기존처럼 글씨를 조금씩 줄여(12.5 → 9px) 범위를 끝까지 보이게 합니다.
+   · 창 너비가 바뀌거나(resize·orientationchange) 날짜·읽기표가 바뀌면 fitBarText 가 다시 잽니다. */
+/* fitBarText 가 main.style.setProperty('--rtb-fs', px) 로 줄인 글씨 크기를 실제로 먹게 합니다
+   (66판 스타일의 font-size:13px!important · @media 12.5px!important 를 이 뒤에 온 규칙이 이깁니다). */
+#readTodayBar .rtb-main{
+  font-size:var(--rtb-fs, 12.5px)!important;
+}
+#readTodayBar .rtb-nolabel .rtb-label,
+#readTodayBar .rtb-nolabel .rtb-labelsep{
+  display:none!important;
+}
+#readTodayBar .rtb-range .rtb-rangetext{
+  white-space:nowrap!important;
+}
+
+</style>
+<style id="book89-yearui-style">
+/* ── 89판 — 1년 읽기표 확인 창 연도 선택 · 연도별 날짜 다시 매핑 ───────────────────
+   사용자(#11186 · #11205 · #11224 · #11233): JUM 말씀읽기표처럼 표에 연도가 없는 1년 읽기표는
+   확인·수정 창 위쪽에 작은 연도 고르기를 보여 주고, 연도를 바꾸면 날짜를 즉시 다시 매핑합니다
+   (평년 2/29 자유묵상은 건너뛰고, 윤년이면 다시 살림). */
+.yp-pv-year, .fp-pv-year{
+  display:flex!important; align-items:center!important; gap:6px!important;
+  margin:2px 0 6px 0!important; padding:4px 6px!important;
+  border:1px solid #d7e4d8!important; border-radius:8px!important;
+  background:#f4f8f4!important;
+  font-family:inherit!important;
+  font-size:11.5px!important; font-weight:700!important; color:#2c4a38!important;
+  box-sizing:border-box!important;
+  flex-wrap:wrap!important;
+}
+.yp-pv-year[hidden], .fp-pv-year[hidden]{ display:none!important; }
+.yp-pv-year label, .fp-pv-year label{ font-weight:800!important; color:#244435!important; }
+.yp-pv-year select, .fp-pv-year select{
+  height:28px!important; min-height:28px!important;
+  padding:0 6px!important;
+  border:1px solid #8fc66d!important; border-radius:7px!important;
+  background:#ffffff!important; color:#1f4d34!important;
+  font-family:inherit!important; font-size:12px!important; font-weight:800!important;
+  box-sizing:border-box!important;
+}
+.yp-pv-year .yp-pv-yearhint, .fp-pv-year .yp-pv-yearhint,
+.yp-pv-year .pv-yearhint, .fp-pv-year .pv-yearhint{
+  font-weight:600!important; color:#5c7362!important; font-size:11px!important;
+}
+
+</style>
+<script id="book89-tableocr-js">
+/* ── 89판 — 1년 읽기표 OCR: 가로 12열 표 자동 감지 + 월별 열 고해상도 OCR + 띄어쓰기 정규화 ──
+   사용자 요청(2026-12-21, #11186 · #11205 · #11224 · #11233):
+   "이런 파일까지 바로 읽어서 적용할수도 있을까?" — JUM 말씀읽기표처럼 1~12월이 가로 한 줄로
+   나란히 놓인 12열 통이미지 PDF/사진도 앱에서 바로 읽습니다.
+
+   · 기존 78판(6열 상/하 2단 표) OCR 은 **한 글자도 바꾸지 않고** 그대로 둡니다.
+     (`window.__b78YearPlanOcr` = 78판 그대로 · 6열 사진은 곧바로 78판 경로로 넘김 → 272/272 보존)
+   · 89판은 가로세로비(w/h >= 1.5)가 뚜렷이 넓은 이미지에서만 동작합니다:
+       1) 축소 레이아웃 지도(긴 변 3600px · 안티에일리어싱 high)에서 가로 표 선(hLines)과
+          세로 표 선(vLines)을 찾습니다. 24칸(12쌍: 날짜 칸 + 말씀 칸) × 12개월,
+          데이터 행(1~31일)이면 12열 모드입니다. (머리말 색 띠 12개도 함께 확인)
+       2) 상단 제목 영역(JUM 말씀읽기표 · 1월~3월 …)은 tableTop 위라 잘려 나가고,
+          실제 표 영역의 각 월 열(말씀 칸)만 원본 해상도에서 고해상도(행 간격 ~140px)로
+          잘라 가로 표 선 자리를 흰색으로 지운 뒤 Tesseract(kor, psm=6)로 읽습니다.
+       3) 줄 상자(bbox) 가운데 y 로 1~31일 행에 배정하고, `창 세 기`·`출 애 굽 기`·
+          `요한 1 서`처럼 글자 사이가 벌어진 책 이름은 공백을 지운 뒤 66권 사전/약어 보정에
+          맞춥니다. 하이픈이 빠지거나 `-`가 숫자로 잘못 읽힌 범위(`133` → `1-3`,
+          `6610` → `6-10`, `153` → `1-3`)는 66권 최대 장 수와 1년 순차 흐름(다음 날은
+          전날 끝 장 + 1에서 시작)으로 후보를 좁혀 고릅니다.
+       4) 비었거나 해석이 안 되는 칸은 그 행만 잘라 psm=7(한 줄 전용)로 다시 읽습니다.
+       5) `2/29 자유묵상` 같은 라벨(숫자 없음)은 그대로 두며, 날짜가 그 해에 없으면(평년 2/29)
+          부르는 쪽(parseYearPlanText)이 자동으로 건너뜁니다. 연도가 바뀌면(윤년) 다시 살아납니다.
+   · 글자 없는 통이미지 PDF: PDF 안의 큰 이미지(DCTDecode JPEG · FlateDecode RGB/Gray)를
+     꺼내 같은 OCR 로 읽습니다(`extractPdfImages` · `ocrPdfPlan`).
+   · 진행 문구: `표 읽는 중... 1/12열` … · `빈 칸 다시 읽는 중... (n/m)` (78판과 같은 꼴)
+   · 결과는 72판 1년 읽기표 경로가 쓰는 것과 같은 `M/D 책이름 장[-장]` 줄 글입니다. */
+
+(function () {
+ 'use strict';
+ if (window.__b89YearPlanOcrInstalled) return;
+ window.__b89YearPlanOcrInstalled = true;
+
+ var B78 = window.__b78YearPlanOcr || {};
+ var OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+ var PSM_BLOCK = '6';
+ var PSM_LINE = '7';
+
+ /* 66권 — 표에 인쇄된 그대로의 이름(사용자 표기와 같은 꼴) */
+ var BOOK_DISPLAY = [null,
+  '창세기', '출애굽기', '레위기', '민수기', '신명기', '여호수아', '사사기', '룻기', '사무엘상', '사무엘하',
+  '열왕기상', '열왕기하', '역대상', '역대하', '에스라', '느헤미야', '에스더', '욥기', '시편', '잠언',
+  '전도서', '아가', '이사야', '예레미야', '예레미야애가', '에스겔', '다니엘', '호세아', '요엘', '아모스',
+  '오바댜', '요나', '미가', '나훔', '하박국', '스바냐', '학개', '스가랴', '말라기', '마태복음', '마가복음',
+  '누가복음', '요한복음', '사도행전', '로마서', '고린도전서', '고린도후서', '갈라디아서', '에베소서', '빌립보서',
+  '골로새서', '데살로니가전서', '데살로니가후서', '디모데전서', '디모데후서', '디도서', '빌레몬서', '히브리서', '야고보서', '베드로전서',
+  '베드로후서', '요한1서', '요한2서', '요한3서', '유다서', '요한계시록'
+ ];
+ /* 약어 사전 — 78판 BOOK_ALIAS_GROUPS(66권) 그대로 + 공백 없는 형태 */
+ var ALIAS_INDEX = {};
+ (function () {
+  var groups = (B78 && B78.BOOK_ALIAS_GROUPS) || [];
+  for (var i = 0; i < groups.length; i++) {
+   var b = groups[i][0], list = groups[i][1] || [];
+   for (var j = 0; j < list.length; j++) {
+    var key = String(list[j]).replace(/\s+/g, '');
+    if (key && !ALIAS_INDEX[key]) ALIAS_INDEX[key] = b;
+   }
+   var disp = BOOK_DISPLAY[b];
+   if (disp) ALIAS_INDEX[disp] = b;
+  }
+ })();
+ var ALIAS_KEYS = Object.keys(ALIAS_INDEX).sort(function (a, b) { return b.length - a.length; });
+
+ /* 66권 최대 장 수 — 78판이 쓰는 성경 본문(BIBLE_KRV_OLD)이 있으면 그것으로, 없으면 표준 값 */
+ var MAX_CH = (function () {
+  var m = {};
+  try {
+   if (typeof BIBLE_KRV_OLD !== 'undefined' && BIBLE_KRV_OLD) {
+    for (var i = 0; i < BIBLE_KRV_OLD.length; i++) {
+     var v = BIBLE_KRV_OLD[i];
+     if (!m[v.b] || v.c > m[v.b]) m[v.b] = v.c;
+    }
+   }
+  } catch (e) {}
+  var fallback = [0, 50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22];
+  for (var b = 1; b <= 66; b++) if (!m[b]) m[b] = fallback[b];
+  return m;
+ })();
+
+ /* ── 작은 도우미 ─────────────────────────────────────────────────────────── */
+ function otsu(hist, total) {
+  var sum = 0, sumB = 0, wB = 0, best = 0, thr = 128;
+  for (var i = 0; i < 256; i++) sum += i * hist[i];
+  for (var t = 0; t < 256; t++) {
+   wB += hist[t]; if (!wB) continue;
+   var wF = total - wB; if (!wF) break;
+   sumB += t * hist[t];
+   var mB = sumB / wB, mF = (sum - sumB) / wF;
+   var between = wB * wF * (mB - mF) * (mB - mF);
+   if (between > best) { best = between; thr = t; }
+  }
+  return thr;
+ }
+ function groupIdx(idx, gap) {
+  var out = [];
+  for (var i = 0; i < idx.length; i++) {
+   var v = idx[i];
+   if (out.length && v <= out[out.length - 1].x1 + gap) out[out.length - 1].x1 = v;
+   else out.push({ x0: v, x1: v });
+  }
+  return out;
+ }
+ function editDist(a, b) {
+  var la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 2) return 9;
+  var prev = [], cur = [], i, j;
+  for (j = 0; j <= lb; j++) prev[j] = j;
+  for (i = 1; i <= la; i++) {
+   cur[0] = i;
+   for (j = 1; j <= lb; j++) {
+    var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+    cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+   }
+   for (j = 0; j <= lb; j++) prev[j] = cur[j];
+  }
+  return prev[lb];
+ }
+ function pad2(n) { return (n < 10 ? '0' : '') + n; }
+ function bitmapOf(file) {
+  if (typeof createImageBitmap === 'function') {
+   return createImageBitmap(file).catch(function () { return imgElOf(file); });
+  }
+  return imgElOf(file);
+ }
+ function imgElOf(file) {
+  return new Promise(function (resolve, reject) {
+   var img = new Image(), u = URL.createObjectURL(file);
+   img.onload = function () { try { URL.revokeObjectURL(u); } catch (e) {} resolve(img); };
+   img.onerror = function () { try { URL.revokeObjectURL(u); } catch (e) {} reject(new Error('이미지를 열지 못했습니다')); };
+   img.src = u;
+  });
+ }
+ /* 가로세로비만 빨리 봅니다(세로 사진은 78판 6열 경로로 바로 보냄) */
+ function imageDims(file) {
+  return new Promise(function (resolve) {
+   try {
+    var img = new Image(), u = URL.createObjectURL(file), done = false;
+    function fin(w, h) { if (done) return; done = true; try { URL.revokeObjectURL(u); } catch (e) {} resolve({ w: w || 0, h: h || 0 }); }
+    img.onload = function () { fin(img.naturalWidth || img.width, img.naturalHeight || img.height); };
+    img.onerror = function () { fin(0, 0); };
+    img.src = u;
+    setTimeout(function () { fin(img.naturalWidth || 0, img.naturalHeight || 0); }, 4000);
+   } catch (e) { resolve({ w: 0, h: 0 }); }
+  });
+ }
+ function canvasToBlob(cv) {
+  return new Promise(function (resolve, reject) {
+   try { cv.toBlob(function (b) { if (b) resolve(b); else reject(new Error('이미지를 만들지 못했습니다')); }, 'image/png'); }
+   catch (e) { reject(e); }
+  });
+ }
+ function loadOcrScript() {
+  return new Promise(function (resolve, reject) {
+   if (window.Tesseract) return resolve();
+   var old = document.querySelector('script[data-b66-ocr],script[data-b73-ocr],script[data-b75-ocr],script[data-b78-ocr],script[data-b89-ocr]');
+   if (old) {
+    old.addEventListener('load', function () { resolve(); });
+    old.addEventListener('error', function () { reject(new Error('OCR 엔진을 내려받지 못했습니다')); });
+    if (window.Tesseract) resolve();
+    return;
+   }
+   var s = document.createElement('script');
+   s.src = OCR_SRC; s.async = true; s.dataset.b89Ocr = '1';
+   var done = false;
+   s.onload = function () { if (!done) { done = true; resolve(); } };
+   s.onerror = function () { if (!done) { done = true; reject(new Error('OCR 엔진을 내려받지 못했습니다')); } };
+   document.head.appendChild(s);
+   setTimeout(function () { if (!done && !window.Tesseract) { done = true; reject(new Error('OCR 엔진 응답이 없습니다')); } }, 15000);
+  });
+ }
+ async function recognizeCanvas(worker, canvas) {
+  var blob = await canvasToBlob(canvas);
+  var ret = await worker.recognize(blob, {}, { text: true, blocks: true });
+  return ret && ret.data ? ret.data : { text: '' };
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    1) 12열 레이아웃 감지
+    ══════════════════════════════════════════════════════════════════════════ */
+ function analyzeLayout12(ink, w, h, rgba) {
+  if (w / h < 1.5) return null;
+  var x, y;
+  var rowCnt = new Int32Array(h);
+  for (y = 0; y < h; y++) {
+   var c = 0, base = y * w;
+   for (x = 0; x < w; x++) c += ink[base + x];
+   rowCnt[y] = c;
+  }
+  var hIdx = [];
+  for (y = 0; y < h; y++) if (rowCnt[y] > w * 0.5) hIdx.push(y);
+  var hLines = groupIdx(hIdx, 2).map(function (g) { return { y0: g.x0, y1: g.x1 }; });
+  if (hLines.length < 10) return null;
+  var tableTop = hLines[0].y0, tableBot = hLines[hLines.length - 1].y1;
+  var tableH = tableBot - tableTop + 1;
+
+  var colCnt = new Int32Array(w);
+  for (x = 0; x < w; x++) {
+   var xa = x > 0 ? x - 1 : x, xb = x < w - 1 ? x + 1 : x, n2 = 0;
+   for (y = tableTop; y <= tableBot; y++) {
+    var o = y * w;
+    if (ink[o + x] || ink[o + xa] || ink[o + xb]) n2++;
+   }
+   colCnt[x] = n2;
+  }
+  var vIdx = [];
+  for (x = 0; x < w; x++) if (colCnt[x] > tableH * 0.62) vIdx.push(x);
+  var vLines = groupIdx(vIdx, 3);
+  if (vLines.length < 20) return null;
+  function mid(v) { return Math.round((v.x0 + v.x1) / 2); }
+  var cells = [];
+  for (var vi = 0; vi < vLines.length - 1; vi++) {
+   var cx0 = mid(vLines[vi]), cx1 = mid(vLines[vi + 1]);
+   if (cx1 - cx0 >= 18) cells.push({ x0: cx0, x1: cx1 });
+  }
+  if (cells.length !== 24) return { bad: 'cells', cells: cells.length, vLines: vLines.length, hLines: hLines.length };
+
+  /* 12쌍 (날짜 칸, 말씀 칸) — 날짜 칸은 좁고 말씀 칸은 넓음 */
+  var months = [];
+  for (var m = 0; m < 12; m++) {
+   var dc = cells[m * 2], tc = cells[m * 2 + 1];
+   var dw = dc.x1 - dc.x0, tw = tc.x1 - tc.x0;
+   if (!(tw > dw * 1.8)) return { bad: 'pair', m: m, dw: dw, tw: tw };
+   months.push({ idx: m + 1, x0: dc.x0, x1: tc.x1, dateCell: dc, textCell: tc });
+  }
+  /* 데이터 행 — hLines[1] 아래의 띠(첫 띠는 월 이름 머리말 행) */
+  var rows = [];
+  for (var hi = 1; hi < hLines.length - 1; hi++) {
+   var ry0 = hLines[hi].y1 + 1, ry1 = hLines[hi + 1].y0 - 1;
+   if (ry1 - ry0 >= 3) rows.push({ y0: ry0, y1: ry1, day: hi });
+  }
+  if (rows.length < 10) return null;
+  /* 머리말 색 띠(12개 월 이름 색 띠) — 있으면 함께 확인 */
+  var headerSat = 0;
+  if (rgba) {
+   var hy = Math.round((hLines[0].y0 + hLines[1].y1) / 2);
+   var satN = 0;
+   for (x = 0; x < w; x++) {
+    var p = (hy * w + x) * 4;
+    var mx = Math.max(rgba[p], rgba[p + 1], rgba[p + 2]), mn = Math.min(rgba[p], rgba[p + 1], rgba[p + 2]);
+    if (mx - mn > 18) satN++;
+   }
+   headerSat = satN / w;
+  }
+  return {
+   mode: '12col', w: w, h: h, hLines: hLines, vLines: vLines, cells: cells, months: months, rows: rows,
+   header: { x0: 0, y0: hLines[0].y0, x1: w, y1: hLines[1].y1 }, headerSat: headerSat,
+   body: { x0: 0, y0: hLines[1].y1 + 1, x1: w, y1: tableBot }, tableTop: tableTop, tableBot: tableBot
+  };
+ }
+
+ /* 축소 레이아웃 지도 — 긴 변 3600px · 흰 바탕에 검은 선/글자 */
+ async function analyzeImage12(bmp, opts) {
+  opts = opts || {};
+  var W0 = bmp.width, H0 = bmp.height;
+  if (!W0 || !H0 || W0 / H0 < 1.5) return null;
+  var MAXD = opts.layoutMaxDim || 3600;
+  var base = Math.min(1, MAXD / Math.max(W0, H0));
+  var w = Math.max(1, Math.round(W0 * base)), h = Math.max(1, Math.round(H0 * base));
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var cg = cv.getContext('2d', { willReadFrequently: true });
+  cg.imageSmoothingEnabled = true; cg.imageSmoothingQuality = 'high';
+  cg.drawImage(bmp, 0, 0, w, h);
+  var data = cg.getImageData(0, 0, w, h).data, n = w * h;
+  var thrs = [170, 185, 150, 200, 130, 210];
+  var best = null, bestSc = -1e9, bestThr = 0, badInfo = null;
+  for (var ti = 0; ti < thrs.length; ti++) {
+   var THR = thrs[ti], ink = new Uint8Array(n);
+   for (var i = 0, p = 0; i < n; i++, p += 4) {
+    var l = (data[p] * 299 + data[p + 1] * 587 + data[p + 2] * 114) / 1000;
+    var red = (data[p] - data[p + 1] > 45 && data[p] - data[p + 2] > 40 && data[p + 1] < 175 && data[p + 2] < 185 && l < 205);
+    ink[i] = (l < THR || red) ? 1 : 0;
+   }
+   var lay = analyzeLayout12(ink, w, h, data);
+   if (lay && !lay.bad) {
+    var sc = lay.months.length * 100 + lay.rows.length - Math.abs(lay.rows.length - 31) * 2;
+    if (sc > bestSc) { bestSc = sc; best = lay; bestThr = THR; }
+   } else if (!badInfo) badInfo = lay;
+  }
+  if (!best) return { wide: true, w: w, h: h, W0: W0, H0: H0, layout: null, bad: badInfo };
+  return { wide: true, bmp: bmp, W0: W0, H0: H0, w: w, h: h, fx: W0 / w, fy: H0 / h, layout: best, inkThr: bestThr };
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    2) 월 열 자르기 (원본 해상도에서 · 행 사이 선 자리를 흰색으로)
+    ══════════════════════════════════════════════════════════════════════════ */
+ function makeColumnCrop(base, mi, opts) {
+  opts = opts || {};
+  var layout = base.layout, fx = base.fx, fy = base.fy;
+  var mo = layout.months[mi];
+  var RR = layout.rows;
+  var ry0 = RR[0].y0, ry1 = RR[RR.length - 1].y1;
+  var rowPitchFull = (ry1 - ry0) / RR.length * fy;
+  var targetPitch = opts.pitch || 140;
+  var scale = opts.scale || Math.max(0.5, Math.min(opts.maxScale || 4, targetPitch / rowPitchFull));
+  var sx0 = Math.round((mo.textCell.x0 + 1) * fx), sx1 = Math.round((mo.textCell.x1 - 1) * fx);
+  var sy0 = Math.round(ry0 * fy), sy1 = Math.round(ry1 * fy);
+  var sw = sx1 - sx0, sh = sy1 - sy0;
+  var dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+  var cc = document.createElement('canvas'); cc.width = dw; cc.height = dh;
+  var g = cc.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, dw, dh);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(base.bmp, sx0, sy0, sw, sh, 0, 0, dw, dh);
+  /* 행과 행 사이(가로 표 선이 있던 띠)를 흰색으로 */
+  g.fillStyle = '#FFFFFF';
+  g.fillRect(0, 0, dw, Math.max(0, Math.ceil((RR[0].y0 * fy - sy0) * scale) + 1));
+  for (var r = 0; r < RR.length - 1; r++) {
+   var ga = Math.floor((RR[r].y1 * fy - sy0) * scale) - 1;
+   var gb = Math.ceil((RR[r + 1].y0 * fy - sy0) * scale) + 1;
+   g.fillRect(0, Math.max(0, ga), dw, Math.max(0, gb - ga));
+  }
+  g.fillRect(0, Math.floor((RR[RR.length - 1].y1 * fy - sy0) * scale) - 1, dw, dh);
+  return { cv: cc, dw: dw, dh: dh, scale: scale, pitch: dh / RR.length, sy0: sy0, sx0: sx0 };
+ }
+ function makeRowCrop(base, mi, ri, opts) {
+  opts = opts || {};
+  var layout = base.layout, fx = base.fx, fy = base.fy;
+  var mo = layout.months[mi], RR = layout.rows;
+  var ry0 = RR[0].y0, ry1 = RR[RR.length - 1].y1;
+  var rowPitchFull = (ry1 - ry0) / RR.length * fy;
+  var targetPitch = opts.pitch || 140;
+  var scale = opts.scale || Math.max(0.5, Math.min(opts.maxScale || 4, targetPitch / rowPitchFull));
+  var row = RR[ri];
+  var sx0 = Math.round((mo.textCell.x0 + 1) * fx), sx1 = Math.round((mo.textCell.x1 - 1) * fx);
+  var sy0 = Math.round(row.y0 * fy - 2), sy1 = Math.round(row.y1 * fy + 2);
+  var sw = sx1 - sx0, sh = sy1 - sy0;
+  var dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+  var pad = opts.pad == null ? Math.round(18 * scale) : opts.pad;
+  var cc = document.createElement('canvas'); cc.width = dw + pad * 2; cc.height = dh + pad * 2;
+  var g = cc.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, cc.width, cc.height);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(base.bmp, sx0, sy0, sw, sh, pad, pad, dw, dh);
+  return { cv: cc, dw: cc.width, dh: cc.height, scale: scale };
+ }
+
+ /* OCR 결과(data.blocks) → 줄 상자 목록 */
+ function linesOfData(d) {
+  var out = [];
+  var blocks = d && d.blocks ? d.blocks : [];
+  for (var bi = 0; bi < blocks.length; bi++) {
+   var pars = blocks[bi].paragraphs || [];
+   for (var pi = 0; pi < pars.length; pi++) {
+    var lns = pars[pi].lines || [];
+    for (var li = 0; li < lns.length; li++) {
+     var l = lns[li];
+     var tx = String(l.text || '').replace(/\r?\n/g, ' ').trim();
+     if (!tx) continue;
+     out.push({ text: tx, x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1, conf: l.confidence });
+    }
+   }
+  }
+  out.sort(function (a, b) { return a.y0 - b.y0 || a.x0 - b.x0; });
+  return out;
+}
+ function assignLinesToRows(lines, rowsN, pitch) {
+  var map = {}, out = [];
+  for (var i = 0; i < lines.length; i++) {
+   var ln = lines[i];
+   var yc = (ln.y0 + ln.y1) / 2;
+   var ri = Math.floor(yc / pitch);
+   if (ri < 0) ri = 0; if (ri > rowsN - 1) ri = rowsN - 1;
+   (map[ri] = map[ri] || []).push(ln);
+  }
+  for (var k = 0; k < rowsN; k++) {
+   var arr = (map[k] || []).sort(function (a, b) { return a.x0 - b.x0; });
+   out.push({
+    raw: arr.map(function (x) { return x.text; }).join(' ').trim(),
+    conf: arr.length ? Math.min.apply(null, arr.map(function (x) { return x.conf; })) : 0,
+    lines: arr.length
+   });
+  }
+  return out;
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    3) 칸 글 정리 · 책 이름 사전 보정 · 범위 후보 만들기
+    ══════════════════════════════════════════════════════════════════════════ */
+ function cleanCellText(raw) {
+  var s = String(raw == null ? '' : raw).replace(/\r?\n/g, ' ');
+  /* 긴 줄표·물결표·장식 대시 → 하이픈, 자모 ㅡ(하이픈 오인식) → 하이픈 */
+  s = s.replace(/[\u2010-\u2015\u2212\uFF0D〜～~]/g, '-');
+  s = s.replace(/[ㅡ一ー]/g, '-');
+  /* 숫자 사이 콜론(절 범위)만 남기고 나머지 문장부호·군더더기는 지움 */
+  s = s.replace(/(\d)\s*[:：]\s*(\d)/g, '$1:$2');
+  s = s.replace(/[_'"`“”‘’.,、。·•:;|│｜\[\]{}()<>《》「」!?！？*※]/g, ' ');
+  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(/^[-\s]+/, '').replace(/[-\s]+$/, '');
+  s = s.replace(/\s*-\s*/g, '-').replace(/-{2,}/g, '-');
+  return s.trim();
+ }
+
+ /* 책 이름 → 후보 [{b, d(편집거리), alias(표기)}] */
+ function bookCandidates(bookRaw) {
+  var key = String(bookRaw || '').replace(/[^가-힣0-9]/g, '');
+  if (!key) return [];
+  if (Object.prototype.hasOwnProperty.call(ALIAS_INDEX, key)) {
+   var bx = ALIAS_INDEX[key];
+   return [{ b: bx, d: 0, alias: BOOK_DISPLAY[bx], exact: true }];
+  }
+  var best = 99, list = [];
+  for (var b = 1; b <= 66; b++) {
+   var name = BOOK_DISPLAY[b];
+   var d = editDist(key, name);
+   if (d < best) { best = d; list = [{ b: b, d: d, alias: name }]; }
+   else if (d === best) list.push({ b: b, d: d, alias: name });
+  }
+  /* 두 글자 이하 이름은 한 글자 차이까지만, 긴 이름은 두 글자까지 허용 */
+  var allow = key.length >= 3 ? 2 : 1;
+  if (best > allow) return [];
+  return list;
+ }
+
+ function validAB(a, b, maxCh) {
+  if (!(a >= 1 && b >= a)) return false;
+  if (a > maxCh || b > maxCh) return false;
+  return true;
+ }
+ /* 꼬리 숫자 → 범위 후보 [{a,b,kind}] (kind: dash · single · split · skip) */
+ function rangeCandidates(tail, maxCh) {
+  var t = String(tail || '').replace(/[^\d:-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+  if (!t) return [];
+  var out = [], seen = {};
+  function push(a, b, kind) {
+   if (!validAB(a, b, maxCh)) return;
+   var k = a + '-' + b;
+   if (seen[k]) return;
+   seen[k] = true;
+   out.push({ a: a, b: b, kind: kind });
+  }
+  /* 절 범위(:)가 있으면 범위 후보로 만들지 않음(장 범위만 다룸) — parse 단계에서 실패로 남김 */
+  if (t.indexOf(':') >= 0) return [];
+  var mDash = t.match(/^(\d{1,3})-(\d{1,3})$/);
+  if (mDash) { push(+mDash[1], +mDash[2], 'dash'); return out; }
+  if (!/^\d+$/.test(t)) return out;
+  var n = t;
+  /* 한 장만 (예: 시편 119 · 유다서 1) */
+  if (n.length <= 3) { var one = +n; if (one >= 1 && one <= maxCh) push(one, one, 'single'); }
+  /* 하이픈이 빠진 범위: 133 → 1-3 · 1618 → 16-18 · 100103 → 100-103 · 79 → 7-9 */
+  for (var i = 1; i <= n.length - 1; i++) {
+   push(+n.slice(0, i), +n.slice(i), 'split');
+  }
+  /* 하이픈이 숫자로 잘못 읽힌 범위: 153 → 1-(5)3 · 466 → 4-(6)6 · 6610 → 6-(6)10 · 577 → 5-(7)7 */
+  if (n.length >= 3) {
+   for (var ai = 1; ai <= Math.min(3, n.length - 2); ai++) {
+    for (var skip = ai; skip < n.length - 1; skip++) {
+     push(+n.slice(0, ai), +n.slice(skip + 1), 'skip');
+    }
+   }
+  }
+  return out;
+ }
+
+ /* 한 칸 글 → { kind:'empty'|'label'|'range'|'bad', label, states:[{b,alias,a,e,d,rkind,exact}] } */
+ function parseCell(raw) {
+  var cleaned = cleanCellText(raw);
+  if (!cleaned) return { raw: raw, cleaned: '', kind: 'empty', states: [] };
+  var nospace = cleaned.replace(/\s+/g, '');
+  if (!/[0-9]/.test(nospace)) {
+   if (/[가-힣]/.test(nospace)) return { raw: raw, cleaned: cleaned, kind: 'label', label: cleaned.replace(/\s+/g, ' '), states: [] };
+   return { raw: raw, cleaned: cleaned, kind: 'bad', states: [] };
+  }
+  /* ① 66권 약어/이름으로 시작하는지 (요한1서·요한2서처럼 이름 안에 숫자가 있는 경우 포함) */
+  var bookRaw = '', tail = '';
+  for (var ki = 0; ki < ALIAS_KEYS.length; ki++) {
+   var ak = ALIAS_KEYS[ki];
+   if (nospace.slice(0, ak.length) !== ak) continue;
+   var rest = nospace.slice(ak.length);
+   /* 책 이름 바로 뒤에 숫자가 와야 합니다 — '스가라1-2'의 '스'(에스라 약어)가
+      '스가라'의 앞글자를 삼키지 않도록 */
+   if (/^\d/.test(rest)) { bookRaw = ak; tail = rest; break; }
+  }
+  if (!bookRaw) {
+   /* ② 앞 한글 토막 = 책 이름(오인식 포함), 뒤 숫자·하이픈 = 범위 꼬리 */
+   var m = nospace.match(/^([가-힣]+)([0-9:\-].*)$/);
+   if (m) { bookRaw = m[1]; tail = m[2]; }
+   else {
+    var m2 = cleaned.match(/^(.*?)(\d[\d\s:\-]*)$/);
+    if (m2 && /[가-힣]/.test(m2[1])) { bookRaw = m2[1]; tail = m2[2]; }
+   }
+  }
+  if (!bookRaw) return { raw: raw, cleaned: cleaned, kind: 'bad', states: [] };
+  tail = String(tail || '').replace(/[^\d:-]/g, '').replace(/-+/g, '-').replace(/^-+|-+$/g, '');
+  var books = bookCandidates(bookRaw);
+  if (!books.length) return { raw: raw, cleaned: cleaned, kind: 'bad', bookRaw: bookRaw, tail: tail, states: [] };
+  var states = [];
+  for (var bi = 0; bi < books.length; bi++) {
+   var bk = books[bi], maxCh = MAX_CH[bk.b] || 150;
+   var rcs = rangeCandidates(tail, maxCh);
+   for (var ri = 0; ri < rcs.length; ri++) {
+    states.push({ b: bk.b, alias: bk.alias, a: rcs[ri].a, e: rcs[ri].b, d: bk.d, exact: !!bk.exact, rkind: rcs[ri].kind });
+   }
+  }
+  if (!states.length) return { raw: raw, cleaned: cleaned, kind: 'bad', bookRaw: bookRaw, tail: tail, books: books, states: [] };
+  return { raw: raw, cleaned: cleaned, kind: 'range', bookRaw: bookRaw, tail: tail, books: books, states: states };
+ }
+
+ /* 한 칸의 후보들 중 '가장 그럴듯한' 점수(재인식 필요 여부 판단용) */
+ function bestUnary(parsed) {
+  if (!parsed || parsed.kind !== 'range' || !parsed.states.length) return -99;
+  var best = -99;
+  for (var i = 0; i < parsed.states.length; i++) {
+   var st = parsed.states[i];
+   var s = st.d === 0 ? 3 : (st.d === 1 ? 0.5 : -1.5);
+   s += st.rkind === 'dash' ? 2 : (st.rkind === 'single' ? 0.5 : (st.rkind === 'split' ? 0 : -0.5));
+   if (s > best) best = s;
+  }
+  return best;
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    4) 1년 순차 흐름으로 후보 고르기 (Viterbi)
+    ══════════════════════════════════════════════════════════════════════════ */
+ function unaryOf(st) {
+  var s = st.d === 0 ? 3 : (st.d === 1 ? 0.5 : -1.5);
+  s += st.rkind === 'dash' ? 2 : (st.rkind === 'single' ? 0.5 : (st.rkind === 'split' ? 0 : -0.5));
+  /* 한 장짜리(범위 아님)가 아닌데 시작=끝이면 살짝 감점 */
+  return s;
+ }
+ function transScore(prev, cur) {
+  if (!prev) return 0;
+  var pb = prev.b, pe = prev.e, b = cur.b, a = cur.a;
+  if (b === pb) {
+   if (a === pe + 1) return 6;
+   if (a === pe) return 2;
+   if (a > pe + 1) return -1.5;
+   return -0.5;
+  }
+  if (b > pb) {
+   if (a === 1) return 6;
+   return -1.5;
+  }
+  return -4;
+ }
+ function solveSequence(cells, monthsOrder) {
+  /* cells: [{key, month, day, parsed}] — parsed.kind==='range' 인 칸만 상태를 가짐.
+     반환: 같은 길이 배열 [{state, score, unary, trans, prevIdx}] */
+  var layers = [];
+  for (var i = 0; i < cells.length; i++) {
+   var p = cells[i].parsed;
+   if (!p || p.kind !== 'range' || !p.states.length) { layers.push(null); continue; }
+   var sts = p.states;
+   var sc = new Array(sts.length), prevI = new Array(sts.length);
+   for (var j = 0; j < sts.length; j++) {
+    var un = unaryOf(sts[j]);
+    var bestV = -1e9, bestP = -1;
+    if (!layers.length || !lastLayer(layers)) {
+     bestV = un; bestP = -2;
+    } else {
+     var prevL = lastLayer(layers);
+     for (var pi = 0; pi < prevL.length; pi++) {
+      if (prevL[pi] == null) continue;
+      var tv = prevL[pi].score + transScore(prevL[pi].state, sts[j]) + un;
+      if (tv > bestV) { bestV = tv; bestP = pi; }
+     }
+    }
+    sc[j] = bestV; prevI[j] = bestP;
+   }
+   layers.push({ layer: sts.map(function (st, j) {
+    var prevSt = null, prevL2 = lastLayer(layers);
+    return { state: st, score: sc[j], unary: unaryOf(st), prevIdx: prevI[j],
+     trans: sc[j] - unaryOf(st) - (prevL2 && prevI[j] >= 0 && prevL2[prevI[j]] ? prevL2[prevI[j]].score : 0) };
+   }) });
+  }
+  function lastLayer(ls) { for (var k = ls.length - 1; k >= 0; k--) if (ls[k]) return ls[k].layer; return null; }
+  /* 뒤에서 가장 높은 점수에서 시작해 되짚기 */
+  var out = new Array(cells.length);
+  var lastIdx = -1, best = -1e9;
+  for (var q = layers.length - 1; q >= 0; q--) {
+   if (layers[q]) {
+    for (var s2 = 0; s2 < layers[q].layer.length; s2++) if (layers[q].layer[s2].score > best) { best = layers[q].layer[s2].score; lastIdx = s2; }
+    var idx = lastIdx;
+    for (var qq = q; qq >= 0; qq--) {
+     if (!layers[qq]) continue;
+     var node = layers[qq].layer[idx];
+     out[qq] = node;
+     idx = node.prevIdx;
+    }
+    break;
+   }
+  }
+  return out;
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    5) 12열 OCR 전체 흐름
+    ══════════════════════════════════════════════════════════════════════════ */
+ async function ocrTwelveCol(bmp, base, onProgress, opts) {
+  opts = opts || {};
+  var debug = { version: '89', mode: '12col', stages: [], columns: [], refills: [], elapsedMs: 0 };
+  try { window.__b89LastOcr = debug; } catch (e) {}
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var layout = base.layout;
+  debug.layout = {
+   w: layout.w, h: layout.h, W0: base.W0, H0: base.H0, inkThr: base.inkThr,
+   hLines: layout.hLines.length, vLines: layout.vLines.length,
+   months: layout.months.length, rows: layout.rows.length, headerSat: Math.round(layout.headerSat * 100) / 100
+  };
+  await loadOcrScript();
+  if (!window.Tesseract) throw new Error('OCR 엔진이 없습니다');
+
+  var N = layout.months.length;
+  var rowN = layout.rows.length;
+  var worker = await window.Tesseract.createWorker('kor');
+  var colRaw = [];      /* [mi][ri] = raw */
+  try {
+   await worker.setParameters({ tessedit_pageseg_mode: opts.psm || PSM_BLOCK });
+   for (var mi = 0; mi < N; mi++) {
+    if (typeof onProgress === 'function') { try { onProgress(mi + 1, N, 'col'); } catch (e) {} }
+    var col = makeColumnCrop(base, mi, opts);
+    var d = await recognizeCanvas(worker, col.cv);
+    var lines = linesOfData(d);
+    var rows = assignLinesToRows(lines, rowN, col.dh / rowN);
+    colRaw.push(rows);
+    debug.columns.push({ mi: mi, dw: col.dw, dh: col.dh, scale: Math.round(col.scale * 100) / 100, lines: lines.length });
+    debug.stages.push('col' + (mi + 1));
+   }
+
+   /* ── 칸 파싱 · 비었거나 해석 불가한 칸은 그 행만 psm=7 로 다시 읽기 ── */
+   var cells = [];
+   for (var m2 = 0; m2 < N; m2++) {
+    var daysInMonth = new Date(2028, m2 + 1, 0).getDate(); /* 최대 29일까지 유효(윤년 기준: 2월 29일 자유묵상 포함) */
+    for (var r2 = 0; r2 < rowN; r2++) {
+     var day = layout.rows[r2].day || (r2 + 1);
+     cells.push({ mi: m2, ri: r2, month: m2 + 1, day: day, raw: colRaw[m2][r2].raw, conf: colRaw[m2][r2].conf,
+      invalidDate: day > daysInMonth, refilled: false });
+    }
+   }
+   function reparse(c) {
+    c.parsed = parseCell(c.raw);
+   }
+   cells.forEach(reparse);
+
+   /* 1차 재인식 — 빈 칸(진짜 빈 칸 포함) · 해석 불가 칸 · 해석은 되나 점수가 낮은 칸 */
+   var refillList = [];
+   for (var ci = 0; ci < cells.length; ci++) {
+    var c = cells[ci];
+    if (c.invalidDate && c.parsed.kind === 'empty') continue;   /* 2/30 · 4/31 같은 없는 날짜의 빈 칸 */
+    if (c.parsed.kind === 'empty' || c.parsed.kind === 'bad' || bestUnary(c.parsed) < 1) refillList.push(c);
+   }
+   async function refillCells(list, round) {
+    if (!list.length) return;
+    await worker.setParameters({ tessedit_pageseg_mode: PSM_LINE });
+    for (var k = 0; k < list.length; k++) {
+     var c2 = list[k];
+     if (typeof onProgress === 'function') { try { onProgress(k + 1, list.length, 'refill'); } catch (e) {} }
+     var rc = makeRowCrop(base, c2.mi, c2.ri, opts);
+     var dd = await recognizeCanvas(worker, rc.cv);
+     var txt = String(dd.text || '').replace(/\r?\n/g, ' ').trim();
+     var p2 = parseCell(txt);
+     var before = bestUnary(c2.parsed);
+     var after = p2.kind === 'range' ? bestUnary(p2) : (p2.kind === 'label' ? 2 : (p2.kind === 'empty' ? -99 : -50));
+     var oldRaw = String(c2.raw || '');
+     /* 점수가 더 높거나, 같아도 다시 읽은 글이 다르면 채택(흐름이 어긋난 칸을 다시 읽은 경우) */
+     var ok = (after > before) || (after > 0 && after >= before && txt !== oldRaw);
+     if (p2.kind === 'label' && before <= -50) ok = true;
+     if (ok) { c2.raw = txt; c2.parsed = p2; c2.refilled = true; c2.refillRound = round; }
+     debug.refills.push({ m: c2.month, d: c2.day, round: round, before: c2.parsed ? c2.parsed.kind : '', got: txt.slice(0, 40), ok: ok });
+    }
+    await worker.setParameters({ tessedit_pageseg_mode: opts.psm || PSM_BLOCK });
+   }
+   await refillCells(refillList, 1);
+
+   /* ── 순차 흐름 Viterbi 로 후보 선택 ── */
+   var sol = solveSequence(cells, N);
+   /* 흐름에서 크게 어긋난 칸(전환 점수 <= 0) 은 한 번 더 그 행만 다시 읽어 본다 */
+   var suspect = [];
+   for (var si = 0; si < cells.length; si++) {
+    var cc = cells[si];
+    if (!sol[si]) continue;
+    if (sol[si].trans < 0 || sol[si].unary < 0) suspect.push(cc);
+   }
+   if (suspect.length) {
+    var saved = suspect.map(function (c3) { return { raw: c3.raw, parsed: c3.parsed }; });
+    await refillCells(suspect, 2);
+    var changed = false;
+    for (var sj = 0; sj < suspect.length; sj++) if (suspect[sj].refilled) changed = true;
+    if (changed) sol = solveSequence(cells, N);
+   }
+   debug.dp = [];
+   var outLines = [];
+   for (var oi = 0; oi < cells.length; oi++) {
+    var cd = cells[oi];
+    var node = sol[oi];
+    var line = '';
+    if (cd.parsed.kind === 'label') line = cd.month + '/' + cd.day + ' ' + cd.parsed.label;
+    else if (cd.parsed.kind === 'range' && node) {
+     var st = node.state;
+     line = cd.month + '/' + cd.day + ' ' + st.alias + ' ' + (st.a === st.e ? String(st.a) : (st.a + '-' + st.e));
+    }
+    if (line) outLines.push(line);
+    if (cd.parsed.kind !== 'empty') {
+     debug.dp.push({ key: cd.month + '/' + cd.day, raw: String(cd.raw || '').slice(0, 48), kind: cd.parsed.kind,
+      chosen: line ? line.replace(/^\S+\s+/, '') : '', score: node ? Math.round(node.score * 10) / 10 : null,
+      trans: node ? Math.round(node.trans * 10) / 10 : null, unary: node ? node.unary : null,
+      refilled: !!cd.refilled });
+    }
+   }
+   debug.merged = outLines.join('\n');
+   debug.refillCount = debug.refills.filter(function (x) { return x.ok; }).length;
+   debug.elapsedMs = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+   return debug.merged;
+  } finally {
+   try { await worker.terminate(); } catch (e) {}
+  }
+ }
+
+ function countDates(text) {
+  var m = String(text || '').match(/(?:^|[^0-9])(\d{1,2})\s*[\/.]\s*(\d{1,2})(?![0-9])/g);
+  return m ? m.length : 0;
+ }
+
+ /* 78판이 6열/세로 사진을 그대로 맡도록, 가로로 넓은 이미지만 12열로 시도 */
+ async function ocrYearPlanImage(file, onProgress, opts) {
+  opts = opts || {};
+  var dims = await imageDims(file);
+  if (dims.w && dims.h && dims.w / dims.h < 1.5) return await B78.ocrYearPlanImage(file, onProgress, opts);
+  var bmp = await bitmapOf(file);
+  var base = null;
+  try { base = await analyzeImage12(bmp, opts); } catch (e) { base = null; }
+  if (!base || !base.layout) {
+   try { if (bmp.close) bmp.close(); } catch (e) {}
+   return await B78.ocrYearPlanImage(file, onProgress, opts);
+  }
+  try { return await ocrTwelveCol(bmp, base, onProgress, opts); }
+  finally { try { if (bmp.close) bmp.close(); } catch (e) {} }
+ }
+
+ async function ocrImageWithFallback(file, onProgress, opts) {
+  opts = opts || {};
+  var dims = await imageDims(file);
+  if (dims.w && dims.h && dims.w / dims.h >= 1.5) {
+   try {
+    var txt = await ocrYearPlanImage(file, onProgress, opts);
+    if (txt && countDates(txt) > 0) return txt;
+   } catch (e) {}
+  }
+  return await B78.ocrImageWithFallback(file, onProgress, opts);
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    6) PDF 속 큰 이미지 꺼내기 (글자 없는 통이미지 PDF)
+    ══════════════════════════════════════════════════════════════════════════ */
+ function latin1(bytes) {
+  var out = '', CH = 0x8000;
+  for (var i = 0; i < bytes.length; i += CH) out += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + CH)));
+  return out;
+ }
+ async function inflateBytes(bytes) {
+  if (typeof DecompressionStream === 'undefined') return null;
+  for (var attempt = 0; attempt < 2; attempt++) {
+   try {
+    var ds = new DecompressionStream(attempt === 0 ? 'deflate' : 'deflate-raw');
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+   } catch (e) {}
+  }
+  return null;
+ }
+ /* PDF 바이트에서 큰 이미지 XObject 를 꺼내 Blob(JPEG/PNG) 목록으로 */
+ async function extractPdfImages(arrayBuffer) {
+  var bytes = new Uint8Array(arrayBuffer);
+  var text = latin1(bytes);
+  var out = [];
+  var re = /(\d+)\s+(\d+)\s+obj\b/g, m;
+  var lastEnd = 0;
+  while ((m = re.exec(text))) {
+   var start = m.index + m[0].length;
+   var end = text.indexOf('endobj', start);
+   if (end < 0) end = text.length;
+   re.lastIndex = end;
+   var dict = text.slice(start, end);
+   if (!/\/Subtype\s*\/Image\b/.test(dict)) continue;
+   var wM = dict.match(/\/Width\s+(\d+)/), hM = dict.match(/\/Height\s+(\d+)/);
+   if (!wM || !hM) continue;
+   var W = +wM[1], H = +hM[1];
+   if (W * H < 150000 || W < 500 || H < 300) continue;   /* 작은 로고·아이콘은 건너뜀 */
+   var sidx = dict.search(/\bstream\r?\n/);
+   if (sidx < 0) continue;
+   var sOff = start + sidx;
+   var p = sOff + 6;
+   if (text.substr(p, 2) === '\r\n') p += 2; else if (text.charAt(p) === '\n' || text.charAt(p) === '\r') p += 1;
+   var lenM = dict.match(/\/Length\s+(\d+)/);
+   var eOff = -1;
+   if (lenM) { var L = +lenM[1]; if (L > 0 && p + L <= bytes.length) eOff = p + L; }
+   if (eOff < 0) { var ei = text.indexOf('endstream', p); eOff = ei > 0 ? ei : end; }
+   var filterM = dict.match(/\/Filter\s*(\[[^\]]*\]|\/[A-Za-z0-9]+)/);
+   var filter = filterM ? filterM[1] : '';
+   var csM = dict.match(/\/ColorSpace\s*(\/[A-Za-z0-9]+|\[[^\]]*\]|\d+\s+\d+\s+R)/);
+   var cs = csM ? csM[1] : '/DeviceRGB';
+   var bpcM = dict.match(/\/BitsPerComponent\s+(\d+)/);
+   var bpc = bpcM ? +bpcM[1] : 8;
+   var raw = bytes.subarray(p, eOff);
+   if (/DCTDecode/.test(filter)) {
+    /* JPEG 는 그대로 꺼내면 됩니다 */
+    out.push({ blob: new Blob([raw], { type: 'image/jpeg' }), width: W, height: H, filter: 'DCTDecode', area: W * H });
+   } else if (/FlateDecode/.test(filter) && bpc === 8 && !/Predictor/.test(dict)) {
+    var inf = await inflateBytes(raw);
+    if (inf && inf.length >= W * H) {
+     try {
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var g = cv.getContext('2d');
+      var imd = g.createImageData(W, H), d = imd.data;
+      var gray = !/RGB/.test(cs);
+      var i = 0, q = 0;
+      for (var y2 = 0; y2 < H; y2++) {
+       for (var x2 = 0; x2 < W; x2++, q += 4) {
+        if (gray) { var v = inf[i++]; d[q] = v; d[q + 1] = v; d[q + 2] = v; }
+        else { d[q] = inf[i++]; d[q + 1] = inf[i++]; d[q + 2] = inf[i++]; }
+        d[q + 3] = 255;
+       }
+      }
+      g.putImageData(imd, 0, 0);
+      var png = await new Promise(function (res) { try { cv.toBlob(function (b) { res(b); }, 'image/png'); } catch (e) { res(null); } });
+      if (png) out.push({ blob: png, width: W, height: H, filter: 'FlateDecode', area: W * H });
+     } catch (e) {}
+    }
+   }
+   lastEnd = end;
+  }
+  out.sort(function (a, b) { return b.area - a.area; });
+  return out.slice(0, 4);
+ }
+
+ /* PDF 바이트 → 이미지 OCR (큰 이미지가 없거나 글자 PDF 면 null) */
+ async function ocrPdfPlan(arrayBuffer, onProgress, opts) {
+  opts = opts || {};
+  var imgs = await extractPdfImages(arrayBuffer);
+  if (!imgs.length) return null;
+  var texts = [];
+  for (var i = 0; i < imgs.length; i++) {
+   var fname = 'pdf-page-' + (i + 1) + (imgs[i].filter === 'DCTDecode' ? '.jpg' : '.png');
+   var file;
+   try { file = new File([imgs[i].blob], fname, { type: imgs[i].blob.type || 'image/jpeg' }); }
+   catch (e) { imgs[i].blob.name = fname; file = imgs[i].blob; }
+   try {
+    var txt = await ocrYearPlanImage(file, onProgress, opts);
+    if (txt && countDates(txt) > 0) texts.push(txt);
+   } catch (e) {}
+  }
+  if (!texts.length) return null;
+  return { text: texts.join('\n'), pages: imgs.length, texts: texts };
+ }
+
+ var API89 = {
+  version: '89',
+  ocrYearPlanImage: ocrYearPlanImage,
+  ocrImageWithFallback: ocrImageWithFallback,
+  analyzeImage12: analyzeImage12,
+  analyzeLayout12: analyzeLayout12,
+  ocrTwelveCol: ocrTwelveCol,
+  parseCell: parseCell,
+  cleanCellText: cleanCellText,
+  bookCandidates: bookCandidates,
+  rangeCandidates: rangeCandidates,
+  solveSequence: solveSequence,
+  extractPdfImages: extractPdfImages,
+  ocrPdfPlan: ocrPdfPlan,
+  countDates: countDates,
+  BOOK_DISPLAY: BOOK_DISPLAY,
+  MAX_CH: MAX_CH
+ };
+ window.__b89YearPlanOcr = API89;
+ /* 72판 업로드 경로(handleFile)가 window.__b76YearPlanOcr 를 부르므로 89판이 78판을 감싸 갈아끼웁니다
+    (78판 API 는 window.__b78YearPlanOcr 에 그대로 남아 6열 사진을 맡습니다) */
+ window.__b76YearPlanOcr = API89;
+})();
+
+</script>
+<script id="book89-yearui-js">
+/* ── 89판 — 1년 읽기표 확인 창(#ypPreviewDialog) · 파일 읽기표 확인 창(#fpPreviewDialog)
+      연도 선택 + 날짜 다시 매핑 ─────────────────────────────────────────────────────
+   사용자(#11186 · #11205 · #11224 · #11233): JUM 말씀읽기표 PDF 는 표 안에 연도가 없습니다.
+   · 표/파일명에서 `202x` 연도가 검출되지 않으면 확인 창 위쪽에 작은 연도 고르기
+     (`#ypPreviewYearBar` · `#fpPreviewYearBar`)를 보여 줍니다.
+     기본값 = 다가오는 해(11·12월이면 내년, 그 전이면 올해) → 2026-12 에는 2027.
+   · 연도를 바꾸면 확인 창 글(YYYY-MM-DD 날짜)을 그 자리에서 다시 매핑합니다:
+       - 12열 OCR 원문(raw `M/D 책 장-장` 줄)이 있으면 그 원문을 새 연도로 다시 해석
+         → 2/29 자유묵상은 평년이면 사라지고 윤년이면 다시 나타납니다.
+       - YYYY-MM-DD 줄만 있으면 연도 네 자리만 바꾸고, 그 해에 없는 날짜(평년 2/29)는 건너뜁니다.
+   · 연도를 바꾼 뒤에는 자동 점검(__b74YpDiag)을 곧바로 다시 돌립니다. */
+(function () {
+ 'use strict';
+ if (window.__b89YearPlanUiInstalled) return;
+ window.__b89YearPlanUiInstalled = true;
+
+ var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+ function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+ /* 본문·파일명에서 4자리 연도 찾기 — 파일명 해시(영숫자 덩어리) 안의 숫자는 연도로 보지 않음 */
+ function findYearIn(s) {
+  var t = String(s == null ? '' : s);
+  var m = t.match(/((?:19|20)\d{2})\s*년/);
+  if (m) return +m[1];
+  m = t.match(/(?:^|[^0-9A-Za-z])((?:19|20)\d{2})(?=[^0-9A-Za-z]|$)/);
+  if (m) return +m[1];
+  return 0;
+ }
+ /* 표에 연도가 없을 때 기본값 — 다가오는 해(11월·12월이면 내년, 그 전이면 올해) */
+ function guessPlanYear() {
+  var now = new Date(), y = now.getFullYear();
+  return now.getMonth() >= 10 ? y + 1 : y;
+ }
+ function clampYear(y) { y = Number(y) || 0; return Math.max(2026, Math.min(2050, y)); }
+ function yearInfo(rawText, sourceName) {
+  var y = findYearIn(rawText) || findYearIn(sourceName);
+  if (y >= 2000 && y <= 2090) return { year: y, found: true, guessed: false };
+  return { year: clampYear(guessPlanYear()), found: false, guessed: true };
+ }
+
+ function fillYearSelect(sel, val) {
+  if (!sel) return;
+  if (!sel.options || !sel.options.length) {
+   var html = '';
+   for (var y = 2026; y <= 2050; y++) html += '<option value="' + y + '">' + y + '년</option>';
+   sel.innerHTML = html;
+  }
+  try { sel.value = String(clampYear(val)); } catch (e) {}
+ }
+
+ /* ── 1년 읽기표 확인 창 ─────────────────────────────────────────────────────── */
+ var ypRaw = '';        /* OCR 원문(M/D 줄) — 연도를 바꿀 때 다시 해석할 씨앗 */
+ var ypGuessed = false;
+ var ypYear = 0;
+
+ function ypBar() { return document.getElementById('ypPreviewYearBar'); }
+ function ypSel() { return document.getElementById('ypPreviewYear'); }
+
+ function onYpPreviewOpen(opts, pending) {
+  opts = opts || {};
+  ypGuessed = !!opts.yearGuessed;
+  ypYear = clampYear(opts.year || guessPlanYear());
+  ypRaw = (opts.raw != null) ? String(opts.raw) : '';
+  /* raw 가 원문(ISO 없음)이면 OCR M/D 글로 보관, 아니면 비워 두고 확인 창 글을 다시 매핑 */
+  if (ypRaw && /\d{4}-\d{2}-\d{2}/.test(ypRaw)) ypRaw = '';
+  var bar = ypBar();
+  if (!bar) return;
+  if (ypGuessed) {
+   fillYearSelect(ypSel(), ypYear);
+   bar.hidden = false;
+  } else {
+   bar.hidden = true;
+  }
+ }
+
+ function parseParts(txt) {
+  var lines = String(txt == null ? '' : txt).replace(/\r\n?/g, '\n').split('\n');
+  var out = [];
+  for (var i = 0; i < lines.length; i++) {
+   var ln = lines[i];
+   var m = ln.match(/^(\d{4})-(\d{2})-(\d{2})(\s*)(.*)$/);
+   if (m) out.push({ mo: +m[2], dd: +m[3], rest: m[5] || '' });
+   else out.push({ raw: ln });
+  }
+  return out;
+ }
+ function textFromParts(parts, year) {
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+   var p = parts[i];
+   if (p.raw !== undefined) { if (String(p.raw).trim()) out.push(p.raw); continue; }
+   var d = new Date(year, p.mo - 1, p.dd);
+   if (d.getFullYear() !== year || d.getMonth() !== p.mo - 1 || d.getDate() !== p.dd) continue;  /* 평년 2/29 등 */
+   out.push(year + '-' + pad2(p.mo) + '-' + pad2(p.dd) + (p.rest ? ' ' + p.rest : ''));
+  }
+  return out.join('\n');
+ }
+
+ /* 새 연도로 확인 창 글을 다시 만듭니다. 실패하면 null */
+ function remapYpText(newYear) {
+  var ta = document.getElementById('ypPreviewText');
+  if (!ta) return null;
+  var cur = String(ta.value || '');
+  var mod = window.__b72YearPlan || {};
+  /* ① OCR 원문(M/D 줄)이 있으면 새 연도로 다시 해석 — 윤년 2/29 자유묵상도 살아납니다 */
+  if (ypRaw && !/\d{4}-\d{2}-\d{2}/.test(ypRaw) && /\d\s*[\/.]\s*\d/.test(ypRaw) && typeof mod.parseYearPlanText === 'function') {
+   try {
+    var res = mod.parseYearPlanText(ypRaw, newYear, '');
+    if (res && res.count > 0) {
+     var txt = (typeof mod.formatEntriesForEdit === 'function') ? mod.formatEntriesForEdit(res) : '';
+     if (txt) {
+      if (window.__b78YpMissing && typeof window.__b78YpMissing.augment === 'function') {
+       txt = window.__b78YpMissing.augment(newYear, txt);
+      }
+      return txt;
+     }
+    }
+   } catch (e) {}
+  }
+  /* ② 지금 확인 창 글(YYYY-MM-DD)의 연도만 바꿈 — 사용자가 손본 내용은 그대로 둡니다 */
+  if (/\d{4}-\d{2}-\d{2}/.test(cur)) {
+   var parts = parseParts(cur);
+   var out = textFromParts(parts, newYear);
+   try {
+    if (window.__b78YpMissing && typeof window.__b78YpMissing.augment === 'function') out = window.__b78YpMissing.augment(newYear, out);
+   } catch (e) {}
+   return out;
+  }
+  return null;
+ }
+
+ function changeYpYear(y) {
+  y = clampYear(y);
+  if (!y) return;
+  ypYear = y;
+  try { if (window.__b89YpPending) window.__b89YpPending.year = y; } catch (e) {}
+  var ta = document.getElementById('ypPreviewText');
+  if (ta) {
+   var nt = remapYpText(y);
+   if (nt != null) {
+    ta.value = nt;
+    try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+   }
+  }
+  try {
+   if (window.__b74YpDiag && typeof window.__b74YpDiag.render === 'function') {
+    window.__b74YpDiag.render();
+    setTimeout(window.__b74YpDiag.render, 0);
+    setTimeout(window.__b74YpDiag.render, 80);
+   }
+  } catch (e) {}
+  var sel = ypSel(); if (sel && String(sel.value) !== String(y)) { try { sel.value = String(y); } catch (e) {} }
+}
+ window.__b89YpChangeYear = changeYpYear;
+
+ /* ── 파일 읽기표(경건의 시간 말씀) 확인 창 ──────────────────────────────────── */
+ var fpYear = 0;
+ function fpBar() { return document.getElementById('fpPreviewYearBar'); }
+ function fpSel() { return document.getElementById('fpPreviewYear'); }
+
+ function fpMonthNow() {
+  try { if (window.__b66PlanView && window.__b66PlanView.month) return +window.__b66PlanView.month; } catch (e) {}
+  return new Date().getMonth() + 1;
+ }
+ function remapFpText(newYear) {
+  var ta = document.getElementById('fpPreviewText');
+  if (!ta) return null;
+  var txt = String(ta.value || '');
+  if (!txt) return null;
+  var month = fpMonthNow();
+  var lines = txt.replace(/\r\n?/g, '\n').split('\n');
+  var out = [];
+  for (var i = 0; i < lines.length; i++) {
+   var ln = lines[i];
+   var iso = ln.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
+   if (iso) {
+    // ISO 날짜가 있는 줄 — 연도 네 자리만 바꾸되 그 해에 없는 날짜(2/29 평년)는 건너뜀
+    var dIso = new Date(newYear, +iso[2] - 1, +iso[3]);
+    if (dIso.getFullYear() !== newYear || dIso.getMonth() !== +iso[2] - 1 || dIso.getDate() !== +iso[3]) continue;
+    out.push(newYear + '-' + iso[2] + '-' + iso[3] + iso[4]);
+    continue;
+   }
+   // `19(토) 민 29:12-40` — 요일을 새 연도 달력으로 다시 계산
+   var m = ln.match(/^(\d{1,2})\s*\(([^)]{1,2})\)(.*)$/);
+   if (m) {
+    var day = +m[1];
+    var d2 = new Date(newYear, month - 1, day);
+    if (d2.getFullYear() !== newYear || d2.getMonth() !== month - 1 || d2.getDate() !== day) continue;
+    out.push(day + '(' + WEEK[d2.getDay()] + ')' + m[3]);
+    continue;
+   }
+   out.push(ln);
+  }
+  return out.join('\n');
+ }
+ function changeFpYear(y) {
+  y = clampYear(y);
+  if (!y) return;
+  fpYear = y;
+  window.__b89FpYearChoice = y;
+  var ta = document.getElementById('fpPreviewText');
+  if (ta) {
+   var nt = remapFpText(y);
+   if (nt != null) {
+    ta.value = nt;
+    try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+   }
+  }
+  var sel = fpSel(); if (sel && String(sel.value) !== String(y)) { try { sel.value = String(y); } catch (e) {} }
+}
+ window.__b89FpChangeYear = changeFpYear;
+
+ function onFpPreviewToggle() {
+  var dlg = document.getElementById('fpPreviewDialog');
+  var bar = fpBar();
+  if (!dlg || !bar) return;
+  if (dlg.open) {
+   var ta = document.getElementById('fpPreviewText');
+   var txt = ta ? String(ta.value || '') : '';
+   var detected = findYearIn(txt);
+   window.__b89FpYearChoice = 0;
+   if (!detected) {
+    fpYear = clampYear(guessPlanYear());
+    fillYearSelect(fpSel(), fpYear);
+    bar.hidden = false;
+   } else {
+    bar.hidden = true;
+   }
+  }
+ }
+
+ function bind() {
+  var ys = ypSel(); if (ys) fillYearSelect(ys, ypYear || guessPlanYear());
+  var fs = fpSel(); if (fs) fillYearSelect(fs, fpYear || guessPlanYear());
+  document.addEventListener('change', function (e) {
+   var t = e.target;
+   if (!t) return;
+   if (t.id === 'ypPreviewYear') changeYpYear(+t.value);
+   else if (t.id === 'fpPreviewYear') changeFpYear(+t.value);
+  });
+  var ydlg = document.getElementById('ypPreviewDialog');
+  if (ydlg) {
+   /* 창이 밖에서 열릴 때(openPreview 를 거치지 않는 호출) — 텍스트에 연도가 없으면 연도 막대 표시 */
+   ydlg.addEventListener('toggle', function () {
+    if (!ydlg.open) return;
+    var bar = ypBar();
+    if (bar && bar.hidden) {
+     var ta = document.getElementById('ypPreviewText');
+     var txt = ta ? String(ta.value || '') : '';
+     if (txt && !findYearIn(txt) && /^\d{4}-\d{2}-\d{2}/m.test(txt)) {
+      ypGuessed = true; ypYear = clampYear(guessPlanYear());
+      fillYearSelect(ypSel(), ypYear);
+      bar.hidden = false;
+     }
+    }
+   });
+  }
+  var fdlg = document.getElementById('fpPreviewDialog');
+  if (fdlg) fdlg.addEventListener('toggle', onFpPreviewToggle);
+ }
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+ else bind();
+ setTimeout(function () { try { bind(); } catch (e) {} }, 400);
+
+ window.__b89YearPlanUi = {
+  yearInfo: yearInfo,
+  findYearIn: findYearIn,
+  guessPlanYear: guessPlanYear,
+  onYpPreviewOpen: onYpPreviewOpen,
+  changeYpYear: changeYpYear,
+  changeFpYear: changeFpYear,
+  remapYpText: remapYpText,
+  remapFpText: remapFpText,
+  _state: function () { return { ypYear: ypYear, ypGuessed: ypGuessed, fpYear: fpYear }; }
+ };
+})();
+
 </script>
 </html>
 
