@@ -519,9 +519,18 @@
  * ③ 고정 줄이 풀리기 시작하면 trackTop 을 cr.bottom+5 이상으로 유지한 채
  *    즉시 is-on 제거 · --b96-fade 0 → 150ms opacity transition 으로 숨김
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 101판(듣기 바 자동 숨김 + 이어듣기 유지 · #12913 · #12927)에서
+ * v72 → v73 으로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * ① 앱을 새로 열 때(reload) — 저장된 이어듣기 자리가 있어도 듣기 바를 띄우지 않음
+ * ② [■ 정지] — 자리 저장은 유지하고 듣기 바를 즉시 닫음
+ * ③ [❚❚ 일시정지] — 듣기 바 유지 · paused:true 저장
+ * ④ 머리말 [▶ 듣기] — 저장된 책·장·절로 옮겨 바로 그 절부터 이어 읽기
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v72';
+const CACHE = 'global-bible-pwa-v73';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

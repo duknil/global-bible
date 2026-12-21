@@ -2614,7 +2614,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 100판 (v72)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 101판 (v73)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -19516,20 +19516,37 @@ html.b34-dragging body{
 })();
 </script>
 <script id="book41-listen-resume-js">
-/* ── 41판 ⑬ + 99판(#12508) — 듣던 자리를 앱을 껐다 켜도 / 정지해도 이어서 ───────────────
+/* ── 41판 ⑬ + 99판(#12508) + 101판(#12913) — 듣던 자리를 앱을 껐다 켜도 / 정지해도 이어서 ───────────────
    사용자(2026-12-17): "일시 정지하고 앱 나갔다가 다시 듣어가도 이어듣기 상태로 해줘"
    사용자(2026-12-21 #12508): "듣기하다 껐을때도 이어듣기 되도록 해줘."
+   사용자(2026-12-21 #12913): "듣기 바가 사라지지 않고 계속 떠있어"
 
    99판에서 달라진 점 — "꺼도 이어듣기"
      · 듣는 중에 앱을 닫거나(페이지를 떠날 때: pagehide · beforeunload · visibilitychange hidden)
        앱이 백그라운드에서 멈춰도 그 자리를 적어 둡니다(paused:false).
        전(41판)에는 paused:true 인 것만 다시 열 때 복원해서, 듣다가 바로 닫으면 처음(1절)부터였습니다.
-     · [■ 정지]를 눌러 꺼도 적어 둔 자리를 지우지 않고 "▶ 이어 듣기" 준비 상태로 남겨 둡니다.
+     · [■ 정지]를 눌러 꺼도 적어 둔 자리를 지우지 않고 이어듣기 자리로 남겨 둡니다.
        (전에는 정지하면 지워서 다시 누르면 1절부터 읽었습니다.)
-     · 다시 열거나 [▶ 듣기]·[▶ 이어 듣기]를 누르면 적어 둔 자리(성경·장·절)부터 이어 읽습니다.
+     · 다시 열거나 [▶ 듣기]를 누르면 적어 둔 자리(성경·장·절)부터 이어 읽습니다.
        같은 장이면 그 절부터, 다른 장이면 그 책·장으로 옮겨 그 절부터 읽습니다.
      · 듣기 판 아래 [1절부터] 버튼 — 적어 둔 자리를 지우고 이 장 1절부터 새로 듣습니다.
      · 장 끝까지 다 들었거나 [1절부터]를 누르면 적어 둔 자리를 지웁니다.
+
+   101판에서 달라진 점 — "듣기 바는 사라지게, 이어듣기는 그대로"
+     · 99판은 이어듣기 자리를 남기려고 앱을 다시 열거나 [■ 정지]를 누르면
+       #bibleTtsPanel(듣기 바)을 화면 아래에 계속 띄워 둬서, 듣지 않을 때도 본문·하단 고정 바를 가렸습니다.
+     · 101판:
+         · 앱을 새로 열었을 때(reload) — 적어 둔 자리(globalBibleTtsResumeV1)가 있어도
+           듣기 바를 띄우지 않고(panel.hidden=true) 노란 절 표시도 하지 않습니다.
+           자리는 소리 없이 restorePending 에 담아 두기만 합니다.
+         · [■ 정지] — 재생을 멈추고 적어 둔 자리는 그대로 남긴 채
+           듣기 바를 즉시 닫고(panel.hidden=true) 노란 표시도 지웁니다.
+         · [❚❚ 일시정지] — 사용자가 잠깐 멈춘 것이므로 듣기 바를 그대로 둡니다
+           (▶ 이어 듣기 · ■ 정지 · 1절부터 그대로).
+         · 머리말 [▶ 듣기] — 적어 둔 자리가 있으면 바를 열면서 그 책·장·절로 옮겨
+           바로 그 절부터 이어 읽습니다. 저장된 자리가 없으면(완청 뒤 등) 지금 장 1절부터.
+         · 장 끝까지 완청 — 적어 둔 자리를 지우고 바를 닫습니다(엔진 finish 그대로).
+         · 듣기 바가 닫혀 있을 때는 본문의 절을 눌러도 이어듣기 가로채기 없이 평소처럼 동작합니다.
 
    저장소: localStorage 'globalBibleTtsResumeV1'  (globalBible* 이라 90판 설정 내보내기에도 함께 담깁니다)
      { b, c, v, paused, repeat, at, tr, book, ch, ts }
@@ -19552,14 +19569,15 @@ html.b34-dragging body{
  var versesEl=document.getElementById('verses');
  if(!panel||!play||!pause||!stop||!status||!header||!versesEl)return;
 
- var restorePending=null;   /* 이어듣기 준비 상태 — ▶ 이어 듣기로 시작할 자리 {b,c,v} */
+ var restorePending=null;   /* 이어듣기 자리 — 머리말 ▶ 듣기로 그 절부터 시작할 자리 {b,c,v} */
  var lastKey=null;          /* 마지막으로 노란 표시가 붙은/적어 둔 절 key ('b:c:v') */
  var restartBtn=null;       /* [1절부터] 버튼 */
+ var headerHint=null;       /* 머리말 단추를 누른 순간의 절 key — 정지 뒤 자리로 남깁니다 */
 
  window.__b41ResumeState={
   key:KEY,
   restored:null,restoredLabel:null,lastResume:null,resumes:0,clearedByStop:0,saved:null,
-  stoppedReady:0,clearedByFinish:0,clearedByRestart:0,restoreReady:0
+  stoppedReady:0,hiddenAfterStop:0,armedKey:null,clearedByFinish:0,clearedByRestart:0,restoreReady:0
  };
 
  function read(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');return (o&&o.b&&o.c&&o.v)?o:null;}catch(e){return null;}}
@@ -19574,6 +19592,8 @@ html.b34-dragging body{
  }
  function translationNow(){try{var s=document.getElementById('translation');return s?String(s.value||''):'';}catch(e){return '';}}
  function playing(){return header.getAttribute('aria-pressed')==='true';}
+ function hidePanel(){try{panel.hidden=true;}catch(e){}}
+ function showPanel(){try{panel.hidden=false;}catch(e){}}
  function posOfKey(k){
   var p=String(k||'').split(':'); if(p.length<3)return null;
   var b=Number(p[0]),c=Number(p[1]),v=Number(p[2]);
@@ -19640,9 +19660,11 @@ html.b34-dragging body{
   return restartBtn;
  }
 
- /* ── 이어듣기 준비 상태 UI ─────────────────────────────────────────────────── */
+ /* ── 듣기 바 안내 상태(바가 떠 있을 때만) ─────────────────────────────────────
+    101판에서는 정지·새로 열기 뒤에 바를 띄우지 않으므로, 이 함수는 일시정지 등
+    바가 보이는 자리에서만 씁니다. */
  function setReadyBar(o,how){
-  try{panel.hidden=false;}catch(e){}
+  showPanel();
   play.textContent='▶ 이어 듣기';
   pause.disabled=true;
   stop.disabled=false;
@@ -19656,6 +19678,7 @@ html.b34-dragging body{
  }
  function markSaved(o,tries){
   tries=tries||0;
+  if(panel.hidden)return;                /* 101판 — 바가 닫혀 있으면 노란 표시를 하지 않습니다 */
   var ch=chapterNow();
   if(!(ch.b===o.b&&ch.c===o.c))return;
   var row=document.querySelector('#verses .verse[data-verse-key="'+o.b+':'+o.c+':'+o.v+'"]');
@@ -19668,19 +19691,22 @@ html.b34-dragging body{
   window.__b41ResumeState.marked=o.b+':'+o.c+':'+o.v;
  }
 
- /* ── 앱을 열 때 — 적어 둔 자리가 있으면(일시정지·정지·듣다 닫음 모두) 이어듣기 준비 상태로 ── */
+ /* ── 앱을 열 때 — 적어 둔 자리가 있어도 101판은 듣기 바를 띄우지 않습니다 ────────
+    자리는 restorePending 에 담아 두기만 합니다(노란 절 표시도 없음).
+    머리말 [▶ 듣기]를 누르면 그 절부터 이어 읽습니다. */
  var saved=read();
  if(saved){
   restorePending={b:saved.b,c:saved.c,v:saved.v};
-  setReadyBar(saved,saved.paused?'pause':'open');
   if(saved.repeat&&window.__b41RepeatState&&!window.__b41RepeatState.on){
    try{if(window.__b41RepeatState.turnOn)window.__b41RepeatState.turnOn('restore');}catch(e){}
    try{if(window.__b41RepeatState.turnOff)window.__b41RepeatState.turnOff('restore-silent');}catch(e){}
   }
-  markSaved(saved,0);
-  window.__b41ResumeState.restored={b:saved.b,c:saved.c,v:saved.v};
-  window.__b41ResumeState.restoreReady=(window.__b41ResumeState.restoreReady||0)+1;
+  hidePanel();
+  unmarkAll();
   lastKey=saved.b+':'+saved.c+':'+saved.v;
+  window.__b41ResumeState.restored={b:saved.b,c:saved.c,v:saved.v};
+  window.__b41ResumeState.restoredLabel=labelOf(saved);
+  window.__b41ResumeState.restoreReady=(window.__b41ResumeState.restoreReady||0)+1;
  }
 
  /* ── ▶ 를 누르면 그 자리부터 ───────────────────────────────────────────── */
@@ -19735,6 +19761,7 @@ html.b34-dragging body{
  },true);
  /* 머리말 [▶ 듣기] — 이어듣기 자리가 있으면 그 자리부터 (듣는 중이면 엔진의 '정지' 그대로) */
  header.addEventListener('click',function(ev){
+  headerHint=speakingKey()||lastKey;
   if(playing())return;
   if(!restorePending)return;
   ev.preventDefault();
@@ -19743,6 +19770,18 @@ html.b34-dragging body{
   restorePending=null;
   setTimeout(function(){resumeFrom(o);},0);
  },true);
+ /* 101판 — 일시정지 중 머리말 [▶ 듣기]는 엔진이 '정지'로 처리합니다(41판 그대로).
+    그때도 자리는 남기고 듣기 바는 닫습니다. (재생 중 정지는 위 observer·stop 처리) */
+ header.addEventListener('click',function(){
+  setTimeout(function(){
+   if(playing())return;
+   var t=(status.textContent||'');
+   if(t.indexOf('듣기를 정지했습니다')>=0&&panel.hidden){
+    window.__b41ResumeState.headerStops=(window.__b41ResumeState.headerStops||0)+1;
+    armHiddenReady(headerHint);
+   }
+  },0);
+ },false);
 
  /* ── [1절부터] — 적어 둔 자리를 지우고 이 장 1절부터 ─────────────────────── */
  function startFromOne(){
@@ -19750,6 +19789,7 @@ html.b34-dragging body{
   var key=ch.b+':'+ch.c+':1';
   restorePending=null;
   wipe();
+  window.__b41ResumeState.armedKey=null;
   window.__b41ResumeState.clearedByRestart=(window.__b41ResumeState.clearedByRestart||0)+1;
   lastKey=key;
   if(playing()){
@@ -19768,34 +19808,47 @@ html.b34-dragging body{
   return true;
  }
 
- /* ── 정지 뒤 — 자리를 남겨 '▶ 이어 듣기' 준비 상태로 ─────────────────────── */
- function ensureReadyAfterStop(){
+ /* ── 101판 정지 뒤 — 자리는 남기고 듣기 바는 곧바로 닫습니다 ─────────────────
+    99판의 '▶ 이어 듣기 준비 바'를 화면에 띄우지 않고, 저장과 restorePending 만 남깁니다.
+    다음에 머리말 [▶ 듣기]를 누르면 그 절부터 이어 읽습니다. */
+ function armHiddenReady(keyHint){
   if(playing())return;
-  var t=status.textContent||'';
+  var t=(status.textContent||'');
   if(t.indexOf('이 장 듣기를 마쳤습니다')>=0)return;
   var o=restorePending;
   if(!o){
-   var k=speakingKey()||lastKey; var p=posOfKey(k);
+   var k=keyHint||speakingKey()||lastKey;
+   var p=posOfKey(k);
    if(!p)return;
-   o=p;
+   o={b:p.b,c:p.c,v:p.v};
   }
-  var cur=saveNow(false,keyOf(o));
+  var key=keyOf(o);
+  /* observer 와 stop 클릭 처리에서 같은 정지가 두 번 들어올 수 있어 한 번만 셉니다 */
+  if(panel.hidden&&!speakingKey()&&window.__b41ResumeState.armedKey===key)return;
+  var cur=saveNow(false,key);
   if(!cur)return;
   restorePending={b:cur.b,c:cur.c,v:cur.v};
-  setReadyBar(cur,'stop');
-  markSaved(cur,0);
+  lastKey=key;
+  hidePanel();          /* 듣기 바는 즉시 닫기 */
+  unmarkAll();          /* 노란 절 표시도 정리 (저장된 자리는 그대로) */
+  window.__b41ResumeState.armedKey=key;
+  window.__b41ResumeState.restoredLabel=labelOf(cur);
   window.__b41ResumeState.stoppedReady=(window.__b41ResumeState.stoppedReady||0)+1;
+  window.__b41ResumeState.hiddenAfterStop=(window.__b41ResumeState.hiddenAfterStop||0)+1;
  }
  function finishClear(){
   wipe();
   restorePending=null;
   lastKey=null;
+  window.__b41ResumeState.armedKey=null;
   window.__b41ResumeState.clearedByFinish=(window.__b41ResumeState.clearedByFinish||0)+1;
  }
 
- /* 이어듣기 준비 상태에서 다른 절을 누르면 그 절부터로 바꿉니다 */
+ /* 이어듣기 준비 상태에서 다른 절을 누르면 그 절부터로 바꿉니다
+    (101판 — 듣기 바가 닫혀 있으면 평소처럼 절 고르기로 동작하게 건드리지 않습니다) */
  versesEl.addEventListener('click',function(ev){
   if(ev.__b41Jump)return;
+  if(panel.hidden)return;
   if(!restorePending)return;
   var t=ev.target;
   if(!t||!t.closest||t.closest('button'))return;
@@ -19812,11 +19865,13 @@ html.b34-dragging body{
   window.__b41ResumeState.rePicked=restorePending;
  },true);
 
- /* 복원 준비 상태에서는 본문이 다시 그려져도 그 절 표시를 지킵니다 */
+ /* 복원 준비 상태에서는 본문이 다시 그려져도 그 절 표시를 지킵니다
+    (101판 — 듣기 바가 닫혀 있으면 표시하지 않습니다) */
  try{
   new MutationObserver(function(){
    if(!restorePending)return;
    if(playing())return;
+   if(panel.hidden)return;
    var want=restorePending.b+':'+restorePending.c+':'+restorePending.v;
    if(speakingKey()===want)return;
    var row=document.querySelector('#verses .verse[data-verse-key="'+want+'"]');
@@ -19843,13 +19898,14 @@ html.b34-dragging body{
    if(now){
     if((status.textContent||'').indexOf('일시정지')>=0)return;
     restorePending=null;
+    window.__b41ResumeState.armedKey=null;
     var k=speakingKey(); if(k){lastKey=k;saveNow(false,k);}
    }else if(lastPressed){
     /* 듣다가 멈춘 경우 — 상태 줄로 가릅니다 */
     var t=(status.textContent||'');
     var hidden=panel.hidden;
     if(t.indexOf('이 장 듣기를 마쳤습니다')>=0){ finishClear(); }
-    else if(t.indexOf('듣기를 정지했습니다')>=0||hidden){ ensureReadyAfterStop(); }
+    else if(t.indexOf('듣기를 정지했습니다')>=0||hidden){ armHiddenReady(lastKey); }
     else if(t.indexOf('일시정지')>=0){ var o=saveNow(true); if(o)window.__b41ResumeState.pausedSaved=keyOf(o); }
     else { /* 음성 재생 오류 등 — 적어 둔 자리는 그대로 둡니다 */ }
    }
@@ -19866,19 +19922,18 @@ html.b34-dragging body{
    saveNow(false,k);
   }).observe(versesEl,{subtree:true,attributes:true,attributeFilter:['class']});
  }catch(e){}
- /* [■ 정지] — 엔진이 멈춘 뒤 이어듣기 준비 상태로 (자리를 지우지 않습니다) */
+ /* [■ 정지] — 엔진이 멈추고 바를 닫은 뒤, 이어듣기 자리만 남깁니다 (바는 다시 띄우지 않습니다) */
  stop.addEventListener('click',function(){
+  var hint=speakingKey()||lastKey;
   setTimeout(function(){
    if(playing())return;
    if(restorePending){
-    /* 이미 준비 상태에서 다시 누른 경우 — 엔진이 판을 숨겼으니 다시 세웁니다 */
     var t=status.textContent||'';
     if(t.indexOf('이 장 듣기를 마쳤습니다')>=0)return;
-    var cur=saveNow(false,keyOf(restorePending));
-    if(cur){setReadyBar(cur,'stop');markSaved(cur,0);}
+    armHiddenReady(keyOf(restorePending));
     return;
    }
-   ensureReadyAfterStop();
+   armHiddenReady(hint);
   },0);
  },true);
  window.addEventListener('pagehide',persistNow);
@@ -20978,8 +21033,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='100판';
- var SW_VERSION='v72';
+ var APP_VERSION='101판';
+ var SW_VERSION='v73';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
