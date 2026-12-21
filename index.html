@@ -2493,8 +2493,8 @@ dialog#memoryDialog .mem-done{
 <div id="savedList" class="results"></div>
 </section>
 <section id="settings" class="panel hidden">
-<div class="b35-panel-head"><h2 class="b35-panel-title settings-title">앱 설정</h2><!-- 90판 (#11545) — [닫기] 바로 왼쪽에 [↓ 맨 아래로] --><button type="button" class="b90-settings-nav-btn" id="b90SettingsBottomBtn" aria-label="앱 설정 맨 아래로 가기">↓ 맨 아래로</button><button type="button" class="b35-panel-close" id="b80SettingsClose" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
-<p class="settings-intro">바꾼 설정은 이 브라우저에 저장됩니다.</p>
+<div class="b35-panel-head"><h2 class="b35-panel-title settings-title">앱 설정</h2><!-- 91판 (#11770 · #11784) — 2안: 제목 옆 초소형 [세례 | 침례] 세그먼트 --><div class="b91-baptism-seg" id="b91BaptismSeg" role="group" aria-label="세례·침례 용어 선택"><button type="button" class="b91-bap-btn active" id="b91BapSe" data-term="세례" aria-pressed="true">세례</button><button type="button" class="b91-bap-btn" id="b91BapChim" data-term="침례" aria-pressed="false">침례</button></div><!-- 90판 (#11545) — [닫기] 바로 왼쪽에 [↓ 맨 아래로] --><button type="button" class="b90-settings-nav-btn" id="b90SettingsBottomBtn" aria-label="앱 설정 맨 아래로 가기">↓ 맨 아래로</button><button type="button" class="b35-panel-close" id="b80SettingsClose" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
+<!-- 91판 (#11759) — 작은 안내 글씨 제거 -->
 <div class="setting-group sg-font-top"><div class="sg-head"><h3>글씨체 · 굵기</h3><p class="setting-help sg-desc">고르면 본문에 바로 적용</p></div><div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="font-family-label" id="fontFamilyLabel">글씨체</span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="bareun" style="font-family:'Hakgyoansim Bareondotum','Hakgyoansim Bareondotum Web','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">바른돋움</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div><p class="font-family-note">바른돋움 = 윤고딕 계열 무료 글씨체(교육부·KERIS OFL)</p></div></div><div class="setting-row font-weight-row"><div class="font-family-head"><span class="font-family-label" id="fontWeightLabel">글씨 굵기</span><span class="font-family-current" id="fontWeightValue" aria-live="polite">보통</span></div><div class="weight-choice-grid" id="fontWeightChoices" role="radiogroup" aria-labelledby="fontWeightLabel"><button type="button" class="weight-choice" role="radio" aria-checked="true" data-weight="normal">보통</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="medium">약간 진하게</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="bold">진하게</button></div></div></div>
 <div class="setting-group b53-split-group" id="b53SplitGroup"><div class="b53-split-col b53-split-left"><div class="sg-head"><h3>본문 편집</h3><p class="setting-help sg-desc">구절을 고쳐 BDB로 내보내기</p></div><button class="btn" id="openBibleEditor" type="button">본문 수정</button></div><div class="b53-split-col b53-split-right"><div class="sg-head"><h3 id="b53AnimTitle">애니메이션 효과</h3><p class="setting-help sg-desc">읽기 완료 축하 영상</p></div><button type="button" class="b53-anim-toggle" id="b53AnimToggle" role="switch" aria-checked="true" aria-labelledby="b53AnimTitle" title="읽기를 마치면 축하 영상이 나옵니다"><span class="b53-anim-track" aria-hidden="true"><span class="b53-anim-knob"></span></span><span class="b53-anim-state" id="b53AnimState">켜짐</span></button></div></div>
 <div class="setting-group">
@@ -2587,14 +2587,13 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 90판 (v62)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 91판 (v63)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
 </div>
-<div class="actions"><button class="btn secondary" id="resetSettings" type="button">설정 초기화</button></div>
-<!-- 90판 (#11561) — 앱 설정 맨 아래 [↑ 맨 위로] · [닫기] -->
-<div class="b90-settings-bottom-row"><button type="button" class="b90-settings-nav-btn" id="b90SettingsTopBtn" aria-label="앱 설정 맨 위로 가기">↑ 맨 위로</button><button type="button" class="b90-settings-nav-btn" id="b90SettingsCloseBtn" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
+<!-- 91판 (#11625) — [설정 초기화](왼쪽) · [↑ 맨 위로](가운데) · [닫기](오른쪽) 한 줄 -->
+<div class="actions b91-settings-foot-row"><button class="btn secondary" id="resetSettings" type="button">설정 초기화</button><button type="button" class="b90-settings-nav-btn" id="b90SettingsTopBtn" aria-label="앱 설정 맨 위로 가기">↑ 맨 위로</button><button type="button" class="b90-settings-nav-btn" id="b90SettingsCloseBtn" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
 </section>
 <div class="footer">본문 데이터: 사용자가 제공한 개역개정·개역한글 BDB 파일에서 변환 · 각 66권 / 31,102절<br>기기 또는 브라우저 데이터를 삭제하면 저장한 즐겨찾기와 묵상 노트가 사라질 수 있습니다.</div>
 
@@ -2652,7 +2651,7 @@ dialog#memoryDialog .mem-done{
    <button type="button" class="rp-btn active" id="rpExtraApply">범위 배분</button>
    <button type="button" class="rp-btn" id="rpExtraRemove">배분취소</button>
   </div>
-  <div class="rp-month-row"><button type="button" class="rp-btn" id="rpPrevMonth">이전달</button><button type="button" class="rp-month-label" id="rpMonthLabel" aria-haspopup="dialog" aria-expanded="false" aria-label="월 선택 — 1월부터 12월">1월</button><button type="button" class="rp-btn" id="rpNextMonth">다음달</button><button type="button" class="rp-btn rp-exception-btn" id="rpExceptionBtn" aria-haspopup="dialog" aria-expanded="false">예외일<span class="rp-exc-badge" id="rpExceptionBadge" hidden>0</span></button></div>
+  <div class="rp-month-row"><div class="b91-month-bar" id="b91MonthBar"><button type="button" class="rp-btn" id="rpPrevMonth">이전달</button><button type="button" class="rp-month-label" id="rpMonthLabel" aria-haspopup="dialog" aria-expanded="false" aria-label="월 선택 — 1월부터 12월">1월</button><button type="button" class="rp-btn" id="rpNextMonth">다음달</button></div><button type="button" class="rp-btn rp-exception-btn" id="rpExceptionBtn" aria-haspopup="dialog" aria-expanded="false">예외일<span class="rp-exc-badge" id="rpExceptionBadge" hidden>0</span></button></div>
  </div>
  <div class="rp-sheet" id="rpMonthPanel" aria-hidden="true">
   <div class="rp-card rp-month-card" role="dialog" aria-modal="true" aria-labelledby="rpMonthPanelTitle">
@@ -20662,8 +20661,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='90판';
- var SW_VERSION='v62';
+ var APP_VERSION='91판';
+ var SW_VERSION='v63';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -40102,6 +40101,905 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
  setTimeout(function () { try { bind(); } catch (e) {} }, 350);
 
  window.__b90SettingsNav = { toTop: toTop, toBottom: toBottom, close: closeSettings, maxY: pageMaxY };
+})();
+
+</script>
+<style id="book91-settings-sticky-style">
+/* ── 91판 — 앱 설정(#settings) 스크롤 시 상단 3줄 전체 고정 (#11572 후속) ──────────
+   사용자(#11613): "엡설정에서 내가 고정시켜 달라고 한 부분은 성경읽기 줄과 글로벌 바이블 줄 전체야."
+   · 90판: #settings 머리줄('앱 설정 | ↓ 맨 아래로 | 닫기')만 sticky top:0 → 스크롤하면
+          위의 '글로벌 바이블' 헤더 줄과 '성경 읽기 | 번역대조 | 검색 | 묵상 기록' 탭 줄이 사라졌습니다.
+   · 91판: 설정 탭이 보일 때만(body:has(#settings:not(.hidden))) —
+          ① body > header (글로벌 바이블 · 읽기표 · 듣기 · 설정)  sticky top 0
+          ② main.wrap > nav.tabs (성경 읽기 · 번역대조 · 검색 · 묵상 기록) sticky top --b91-tabs-top
+          ③ #settings .b35-panel-head (앱 설정 · ↓ 맨 아래로 · 닫기)      sticky top --b91-head-top
+     높이는 book91-settings-sticky-js 가 실제 측정값으로 --b91-tabs-top · --b91-head-top 에 넣습니다.
+   · 탭 줄 뒤로 본문 글자가 비치지 않게 앱 바탕색(cream)을 깔고 좌우 여백까지 같은 색으로 덮습니다
+     (box-shadow 를 좌우로만 옮겨 칠해 위·아래 다른 줄을 가리지 않습니다).
+   · 다른 탭(성경 읽기 · 검색 · 묵상 기록)에는 이 규칙이 전혀 걸리지 않습니다. */
+
+body:has(#settings:not(.hidden)) > header{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:1200!important;
+  margin:0!important;
+}
+body:has(#settings:not(.hidden)) main.wrap > nav.tabs{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:var(--b91-tabs-top, 54px)!important;
+  z-index:1190!important;
+  background:var(--cream,#f7f6f1)!important;
+  box-shadow:-40px 0 0 0 var(--cream,#f7f6f1), 40px 0 0 0 var(--cream,#f7f6f1)!important;
+}
+body:has(#settings:not(.hidden)) #settings .b35-panel-head{
+  top:var(--b91-head-top, 92px)!important;
+  z-index:60!important;
+  background:#ffffff!important;
+}
+
+/* ── 91판 (#11625) — 앱 설정 맨 아래 [설정 초기화] · [↑ 맨 위로] · [닫기] 한 줄 ──────
+   사용자: "글구 설정초기화 버튼과 같은 줄로 맨위로,닫기 버튼 위치를 해줘."
+   · 왼쪽 [설정 초기화](기존 연한 회록 secondary 색 그대로) · 가운데 [↑ 맨 위로](연두 #c9efad) ·
+     오른쪽 [닫기](진녹 #3E7C66) — 세 단추 같은 높이 40px · 같은 폭(flex:1) · 8px 간격. */
+#settings .actions.b91-settings-foot-row{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  margin:12px 0 2px!important;
+  min-width:0!important;
+}
+#settings .actions.b91-settings-foot-row > button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  width:auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  height:40px!important;
+  min-height:40px!important;
+  max-height:40px!important;
+  padding:0 8px!important;
+  border-radius:10px!important;
+  font-family:inherit!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#settings .actions.b91-settings-foot-row > #resetSettings{
+  background:#eef3ef!important;
+  border:1px solid #dce7df!important;
+  color:#31594b!important;
+  box-shadow:none!important;
+}
+#settings .actions.b91-settings-foot-row > #resetSettings:active{ background:#e2ebe5!important; border-color:#c9d8cf!important; }
+#settings .actions.b91-settings-foot-row > #resetSettings:focus-visible{ outline:2px solid #3e7c66!important; outline-offset:1px; }
+#settings .actions.b91-settings-foot-row > #b90SettingsTopBtn{
+  border:1px solid #8fc66d!important;
+  background:#c9efad!important;
+  color:#315b25!important;
+  box-shadow:none!important;
+}
+#settings .actions.b91-settings-foot-row > #b90SettingsTopBtn:active{ background:#b5e391!important; border-color:#7ab556!important; color:#2a4f20!important; }
+#settings .actions.b91-settings-foot-row > #b90SettingsTopBtn:focus-visible{ outline:2px solid #3e7c66!important; outline-offset:1px; }
+#settings .actions.b91-settings-foot-row > #b90SettingsCloseBtn{
+  border:1px solid #3E7C66!important;
+  background:#3E7C66!important;
+  color:#ffffff!important;
+  box-shadow:none!important;
+}
+#settings .actions.b91-settings-foot-row > #b90SettingsCloseBtn:active{ background:#356E58!important; border-color:#356E58!important; }
+#settings .actions.b91-settings-foot-row > #b90SettingsCloseBtn:focus-visible{ outline:2px solid #2e6b58!important; outline-offset:1px; }
+
+@media (max-width:380px){
+  #settings .actions.b91-settings-foot-row{ gap:6px!important; }
+  #settings .actions.b91-settings-foot-row > button{ font-size:12.5px!important; padding:0 5px!important; }
+}
+
+</style>
+<style id="book91-upload-btn-style">
+/* ── 91판 — 1년 읽기표 [업로드] 버튼: 저장된 표가 있으면 '업로드 / 완료' 두 줄 + 상태 색 ──
+   사용자(#11636 · #11647 · #11658 · #11669 · #11680 · #11691):
+     "읽기표 업로드 한 다음 다시 1독을 눌렀다가 다시 업로드를 눌러도 이미 업로드되었던 내용으로 다시 바뀌게 해줘."
+     "업로드 한 다음에는 업로드완료라고 글자가 바뀌면서 초록색으로 변하고"
+     "해제를 눌러야 업로드 버튼이 색이 바뀌고 다른 파일 업로드 할 수 있게 되도록"
+     "버튼 크기를 그대로" · "완료 글자만 줄바꿈하면 되겠지"
+     "그래서 1독 눌렀을때는 업로드완료 색깔만 연두계열로 바뀌는거지"
+
+   상태 4가지 (book91-upload-btn-js 가 클래스로 칠합니다):
+     ① 저장된 표 없음                → '업로드'        · 연두 #c9efad/#8fc66d/#315b25 · 클릭 → 파일 선택창
+     ② 저장된 표 있음 + year 보기    → '업로드<br>완료' · 진한 초록 #3E7C66/흰 글씨    · 클릭해도 창 안 열림
+     ③ 저장된 표 있음 + 1독·2독 보기 → '업로드<br>완료' · 연두 (같은 색)               · 클릭 → 저장된 표(year 보기)로 즉시 복귀
+     ④ [해제]                          → 저장 삭제 → ①로 복귀
+
+   · 크기(가로·세로·위치)는 90판 그대로 — width/height/padding 좌우를 바꾸지 않습니다.
+     (넓이는 alignYearPlanHeadButtons 가 1독 단추 폭으로 고정, 높이는 28px 고정)
+   · 두 줄은 font-size 11px · line-height 1.06 (11.66px×2 = 23.32px < 안쪽 26px) 으로 잘림 없이 들어갑니다. */
+
+#readingPlanDialog #ypUploadBtn.b72-up-btn{
+  background:#c9efad!important;
+  border:1px solid #8fc66d!important;
+  color:#315b25!important;
+  box-shadow:none!important;
+  font-weight:800!important;
+}
+/* 저장된 표가 있을 때(1독·2독 보기) — 연두는 그대로, 문구만 두 줄 */
+#readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded{
+  display:inline-block!important;
+  background:#c9efad!important;
+  border:1px solid #8fc66d!important;
+  color:#315b25!important;
+  box-shadow:none!important;
+  font-size:11px!important;
+  line-height:1.06!important;
+  letter-spacing:-.3px!important;
+  white-space:normal!important;
+  text-align:center!important;
+  padding-top:1.5px!important;
+  padding-bottom:1px!important;
+  overflow:hidden!important;
+}
+#readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded:active{ background:#b5e391!important; border-color:#7ab556!important; }
+/* 저장된 표가 있고 year 보기 중 — 진한 초록 + 흰 글씨 */
+#readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded.b91-year{
+  background:#3E7C66!important;
+  border-color:#3E7C66!important;
+  color:#ffffff!important;
+  box-shadow:none!important;
+}
+#readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded.b91-year:active{ background:#356E58!important; border-color:#356E58!important; }
+#readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded:focus-visible{ outline:2px solid #2e6b58!important; outline-offset:1px; }
+
+</style>
+<style id="book91-month-bar-style">
+/* ── 91판 — 성경읽기표 [이전달 | 12월▾ | 다음달] 둥근 통합 바 1안 (#11711 · #11743) ──
+   사용자: "1안으로 해줘" (시안 downloads/bible_month_seg_preview.png 의 1안)
+   · 이전달 · 12월 · 다음달 세 버튼을 하나의 둥근 베이지 바로 묶고 칸 사이는 1px 구분선.
+     가운데 12월은 노란(#fff1b8 · #5a430b · 800), 양옆은 투명 바탕(#4f4632 · 700).
+   · 예외일 버튼은 오른쪽에 따로 — 높이 같은 34px.
+   · 세 버튼의 ID·클릭 동작은 하나도 바꾸지 않습니다. */
+
+#readingPlanDialog .rp-month-row{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  flex-wrap:nowrap!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar{
+  display:flex!important;
+  flex:3 1 0!important;
+  min-width:0!important;
+  height:34px!important;
+  border:1px solid #d5cfc0!important;
+  border-radius:11px!important;
+  overflow:hidden!important;
+  background:#faf6eb!important;
+  box-sizing:border-box!important;
+  gap:0!important;
+  padding:0!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar > button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  width:auto!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0 4px!important;
+  font-size:13px!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  box-sizing:border-box!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpPrevMonth,
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpMonthLabel{
+  border-right:1px solid #dcd5c4!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpPrevMonth,
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpNextMonth{
+  background:transparent!important;
+  color:#4f4632!important;
+  font-weight:700!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpPrevMonth:active,
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpNextMonth:active{
+  background:#f1ead9!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpMonthLabel{
+  background:#fff1b8!important;
+  color:#5a430b!important;
+  font-weight:800!important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpMonthLabel::after{ color:#8B6A12!important; }
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpMonthLabel:active,
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpMonthLabel[aria-expanded="true"]{
+  background:#ffe9a0!important;
+}
+/* 오른쪽 예외일 — 따로 선 단추, 높이만 바와 같은 34px */
+#readingPlanDialog .rp-month-row > #rpExceptionBtn{
+  flex:1 1 0!important;
+  min-width:0!important;
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0 4px!important;
+  font-size:13px!important;
+  box-sizing:border-box!important;
+  white-space:nowrap!important;
+}
+
+@media (max-width:380px){
+  #readingPlanDialog .rp-month-row{ gap:6px!important; }
+  #readingPlanDialog .rp-month-row > .b91-month-bar > button{ padding:0 2px!important; }
+  #readingPlanDialog .rp-month-row > #rpExceptionBtn{ padding:0 2px!important; }
+}
+
+</style>
+<style id="book91-baptism-style">
+/* ── 91판 — 앱 설정 머리줄 안 초소형 [세례 | 침례] 세그먼트 (#11759 · #11770 · #11784) ──
+   사용자: "앱설정 밑의 작은 글씨는 없애주고, 작은 버튼으로 세례, 침례 두 버튼 만들어서
+           누른 것으로 성경 전체가 바뀌게 해줘." → 2안("앱 설정 제목 옆 초소형 배치") 선택.
+   한 줄: [앱 설정 16px] · [세례 | 침례] · [↓ 맨 아래로] · [닫기]
+   · 세그먼트: 높이 27px · 글씨 11px · 활성 #3E7C66 흰 글씨 / 비활성 #f4f7f5 #3c4f45. */
+
+#settings .b35-panel-head .b35-panel-title.settings-title{
+  font-size:16px!important;
+  line-height:1.2!important;
+  letter-spacing:-.4px!important;
+  white-space:nowrap!important;
+  flex:0 0 auto!important;
+  margin-right:auto!important;
+}
+#settings .b35-panel-head .b91-baptism-seg{
+  display:inline-flex!important;
+  align-items:stretch!important;
+  flex:0 0 auto!important;
+  height:27px!important;
+  border:1px solid #c9d3cc!important;
+  border-radius:8px!important;
+  overflow:hidden!important;
+  background:#f4f7f5!important;
+  box-sizing:border-box!important;
+  margin:0 2px 0 0!important;
+  padding:0!important;
+}
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn{
+  flex:0 0 auto!important;
+  min-width:0!important;
+  width:auto!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0 8px!important;
+  border:0!important;
+  border-left:1px solid #c9d3cc!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#3c4f45!important;
+  font-family:inherit!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:first-child{ border-left:0!important; }
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:not(.active){ background:#f4f7f5!important; }
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn.active{
+  background:#3E7C66!important;
+  color:#ffffff!important;
+}
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:active{ background:#e4ece8!important; }
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn.active:active{ background:#356E58!important; }
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:focus-visible{ outline:2px solid #2e6b58!important; outline-offset:-2px; }
+
+/* 좁은 화면 — 제목·세그먼트·버튼이 한 줄에 다 들어가도록 간격만 살짝 줄입니다. */
+@media (max-width:380px){
+  #settings .b35-panel-head{ gap:5px!important; }
+  #settings .b35-panel-head .b91-baptism-seg{ margin-right:0!important; }
+  #settings .b35-panel-head .b91-baptism-seg .b91-bap-btn{ padding:0 6px!important; }
+}
+
+</style>
+<script id="book91-compare-scroll-js">
+/* ── 91판 — 절의 `대조` 버튼으로 대조 번역이 펼쳐질 때 그 절 전체가 보이게 자동 스크롤 ──
+   사용자(#11613): "대조버튼을 누르면 밑으로 펼쳐질때 그 구절까지 다 보이도록 해줘. 화면이 올라가면서..."
+
+   · 펼침(닫힘 → 열림)일 때만 스크롤합니다. 접을 때는 절대 움직이지 않습니다.
+   · 펼침이 DOM 에 반영된 뒤(두 번의 requestAnimationFrame 뒤) 측정합니다.
+   · 실제 보이는 영역:
+       visibleTop    = 지금 화면 위를 덮은 고정 줄(노란 진도 박스 · 번역·성경·장 줄 · 장 제목 줄)의
+                       아래끝 + 여유 10px
+       visibleBottom = 화면 아래끝 − 하단 고정 바(--b83-bar-h 실제 높이 · 듣기 판) − 여유 12px
+     스크롤한 뒤 상단 줄이 새로 고정될 상황이면 그 높이도 미리 계산해(2~3회 반복) 정확히 맞춥니다.
+   · 절(.verse) 위끝 ~ 펼쳐진 대조 박스들의 아래끝(한 절에 대조 번역이 둘이면 둘 다 포함)이
+     visibleTop ~ visibleBottom 안에 이미 다 보이면 스크롤하지 않습니다.
+   · 한 화면보다 긴 절이면 절 위끝을 visibleTop 바로 아래에 맞춰 위에서부터 읽게 합니다.
+   · window.scrollBy({ top: delta, left: 0, behavior: 'smooth' }) 로 부드럽게 옮깁니다.
+   · 대조 번역 선택 창에서 번역을 골라 그 절이 펼쳐질 때도 같은 자동 스크롤을 합니다. */
+(function () {
+ 'use strict';
+ if (window.__b91CompareScroll) return;
+ window.__b91CompareScroll = true;
+
+ var TOP_MARGIN = 10;
+ var BOTTOM_MARGIN = 12;
+ var lastEvent = null;
+ var pending = null;      /* 대조 번역 선택 창에서 번역을 고른 뒤 펼쳐질 절을 기억 */
+
+ function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+ function scrollYNow() { return window.pageYOffset || window.scrollY || document.documentElement.scrollTop || 0; }
+ function isStickyPos(cs) { return cs.position === 'sticky' || cs.position === '-webkit-sticky'; }
+ function isShown(el) {
+  if (!el || !el.isConnected) return false;
+  try {
+   var cs = getComputedStyle(el);
+   if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+   if (cs.opacity !== '' && parseFloat(cs.opacity) === 0) return false;
+   var r = el.getBoundingClientRect();
+   return r.height > 0.5 && r.width > 0.5;
+  } catch (e) { return false; }
+ }
+ function stickyList() {
+  var out = [];
+  var rtb = document.getElementById('readTodayBar'); if (rtb) out.push(rtb);
+  var ctl = document.querySelector('#read > .controls'); if (ctl) out.push(ctl);
+  var ch = document.querySelector('#read > .chapterhead'); if (ch) out.push(ch);
+  return out;
+ }
+ /* 지금 실제로 화면 위에 붙어 있는 고정 줄의 아래끝 */
+ function currentTopCover() {
+  var cover = 0, list = stickyList();
+  for (var i = 0; i < list.length; i++) {
+   var el = list[i]; if (!isShown(el)) continue;
+   var cs = getComputedStyle(el); if (!isStickyPos(cs)) continue;
+   var r = el.getBoundingClientRect(), st = num(cs.top);
+   if (r.top <= st + 1.5 && r.bottom > 0) cover = Math.max(cover, r.bottom);
+  }
+  return cover;
+ }
+ /* targetY 로 옮긴 뒤 덮일 상단 고정 줄의 아래끝 (지금 붙어 있는 줄은 그대로 포함) */
+ function topCoverAt(targetY, curY) {
+  var cover = currentTopCover(), list = stickyList();
+  for (var i = 0; i < list.length; i++) {
+   var el = list[i]; if (!isShown(el)) continue;
+   var cs = getComputedStyle(el); if (!isStickyPos(cs)) continue;
+   var r = el.getBoundingClientRect(), st = num(cs.top);
+   var docTop = curY + r.top;
+   if (targetY >= docTop - st - 0.5) cover = Math.max(cover, st + r.height);
+  }
+  return cover;
+ }
+ /* 화면 아래를 덮는 고정 바(하단 둥근 흰 카드 · 듣기 판) 높이 */
+ function bottomCover() {
+  var read = document.getElementById('read');
+  if (!read || read.classList.contains('hidden')) return 0;
+  var cover = 0;
+  var bar = read.querySelector(':scope > .back-to-top-wrap');
+  if (bar) {
+   var br = bar.getBoundingClientRect(), bh = br.height || 0;
+   if (bh > 0) {
+    var hidden = bar.classList.contains('b83-hidden');
+    if (!hidden) cover = Math.max(cover, Math.max(0, window.innerHeight - br.top));
+    else {
+     /* 맨 위(아직 고정 줄이 안 붙음)라 숨은 것뿐이면, 스크롤해 고정되면 다시 나타납니다.
+        번역대조 탭이 켜져 숨은 것이면 나타나지 않으므로 0. */
+     var cmp = document.getElementById('compareTranslationBtn');
+     var cmpOn = !!(cmp && (cmp.classList.contains('active') || cmp.getAttribute('aria-pressed') === 'true'));
+     if (!cmpOn) cover = Math.max(cover, bh);
+    }
+   }
+  }
+  var tts = document.getElementById('bibleTtsPanel');
+  if (tts && !tts.hidden && isShown(tts)) {
+   var tr = tts.getBoundingClientRect();
+   cover = Math.max(cover, Math.max(0, window.innerHeight - tr.top));
+  }
+  return cover;
+ }
+
+ /* 절 한 줄의 전체 높이 — 절 위끝 ~ 펼쳐진 대조 박스(들)의 아래끝 */
+ function blockRect(row) {
+  if (!row || !row.isConnected) return null;
+  var rr = row.getBoundingClientRect();
+  if (!(rr.height > 0)) return null;
+  var top = rr.top, bottom = rr.bottom;
+  var kids = row.querySelectorAll('.compare-verse, .compare-note');
+  for (var i = 0; i < kids.length; i++) {
+   var k = kids[i].getBoundingClientRect();
+   if (k.height > 0) { bottom = Math.max(bottom, k.bottom); }
+  }
+  var vt = row.querySelector('.vtext');
+  if (vt) { var v = vt.getBoundingClientRect(); if (v.height > 0) bottom = Math.max(bottom, v.bottom); }
+  return { top: top, bottom: bottom, height: bottom - top };
+ }
+
+ /* 목표 스크롤 위치까지의 거리(px) — 규칙은 머리말 참고 */
+ function computeDelta(row) {
+  var rect = blockRect(row);
+  if (!rect) return 0;
+  var curY = scrollYNow();
+  var targetY = curY;
+  var delta = 0;
+  for (var iter = 0; iter < 4; iter++) {
+   var vTop = topCoverAt(targetY, curY) + TOP_MARGIN;
+   var vBottom = window.innerHeight - bottomCover() - BOTTOM_MARGIN;
+   var avail = vBottom - vTop;
+   if (avail < 80) return 0;
+   if (rect.height > avail - 0.5) {
+    delta = rect.top - vTop;                       /* 한 화면보다 긴 절 → 위끝을 고정 줄 아래에 */
+   } else if (rect.top >= vTop - 0.5 && rect.bottom <= vBottom + 0.5) {
+    delta = 0;                                     /* 이미 다 보임 → 안 움직임 */
+   } else if (rect.bottom > vBottom + 0.5) {
+    delta = rect.bottom - vBottom;                 /* 아래가 가림 → 보이는 만큼만 아래로 */
+   } else {
+    delta = rect.top - vTop;                       /* 위가 가림 → 위로 */
+   }
+   var nextY = curY + delta;
+   if (Math.abs(nextY - targetY) < 0.5) { targetY = nextY; break; }
+   targetY = nextY;
+  }
+  return targetY - curY;
+ }
+
+ function scrollToVerse(row) {
+  var delta = computeDelta(row);
+  if (!isFinite(delta) || Math.abs(delta) < 1) return 0;
+  var before = scrollYNow();
+  try {
+   window.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
+  } catch (e) {
+   /* smooth 미지원 환경 */
+   try {
+    if ('scrollBehavior' in document.documentElement.style) window.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
+    else window.scrollBy(0, delta);
+   } catch (e2) { try { window.scrollBy(0, delta); } catch (e3) {} }
+  }
+  try { window.__b91LastCompareScroll = { delta: delta, before: before, at: Date.now() }; } catch (e4) {}
+  return delta;
+ }
+
+ function rowIsOpen(row) {
+  return !!(row && row.querySelector && row.querySelector('.compare-verse, .compare-note'));
+ }
+
+ function afterPaint(fn) {
+  if (window.requestAnimationFrame) {
+   window.requestAnimationFrame(function () { window.requestAnimationFrame(fn); });
+  } else setTimeout(fn, 32);
+ }
+
+ /* ── 절의 `대조` 버튼 클릭: 누르기 전 상태를 기억 → 펼쳐진 뒤에만 스크롤 ── */
+ document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var btn = t.closest('#verses .verse-compare-toggle');
+  if (btn) {
+   if (e === lastEvent) return;                   /* 같은 이벤트 두 번 방지 */
+   lastEvent = e;
+   var row = btn.closest('.verse'); if (!row) return;
+   var wasOpen = rowIsOpen(row);
+   pending = { row: row, wasOpen: wasOpen, t: Date.now() };
+   afterPaint(function () {
+    if (!row || !row.isConnected) return;
+    if (!wasOpen && rowIsOpen(row)) scrollToVerse(row);
+   });
+   return;
+  }
+  /* 대조 번역 선택 창에서 번역을 고른 뒤 → 그 절이 펼쳐지면 같은 자동 스크롤 */
+  var ch = t.closest('#compareDialog .translation-choice');
+  if (ch && pending && pending.row && (Date.now() - pending.t) < 120000) {
+   var prow = pending.row, pwas = pending.wasOpen, tries = 0;
+   var check = function () {
+    tries++;
+    if (prow && prow.isConnected && !pwas && rowIsOpen(prow)) { pending = null; scrollToVerse(prow); return; }
+    if (tries < 24) setTimeout(check, 50);
+   };
+   setTimeout(check, 60);
+  }
+ }, true);
+
+ window.__b91CompareScroll = {
+  scrollToVerse: scrollToVerse,
+  computeDelta: function (row) { return computeDelta(row); },
+  bounds: function () {
+   var curY = scrollYNow();
+   return { top: currentTopCover(), bottom: bottomCover(), vh: window.innerHeight, y: curY,
+            delta: 0 };
+  }
+ };
+})();
+
+</script>
+<script id="book91-settings-sticky-js">
+/* ── 91판 — 앱 설정 상단 3줄 고정용 실제 높이 측정 (settings_sticky91.css 와 짝) ──
+   ① 글로벌 바이블 헤더 줄 ② 탭 줄 ③ 앱 설정 머리줄이 빈틈·겹침 없이 이어 붙도록
+   header 높이 → --b91-tabs-top, header + tabs 높이 → --b91-head-top 에 넣습니다.
+   360 · 390 · 1280px 과 회전·리사이즈·글꼴 로딩 뒤마다 다시 잽니다. */
+(function () {
+ 'use strict';
+ if (window.__b91SettingsSticky) return;
+ function px(n) { return (Math.round(n * 100) / 100) + 'px'; }
+ function headerEl() { return document.querySelector('body > header'); }
+ function tabsEl() { return document.querySelector('main.wrap > nav.tabs') || document.querySelector('nav.tabs'); }
+ function measure() {
+  try {
+   var hd = headerEl(), tabs = tabsEl();
+   if (!hd || !tabs) return;
+   var hh = hd.getBoundingClientRect().height || 0;
+   var th = tabs.getBoundingClientRect().height || 0;
+   if (!(hh > 0) || !(th > 0)) return;
+   var root = document.documentElement;
+   root.style.setProperty('--b91-header-h', px(hh));
+   root.style.setProperty('--b91-tabs-h', px(th));
+   root.style.setProperty('--b91-tabs-top', px(hh));
+   root.style.setProperty('--b91-head-top', px(hh + th));
+  } catch (e) {}
+ }
+ var sched = false;
+ function schedule() {
+  if (sched) return;
+  sched = true;
+  var run = function () { sched = false; measure(); };
+  if (window.requestAnimationFrame) window.requestAnimationFrame(run); else window.setTimeout(run, 16);
+ }
+ window.addEventListener('resize', schedule, { passive: true });
+ window.addEventListener('orientationchange', schedule, { passive: true });
+ try { window.addEventListener('load', schedule, { once: true }); } catch (e) {}
+ try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule); } catch (e) {}
+ try {
+  if (window.ResizeObserver) {
+   var ro = new ResizeObserver(schedule);
+   var hd = headerEl(), tabs = tabsEl();
+   if (hd) ro.observe(hd);
+   if (tabs) ro.observe(tabs);
+  }
+ } catch (e) {}
+ /* 탭을 옮길 때(설정 ↔ 다른 탭)와 #settings 의 hidden 변화에도 다시 잽니다. */
+ try {
+  var mo = new MutationObserver(schedule);
+  var st = document.getElementById('settings');
+  if (st) mo.observe(st, { attributes: true, attributeFilter: ['class'] });
+ } catch (e) {}
+ try {
+  document.addEventListener('click', function (e) {
+   var t = e.target && e.target.closest ? e.target.closest('.tab[data-tab]') : null;
+   if (t) { schedule(); setTimeout(schedule, 120); }
+  }, true);
+ } catch (e) {}
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
+ else schedule();
+ [0, 100, 300, 800, 1600].forEach(function (ms) { setTimeout(schedule, ms); });
+
+ window.__b91SettingsSticky = { measure: measure };
+})();
+
+</script>
+<script id="book91-upload-btn-js">
+/* ── 91판 — 1년 읽기표 [업로드] 버튼 토글·문구·색 (#11636 · #11647 · #11658 · #11680 · #11691) ──
+   · 저장된 1년 읽기표가 있고 지금 1독·2독 보기이면: [업로드] 클릭 → 파일 선택창을 열지 않고
+     저장된 업로드 표(year 보기)로 즉시 복귀 (노란 진도 박스·하단 게이지·본문이동도 바로 갱신).
+   · 저장된 표가 있고 이미 year 보기이면: [업로드] 클릭해도 파일 선택창을 열지 않습니다.
+   · 저장된 표가 없거나 [해제]로 지운 뒤에만: 클릭 → 파일 선택창.
+   · 문구: 없음 '업로드' / 있음 '업로드<br>완료' 두 줄. 색: year 보기만 진한 초록(#3E7C66·흰 글씨),
+     나머지(1독·2독 보기 포함)는 연두(#c9efad·#8fc66d·#315b25). */
+(function () {
+ 'use strict';
+ if (window.__b91UploadBtn) return;
+ window.__b91UploadBtn = true;
+
+ function btn() { return document.getElementById('ypUploadBtn'); }
+ function core() { try { return window.__b72YearPlanCore || null; } catch (e) { return null; } }
+ function state() {
+  var c = core();
+  try { return (c && typeof c.stateOf === 'function') ? c.stateOf() : null; } catch (e) { return null; }
+ }
+
+ function sync() {
+  var up = btn();
+  if (!up) return;
+  if (up.disabled) return;                    /* '읽는 중…' 인 동안은 건드리지 않음 */
+  var st = state();
+  var has = !!(st && st.hasPlan);
+  var isYear = !!(st && st.mode === 'year');
+  if (has) {
+   if (up.getAttribute('data-b91-label') !== 'done') {
+    up.innerHTML = '업로드<br>완료';
+    up.setAttribute('data-b91-label', 'done');
+   }
+   up.classList.add('b91-uploaded');
+   up.classList.toggle('b91-year', isYear);
+   up.setAttribute('aria-label', '1년 읽기표 업로드 완료 — 눌러서 올린 읽기표 보기');
+   up.setAttribute('aria-pressed', 'true');
+   up.classList.add('is-upload-active');
+  } else {
+   up.classList.remove('b91-uploaded', 'b91-year', 'is-upload-active');
+   if (up.getAttribute('data-b91-label') !== 'plain') {
+    up.textContent = '업로드';
+    up.setAttribute('data-b91-label', 'plain');
+   }
+   up.setAttribute('aria-label', '1년 읽기표 파일 올리기');
+   up.setAttribute('aria-pressed', 'false');
+  }
+ }
+ var sched = false;
+ function schedule() {
+  if (sched) return;
+  sched = true;
+  var run = function () { sched = false; sync(); };
+  if (window.requestAnimationFrame) window.requestAnimationFrame(run); else setTimeout(run, 16);
+ }
+
+ /* ── [업로드] 클릭 — 저장된 표가 있으면 파일 선택창 대신 year 보기로 토글 ── */
+ document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('#ypUploadBtn') : null;
+  if (!t) return;
+  var st = state();
+  if (!st || !st.hasPlan) return;             /* 저장된 표 없음 → 기존 파일 선택창 그대로 */
+  try { e.preventDefault(); } catch (e1) {}
+  try { e.stopPropagation(); } catch (e2) {}
+  if (typeof e.stopImmediatePropagation === 'function') { try { e.stopImmediatePropagation(); } catch (e3) {} }
+  if (st.mode !== 'year') {
+   var c = core();
+   try { if (c && typeof c.setYearView === 'function') c.setYearView(st.year, null); } catch (e4) {}
+   /* 노란 진도 박스 · 하단 오늘의 진도 게이지 · 본문이동이 이 순간의 업로드 표 기준으로 바로 갱신 */
+   try { window.dispatchEvent(new CustomEvent('bible-year-plan-changed')); } catch (e5) {}
+   try { window.dispatchEvent(new CustomEvent('bible-reading-plan-done-changed')); } catch (e6) {}
+   schedule();
+   setTimeout(schedule, 60);
+   setTimeout(schedule, 300);
+  }
+ }, true);
+
+ /* ── 상태가 바뀔 때마다 문구·색 다시 칠하기 ── */
+ ['bible-year-plan-changed', 'bible-file-plan-changed', 'bible-reading-plan-done-changed'].forEach(function (name) {
+  window.addEventListener(name, schedule);
+ });
+ document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('[data-rp-mode], #readingPlanOpenBtn, #ypClearOk, #ypPreviewApply') : null;
+  if (t) { setTimeout(schedule, 30); setTimeout(schedule, 200); }
+ }, true);
+ try {
+  var rpBody = document.getElementById('rpBody');
+  if (rpBody && window.MutationObserver) {
+   new MutationObserver(function () { schedule(); }).observe(rpBody, { childList: true });
+  }
+ } catch (e) {}
+ try {
+  var dlg = document.getElementById('readingPlanDialog');
+  if (dlg && window.MutationObserver) {
+   new MutationObserver(function () { schedule(); }).observe(dlg, { attributes: true, attributeFilter: ['open'] });
+  }
+ } catch (e) {}
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
+ else schedule();
+ [0, 120, 400, 1000, 2200].forEach(function (ms) { setTimeout(schedule, ms); });
+
+ window.__b91UploadBtn = { sync: sync, state: state };
+})();
+
+</script>
+<script id="book91-baptism-js">
+/* ── 91판 — [세례 | 침례] 성경 전체 용어 전환 (#11759 · #11770 · #11784) ──────────
+   · localStorage 'globalBibleBaptismTermV1' = '세례'(기본) | '침례'
+     (설정 내보내기의 collectStore 가 globalBible* 키를 모두 담으므로 자동 포함됩니다.)
+   · 세례 모드: 화면 글자의 '침례' → '세례'  /  침례 모드: '세례' → '침례'
+   · 원본 데이터 배열(BIBLE · BIBLE_KRV · 번역본 · 인물/사전/소개 데이터)은 건드리지 않고
+     화면에 그려진 글자 노드(TreeWalker)만 바꿉니다 → 세례 ↔ 침례 왕복 시 언제든 되돌아옵니다.
+   · 치환 제외: #settings(앱 설정 설명 · [세례][침례] 버튼 라벨 자체) · 입력칸(input·textarea·select) ·
+     본문 수정 창(#bibleEditDialog) · script/style.
+   · 새로 그려지는 본문(장 넘김 · 검색 결과 · 인물/사전/소개 창 · 번역대조)은
+     MutationObserver 와 renderChapter 래핑으로 그 자리에서 다시 칠합니다. */
+(function () {
+ 'use strict';
+ if (window.__b91Baptism) return;
+ window.__b91Baptism = true;
+
+ var KEY = 'globalBibleBaptismTermV1';
+ var MODE = '세례';
+ try {
+  var saved = localStorage.getItem(KEY);
+  if (saved === '세례' || saved === '침례') MODE = saved;
+ } catch (e) {}
+
+ function transform(s) {
+  if (!s) return s;
+  if (MODE === '침례') return s.indexOf('세례') >= 0 ? s.split('세례').join('침례') : s;
+  return s.indexOf('침례') >= 0 ? s.split('침례').join('세례') : s;
+ }
+
+ /* 글자를 바꾸지 않을 곳 */
+ var SKIP_SEL = '#settings,script,style,noscript,textarea,input,select,option,[contenteditable="true"],' +
+                '#bibleEditDialog,#b91BaptismSeg';
+
+ function applyTextNode(n) {
+  if (!n || n.nodeType !== 3) return;
+  var s = n.nodeValue;
+  if (!s) return;
+  if (MODE === '침례') { if (s.indexOf('세례') < 0) return; }
+  else { if (s.indexOf('침례') < 0) return; }
+  var t = transform(s);
+  if (t !== s) { try { n.nodeValue = t; } catch (e) {} }
+ }
+
+ function applyAll() {
+  try {
+   var body = document.body;
+   if (!body || !document.createTreeWalker || !window.NodeFilter) return 0;
+   var changed = 0;
+   var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
+    acceptNode: function (n) {
+     var p = n.parentElement;
+     if (!p) return NodeFilter.FILTER_REJECT;
+     if (p.closest && p.closest(SKIP_SEL)) return NodeFilter.FILTER_REJECT;
+     return NodeFilter.FILTER_ACCEPT;
+    }
+   });
+   var n;
+   while ((n = walker.nextNode())) {
+    var s = n.nodeValue || '';
+    var hit = (MODE === '침례') ? (s.indexOf('세례') >= 0) : (s.indexOf('침례') >= 0);
+    if (!hit) continue;
+    var t = transform(s);
+    if (t !== s) { try { n.nodeValue = t; changed++; } catch (e) {} }
+   }
+   return changed;
+  } catch (e) { return 0; }
+ }
+
+ var sched = false;
+ function schedule() {
+  if (sched) return;
+  sched = true;
+  var run = function () { sched = false; applyAll(); };
+  if (window.requestAnimationFrame) window.requestAnimationFrame(run); else setTimeout(run, 16);
+ }
+
+ function paintButtons() {
+  var seg = document.getElementById('b91BaptismSeg');
+  if (!seg) return;
+  var btns = seg.querySelectorAll('.b91-bap-btn');
+  for (var i = 0; i < btns.length; i++) {
+   var on = btns[i].getAttribute('data-term') === MODE;
+   btns[i].classList.toggle('active', on);
+   btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+ }
+
+ function setMode(term) {
+  if (term !== '세례' && term !== '침례') return;
+  MODE = term;
+  try { localStorage.setItem(KEY, MODE); } catch (e) {}
+  paintButtons();
+  applyAll();
+  schedule();
+  try { window.dispatchEvent(new CustomEvent('bible-baptism-changed', { detail: { term: MODE } })); } catch (e2) {}
+ }
+
+ /* 버튼 누름 — 문서 캡처 단계에서 먼저 받아 확실히 처리 */
+ document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var b = t.closest('#b91BaptismSeg .b91-bap-btn');
+  if (!b) return;
+  try { e.preventDefault(); } catch (e1) {}
+  try { e.stopPropagation(); } catch (e2) {}
+  setMode(b.getAttribute('data-term'));
+ }, true);
+
+ /* 새로 그려지는 글자마다 다시 칠하기 */
+ try {
+  if (window.MutationObserver) {
+   var mo = new MutationObserver(function () { schedule(); });
+   var startMO = function () {
+    if (document.body) mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+   };
+   if (document.body) startMO(); else document.addEventListener('DOMContentLoaded', startMO);
+  }
+ } catch (e) {}
+ /* 앱이 장을 새로 그리면 그 자리에서 바로 칠하기 */
+ try {
+  var orig = window.renderChapter;
+  if (typeof orig === 'function' && !orig.__b91Bap) {
+   var wrapped = function () {
+    var out = orig.apply(this, arguments);
+    try { applyAll(); } catch (e) {}
+    return out;
+   };
+   wrapped.__b91Bap = true;
+   window.renderChapter = wrapped;
+  }
+ } catch (e) {}
+ /* 검색 — 고른 표기(세례/침례)로 찾아도 원문 표기(침례/세례)를 찾도록,
+    첫 검색에 결과가 없으면 다른 표기로 한 번 더 찾습니다. 결과 글자는 화면 표기로 칠해집니다. */
+ function altQueryFor(q) {
+  var a = q.indexOf('세례') >= 0, b = q.indexOf('침례') >= 0;
+  if (a && !b) return q.split('세례').join('침례');
+  if (b && !a) return q.split('침례').join('세례');
+  return '';
+ }
+ function hookSearch() {
+  try {
+   if (typeof window.search === 'function' && !window.search.__b91Bap) {
+    var origSearch = window.search;
+    var ws = function () {
+     var out = origSearch.apply(this, arguments);
+     try {
+      var inp = document.getElementById('query');
+      var area = document.getElementById('searchResults');
+      if (inp && area && !area.querySelector('.result')) {
+       var q = String(inp.value || '');
+       var alt = altQueryFor(q);
+       if (alt && alt !== q) {
+        inp.value = alt;
+        try { out = origSearch.apply(this, arguments); } finally { inp.value = q; }
+       }
+      }
+     } catch (e) {}
+     try { schedule(); } catch (e2) {}
+     return out;
+    };
+    ws.__b91Bap = true;
+    window.search = ws;
+   }
+   var sb = document.getElementById('searchBtn');
+   if (sb && window.search && sb.onclick !== window.search) {
+    sb.onclick = function (ev) { return window.search(ev); };
+   }
+  } catch (e) {}
+ }
+ hookSearch();
+ try { setTimeout(hookSearch, 300); setTimeout(hookSearch, 1200); } catch (e) {}
+ /* 검색 결과 · 읽기표 · 인물/사전/소개 창이 열릴 때 */
+ document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (t && t.closest && t.closest('#searchBtn, [data-tab], #readingPlanOpenBtn, #headerReadButton')) {
+   setTimeout(applyAll, 30); setTimeout(applyAll, 180);
+  }
+ }, true);
+ window.addEventListener('bible-plan-changed', schedule);
+
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { paintButtons(); applyAll(); });
+ else { paintButtons(); applyAll(); }
+ [0, 120, 400, 1000, 2200].forEach(function (ms) { setTimeout(function () { paintButtons(); applyAll(); }, ms); });
+
+ window.__b91Baptism = {
+  KEY: KEY,
+  mode: function () { return MODE; },
+  setMode: setMode,
+  applyAll: applyAll,
+  transform: transform,
+  change: function (m) { setMode(m || '세례'); }
+ };
 })();
 
 </script>
