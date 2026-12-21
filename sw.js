@@ -528,9 +528,23 @@
  * ③ [❚❚ 일시정지] — 듣기 바 유지 · paused:true 저장
  * ④ 머리말 [▶ 듣기] — 저장된 책·장·절로 옮겨 바로 그 절부터 이어 읽기
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 102판(듣기 [■ 정지]는 1절부터 · [❚❚ 일시정지]/재생 중 닫기는 이어듣기 + 다시 열면 듣기 바 표시 ·
+ * 회색 스크롤 선 잔상 제거 · 기본 스크롤 막대 완전 차단 · #12994 · #13012 · #13023)에서
+ * v73 → v74 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * ① [■ 정지] (또는 재생 중 머리말 [■ 듣는 중]) — globalBibleTtsResumeV1 완전 삭제 · 듣기 바 즉시 숨김
+ *    → 같은 화면이든 다시 열든 [▶ 듣기] 는 지금 장 1절부터
+ * ② [❚❚ 일시정지] · 재생 중 앱 닫기(pagehide) — paused:true 로 저장 유지
+ *    → 다시 열면 듣기 바를 바로 표시(▶ 이어 듣기 · ■ 정지 · 1절부터) + 저장된 절 노란 표시
+ * ③ 장 끝 완청 — 저장 삭제 + 듣기 바 닫힘 / 준비 상태 [■ 정지] — 저장 삭제 + 바 즉시 닫힘
+ * ④ #b96ScrollLine — !pinned · scrollY<=8 · max<=4 에서 transition 없이 즉시 0ms 숨김
+ *    (transition:none · opacity:0 · visibility:hidden) · 1.15초 타이머만 150ms 페이드 ·
+ *    rAF 로 매 프레임 pinned 확인 · trackTop 65px 하한 · 모든 컨테이너 기본 스크롤 막대 차단
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v73';
+const CACHE = 'global-bible-pwa-v74';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
