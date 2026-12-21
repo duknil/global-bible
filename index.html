@@ -2614,7 +2614,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 103판 (v75)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 104판 (v76)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -6668,6 +6668,83 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   return out;
  };
  window.__readingPlanChapterChars=function(b,c){return chapterText.get(Number(b)+':'+Number(c))||0;};
+ /* ── 104판 (#13262 · #13273) — 선택된 읽기표(1독·2독·신약추가 / 업로드한 1년 읽기표)에서
+       임의의 날짜(iso)에 배정된 장 목록과, 어떤 책·장(b,c)이 속한 날짜를 찾는 창구.
+       · 하단 진도 게이지가 "지금 보는 장이 속한 읽기표 날짜"와 그 날 범위 안의 비율을
+         셀 때 씁니다. · 같은 장이 여러 날에 걸치면 오늘과 가까운 날짜 우선.
+       · 업로드 1년 읽기표는 주말·휴일(isHoliday)·범위 없음을 [] 로 돌려줍니다. */
+ function refsForIso104(iso){
+  const p=String(iso||'').split('-').map(Number),y=p[0],mo=p[1],da=p[2],out=[];
+  if(!(y>=2000&&mo>=1&&mo<=12&&da>=1&&da<=31))return out;
+  const dd=new Date(y,mo-1,da),offWeekend=(dd.getDay()===0||dd.getDay()===6);
+  if(state.mode==='year'){
+   const yp=yearPlanOf(y);
+   if(!(yp&&yp.days&&Number(yp.year||y)===y))return out;
+   const it=yp.days[iso]||null;
+   if(!(it&&it.rangeText&&!it.isHoliday&&!offWeekend))return out;
+   const b1=Number(it.b)||0,c1=Number(it.c)||0,b2=Number(it.b2)||b1,c2=Number(it.c2)||c1;
+   if(!(b1>=1&&b1<=66&&c1>=1))return out;
+   const endB=(b2>=b1&&b2<=66)?b2:b1;
+   if(b1===endB){
+    const mc=maxChapter[b1]||c1,ec=Math.min(mc,Math.max(c1,c2));
+    for(let c=c1;c<=ec&&out.length<240;c++)out.push({b:b1,c:c});
+   }else{
+    const mc1=maxChapter[b1]||c1;for(let c=c1;c<=mc1&&out.length<240;c++)out.push({b:b1,c:c});
+    for(let b=b1+1;b<endB&&out.length<240;b++){const mc=maxChapter[b]||1;for(let c=1;c<=mc&&out.length<240;c++)out.push({b:b,c:c});}
+    const mc2=maxChapter[endB]||1;for(let c=1;c<=Math.min(mc2,Math.max(1,c2))&&out.length<240;c++)out.push({b:endB,c:c});
+   }
+   return out;
+  }
+  const item=planForYear(y,basicModeNow()).map[iso]||null;
+  const refs=(item&&item.refs)?item.refs:[];
+  for(const r of refs)out.push({b:Number(r.b),c:Number(r.c)});
+  const extra=extraPlanForYear(y),eitem=extra?extra.map[iso]:null;
+  if(eitem&&eitem.refs)for(const r of eitem.refs)out.push({b:Number(r.b),c:Number(r.c)});
+  return out;
+ }
+ function datesForYear104(y){
+  if(state.mode==='year'){
+   const yp=yearPlanOf(y);return (yp&&yp.days)?Object.keys(yp.days):[];
+  }
+  const pl=planForYear(y,basicModeNow()),out=[];
+  if(pl&&pl.map)for(const k in pl.map){if(Object.prototype.hasOwnProperty.call(pl.map,k))out.push(k);}
+  return out;
+ }
+ function planYears104(nearYear){
+  const ys=[];
+  if(state.mode==='year'){
+   const all=yearPlansAll();
+   for(const k in all){if(Object.prototype.hasOwnProperty.call(all,k)&&all[k]&&all[k].days)ys.push(Number(k));}
+   if(!ys.length)ys.push(nearYear);
+   return ys;
+  }
+  ys.push(nearYear);
+  if(extraByYear[String(nearYear-1)])ys.push(nearYear-1);
+  if(extraByYear[String(nearYear+1)])ys.push(nearYear+1);
+  return ys;
+ }
+ window.__readingPlanRefsForDate=function(iso){return refsForIso104(iso);};
+ window.__readingPlanFindChapterDate=function(b,c,nearIso){
+  b=Number(b);c=Number(c);
+  if(!(b>=1&&b<=66)||!(c>=1))return null;
+  const near=nearIso?new Date(String(nearIso)+'T12:00:00'):new Date();
+  const nearT=near.getTime(),years=planYears104(near.getFullYear());
+  let best=null,bestD=Infinity;
+  for(const y of years){
+   if(!isFinite(y))continue;
+   for(const iso of datesForYear104(y)){
+    const refs=refsForIso104(iso);
+    let has=false;
+    for(let i=0;i<refs.length;i++){if(refs[i].b===b&&refs[i].c===c){has=true;break;}}
+    if(!has)continue;
+    const d=Math.abs(new Date(iso+'T12:00:00').getTime()-nearT);
+    if(d<bestD-1e-9){bestD=d;best={iso:iso,refs:refs};}
+   }
+  }
+  if(!best)return null;
+  const q=best.iso.split('-').map(Number);
+  return {iso:best.iso,year:q[0],month:q[1],day:q[2],md:q[1]+'/'+q[2],refs:best.refs};
+ };
  /* ── 26판: 오늘 완료 — 진도 막대의 [완료] 와 읽기표의 오늘 줄 완료 단추 ──────────
     사용자: "오늘 읽기범위에서 구절 끝에 완료버튼도 만들어 줘서 읽기표 안의 완료버튼과
              연동이 되게 해줘."
@@ -21035,8 +21112,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='103판';
- var SW_VERSION='v75';
+ var APP_VERSION='104판';
+ var SW_VERSION='v76';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -38548,33 +38625,45 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
  }
  function compute(){
   /* 89판(#11302) — 누적 방문(globalBibleTodayReadV1)이 아니라 **지금 보고 있는 장의 위치** 로
-     오늘 진도를 셉니다. 사용자: "진도 백을 갔더라도 다시 첫장으로 오면 진도가 0이 돼야 돼."
-       · 현재 장 = 오늘 배정 목록(refs)의 i번째(0-based)
-         i === 0            → 0%   (완료 체크와 상관없이 첫 장이면 0%)
+     진도를 셉니다. 사용자: "진도 백을 갔더라도 다시 첫장으로 오면 진도가 0이 돼야 돼."
+     ㆍ104판(#13262 · #13273) — 지금 보고 있는 책·장이 오늘 배정 범위에 없으면, 지금 선택된
+       읽기표(1독·2독·신약추가 / 업로드한 1년 읽기표)에서 그 장이 속한 날짜를 찾아
+       그 날짜의 `M/D` 와 그 날 범위 안에서의 위치 비율(%)로 보여 줍니다.
+       (같은 장이 여러 날에 걸치면 오늘과 가장 가까운 날짜 우선. 목표를 바꾸면 바로 다시 셉니다.)
+       어느 날에도 속하지 않으면 예전처럼 오늘 기준(휴일이면 'M/D 휴일', 아니면 0%).
+       · 현재 장 = 배정 목록(refs)의 i번째(0-based)
+         i === 0            → 0%   (첫 장이면 0%)
          0 < i < refs.length-1 → 앞 장들(0..i-1) 글자 수 합 / 전체 글자 수 (반올림, 1~99%)
          i === refs.length-1   → 100% (마지막 장)
-       · refs 가 한 장뿐이면 그 장에서 100%.
-       · 현재 장이 오늘 배정 범위 밖(i<0)이면 0% (NaN 없음).
-       · 배정 없는 날(휴일·주말)은 그대로 'M/D 휴일' — %·막대 숨김.
-       · 완료 체크(__readingPlanTodayDone)는 읽기표 완료 상태만 알려 주고, 게이지 % 는 위치가 정합니다. */
+       · refs 가 한 장뿐이면 그 장에서 100%. · 범위 밖이면 0%. · 배정 없는 날은 'M/D 휴일'. */
   var now=new Date(),iso=isoOf(now),md=(now.getMonth()+1)+"/"+now.getDate();
   var info=null;
   try{if(typeof window.__readingPlanToday==="function")info=window.__readingPlanToday();}catch(e){}
-  var refs=todayRefs();
-  if(refs.length)recordCurrent(iso,refs);   /* '오늘 읽음' 기록은 남겨 두되 % 계산에는 쓰지 않음 */
-  var hasReading=refs.length>0&&(!info||!!info.hasReading);
+  var todayList=todayRefs();
+  if(todayList.length)recordCurrent(iso,todayList);   /* '오늘 읽음' 기록은 남겨 두되 % 계산에는 쓰지 않음 */
+  var hasToday=todayList.length>0&&(!info||!!info.hasReading);
+  var cur=activeChapter();
+  var useIso=iso,useMd=md,refs=todayList,fromPlan=false;
+  if(cur&&!(hasToday&&inRefs(todayList,cur.b,cur.c))&&typeof window.__readingPlanFindChapterDate==="function"){
+   try{
+    var hit=window.__readingPlanFindChapterDate(cur.b,cur.c,iso);
+    if(hit&&hit.refs&&hit.refs.length){useIso=hit.iso;useMd=hit.md;refs=hit.refs;fromPlan=true;}
+   }catch(e){}
+  }
+  var hasReading=hasToday||(fromPlan&&refs.length>0);
   if(!hasReading){
-   return {iso:iso,md:md,rest:true,hasReading:false,pct:0,checked:false,done:false,total:0,read:0,n:0,idx:-1,refs:[]};
+   return {iso:iso,md:md,rest:true,hasReading:false,pct:0,checked:false,done:false,total:0,read:0,n:0,idx:-1,refs:[],fromPlan:false};
   }
   var checked=false;
-  try{var ds=(typeof window.__readingPlanTodayDone==="function")?window.__readingPlanTodayDone():null;checked=!!(ds&&ds.checked);}catch(e){}
+  if(!fromPlan){
+   try{var ds=(typeof window.__readingPlanTodayDone==="function")?window.__readingPlanTodayDone():null;checked=!!(ds&&ds.checked);}catch(e){}
+  }
   var total=0;
   for(var i=0;i<refs.length;i++){
    var w=chapterChars(refs[i].b,refs[i].c);
    if(!(w>0))w=1;                         /* 글자 수를 못 재면 장 수 비례 */
    total+=w;
   }
-  var cur=activeChapter();
   var idx=-1;
   if(cur){
    for(var k=0;k<refs.length;k++){if(refs[k].b===cur.b&&refs[k].c===cur.c){idx=k;break;}}
@@ -38594,11 +38683,11 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
    n=idx;
   }
   if(!isFinite(pct)||pct<0)pct=0;
-  return {iso:iso,md:md,rest:false,hasReading:true,pct:pct,checked:checked,done:pct>=100,total:total,read:read,n:n,idx:idx,
-   chapter:cur?{b:cur.b,c:cur.c}:null,refs:refs};
+  return {iso:useIso,md:useMd,rest:false,hasReading:true,pct:pct,checked:checked,done:!fromPlan&&pct>=100,total:total,read:read,n:n,idx:idx,
+   chapter:cur?{b:cur.b,c:cur.c}:null,refs:refs,fromPlan:fromPlan,todayIso:iso};
  }
  function paint(st){
-  var sig=st.iso+"|"+(st.rest?1:0)+"|"+(st.hasReading?1:0)+"|"+st.pct+"|"+(st.checked?1:0)+"|"+(st.idx==null?-1:st.idx);
+  var sig=st.iso+"|"+(st.md||"")+"|"+(st.fromPlan?1:0)+"|"+(st.rest?1:0)+"|"+(st.hasReading?1:0)+"|"+st.pct+"|"+(st.checked?1:0)+"|"+(st.idx==null?-1:st.idx);
   if(sig===lastSig)return false;
   lastSig=sig;
   btn.classList.toggle("is-rest",!!st.rest);
@@ -40832,7 +40921,7 @@ body:has(#settings:not(.hidden)) #settings .b35-panel-head{
 
  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
  function scrollYNow() { return window.pageYOffset || window.scrollY || document.documentElement.scrollTop || 0; }
- function isStickyPos(cs) { return cs.position === 'sticky' || cs.position === '-webkit-sticky'; }
+ function isStickyPos(cs) { return cs.position === 'sticky' || cs.position === '-webkit-sticky' || cs.position === 'fixed'; }
  function isShown(el) {
   if (!el || !el.isConnected) return false;
   try {
@@ -44542,6 +44631,425 @@ header .brand .logo img{
   STAT.scrollEvents++;
   try{ window.dispatchEvent(new Event("scroll")); STAT.synth++; }catch(_){ }
  }, {passive:true});
+})();
+</script>
+<style id="book104-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   104판 (v76)
+
+   ① 삼성 브라우저 pull-up 중 이전 장 고정 줄(`#read > .controls`)이 본문 중간
+      (민수기 30장 15·16절 사이)에 끼던 현상 근본 수정
+      — 103판에서 html 스크롤을 잠그고 body{height:100dvh; overflow-y:auto} 를 스크롤
+        상자로 바꾼 뒤, 삼성 인터넷에서는 `position: sticky` 고정 줄이 pull-up(다음 장
+        머리말이 아래에서 올라오며 고정 줄에 transform 이 걸리는 순간)에서 화면 맨 위가
+        아니라 본문 속(옛 자리 부근)에 남았습니다. 노란 진도 박스는 맨 위 그대로이므로
+        두 줄이 겹치거나 절 사이에 끼어 보입니다.
+      — 104판은 이 줄을 sticky 에 맡기지 않습니다. 스크립트(book104-js)가
+          ① 흐름 자리 그대로의 빈 자리(#b104CtlSpacer)를 남기고
+          ② 줄을 position:fixed + 화면 좌표(left·width·top)로 직접 고정합니다.
+             top = max(5px + --rtb-sticky-h, 흐름 자리) → 어떤 브라우저에서도 sticky
+             계산에 기대지 않고 같은 자리에 섭니다. pull-up 의 translate3d 도 fixed
+             요소에 그대로 걸려 부드럽게 위로 밀려 사라집니다.
+          ③ 평소(오버레이 아님)에는 sticky 로 두고, sticky 위치가 예상(고정 줄 top 또는
+             흐름 자리)과 1.2px 넘게 어긋나면 그 순간부터 fixed 로 되찾습니다.
+      DOM 구조·높이·여백은 한 픽셀도 바뀌지 않습니다(빈 자리가 같은 높이를 차지).
+
+   ② 경건의 시간 범위 끝 표시 (A안) — 시안 bible_qt_end_divider_v2.png 그대로
+      · 오늘의 `경건의 시간 말씀` 범위가 장 중간 절에서 끝나면 그 절 바로 아래에
+        연노랑 6px 선 + 오른쪽 `경건의 시간` 글자.
+      · 경계선이므로 이틀 유지: 어제(D-1)의 끝 절(또는 오늘 시작 절이 1보다 뒤면
+        그 직전 절) 아래에도 같은 선이 남습니다. 다음 날(D+2)이 되면 사라집니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 스크립트가 직접 고정하는 상단 줄 (#read 의 직계 자식일 때만 — 복제 머리말 제외) ── */
+#read > .controls.b104-ctl-fixed{
+  position:fixed!important;
+  margin-top:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+  z-index:1002!important;
+  max-width:none!important;
+}
+/* 자리를 지키는 빈 칸 — 화면에는 보이지 않지만 원래 줄과 같은 높이·아래 여백을 차지합니다. */
+#b104CtlSpacer{
+  display:block!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  border:0!important;
+  padding:0!important;
+  background:transparent!important;
+}
+
+/* ── ② 경건의 시간 범위 끝 표시 (A안) ───────────────────────────────────────── */
+.b104-qt-end-line{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:10px 2px;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.b104-qt-end-line .bar{
+  flex:1;
+  height:6px;
+  background:#f5df86;
+  border-radius:999px;
+}
+.b104-qt-end-line .lbl{
+  font-size:11px;
+  font-weight:700;
+  color:#6b520d;
+  white-space:nowrap;
+  letter-spacing:-0.01em;
+}
+</style>
+<script id="book104-js">
+/* ══════════════════════════════════════════════════════════════════════════════
+   104판 (v76) — script104.js
+
+   ① 상단 고정 줄(#read > .controls) 위치 확정 — 삼성 브라우저 pull-up 끼임 수정
+      · 103판의 body 스크롤 상자에서 삼성 인터넷은 sticky 줄이 pull-up 중(머리말이
+        아래에서 올라오며 줄에 transform 이 걸릴 때) 본문 속에 남는 문제가 있었습니다.
+      · 104판은 이 줄을 sticky 에 맡기지 않습니다.
+          - 자리를 지키는 빈 칸(#b104CtlSpacer, 같은 높이·아래 여백)을 흐름에 남기고
+            줄은 #read 의 직계 자식일 때만 position:fixed(left·width·top 직접 지정)로
+            고정합니다.  top = max(5px + --rtb-sticky-h, 흐름 자리)
+          - pull-up / pull-down(이어 읽기 오버레이) 동안에는 언제나 fixed.
+          - 평소에는 sticky 그대로 두고, sticky 위치가 예상(고정 줄 top 또는 흐름 자리)과
+            1.2px 넘게 어긋난 순간부터 fixed 로 되찾습니다(다른 브라우저에서는 그대로 sticky).
+      · 줄 높이·여백·좌우 좌표·z-index 는 sticky 때와 100% 같습니다. DOM 구조도 그대로.
+
+   ② 경건의 시간 범위 끝 표시 (A안 · 이틀 유지)
+      · 오늘의 `경건의 시간 말씀` 범위가 장 중간 절에서 끝나면 그 절 바로 아래에
+        연노랑 6px 선 + 오른쪽 `경건의 시간` 글자(.b104-qt-end-line).
+      · 경계선이므로 이틀 유지:
+          - 오늘(D) 끝 절이 장 중간이면 그 절 아래
+          - 오늘(D) 시작 절이 1보다 뒤면 그 직전 절 아래(= 어제 끝 경계)
+          - 어제(D-1) 끝 절이 장 중간이면 그 절 아래
+        같은 자리는 한 줄만. D+2 가 되면(어제 끝도 오늘 시작 직전도 아니면) 사라집니다.
+      · 자정·탭 복귀(visibilitychange)·읽기표 파일 변경·장을 새로 그릴 때마다 다시 맞춥니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+(function(){
+ "use strict";
+
+ /* ───────────────────────── ① 상단 고정 줄 — 위치 확정 ───────────────────────── */
+ (function(){
+  var read=document.getElementById("read");
+  var ctl=read?read.querySelector(":scope > .controls"):null;
+  if(!read||!ctl||window.__b104Ctl)return;
+  window.__b104Ctl={installed:true};
+
+  var S={fixed:false, spacer:null, left:0, width:0, raf:0, lastTop:"", mt:0, bTop:1, pTop:6, metrics:false};
+
+  function num(v,d){var n=parseFloat(v);return isFinite(n)?n:d;}
+  function rtbH(){
+   try{return num(getComputedStyle(document.documentElement).getPropertyValue("--rtb-sticky-h"),0)||0;}catch(_){return 0;}
+  }
+  function stickTop(){return 5+rtbH();}
+  function overlayOn(){
+   var s=window.__pullUpNextChapterState;
+   if(!s)return false;
+   return !!((s.blocks&&s.blocks.length)||(s.prevBlocks&&s.prevBlocks.length)||(s.prevTotal||0)>0);
+  }
+  function shown(){
+   try{
+    if(read.classList.contains("hidden"))return false;
+    var r=read.getBoundingClientRect();
+    return r.width>0.5&&r.height>0.5;
+   }catch(_){return false;}
+  }
+  function measureMetrics(){
+   try{
+    var rs=getComputedStyle(read), cs=getComputedStyle(ctl);
+    S.bTop=num(rs.borderTopWidth,0);
+    S.pTop=num(rs.paddingTop,0);
+    if(!S.fixed)S.mt=num(cs.marginTop,0);
+    S.metrics=true;
+   }catch(_){}
+  }
+  function measureBox(){
+   var rr=read.getBoundingClientRect(), cs=getComputedStyle(read);
+   if(!(rr.width>0))return;
+   var bl=num(cs.borderLeftWidth,0), br=num(cs.borderRightWidth,0), pl=num(cs.paddingLeft,0), pr=num(cs.paddingRight,0);
+   S.left=rr.left+bl+pl;
+   S.width=Math.max(0, rr.width-bl-br-pl-pr);
+  }
+  function flowTopFromRead(){
+   var rr=read.getBoundingClientRect();
+   if(!S.metrics)measureMetrics();
+   return rr.top+S.bTop+S.pTop+S.mt;
+  }
+  function makeSpacer(h,mt,mb){
+   if(S.spacer&&S.spacer.isConnected)return S.spacer;
+   var sp=document.createElement("div");
+   sp.id="b104CtlSpacer";
+   sp.setAttribute("aria-hidden","true");
+   sp.style.cssText="display:block;visibility:hidden;pointer-events:none;border:0;padding:0;background:transparent;"+
+    "height:"+h.toFixed(2)+"px;margin-top:"+mt+";margin-bottom:"+mb+";";
+   read.insertBefore(sp, ctl);
+   S.spacer=sp;
+   return sp;
+  }
+  function dropSpacer(){
+   if(S.spacer&&S.spacer.parentNode)S.spacer.parentNode.removeChild(S.spacer);
+   S.spacer=null;
+  }
+  function applyTop(){
+   var bt=stickTop();
+   var st=S.spacer?S.spacer.getBoundingClientRect().top:bt;
+   var top=Math.max(bt,st);
+   var t=top.toFixed(2)+"px";
+   if(t!==S.lastTop){ctl.style.setProperty("top",t,"important");S.lastTop=t;}
+   var l=S.left.toFixed(2)+"px", w=S.width.toFixed(2)+"px";
+   if(ctl.style.getPropertyValue("left")!==l)ctl.style.setProperty("left",l,"important");
+   if(ctl.style.getPropertyValue("width")!==w)ctl.style.setProperty("width",w,"important");
+  }
+  function engage(){
+   if(S.fixed)return;
+   /* 레이아웃 강제 호출(getBoundingClientRect)은 바꾸기 전에 몽땅 끝냅니다 —
+      빈 칸을 넣은 순간과 줄을 fixed 로 뺀 순간 사이에 레이아웃을 재면
+      브라우저 스크롤 고정(scroll anchoring)이 +60px 를 보정해 버립니다. */
+   var cr=ctl.getBoundingClientRect();
+   if(!(cr.height>0))return;
+   var cs=getComputedStyle(ctl);
+   measureBox();
+   var h=cr.height, mt=cs.marginTop, mb=cs.marginBottom;
+   S.fixed=true;
+   S.lastTop="";
+   ctl.classList.add("b104-ctl-fixed");
+   makeSpacer(h,mt,mb);
+   applyTop();
+  }
+  function release(){
+   if(!S.fixed)return;
+   ctl.classList.remove("b104-ctl-fixed");
+   ctl.style.removeProperty("top");
+   ctl.style.removeProperty("left");
+   ctl.style.removeProperty("width");
+   dropSpacer();
+   S.fixed=false;
+   S.lastTop="";
+  }
+  function update(){
+   S.raf=0;
+   if(!shown())return;
+   if(!S.fixed){
+    if(!S.metrics)measureMetrics();
+    var bt=stickTop();
+    var expected=Math.max(bt, flowTopFromRead());
+    var r=ctl.getBoundingClientRect();
+    if(!(r.height>0))return;
+    if(overlayOn()||Math.abs(r.top-expected)>1.2)engage();
+   }else{
+    if(!S.spacer||!S.spacer.isConnected){
+     /* 빈 칸이 사라졌다면(다른 스크립트가 #read 자식을 갈아엎은 경우) 스스로 풀립니다. */
+     ctl.classList.remove("b104-ctl-fixed");
+     ctl.style.removeProperty("top");
+     ctl.style.removeProperty("left");
+     ctl.style.removeProperty("width");
+     S.fixed=false;S.lastTop="";S.spacer=null;
+     schedule();
+     return;
+    }
+    applyTop();
+    var st=S.spacer.getBoundingClientRect().top;
+    if(!overlayOn()&&st>=stickTop()-0.05)release();
+   }
+  }
+  function schedule(){
+   if(S.raf)return;
+   if(typeof window.requestAnimationFrame==="function")S.raf=window.requestAnimationFrame(update);
+   else S.raf=setTimeout(update,16);
+  }
+  function resync(){
+   if(S.fixed){
+    if(!shown())return;
+    measureMetrics();
+    measureBox();
+    applyTop();
+   }else{
+    measureMetrics();
+   }
+   schedule();
+  }
+  /* pull-up 이 touchmove 안에서 scrollTo·transform 을 끝낸 직후 같은 이벤트 안에서
+     fixed 줄의 top 을 맞춰, 다음 프레임에 늦지 않게 합니다(짧은 장에서 흐름 자리가
+     아직 화면 안인 동안에도 1:1). */
+  function onTouchMove(){
+   if(!S.fixed||!shown())return;
+   applyTop();
+  }
+
+  window.addEventListener("scroll",schedule,{passive:true,capture:true});
+  window.addEventListener("resize",resync,{passive:true});
+  window.addEventListener("orientationchange",resync,{passive:true});
+  window.addEventListener("pageshow",resync);
+  window.addEventListener("touchmove",function(){
+   var s=window.__pullUpNextChapterState;
+   if(s&&((s.blocks&&s.blocks.length)||(s.prevBlocks&&s.prevBlocks.length)))onTouchMove();
+  },{passive:true});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)resync();},{passive:true});
+  try{
+   if(window.MutationObserver){
+    new MutationObserver(schedule).observe(read,{attributes:true,attributeFilter:["class"]});
+   }
+   if(window.ResizeObserver){
+    var ro=new ResizeObserver(function(){resync();});
+    ro.observe(read);ro.observe(ctl);
+    var tb=document.getElementById("readTodayBar");
+    if(tb)ro.observe(tb);
+   }
+  }catch(_){}
+  window.__b104Ctl.sync=resync;
+  window.__b104Ctl.state=S;
+  /* 첫 측정: 창 크기·글꼴이 자리 잡은 뒤 한 번 더 */
+  measureMetrics();
+  schedule();
+  window.addEventListener("load",function(){resync();setTimeout(resync,80);});
+ })();
+
+ /* ─────────────────── ② 경건의 시간 범위 끝 표시 (A안 · 이틀 유지) ─────────────────── */
+ (function(){
+  if(window.__b104QtEnd)return;
+  var PLAN_PREFIX="globalBibleFilePlanV1:";
+  var LINE_CLASS="b104-qt-end-line";
+  var lastDay="";
+
+  function pad2(n){return (n<10?"0":"")+n;}
+  function ymd(d){return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+  function loadDay(y,m,day){
+   try{
+    var raw=localStorage.getItem(PLAN_PREFIX+y+"-"+pad2(m));
+    if(!raw)return null;
+    var data=JSON.parse(raw);
+    if(!data||!data.days)return null;
+    var it=data.days[String(day)];
+    if(!it)return null;
+    var b=+it.b,c=+it.c,c2=+it.c2||0,v1=+it.v1||0,v2=+it.v2||0;
+    if(!(b>=1&&b<=66)||!(c>=1))return null;
+    return {b:b,c:c,c2:c2,v1:v1,v2:v2,text:it.text||""};
+   }catch(e){return null;}
+  }
+  function dayAt(d){return loadDay(d.getFullYear(),d.getMonth()+1,d.getDate());}
+  function versesIn(b,c){
+   try{
+    if(typeof byChapter!=="undefined"&&byChapter){var list=byChapter.get(b+":"+c);return list?list.length:0;}
+   }catch(e){}
+   return 0;
+  }
+  /* 오늘 그릴 경계 위치들 — 같은 자리는 한 줄만. */
+  function boundaries(){
+   var now=new Date();
+   var y=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+   var out=[],seen={};
+   function add(b,c,v){
+    if(!(b>=1&&b<=66)||!(c>=1)||!(v>=1))return;
+    var total=versesIn(b,c);
+    if(!(total>0)||v>=total)return;      /* 장 끝(또는 그 너머)이면 표시하지 않음 */
+    var k=b+":"+c+":"+v;
+    if(seen[k])return;
+    seen[k]=1;
+    out.push({b:b,c:c,v:v,key:k});
+   }
+   var t=dayAt(now);
+   if(t){
+    var startV=t.v1||1;
+    if(startV>1)add(t.b,t.c,startV-1);              /* 오늘 시작 절 바로 앞 = 어제 끝 경계 */
+    var endC=(t.c2&&t.c2!==t.c)?t.c2:t.c;
+    var endV=t.v2||0;
+    if(endV>0)add(t.b,endC,endV);                    /* 오늘 끝 절 — 장 중간일 때만 add 가 통과 */
+   }
+   var ys=dayAt(y);
+   if(ys){
+    var yC=(ys.c2&&ys.c2!==ys.c)?ys.c2:ys.c;
+    var yV=ys.v2||0;
+    if(yV>0)add(ys.b,yC,yV);                          /* 어제 끝 절 — 이틀 유지 */
+   }
+   return out;
+  }
+  function makeLine(key){
+   var line=document.createElement("div");
+   line.className=LINE_CLASS;
+   line.setAttribute("role","separator");
+   line.setAttribute("aria-label","오늘 경건의 시간 여기까지");
+   line.setAttribute("data-qt-end-key",key);
+   var bar=document.createElement("span");
+   bar.className="bar";
+   var lbl=document.createElement("span");
+   lbl.className="lbl";
+   lbl.textContent="경건의 시간";
+   line.appendChild(bar);
+   line.appendChild(lbl);
+   return line;
+  }
+  function refresh(){
+   var host=document.getElementById("verses");
+   if(!host)return;
+   var list=boundaries();
+   var want={};
+   for(var i=0;i<list.length;i++)want[list[i].key]=1;
+   /* 더 이상 오늘이 아니다(날짜 변경·계획 변경) → 즉시 제거 */
+   var olds=host.querySelectorAll("."+LINE_CLASS);
+   for(var j=0;j<olds.length;j++){
+    var el=olds[j], k=el.getAttribute("data-qt-end-key");
+    var prev=el.previousElementSibling;
+    if(!want[k]||!prev||prev.getAttribute("data-verse-key")!==k){
+     if(el.parentNode)el.parentNode.removeChild(el);
+    }
+   }
+   /* 필요한 자리에 없으면 그 절 바로 아래에 삽입 */
+   for(var n=0;n<list.length;n++){
+    var it=list[n];
+    var rows=host.querySelectorAll('.verse[data-verse-key="'+it.key+'"]');
+    for(var r=0;r<rows.length;r++){
+     var row=rows[r];
+     var nx=row.nextElementSibling;
+     if(nx&&nx.classList&&nx.classList.contains(LINE_CLASS)&&nx.getAttribute("data-qt-end-key")===it.key)continue;
+     row.parentNode.insertBefore(makeLine(it.key),row.nextSibling);
+    }
+   }
+   lastDay=ymd(new Date());
+  }
+  var rafId=0;
+  function schedule(){
+   if(rafId)return;
+   if(typeof window.requestAnimationFrame==="function")rafId=window.requestAnimationFrame(function(){rafId=0;refresh();});
+   else rafId=setTimeout(function(){rafId=0;refresh();},16);
+  }
+  function checkDay(){
+   var now=new Date();
+   if(ymd(now)!==lastDay)refresh();
+  }
+  /* 자정 타이머 — 날이 바뀌는 순간 바로 사라지고/나타나게 */
+  var midnightTimer=0;
+  function armMidnight(){
+   try{
+    var now=new Date();
+    var next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0,80);
+    var ms=Math.max(1000,next.getTime()-now.getTime());
+    if(ms>2147000000)ms=2147000000;
+    midnightTimer=setTimeout(function(){refresh();armMidnight();},ms);
+   }catch(e){}
+  }
+  try{
+   var host=document.getElementById("verses");
+   if(host&&window.MutationObserver){
+    new MutationObserver(function(){schedule();}).observe(host,{childList:true,subtree:true});
+   }
+  }catch(_){}
+  window.addEventListener("bible-file-plan-changed",refresh);
+  window.addEventListener("bible-reading-plan-done-changed",refresh);
+  window.addEventListener("pageshow",refresh);
+  window.addEventListener("focus",refresh);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh();},{passive:true});
+  try{window.addEventListener("storage",function(e){if(!e||!e.key||e.key.indexOf(PLAN_PREFIX)===0)refresh();});}catch(_){}
+  setInterval(checkDay,30000);
+  armMidnight();
+  refresh();
+  window.__b104QtEnd={refresh:refresh,boundaries:boundaries};
+ })();
 })();
 </script>
 </html>

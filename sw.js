@@ -556,9 +556,21 @@
  * ④ 듣기 중 헤더 버튼(`■ 듣는 중`) 폭 고정 · `글로벌 바이블` 한 줄 유지
  * ⑤ 헤더 ✦ 기호 → 우리 앱 아이콘(72×72 인라인 PNG base64)
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 104판(삼성 브라우저 pull-up 중 이전 장 고정 줄이 본문 중간에 끼던 문제 수정 ·
+ * 경건의 시간 범위 끝 표시 A안 · 이틀 유지 · #13168 · #13220 · #13232)에서
+ * v75 → v76 으로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * ① 상단 고정 줄(#read > .controls) — 흐름 자리를 지키는 빈 칸(#b104CtlSpacer)을 남기고
+ *    줄은 스크립트가 position:fixed(left·width·top 직접 지정)로 고정합니다.
+ *    top = max(5px + --rtb-sticky-h, 흐름 자리) · pull-up/pull-down 동안은 언제나 fixed ·
+ *    평소에는 sticky 그대로 두고 위치가 1.2px 넘게 어긋나면 fixed 로 되찾음
+ * ② 경건의 시간 범위 끝 표시(.b104-qt-end-line · 연노랑 6px 선 + `경건의 시간`) —
+ *    오늘/어제의 장 중간 끝 절 아래에 표시, D+2 가 되면 자동으로 사라짐
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v75';
+const CACHE = 'global-bible-pwa-v76';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
