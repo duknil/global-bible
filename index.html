@@ -2493,7 +2493,7 @@ dialog#memoryDialog .mem-done{
 <div id="savedList" class="results"></div>
 </section>
 <section id="settings" class="panel hidden">
-<div class="b35-panel-head"><h2 class="b35-panel-title settings-title">앱 설정</h2><button type="button" class="b35-panel-close" id="b80SettingsClose" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
+<div class="b35-panel-head"><h2 class="b35-panel-title settings-title">앱 설정</h2><!-- 90판 (#11545) — [닫기] 바로 왼쪽에 [↓ 맨 아래로] --><button type="button" class="b90-settings-nav-btn" id="b90SettingsBottomBtn" aria-label="앱 설정 맨 아래로 가기">↓ 맨 아래로</button><button type="button" class="b35-panel-close" id="b80SettingsClose" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
 <p class="settings-intro">바꾼 설정은 이 브라우저에 저장됩니다.</p>
 <div class="setting-group sg-font-top"><div class="sg-head"><h3>글씨체 · 굵기</h3><p class="setting-help sg-desc">고르면 본문에 바로 적용</p></div><div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="font-family-label" id="fontFamilyLabel">글씨체</span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="bareun" style="font-family:'Hakgyoansim Bareondotum','Hakgyoansim Bareondotum Web','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">바른돋움</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div><p class="font-family-note">바른돋움 = 윤고딕 계열 무료 글씨체(교육부·KERIS OFL)</p></div></div><div class="setting-row font-weight-row"><div class="font-family-head"><span class="font-family-label" id="fontWeightLabel">글씨 굵기</span><span class="font-family-current" id="fontWeightValue" aria-live="polite">보통</span></div><div class="weight-choice-grid" id="fontWeightChoices" role="radiogroup" aria-labelledby="fontWeightLabel"><button type="button" class="weight-choice" role="radio" aria-checked="true" data-weight="normal">보통</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="medium">약간 진하게</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="bold">진하게</button></div></div></div>
 <div class="setting-group b53-split-group" id="b53SplitGroup"><div class="b53-split-col b53-split-left"><div class="sg-head"><h3>본문 편집</h3><p class="setting-help sg-desc">구절을 고쳐 BDB로 내보내기</p></div><button class="btn" id="openBibleEditor" type="button">본문 수정</button></div><div class="b53-split-col b53-split-right"><div class="sg-head"><h3 id="b53AnimTitle">애니메이션 효과</h3><p class="setting-help sg-desc">읽기 완료 축하 영상</p></div><button type="button" class="b53-anim-toggle" id="b53AnimToggle" role="switch" aria-checked="true" aria-labelledby="b53AnimTitle" title="읽기를 마치면 축하 영상이 나옵니다"><span class="b53-anim-track" aria-hidden="true"><span class="b53-anim-knob"></span></span><span class="b53-anim-state" id="b53AnimState">켜짐</span></button></div></div>
@@ -2587,12 +2587,14 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 89판 (v61)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 90판 (v62)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
 </div>
 <div class="actions"><button class="btn secondary" id="resetSettings" type="button">설정 초기화</button></div>
+<!-- 90판 (#11561) — 앱 설정 맨 아래 [↑ 맨 위로] · [닫기] -->
+<div class="b90-settings-bottom-row"><button type="button" class="b90-settings-nav-btn" id="b90SettingsTopBtn" aria-label="앱 설정 맨 위로 가기">↑ 맨 위로</button><button type="button" class="b90-settings-nav-btn" id="b90SettingsCloseBtn" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
 </section>
 <div class="footer">본문 데이터: 사용자가 제공한 개역개정·개역한글 BDB 파일에서 변환 · 각 66권 / 31,102절<br>기기 또는 브라우저 데이터를 삭제하면 저장한 즐겨찾기와 묵상 노트가 사라질 수 있습니다.</div>
 
@@ -2702,6 +2704,8 @@ dialog#memoryDialog .mem-done{
  <div class="rp-filebox" id="rpFileBox">
   <div class="fp-head">
    <span class="fp-title">경건의 시간 말씀</span>
+   <!-- 90판 (#11481) — [업로드] 바로 왼쪽 옆에 [묵상기록] 버튼 1개만 (오늘 묵상 기록 칸으로 이동) -->
+   <button type="button" class="fp-journal-head" id="fpJournalBtn" aria-label="오늘의 경건의 시간 묵상 기록 열기">묵상기록</button>
    <button type="button" class="fp-upload-btn" id="fpUploadBtn">업로드</button>
    <input type="file" id="fpFileInput" accept=".pdf,.jpg,.jpeg,.png,.txt,.csv" hidden>
   </div>
@@ -6202,7 +6206,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   syncExtraButton();
   syncYearPlanButtons();
   const ydone=loadYearPlanDone();
-  let html='<table class="rp-table"><thead><tr><th>날짜</th><th>성경 읽기 범위</th><th class="rp-jump-head">진행·이동</th></tr></thead><tbody>';
+  let html='<table class="rp-table"><thead><tr><th>날짜</th><th>성경 읽기 범위</th><th class="rp-jump-head">진행·본문이동</th></tr></thead><tbody>';
   const n=monthDays(state.year,state.month);
   const nowForRow=new Date();
   for(let day=1;day<=n;day++){
@@ -6219,7 +6223,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    else if(hasReading)rangeHtml='<span class="rp-seg">'+escYpHtml(it.rangeText)+'</span>';
    else rangeHtml='<span class="rp-empty">'+(label?escYpHtml(label):'—')+'</span>';
    const checked=!!ydone[iso];
-   const actInner=hasReading?'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-yp-done="'+iso+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-yp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">이동</button></div>':'';
+   const actInner=hasReading?'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-yp-done="'+iso+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-yp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">본문이동</button></div>':'';
    const isToday=d.getFullYear()===nowForRow.getFullYear()&&d.getMonth()===nowForRow.getMonth()&&d.getDate()===nowForRow.getDate();
    const cls=(empty?'rp-holiday ':'')+(isHoliday?'rp-yp-holiday ':'')+(isToday?'rp-today':'');
    html+='<tr class="'+cls.trim()+'"><td><div class="rp-date-line"><span class="rp-date">'+(state.month+1)+'/'+day+'</span></div><span class="rp-day">'+wk+'요일</span></td><td class="rp-range"><div class="rp-range-fit">'+rangeHtml+'</div></td><td class="rp-act-cell">'+actInner+'</td></tr>';
@@ -6324,7 +6328,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   const extra=(_rm72===1?getExtraPlan():null);
   const extraPanel=$rp('rpExtraPanel');if(extraPanel)extraPanel.classList.remove('open');
   syncExtraButton();
-  let html='<table class="rp-table"><thead><tr><th>날짜</th><th>성경 읽기 범위</th><th class="rp-jump-head">진행·이동</th></tr></thead><tbody>'; 
+  let html='<table class="rp-table"><thead><tr><th>날짜</th><th>성경 읽기 범위</th><th class="rp-jump-head">진행·본문이동</th></tr></thead><tbody>'; 
   const n=monthDays(state.year,state.month);
   for(let day=1;day<=n;day++){
    const d=new Date(state.year,state.month,day),iso=isoDate(d),wk=['일','월','화','수','목','금','토'][d.getDay()],isWeekend=d.getDay()===0||d.getDay()===6,isHoliday=hol.has(iso),isException=exSet.has(iso),item=plan.map[iso],empty=isWeekend||isHoliday||isException||!item;
@@ -6334,7 +6338,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    const rangeText=isException?'<span class="rp-exception-label">예외일</span>':isHoliday?'<span class="rp-holiday-label">공휴일</span>':(empty?(isWeekend?'<span class="rp-weekend-label">'+(d.getDay()===6?'토요일':'일요일')+'</span>':'<span class="rp-empty">'+(label||'—')+'</span>'):fmtRefHtml(item.refs,'<span class="rp-char-count">'+item.chars.toLocaleString()+'자</span>'));
    const extraText=extraItem?'<span class="rp-extra-range"><span class="rp-seg rp-extra-tag">＋ 신약:</span> '+fmtRefHtml(extraItem.refs,'<span class="rp-char-count">'+extraItem.chars.toLocaleString()+'자</span>')+'</span>':'';
    const nowForRow=new Date();const isToday=d.getFullYear()===nowForRow.getFullYear()&&d.getMonth()===nowForRow.getMonth()&&d.getDate()===nowForRow.getDate();  /* 24판: 연도까지 */
-    const actInner=empty?'':'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-rp-done="'+key+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-rp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">이동</button></div>';
+    const actInner=empty?'':'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-rp-done="'+key+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-rp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">본문이동</button></div>';
     html+='<tr class="'+(empty?'rp-holiday ':'')+(isException?'rp-exception ':'')+(isToday?'rp-today':'')+'"><td><div class="rp-date-line"><span class="rp-date">'+(state.month+1)+'/'+day+'</span></div><span class="rp-day">'+wk+'요일</span></td><td class="rp-range"><div class="rp-range-fit">'+rangeText+extraText+'</div></td><td class="rp-act-cell">'+actInner+'</td></tr>';
   }
   html+='</tbody></table>';body.innerHTML=html;
@@ -20658,8 +20662,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='89판';
- var SW_VERSION='v61';
+ var APP_VERSION='90판';
+ var SW_VERSION='v62';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -24379,7 +24383,9 @@ function cancelGesture(){
   <div class="b60-export-summary" id="b60ExportSummary"></div>
   <div class="b60-actions">
    <button type="button" class="btn" id="b60ExportFileBtn">파일로 저장</button>
-   <button type="button" class="btn secondary" id="b60ExportCopyBtn">코드 복사</button>
+   <!-- 90판 (#11519) — [파일로 저장] 옆에 [공유] (파일 그대로 공유 창으로) -->
+   <button type="button" class="btn" id="b60ExportShareBtn" aria-label="설정 백업 파일을 공유하기">공유</button>
+   <button type="button" class="btn secondary" id="b60ExportCopyBtn">코드 복사 및 공유</button>
   </div>
   <p class="b60-status" id="b60ExportStatus" aria-live="polite"></p>
   <label class="b60-code-label" for="b60ExportText">설정 코드 (복사해 카톡·메모장에 붙여넣기)</label>
@@ -24864,7 +24870,7 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
    sub.textContent='내보낸 시각 '+fmtLocal(payload.exportedAt)+(payload.appVersion?' · 앱 '+payload.appVersion:'');
    sum.appendChild(main); sum.appendChild(sub);
   }
-  var btn=$('b60ExportCopyBtn'); if(btn)btn.textContent='코드 복사';
+  var btn=$('b60ExportCopyBtn'); if(btn)btn.textContent='코드 복사 및 공유';
   setExportStatus('');
   openDialog($('b60ExportDialog'));
  }
@@ -24901,11 +24907,19 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
    if(ok){
     setExportStatus('설정 코드를 복사했습니다. 카톡 나와의 채팅·메시지·메모장에 붙여넣어 PC로 보내세요.','ok');
     if(btn)btn.textContent='복사됨 ✓';
+    /* 90판 (#11533) — 코드를 복사한 뒤 바로 공유 창도 엽니다. 취소(AbortError)는 조용히 무시,
+       공유를 지원하지 않는 환경에서는 복사 완료 안내만 남습니다. */
+    try{
+     if(typeof navigator.share==='function'){
+      var sp90=navigator.share({title:'글로벌 바이블 설정 백업',text:text});
+      if(sp90&&typeof sp90.then==='function')sp90.then(function(){},function(se90){ if(se90&&se90.name==='AbortError')return; });
+     }
+    }catch(se91){}
    }else{
     setExportStatus('클립보드에 복사하지 못했습니다. 아래 설정 코드 칸을 길게 눌러 전체 선택한 뒤 복사해 주세요.','err');
     var ta=$('b60ExportText');
     if(ta){ try{ ta.focus(); ta.select(); ta.setSelectionRange(0,text.length); }catch(e){} }
-    if(btn)btn.textContent='코드 복사';
+    if(btn)btn.textContent='코드 복사 및 공유';
    }
   };
   try{
@@ -28850,9 +28864,8 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
    html += '<div class="fp-row' + (isToday ? ' fp-today' : '') + '" data-fp-day="' + day + '">' +
     '<span class="fp-date">' + currentView.month + '/' + day + '(' + wk + ')</span>' +
     '<span class="fp-range">' + escapeHtml(it.text || '') + '</span>' +
-    /* 88판 (#11152 · #11165) — [이동] 바로 왼쪽 옆에 [묵상기록] (본문 노란 박스의 묵상기록과 같은 디자인) */
-    '<button type="button" class="fp-journal" data-fp-journal="' + day + '" aria-label="이 날의 경건의 시간 묵상 기록 열기">묵상기록</button>' +
-    '<button type="button" class="fp-go" data-fp-jump="' + day + '" aria-label="이 날의 경건의 시간 말씀으로 이동">이동</button></div>';
+    /* 90판 (#11481) — 줄마다 [묵상기록]은 걷어 냄: 머리줄 [업로드] 옆 [묵상기록] 1개만 */
+    '<button type="button" class="fp-go" data-fp-jump="' + day + '" aria-label="이 날의 경건의 시간 말씀 본문으로 이동">본문이동</button></div>';
   });
   list.innerHTML = html;
   var todayRow = list.querySelector('.fp-today');
@@ -29127,29 +29140,7 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   var list = el('fpFileList');
   if (list) {
    list.addEventListener('click', function (e) {
-    /* 88판 — 경건의 시간 말씀 줄 [묵상기록] (#11152 · #11165):
-       오늘 줄 → #saved 탭의 '경건의 시간 묵상 기록' 카드로 이동·포커스(__b67OpenJournal · 노란 박스 [묵상기록]과 같은 길)
-       다른 날 줄 → 그 날짜 묵상 기록이 있으면 #qtHistoryDialog 그 날짜 상세, 없으면 이전 묵상 목록 + 안내 */
-    var jb = e.target && e.target.closest ? e.target.closest('[data-fp-journal]') : null;
-    if (jb) {
-     e.preventDefault();
-     var jday = Number(jb.getAttribute('data-fp-journal'));
-     var jnow = new Date();
-     var jiso = currentView.year + '-' + String(currentView.month).padStart(2, '0') + '-' + String(jday).padStart(2, '0');
-     var jtoday = (jnow.getFullYear() === currentView.year && (jnow.getMonth() + 1) === currentView.month && jnow.getDate() === jday);
-     var jdlg = el('readingPlanDialog');
-     if (jdlg && jdlg.open) { try { jdlg.close(); } catch (er2) { jdlg.removeAttribute('open'); } }
-     if (jtoday && typeof window.__b67OpenJournal === 'function') { try { window.__b67OpenJournal(); return; } catch (er3) {} }
-     var jmod = window.__b67Journal;
-     if (jmod && typeof jmod.openHistory === 'function') {
-      var jall = (typeof jmod.readAll === 'function') ? jmod.readAll() : {};
-      try { jmod.openHistory(); } catch (er4) {}
-      if (jall && jall[jiso] && typeof jmod.renderDetail === 'function') { try { jmod.renderDetail(jiso); } catch (er5) {} }
-      else if (typeof jmod.toast === 'function') { try { jmod.toast('이 날짜에는 저장된 묵상 기록이 없습니다'); } catch (er6) {} }
-      return;
-     }
-     return;
-    }
+    /* 90판 (#11481) — 줄마다 [묵상기록] 클릭 처리는 머리줄 [묵상기록] 1개로 옮겼습니다(book90-readingplan-js). */
     var b = e.target && e.target.closest ? e.target.closest('[data-fp-jump]') : null;
     if (!b) return;
     e.preventDefault();
@@ -38054,44 +38045,6 @@ body.b86-pulling #verses *,
   #b88TodayGauge .b88-pct{ font-size:11px!important; }
 }
 
-/* ── 88판 — 성경읽기표 '경건의 시간 말씀' 줄 [묵상기록] (#11152 · #11165) ──────────
-   본문 노란 진도 박스(#readTodayBar)의 [묵상기록] (.rtb-journal · 70판 book67-custom-style)과
-   똑같은 디자인: 배경 #e4f2eb · 테두리 1px solid #6b9e84 · 글씨 #1f523c · 12px 800 ·
-   둥글기 999px · 높이 21px · 좌우 패딩 9px · 문구 '묵상기록'. [이동] 바로 왼쪽 옆에 놓입니다. */
-#readingPlanDialog #rpFileBox .fp-row .fp-journal{
-  flex:0 0 auto!important;
-  display:inline-flex!important;
-  align-items:center!important;
-  justify-content:center!important;
-  box-sizing:border-box!important;
-  height:21px!important; min-height:21px!important;
-  padding:0 9px!important;
-  border-radius:999px!important;
-  border:1px solid #6b9e84!important;
-  background:#e4f2eb!important;
-  color:#1f523c!important;
-  font-family:inherit!important;
-  font-size:12px!important;
-  font-weight:800!important;
-  line-height:1.35!important;
-  letter-spacing:-.3px!important;
-  white-space:nowrap!important;
-  box-shadow:none!important;
-  cursor:pointer!important;
-  -webkit-tap-highlight-color:transparent!important;
-}
-#readingPlanDialog #rpFileBox .fp-row .fp-journal:hover{ background:#d7ebe1!important; }
-#readingPlanDialog #rpFileBox .fp-row .fp-journal:active{ background:#c9e3d6!important; }
-#readingPlanDialog #rpFileBox .fp-row .fp-journal:focus-visible{ outline:2px solid #2e6b58!important; outline-offset:1px; }
-/* 좁은 폰(360px) — 날짜·여백을 살짝 줄여 범위 글씨 자리를 지키고, [묵상기록]은 본문
-   묵상기록(.rtb-journal)의 380px 이하 규칙과 같이 11.5px · 좌우 5px 로 맞춥니다 */
-@media (max-width:380px){
-  #readingPlanDialog #rpFileBox .fp-row{ gap:5px!important; padding:0 5px 0 7px!important; }
-  #readingPlanDialog #rpFileBox .fp-date{ min-width:64px!important; font-size:11.5px!important; }
-  #readingPlanDialog #rpFileBox .fp-row .fp-go{ padding:0 7px!important; }
-  #readingPlanDialog #rpFileBox .fp-row .fp-journal{ padding:0 5px!important; font-size:11.5px!important; }
-}
-
 /* ── 88판 — 메모리 창 [저장] · [이동] 글씨 한 단계 크게 (#11139) ────────────────
    사용자: "메모리에 저장 이동 글씨도 좀 더 키워줘"
    40·41·56판의 .mem-btn 은 800 12.5px/1 · 최소 높이 36px — 다른 창은 건드리지 않고
@@ -39690,6 +39643,465 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
   remapFpText: remapFpText,
   _state: function () { return { ypYear: ypYear, ypGuessed: ypGuessed, fpYear: fpYear }; }
  };
+})();
+
+</script>
+<style id="book90-readingplan-style">
+/* ── 90판 — 성경읽기표 창(#readingPlanDialog) 정리 (#11481) ────────────────────
+   사용자: "읽기표에서 묵상기록은 업로드 옆에 버튼 한개만 만들어 주고 당일 묵상기록하는 곳으로
+           이동되게 해줘. 글구 읽기표 창의 이동은 모두 본문이동 으로 이름 바꿔줘."
+   ① 「경건의 시간 말씀」 머리줄(.fp-head) — [업로드] 바로 왼쪽 옆에 [묵상기록] 버튼 1개만.
+      · 88판의 줄마다 [묵상기록](.fp-journal)은 걷어 냄 → 각 줄은 날짜 · 범위 · [본문이동] 만.
+      · 디자인은 본문 노란 박스 [묵상기록](.rtb-journal)과 같은 세이지 계열:
+        배경 #e4f2eb · 테두리 1px solid #6b9e84 · 글씨 #1f523c · 둥글기 999px ·
+        높이 28px(옆 [업로드] 28.4px 와 균형) · 12px 800 · 좌우 패딩 12px.
+   ② 읽기표 창 안의 [이동] 버튼(.fp-go · .rp-jump)은 글씨만 [본문이동]으로 —
+      주황색(#fde8d2 · #e0a66f · #8c4710)과 오늘 줄 색은 그대로.
+      머리글 칸도 '진행·본문이동' 로 바꾸고 62px 칸 안에 한 줄로 들어오게 10.5px.
+*/
+
+/* ① 머리줄 — 제목 왼쪽 · [묵상기록][업로드] 오른쪽 한 줄 */
+#readingPlanDialog #rpFileBox .fp-head{ gap:8px!important; }
+#readingPlanDialog #rpFileBox .fp-head .fp-title{
+  margin-right:auto!important;
+  white-space:nowrap!important;
+}
+#readingPlanDialog #rpFileBox #fpJournalBtn.fp-journal-head{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  height:28px!important; min-height:28px!important;
+  padding:0 12px!important;
+  border-radius:999px!important;
+  border:1px solid #6b9e84!important;
+  background:#e4f2eb!important;
+  color:#1f523c!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#readingPlanDialog #rpFileBox #fpJournalBtn.fp-journal-head:hover{ background:#d7ebe1!important; }
+#readingPlanDialog #rpFileBox #fpJournalBtn.fp-journal-head:active{ background:#c9e3d6!important; }
+#readingPlanDialog #rpFileBox #fpJournalBtn.fp-journal-head:focus-visible{ outline:2px solid #2e6b58!important; outline-offset:1px; }
+
+/* ② [본문이동] — 한 줄 고정 */
+#readingPlanDialog #rpFileBox .fp-row .fp-go{
+  white-space:nowrap!important;
+  letter-spacing:-.3px!important;
+}
+#readingPlanDialog .rp-table .rp-act-inner .rp-jump{
+  white-space:nowrap!important;
+  letter-spacing:-.45px!important;
+}
+/* 머리글 '진행·본문이동' — 62px 칸(안쪽 58px)에 한 줄로 */
+#readingPlanDialog .rp-table thead th.rp-jump-head{
+  font-size:10.5px!important;
+  letter-spacing:-.5px!important;
+}
+
+/* 360px 좁은 폰 — 날짜 줄 여백·글씨 (88판 규칙 이어 받음) + 본문이동·묵상기록 폭 조정 */
+@media (max-width:380px){
+  #readingPlanDialog #rpFileBox .fp-row{ gap:5px!important; padding:0 5px 0 7px!important; }
+  #readingPlanDialog #rpFileBox .fp-date{ min-width:64px!important; font-size:11.5px!important; }
+  #readingPlanDialog #rpFileBox .fp-row .fp-go{ padding:0 7px!important; font-size:11px!important; }
+  #readingPlanDialog #rpFileBox #fpJournalBtn.fp-journal-head{ height:26px!important; min-height:26px!important; padding:0 10px!important; font-size:11.5px!important; }
+  #readingPlanDialog .rp-table .rp-act-inner .rp-jump{ letter-spacing:-.5px!important; }
+  #readingPlanDialog .rp-table thead th.rp-jump-head{ font-size:10px!important; letter-spacing:-.55px!important; }
+}
+
+</style>
+<style id="book90-settings-share-style">
+/* ── 90판 — 설정 내보내기 창 [공유] (#11519) ────────────────────────────────────
+   사용자: "설정 내보내기에서 파일로 저장 및 공유 버튼으로 바로 공유까지 할 수 있을까?"
+   · #b60ExportDialog .b60-actions — [파일로 저장](연두) · [공유](노랑) · [코드 복사](회색)
+     한 줄에 나란히. [공유]는 이 앱의 [공유] 노란 계열(#fff3bf · #e2c15d · #5a430b —
+     묵상 기록 [공유] #qtShareBtn 과 같은 값).
+   · 좁은 폰(360px)에서도 세 단추가 한 줄에 잘림·겹침 없이 들어오게 패딩·글씨를 살짝 줄입니다. */
+#b60ExportDialog .b60-actions #b60ExportShareBtn{
+  background:#fff3bf!important;
+  border:1px solid #e2c15d!important;
+  color:#5a430b!important;
+  box-shadow:0 1px 2px rgba(150,110,20,.12)!important;
+  font-weight:800!important;
+}
+#b60ExportDialog .b60-actions #b60ExportShareBtn:hover{ background:#ffeda6!important; }
+#b60ExportDialog .b60-actions #b60ExportShareBtn:active{
+  background:#ffe792!important;
+  border-color:#cfa93d!important;
+  color:#4a3605!important;
+}
+#b60ExportDialog .b60-actions #b60ExportShareBtn:focus-visible{
+  outline:2px solid #d9b646!important;
+  outline-offset:1px;
+}
+#b60ExportDialog .b60-actions #b60ExportShareBtn[disabled]{ opacity:.6!important; }
+/* 세 단추 한 줄 — [공유]는 글자 폭만큼, [파일로 저장]·[코드 복사 및 공유]는 남는 폭을 나눠 가집니다.
+   '코드 복사 및 공유'가 더 길어 그쪽에 조금 더(1.25) 줍니다. */
+#b60ExportDialog .b60-actions #b60ExportShareBtn{ flex:0 0 auto!important; padding-left:13px!important; padding-right:13px!important; }
+#b60ExportDialog .b60-actions #b60ExportFileBtn{ flex:1 1 0!important; }
+#b60ExportDialog .b60-actions #b60ExportCopyBtn{ flex:1.25 1 0!important; }
+@media (max-width:380px){
+  #b60ExportDialog .b60-actions{ gap:6px!important; }
+  #b60ExportDialog .b60-actions .btn{ padding:10px 5px!important; font-size:13px!important; letter-spacing:-.45px!important; }
+}
+
+</style>
+<style id="book90-settings-nav-style">
+/* ── 90판 — 앱 설정(#settings) 위·아래 [↓ 맨 아래로] · [↑ 맨 위로] · [닫기] ────────
+   사용자: "앱설정 에서 닫기 버튼 좌측에 맨아래로 버튼하나 줘서 맨아래로 갈수 있게 해줘" (#11545)
+           "글구 맨 밑에도 맨 위로, 닫기 버튼 만들어 주고" (#11561)
+   · 머리줄(.b35-panel-head): 제목 왼쪽 · 그 오른쪽에 [↓ 맨 아래로] · [닫기] — 닫기와 같은 높이(36px,
+     380px 이하 34px) · 연두색(#c9efad · #8fc66d · #315b25) · 한 줄 · 제목과 겹침 없음.
+   · 맨 아래(.b90-settings-bottom-row): [↑ 맨 위로](연두) · [닫기](#3E7C66 진녹색 · 흰 글씨 — 상단 닫기와
+     같은 색) 두 버튼을 같은 폭으로 한 줄. 모든 버튼 white-space:nowrap. */
+
+/* 머리줄을 창 스크롤 위에 고정 (#11572) — 앱 설정을 올려도 제목 · [↓ 맨 아래로] · [닫기]가
+   화면 맨 위에 붙어 있습니다. #settings 의 overflow-y:auto 를 풀어야 창 스크롤에 sticky 가 걸립니다. */
+#settings.panel{ overflow:visible!important; }
+#settings .b35-panel-head{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:30!important;
+  background:#ffffff!important;
+  border-bottom:1px solid var(--line,#e6e8e1)!important;
+  padding:9px 10px 8px!important;
+  margin:-9px -10px 5px!important;
+  min-width:0!important;
+}
+
+/* 머리줄 — 제목은 왼쪽(자동 여백으로 밀기), [↓ 맨 아래로] · [닫기]는 오른쪽에 나란히 */
+#settings .b35-panel-head{ justify-content:flex-start!important; }
+#settings .b35-panel-head .b35-panel-title{ margin-right:auto!important; }
+#settings .b35-panel-head .b35-panel-title.settings-title{ margin-right:auto!important; }
+#settings .b35-panel-head #b80SettingsClose{ flex:0 0 auto!important; }
+#settings .b35-panel-head #b90SettingsBottomBtn{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  height:36px!important; min-height:36px!important;
+  padding:0 11px!important;
+  border-radius:9px!important;
+  border:1px solid #8fc66d!important;
+  background:#c9efad!important;
+  color:#315b25!important;
+  font-family:inherit!important;
+  font-size:12.5px!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+  cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#settings .b35-panel-head #b90SettingsBottomBtn:active{ background:#b5e391!important; border-color:#7ab556!important; color:#2a4f20!important; }
+#settings .b35-panel-head #b90SettingsBottomBtn:focus-visible{ outline:2px solid #3e7c66!important; outline-offset:1px; }
+
+/* 맨 아래 한 줄 — [↑ 맨 위로] · [닫기] */
+#settings .b90-settings-bottom-row{
+  display:flex!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  margin:12px 0 2px!important;
+  min-width:0!important;
+}
+#settings .b90-settings-bottom-row .b90-settings-nav-btn{
+  flex:1 1 0!important;
+  min-width:0!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  height:40px!important; min-height:40px!important;
+  padding:0 12px!important;
+  border-radius:10px!important;
+  font-family:inherit!important;
+  font-size:13.5px!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#settings .b90-settings-bottom-row #b90SettingsTopBtn{
+  border:1px solid #8fc66d!important;
+  background:#c9efad!important;
+  color:#315b25!important;
+  box-shadow:none!important;
+}
+#settings .b90-settings-bottom-row #b90SettingsTopBtn:active{ background:#b5e391!important; border-color:#7ab556!important; color:#2a4f20!important; }
+#settings .b90-settings-bottom-row #b90SettingsTopBtn:focus-visible{ outline:2px solid #3e7c66!important; outline-offset:1px; }
+#settings .b90-settings-bottom-row #b90SettingsCloseBtn{
+  border:1px solid #3E7C66!important;
+  background:#3E7C66!important;
+  color:#ffffff!important;
+  box-shadow:none!important;
+}
+#settings .b90-settings-bottom-row #b90SettingsCloseBtn:active{ background:#356E58!important; border-color:#356E58!important; }
+#settings .b90-settings-bottom-row #b90SettingsCloseBtn:focus-visible{ outline:2px solid #2e6b58!important; outline-offset:1px; }
+
+@media (max-width:380px){
+  #settings .b35-panel-head{ gap:6px!important; }
+  #settings .b35-panel-head #b90SettingsBottomBtn{ height:34px!important; min-height:34px!important; padding:0 9px!important; font-size:12px!important; }
+  #settings .b90-settings-bottom-row .b90-settings-nav-btn{ font-size:13px!important; }
+}
+
+</style>
+<script id="book90-readingplan-js">
+/* ── 90판 — 「경건의 시간 말씀」 머리줄 [묵상기록] 1개 (#11481) ──────────────────
+   읽기표 창(#readingPlanDialog)을 닫고 오늘의 묵상 기록 칸으로 갑니다.
+   경로는 본문 노란 진도 박스 [묵상기록](.rtb-journal · 67판)과 같은 window.__b67OpenJournal —
+   #saved(묵상 기록) 탭의 '경건의 시간 묵상 기록' 카드로 스크롤하고 #qtJournalInput 에 포커스를 줍니다. */
+(function () {
+ 'use strict';
+ if (window.__b90ReadingPlanJournalInstalled) return;
+ window.__b90ReadingPlanJournalInstalled = true;
+
+ function openTodayJournal() {
+  var dlg = document.getElementById('readingPlanDialog');
+  if (dlg && dlg.open) { try { dlg.close(); } catch (e) { dlg.removeAttribute('open'); } }
+  if (typeof window.__b67OpenJournal === 'function') {
+   try { window.__b67OpenJournal(); return true; } catch (e2) {}
+  }
+  var savedTab = document.querySelector('.tab[data-tab="saved"]');
+  if (savedTab) { try { savedTab.click(); } catch (e3) {} }
+  var input = document.getElementById('qtJournalInput');
+  if (input) { try { input.focus(); } catch (e4) {} }
+  return false;
+ }
+
+ function bind() {
+  var btn = document.getElementById('fpJournalBtn');
+  if (!btn || btn.__b90JournalBound) return;
+  btn.__b90JournalBound = true;
+  btn.addEventListener('click', function (e) {
+   e.preventDefault();
+   e.stopPropagation();
+   openTodayJournal();
+  });
+ }
+
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+ else bind();
+ setTimeout(function () { try { bind(); } catch (e) {} }, 350);
+
+ window.__b90OpenTodayJournal = openTodayJournal;
+})();
+
+</script>
+<script id="book90-settings-share-js">
+/* ── 90판 — 설정 내보내기 창 [공유] (#11519) ────────────────────────────────────
+   사용자: "설정 내보내기에서 파일로 저장 및 공유 버튼으로 바로 공유까지 할 수 있을까?"
+
+   [공유] 단추(#b60ExportShareBtn)를 누르면:
+    1. 지금 내보낸 .json 텍스트(exportData.text — buildPayload() 결과)와 파일 이름
+       (exportData.filename — `성경앱_설정백업_YYYYMMDD.json`, [파일로 저장]과 같은 규칙)으로
+       File([json], filename, { type: 'application/json' }) 을 만듭니다.
+    2. navigator.canShare({ files: [file] }) 와 navigator.share 가 있으면
+       navigator.share({ files: [file], title: '글로벌 바이블 설정 백업' }) 으로 폰의 공유 창을 엽니다.
+       · 사용자가 공유 창을 닫으면(AbortError) 아무 안내도 띄우지 않습니다.
+       · 공유를 마치면 "설정 백업 파일을 공유했습니다." 를 보여 줍니다.
+    3. 파일 공유를 지원하지 않는 환경(PC 크롬 등 — canShare 없음 · false, share 없음)에서는
+       [파일로 저장]과 같은 방식으로 .json 파일을 내려받고
+       "파일 공유를 지원하지 않는 환경이라 파일로 저장했습니다" 라고 알립니다.
+    4. 공유 창을 여는 데 실패한 경우(AbortError 가 아닌 오류)도 파일로 저장하고 안내합니다. */
+(function () {
+ 'use strict';
+ if (window.__b90SettingsShareInstalled) return;
+ window.__b90SettingsShareInstalled = true;
+
+ var SHARE_TITLE = '글로벌 바이블 설정 백업';
+ var FALLBACK_MSG = '파일 공유를 지원하지 않는 환경이라 파일로 저장했습니다';
+ var state = { calls: [], fallbacks: [], aborted: 0, errors: [], busy: false };
+
+ function el(id) { return document.getElementById(id); }
+ function setStatus(t, kind) {
+  var s = el('b60ExportStatus');
+  if (!s) return;
+  s.textContent = t || '';
+  if (kind) s.dataset.kind = kind; else s.removeAttribute('data-kind');
+ }
+ function pad2(n) { return (n < 10 ? '0' : '') + n; }
+ function stamp(d) { return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+
+ function currentExport() {
+  var b = window.__b60Backup, text = '', filename = '';
+  try { if (b && typeof b.text === 'function') text = String(b.text() || ''); } catch (e) {}
+  try { if (b && typeof b.filename === 'function') filename = String(b.filename() || ''); } catch (e) {}
+  if (!text && b && typeof b.buildPayload === 'function') {
+   try { text = JSON.stringify(b.buildPayload(), null, 2); } catch (e2) {}
+  }
+  if (!filename) filename = '성경앱_설정백업_' + stamp(new Date()) + '.json';
+  return { text: text, filename: filename };
+ }
+
+ /* [파일로 저장]과 같은 내려받기 — 임시 <a download> */
+ function downloadText(filename, text) {
+  try {
+   var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+   var url = URL.createObjectURL(blob);
+   var a = document.createElement('a');
+   a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+   document.body.appendChild(a);
+   a.click();
+   setTimeout(function () {
+    try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+    try { URL.revokeObjectURL(url); } catch (e2) {}
+   }, 2000);
+   return true;
+  } catch (e) { return false; }
+ }
+
+ function saveInstead(detail, msg) {
+  var ex = detail.ex;
+  var ok = downloadText(ex.filename, ex.text);
+  if (ok) {
+   state.fallbacks.push({ filename: ex.filename, type: detail.type, size: detail.size, reason: detail.type ? (msg === FALLBACK_MSG ? 'unsupported' : 'error') : 'unsupported' });
+   setStatus(msg || FALLBACK_MSG, 'ok');
+  } else {
+   setStatus('파일로 저장하지 못했습니다. 아래 [코드 복사]로 옮겨 주세요.', 'err');
+  }
+  return ok;
+ }
+
+ function shareExport() {
+  if (state.busy) return;
+  var ex = currentExport();
+  if (!ex.text) { setStatus('내보낼 설정이 없습니다.', 'err'); return; }
+  var file = null;
+  try { file = new File([ex.text], ex.filename, { type: 'application/json' }); } catch (e) { file = null; }
+  var detail = { ex: ex, filename: ex.filename, type: file ? file.type : 'application/json', size: file ? file.size : 0 };
+
+  var canFiles = false;
+  try {
+   canFiles = !!(file && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' &&
+                 navigator.canShare({ files: [file] }));
+  } catch (e2) { canFiles = false; }
+
+  if (!canFiles) { saveInstead(detail, FALLBACK_MSG); return; }
+
+  state.busy = true;
+  var btn = el('b60ExportShareBtn');
+  if (btn) { try { btn.disabled = true; } catch (e3) {} }
+  var release = function () { state.busy = false; if (btn) { try { btn.disabled = false; } catch (e4) {} } };
+  var finishAbort = function () { state.aborted += 1; release(); };
+  var finishError = function (err) {
+   state.errors.push(String((err && err.message) || err || ''));
+   release();
+   saveInstead(detail, FALLBACK_MSG);
+  };
+
+  state.calls.push({ filename: ex.filename, type: file.type, size: file.size, title: SHARE_TITLE });
+  try {
+   var p = navigator.share({ files: [file], title: SHARE_TITLE });
+   if (p && typeof p.then === 'function') {
+    p.then(function () {
+     release();
+     setStatus('설정 백업 파일을 공유했습니다.', 'ok');
+    }, function (err) {
+     if (err && err.name === 'AbortError') { finishAbort(); return; }
+     finishError(err);
+    });
+   } else {
+    release();
+    setStatus('설정 백업 파일을 공유했습니다.', 'ok');
+   }
+  } catch (err2) {
+   if (err2 && err2.name === 'AbortError') { finishAbort(); return; }
+   finishError(err2);
+  }
+ }
+
+ function bind() {
+  var btn = el('b60ExportShareBtn');
+  if (!btn || btn.__b90ShareBound) return;
+  btn.__b90ShareBound = true;
+  btn.addEventListener('click', function (e) {
+   e.preventDefault();
+   shareExport();
+  });
+ }
+
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+ else bind();
+ setTimeout(function () { try { bind(); } catch (e) {} }, 350);
+
+ window.__b90SettingsShare = {
+  share: shareExport,
+  state: function () { return { calls: state.calls.slice(), fallbacks: state.fallbacks.slice(), aborted: state.aborted,
+                                errors: state.errors.slice(), busy: state.busy }; },
+  reset: function () { state.calls = []; state.fallbacks = []; state.aborted = 0; state.errors = []; state.busy = false; }
+ };
+})();
+
+</script>
+<script id="book90-settings-nav-js">
+/* ── 90판 — 앱 설정(#settings) [↓ 맨 아래로] · [↑ 맨 위로] · [닫기] (#11545 · #11561) ──
+   · 상단 [↓ 맨 아래로] (#b90SettingsBottomBtn) — #settings 의 scrollTop 을 scrollHeight 로 두고,
+     창(문서)을 맨 아래까지 부드럽게 내립니다(window.scrollTo top:문서높이-화면높이, left:0, smooth).
+   · 하단 [↑ 맨 위로] (#b90SettingsTopBtn) — #settings.scrollTo({top:0, behavior:'smooth'}) 와 함께
+     창을 맨 위로(0) 올립니다.
+   · 하단 [닫기] (#b90SettingsCloseBtn) — 상단 [닫기](#b80SettingsClose)와 같은 길(window.showTab('read'))로
+     성경 읽기로 돌아갑니다. */
+(function () {
+ 'use strict';
+ if (window.__b90SettingsNavInstalled) return;
+ window.__b90SettingsNavInstalled = true;
+
+ function el(id) { return document.getElementById(id); }
+ function pageMaxY() {
+  var d = document.documentElement, b = document.body;
+  var h = Math.max(d ? d.scrollHeight : 0, b ? b.scrollHeight : 0);
+  var vh = window.innerHeight || (d && d.clientHeight) || 0;
+  return Math.max(0, h - vh);
+ }
+ function toTop() {
+  var s = el('settings');
+  try { if (s) s.scrollTop = 0; } catch (e) {}
+  try { if (s && typeof s.scrollTo === 'function') s.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); } catch (e1) {}
+  try { window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); }
+  catch (e2) { try { window.scrollTo(0, 0); } catch (e3) {} }
+ }
+ function toBottom() {
+  var s = el('settings');
+  try { if (s) s.scrollTop = s.scrollHeight; } catch (e) {}
+  var y = pageMaxY();
+  try { window.scrollTo({ top: y, left: 0, behavior: 'smooth' }); }
+  catch (e2) { try { window.scrollTo(0, y); } catch (e3) {} }
+ }
+ function closeSettings() {
+  try { if (typeof window.showTab === 'function') { window.showTab('read'); return true; } } catch (e) {}
+  var t = document.querySelector('.tab[data-tab="read"]');
+  if (t) { try { t.click(); return true; } catch (e2) {} }
+  return false;
+ }
+
+ function bind() {
+  var b = el('b90SettingsBottomBtn');
+  if (b && !b.__b90NavBound) { b.__b90NavBound = 1; b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toBottom(); }); }
+  var t = el('b90SettingsTopBtn');
+  if (t && !t.__b90NavBound) { t.__b90NavBound = 1; t.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toTop(); }); }
+  var c = el('b90SettingsCloseBtn');
+  if (c && !c.__b90NavBound) { c.__b90NavBound = 1; c.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeSettings(); }); }
+ }
+ if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+ else bind();
+ setTimeout(function () { try { bind(); } catch (e) {} }, 350);
+
+ window.__b90SettingsNav = { toTop: toTop, toBottom: toBottom, close: closeSettings, maxY: pageMaxY };
 })();
 
 </script>
