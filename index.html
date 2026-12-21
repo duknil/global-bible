@@ -2614,7 +2614,7 @@ dialog#memoryDialog .mem-done{
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 93판 (v65)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 94판 (v66)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20685,8 +20685,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='93판';
- var SW_VERSION='v65';
+ var APP_VERSION='94판';
+ var SW_VERSION='v66';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -41344,10 +41344,6 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
   font-size:14px!important;font-weight:500!important;line-height:1.55!important;color:#24352f!important;
   white-space:pre-wrap!important;word-break:keep-all!important;overflow-wrap:anywhere!important;
 }
-.b92-note-empty{
-  margin:4px 4px!important;text-align:center!important;color:#7b8d84!important;
-  font-size:13px!important;font-weight:600!important;line-height:1.5!important;
-}
 .b92-note-input{
   display:block!important;width:100%!important;min-height:84px!important;box-sizing:border-box!important;
   border:1px solid #c8ddd1!important;border-radius:10px!important;background:#ffffff!important;
@@ -41889,7 +41885,7 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
    '<div class="b92-modal-body" id="b92NoteBody">' +
     '<div class="b92-vbox"><div class="b92-vref" id="b92NoteRef"></div><div class="b92-vtext" id="b92NoteVerse"></div></div>' +
     '<div class="b92-note-list" id="b92NoteList"></div>' +
-    '<textarea class="b92-note-input" id="b92NoteInput" placeholder="여기에 새 묵상을 추가해서 저장할 수 있어요..." spellcheck="false" aria-label="새 묵상 내용"></textarea>' +
+    '<textarea class="b92-note-input" id="b92NoteInput" spellcheck="false" aria-label="새 묵상 내용"></textarea>' +
    '</div>' +
    '<div class="b92-modal-foot">' +
     '<button type="button" class="b92-btn b92-btn-share" id="b92NoteShare">공유</button>' +
@@ -41927,7 +41923,8 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
   var cnt = $('b92NoteCount'); if (cnt) cnt.textContent = '기록 ' + notes.length + '개';
   var host = $('b92NoteList'); if (!host) return;
   if (!notes.length) {
-   host.innerHTML = '<div class="b92-note-empty">아직 이 절에 저장한 묵상이 없어요. 아래에 적고 저장해 주세요.</div>';
+   /* 94판 (#11966 · #11980 · #11988) — 빈 안내 문구 제거: 목록을 비우고 CSS(:empty)로 숨김 */
+   host.innerHTML = '';
    return;
   }
   var html = '';
@@ -42611,5 +42608,22 @@ dialog.b92-dialog::backdrop{background:#101b18a8!important}
 })();
 
 </script>
+<style id="book94-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   94판 — 묵상노트 창 빈 안내 문구·입력 칸 placeholder 제거 (#11966 · #11980 · #11988 · #11997)
+
+     ① 본문 동그라미 → `묵상노트` 창(#b92NoteDialog)에서 저장한 묵상이 없을 때
+        말씀 박스와 입력 칸 사이에 나오던 안내 글(빈 목록 요소)을 완전히 걷어 냈습니다.
+        (요소·문구·스타일 모두 없음)
+        빈 목록(#b92NoteList)은 `innerHTML = ''` 이고 `:empty` 이면 display:none —
+        말씀 박스와 입력 칸 사이에 불필요한 빈 간격이 생기지 않습니다.
+     ② 입력 칸(#b92NoteInput)의 placeholder 속성도 제거했습니다.
+     ③ 그 외 93판 기능(동그라미 20px · 노트백업/설정 내보내기 3분기 · 묵상노트 탭 · 91~82판) 그대로.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 빈 목록은 자리도 차지하지 않게 — 말씀 박스 ↔ 입력 칸 사이 빈 간격 0 */
+.b92-note-list:empty{display:none!important}
+
+</style>
 </html>
 
