@@ -443,6 +443,217 @@ html.b107-nomeasure main.wrap > nav.tabs{transition:none!important;}
  }catch(_){}
 })();
 </script>
+<style id="book108-critical-head">
+/* ══════════════════════════════════════════════════════════════════════════════
+   108판 (v80) — 상단 바 GPU translate 전용 · 리플로우 ZERO 레이아웃
+
+   · #read 는 항상 top:0 · height:100dvh · overflow-y:auto (화면 끝까지 꽉 찬 스크롤 상자).
+     본문 첫 줄(.controls)은 margin-top: var(--b108-top-h) 만큼 내려 시작 → 첫 화면은
+     107판과 같은 자리(헤더 54 · 탭 62..100 · 카드 108..)에서 시작합니다.
+   · header 와 nav.tabs 는 position:fixed, transform: translate3d(0,0,0).
+     숨김(html.b107-topbar-hidden)은 translate3d(0, var(--b108-slide), 0) 뿐 —
+     height · padding · margin 을 0.00px 도 건드리지 않아 #read 의 top·height·scrollHeight 가
+     절대 변하지 않습니다(위·아래 어느 방향으로 스크롤해도 리플로우 0).
+   · 첫 화면 모양(크림 바탕 + 카드 둥근 윗모서리)은 고정 판 body::before(크림) 과
+     body::after(카드 윗 테두리·모서리)가 맡고, 상단 바와 같은 transform 으로 함께 올라갑니다.
+   · 자동 접힘 전환은 html.b108-anim 이 있을 때만(설치 2프레임 뒤) → 첫 로드 CLS 0.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+:root{
+  --b108-tab-top:62px;
+  --b108-tab-h:calc(23.08px + clamp(12.32px, 3.36vw + 1.792px, 14.933px));
+  --b108-top-h:calc(70px + var(--b108-tab-h));
+  --b108-slide:calc(0px - var(--b108-top-h) - 20px);
+  --b108-read-pad-top:6px;
+  --b108-ctl-top:-1px;
+  --b108-cream:#f7f6f1;
+}
+@media (min-width:651px) and (min-height:521px){
+  :root{
+    --b108-tab-top:102px;
+    --b108-tab-h:38px;
+    --b108-top-h:158px;
+    --b108-read-pad-top:14px;
+    --b108-ctl-top:-9px;
+  }
+}
+
+/* ── ① 상단 바(header · nav.tabs) 고정 + GPU translate ───────────────────────── */
+html body > header:not(#b108-x){
+  position:fixed!important;
+  top:0!important;left:0!important;right:0!important;
+  width:100%!important;
+  height:auto!important;max-height:none!important;min-height:0!important;
+  margin:0!important;
+  padding-top:10px!important;padding-bottom:10px!important;
+  z-index:1200!important;
+  opacity:1!important;
+  transform:translate3d(0,0,0);
+  will-change:transform;
+  pointer-events:auto!important;
+  transition:none;
+}
+html main.wrap > nav.tabs:not(#b108-x),
+html body:has(#settings:not(.hidden)) main.wrap > nav.tabs:not(#b108-x){
+  position:fixed!important;
+  top:var(--b108-tab-top,62px)!important;
+  left:10px!important;right:auto!important;
+  width:calc(100% - 20px)!important;max-width:none!important;
+  height:auto!important;
+  margin:0!important;
+  z-index:1190!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  opacity:1!important;
+  transform:translate3d(0,0,0);
+  will-change:transform;
+  pointer-events:auto!important;
+  transition:none;
+}
+@media (min-width:651px) and (min-height:521px){
+  html body > header:not(#b108-x){ padding-top:20px!important;padding-bottom:20px!important; }
+  html main.wrap > nav.tabs:not(#b108-x),
+  html body:has(#settings:not(.hidden)) main.wrap > nav.tabs:not(#b108-x){
+    left:7px!important;width:calc(100% - 14px)!important;
+  }
+}
+html.b108-anim body > header:not(#b108-x){
+  transition:transform .2s cubic-bezier(.22,1,.36,1)!important;
+}
+html.b108-anim main.wrap > nav.tabs:not(#b108-x){
+  transition:transform .2s cubic-bezier(.22,1,.36,1)!important;
+}
+html.b107-topbar-hidden body > header:not(#b108-x){
+  height:auto!important;
+  padding-top:10px!important;padding-bottom:10px!important;
+  opacity:1!important;
+  transform:translate3d(0,var(--b108-slide, -128px),0)!important;
+  pointer-events:none!important;
+}
+html.b107-topbar-hidden main.wrap > nav.tabs:not(#b108-x),
+html.b107-topbar-hidden body:has(#settings:not(.hidden)) main.wrap > nav.tabs:not(#b108-x){
+  height:auto!important;
+  margin:0!important;
+  opacity:1!important;
+  transform:translate3d(0,var(--b108-slide, -128px),0)!important;
+  pointer-events:none!important;
+}
+@media (min-width:651px) and (min-height:521px){
+  html.b107-topbar-hidden body > header:not(#b108-x){ padding-top:20px!important;padding-bottom:20px!important; }
+}
+
+/* ── ② 첫 화면 크림 판 + 카드 윗 테두리(상단 바와 함께 슬라이드) ──────────────── */
+html body::before{
+  content:""!important;
+  position:fixed!important;
+  top:0!important;left:0!important;right:0!important;bottom:auto!important;
+  height:var(--b108-top-h,108px)!important;
+  width:auto!important;
+  margin:0!important;padding:0!important;border:0!important;
+  background:var(--b108-cream,#f7f6f1)!important;
+  z-index:1150!important;
+  pointer-events:none!important;
+  transform:translate3d(0,0,0);
+  will-change:transform;
+  transition:none;
+}
+html body::after{
+  content:""!important;
+  position:fixed!important;
+  top:var(--b108-top-h,108px)!important;
+  left:10px!important;
+  width:calc(100% - 20px)!important;
+  height:19px!important;
+  margin:0!important;padding:0!important;
+  box-sizing:border-box!important;
+  border:1px solid var(--line,#e6e8e1)!important;
+  border-bottom:0!important;
+  border-radius:18px 18px 0 0!important;
+  background:
+    radial-gradient(circle 18px at 18px 18px, rgba(0,0,0,0) 0 16.8px, var(--b108-cream,#f7f6f1) 17.4px) left top/18px 18px no-repeat,
+    radial-gradient(circle 18px at 0 18px, rgba(0,0,0,0) 0 16.8px, var(--b108-cream,#f7f6f1) 17.4px) right top/18px 18px no-repeat!important;
+  z-index:1155!important;
+  pointer-events:none!important;
+  transform:translate3d(0,0,0);
+  will-change:transform;
+  transition:none;
+}
+@media (min-width:651px) and (min-height:521px){
+  html body::after{ left:7px!important; width:calc(100% - 14px)!important; }
+}
+html.b108-anim body::before{ transition:transform .2s cubic-bezier(.22,1,.36,1)!important; }
+html.b108-anim body::after{ transition:transform .2s cubic-bezier(.22,1,.36,1)!important; }
+html.b107-topbar-hidden body::before{ transform:translate3d(0,var(--b108-slide, -128px),0)!important; }
+html.b107-topbar-hidden body::after{ transform:translate3d(0,var(--b108-slide, -128px),0)!important; }
+html.b107-nomeasure body > header,
+html.b107-nomeasure main.wrap > nav.tabs,
+html.b107-nomeasure body::before,
+html.b107-nomeasure body::after,
+html.b107-nomeasure main.wrap > #readTodayBar.read-today-bar{ transition:none!important; }
+
+/* ── ③ #read — 화면 끝까지 꽉 찬 스크롤 상자 (top 0 · height 100dvh 고정) ─────── */
+html body > main.wrap:not(#b108-x){ padding-top:0!important; }
+html main.wrap > #read.panel:not(.hidden):not(#b108-x){
+  position:static!important;
+  display:block!important;
+  flex:1 1 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  border-top:0!important;
+  border-top-left-radius:18px!important;
+  border-top-right-radius:18px!important;
+  border-bottom-left-radius:18px!important;
+  border-bottom-right-radius:18px!important;
+}
+html main.wrap > section.panel:not(#read):not(#b108-x){
+  margin-top:var(--b108-top-h,108px)!important;
+}
+
+/* ── ④ 번역·성경·장 고정 줄 — 평소엔 sticky(top 5px 고정, 0.00px 오차) ─────────── */
+html #read > .controls:not(#b108-x){
+  position:sticky!important;
+  top:var(--b108-ctl-top,-1px)!important;
+  margin-top:calc(var(--b108-top-h,108px) + 1px + var(--b108-bar-push,0px))!important;
+  z-index:1002!important;
+  background:var(--card,#fff)!important;
+}
+/* pull-up · pull-down 오버레이(104판)가 직접 fixed 로 고정하는 동안에는 그 fixed 를 그대로
+   씁니다(평소 스크롤에서는 sticky) */
+html #read > .controls.b104-ctl-fixed:not(#b108-x){
+  position:fixed!important;
+  margin-top:0!important;
+  z-index:1002!important;
+}
+/* 경건의 시간/오늘 읽기 노란 진도 박스가 열려 있으면 그 아래로 */
+html.b108-bar-open #read > .controls:not(#b108-x){
+  top:calc(var(--b108-ctl-top,-1px) + var(--rtb-sticky-h,0px) + 16px)!important;
+}
+
+/* ── ⑤ 노란 진도 박스(#readTodayBar) — 고정 줄처럼 상단 바와 함께 슬라이드 ─────── */
+html main.wrap > #readTodayBar.read-today-bar:not(#b108-x){
+  position:fixed!important;
+  top:8px!important;
+  left:10px!important;right:auto!important;
+  width:calc(100% - 20px)!important;max-width:none!important;
+  z-index:1180!important;
+  margin:0!important;
+  transform:translate3d(0,calc(var(--b108-top-h,108px) - 8px),0);
+  will-change:transform;
+  transition:none;
+}
+@media (min-width:651px) and (min-height:521px){
+  html main.wrap > #readTodayBar.read-today-bar:not(#b108-x){ left:7px!important;width:calc(100% - 14px)!important; }
+}
+html.b108-anim main.wrap > #readTodayBar.read-today-bar:not(#b108-x){
+  transition:transform .2s cubic-bezier(.22,1,.36,1)!important;
+}
+html.b107-topbar-hidden main.wrap > #readTodayBar.read-today-bar:not(#b108-x){
+  transform:translate3d(0,0,0)!important;
+}
+</style>
 <meta name="theme-color" content="#10322B">
 <title>글로벌 바이블 | 개역개정·개역한글 오프라인</title>
 <style>
@@ -3059,7 +3270,7 @@ header .brand .logo img{width:100%!important;height:100%!important;object-fit:co
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 107판 (v79)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 108판 (v80)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -6654,14 +6865,18 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
     감싸고 그 사이에만 ', ' 를 두어 줄바꿈 자리를 쉼표 하나로 좁힙니다.
     (그래서 '호세아' / '14장' 이나 '아모스 1-' / '2장' 처럼 중간에서 끊기지 않습니다.) */
  function seg(title,tail){return '<span class="rp-seg">'+title+(tail||'')+'</span>'}
- function fmtRefHtml(refs,tail){
+ function fmtRefHtml(refs,tail,iso){
   if(!refs||!refs.length)return '';
   const groups=[];let start=refs[0],prev=refs[0];
-  const flush=()=>{const _u=window.__b81Unit(start.b);if(start.b===prev.b){groups.push(bookNames[start.b-1]+' '+start.c+(start.c!==prev.c?'-'+prev.c+_u:_u))}else groups.push(bookNames[start.b-1]+' '+start.c+_u)};
+  const flush=()=>{const _u=window.__b81Unit(start.b);if(start.b===prev.b){groups.push({t:bookNames[start.b-1]+' '+start.c+(start.c!==prev.c?'-'+prev.c+_u:_u),b:start.b})}else groups.push({t:bookNames[start.b-1]+' '+start.c+_u,b:start.b})};
   for(let i=1;i<refs.length;i++){const r=refs[i];if(r.b===prev.b&&r.c===prev.c+1){prev=r;continue}flush();start=prev=r;}flush();
   /* 글자수(7,152자)는 마지막 덩이 안에 붙여, 숫자만 다음 줄에 홀로 남지 않게 합니다. */
   const last=groups.length-1;
-  return groups.map((t,i)=>seg(t,i===last?tail:'')).join(', ');
+  const lastOf={};groups.forEach((g,i)=>{lastOf[g.b]=i});
+  return groups.map((g,i)=>{
+   const _dup=(i===lastOf[g.b]&&typeof window.__b108DupBadge==='function'&&window.__b108DupBadge(g.b,iso))?window.__b108QtBadgeHtml:'';
+   return seg(g.t,_dup+(i===last?tail:''));
+  }).join(', ');
  }
  function makePlan(year,mode){
   const dates=activeDates(year), count=dates.length, seq=[];
@@ -6777,7 +6992,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    if(isHoliday&&label)rangeHtml='<span class="rp-holiday-label">'+escYpHtml(label)+'</span>';
    else if(isHoliday)rangeHtml='<span class="rp-holiday-label">공휴일</span>';
    else if(isWeekend)rangeHtml='<span class="rp-weekend-label">'+(d.getDay()===6?'토요일':'일요일')+'</span>';
-   else if(hasReading)rangeHtml='<span class="rp-seg">'+escYpHtml(it.rangeText)+'</span>';
+   else if(hasReading)rangeHtml=(typeof window.__b108YearRangeHtml==='function')?window.__b108YearRangeHtml(it,iso,escYpHtml):'<span class="rp-seg">'+escYpHtml(it.rangeText)+'</span>';
    else rangeHtml='<span class="rp-empty">'+(label?escYpHtml(label):'—')+'</span>';
    const checked=!!ydone[iso];
    const actInner=hasReading?'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-yp-done="'+iso+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-yp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">본문이동</button></div>':'';
@@ -6892,8 +7107,8 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    const label=isHoliday?'공휴일':(isWeekend?'':(item?.label||''));
    const key=state.year+'-'+_rm72+'-'+iso,checked=!!done[key];
    const extraItem=(!empty&&_rm72===1&&extra&&extra.map[iso]&&extra.map[iso].refs&&extra.map[iso].refs.length)?extra.map[iso]:null;  /* 23판: 신약 몫이 없는 날은 빈칸 */
-   const rangeText=isException?'<span class="rp-exception-label">예외일</span>':isHoliday?'<span class="rp-holiday-label">공휴일</span>':(empty?(isWeekend?'<span class="rp-weekend-label">'+(d.getDay()===6?'토요일':'일요일')+'</span>':'<span class="rp-empty">'+(label||'—')+'</span>'):fmtRefHtml(item.refs,'<span class="rp-char-count">'+item.chars.toLocaleString()+'자</span>'));
-   const extraText=extraItem?'<span class="rp-extra-range"><span class="rp-seg rp-extra-tag">＋ 신약:</span> '+fmtRefHtml(extraItem.refs,'<span class="rp-char-count">'+extraItem.chars.toLocaleString()+'자</span>')+'</span>':'';
+   const rangeText=isException?'<span class="rp-exception-label">예외일</span>':isHoliday?'<span class="rp-holiday-label">공휴일</span>':(empty?(isWeekend?'<span class="rp-weekend-label">'+(d.getDay()===6?'토요일':'일요일')+'</span>':'<span class="rp-empty">'+(label||'—')+'</span>'):fmtRefHtml(item.refs,'<span class="rp-char-count">'+item.chars.toLocaleString()+'자</span>',iso));
+   const extraText=extraItem?'<span class="rp-extra-range"><span class="rp-seg rp-extra-tag">＋ 신약:</span> '+fmtRefHtml(extraItem.refs,'<span class="rp-char-count">'+extraItem.chars.toLocaleString()+'자</span>',iso)+'</span>':'';
    const nowForRow=new Date();const isToday=d.getFullYear()===nowForRow.getFullYear()&&d.getMonth()===nowForRow.getMonth()&&d.getDate()===nowForRow.getDate();  /* 24판: 연도까지 */
     const actInner=empty?'':'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-rp-done="'+key+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-rp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">본문이동</button></div>';
     html+='<tr class="'+(empty?'rp-holiday ':'')+(isException?'rp-exception ':'')+(isToday?'rp-today':'')+'"><td><div class="rp-date-line"><span class="rp-date">'+(state.month+1)+'/'+day+'</span></div><span class="rp-day">'+wk+'요일</span></td><td class="rp-range"><div class="rp-range-fit">'+rangeText+extraText+'</div></td><td class="rp-act-cell">'+actInner+'</td></tr>';
@@ -21622,8 +21837,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='107판';
- var SW_VERSION='v79';
+ var APP_VERSION='108판';
+ var SW_VERSION='v80';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -45272,7 +45487,7 @@ header .brand .logo img{
   /* 106판 — 고정 줄은 본문 패널(#read, 스크롤 상자) 윗변 + 5px. 노란 진도 박스는 스크롤 상자
      밖의 고정 줄이라 따로 더하지 않습니다(열리면 패널 윗변이 그만큼 내려가 있음). */
   function readTop106(){try{var rd=document.getElementById("read");return rd?rd.getBoundingClientRect().top:0;}catch(_){return 0;}}
-  function stickTop(){return readTop106()+5;}
+  function stickTop(){var _o=5;try{var _de=document.documentElement,_cs=getComputedStyle(_de); if(_de.classList.contains("b108-bar-open"))_o+=(parseFloat(_cs.getPropertyValue("--rtb-sticky-h"))||0)+16;}catch(_e){}return readTop106()+_o;} function fixedTopExtra(){try{var _de2=document.documentElement; if(!_de2.classList.contains("b107-topbar-hidden"))return parseFloat(getComputedStyle(_de2).getPropertyValue("--b108-top-h"))||0;}catch(_e2){}return 0;}
   function overlayOn(){
    var s=window.__pullUpNextChapterState;
    if(!s)return false;
@@ -45322,7 +45537,7 @@ header .brand .logo img{
    S.spacer=null;
   }
   function applyTop(){
-   var bt=stickTop();
+   var bt=stickTop()+fixedTopExtra();
    var st=S.spacer?S.spacer.getBoundingClientRect().top:bt;
    var top=Math.max(bt,st);
    var t=top.toFixed(2)+"px";
@@ -45366,7 +45581,7 @@ header .brand .logo img{
     var expected=Math.max(bt, flowTopFromRead());
     var r=ctl.getBoundingClientRect();
     if(!(r.height>0))return;
-    if(overlayOn()||Math.abs(r.top-expected)>1.2)engage();
+    if(overlayOn()||(!document.documentElement.classList.contains("b108-sliding")&&!document.documentElement.classList.contains("b107-nomeasure")&&Math.abs(r.top-expected)>1.2))engage();
    }else{
     if(!S.spacer||!S.spacer.isConnected){
      /* 빈 칸이 사라졌다면(다른 스크립트가 #read 자식을 갈아엎은 경우) 스스로 풀립니다. */
@@ -46164,182 +46379,469 @@ html.b107-nomeasure main.wrap > nav.tabs{transition:none!important;}
   setTimeout(syncQtLines,120);
   setTimeout(syncQtLines,500);
  })();
+})();
+</script>
+<style id="book108-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   108판 (v80) — ① 성경읽기표 '경건의 시간' 책 종료 뒤 녹색 '중' 배지 (#13815 · #13820)
+                 ② 아래 고정 줄(.b83-dock) 부드러운 슬라이드 + 페이드 (#13846 · #13881)
+                 ③ 사라짐/나타남 전환 통일 (동그라미 opacity 0.15s ease)
+                 ④ 고정 줄 위 회색 선 제거 · 흰 여백이 둥글게 감싸기 (#13899)
+   ══════════════════════════════════════════════════════════════════════════════ */
 
- /* ───────────────────── ② 헤더·탭 바 접힘/펼침 (방향 + 히스테리시스) ───────────────────── */
- (function topbar(){
-  if(!read||!header||!tabs)return;
-  var CLS="b107-topbar-hidden";
+/* ── ① 경건의 시간 중복 '중' 배지 (시안 1안 · bible_108_qt_overlap_preview.png) ── */
+.b108-qt-dup-badge{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  width:17px!important;
+  height:17px!important;
+  border-radius:50%!important;
+  background:#2f7a58!important;
+  color:#fff!important;
+  font-family:inherit!important;
+  font-size:10px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  letter-spacing:0!important;
+  margin-left:3px!important;
+  vertical-align:middle!important;
+  box-shadow:0 1px 2px rgba(47,122,88,0.28)!important;
+  transform:translateY(-1px)!important;
+  flex:0 0 auto!important;
+  text-indent:0!important;
+  white-space:nowrap!important;
+}
 
-  /* 치수 측정 → CSS 변수 (접힌 상태에서도 잠깐 풀었다가 같은 작업 안에서 되돌림 — 화면에 안 보임) */
-  window.__b107Log=window.__b107Log||[];
-  function measure(){
-   var wasHidden=hidden;
-   try{window.__b107Log.push({t:Math.round(performance.now()),ev:"measure",hidden:hidden,hasCls:root.classList.contains(CLS),hasAnim:root.classList.contains("b107-hdr-anim"),st:Math.round(read.scrollTop||0)});}catch(_){}
-   root.classList.add("b107-nomeasure");
-   root.classList.remove("b107-hdr-anim");
-   if(wasHidden)root.classList.remove(CLS);
-   var hh=header.getBoundingClientRect().height;
-   var th=tabs.getBoundingClientRect().height;
-   var tm=parseFloat(getComputedStyle(tabs).marginBottom);
-   if(!isFinite(tm)||tm<0)tm=0;
-   if(hh>0)root.style.setProperty("--b107-hdr-h",hh.toFixed(2)+"px");
-   if(th>0)root.style.setProperty("--b107-tabs-h",th.toFixed(2)+"px");
-   root.style.setProperty("--b107-tabs-mb",tm.toFixed(2)+"px");
-   if(wasHidden)root.classList.add(CLS);
-   root.classList.add("b107-hdr-anim");
-   /* b107-nomeasure 해제는 다음 두 프레임 뒤에 — 같은 작업 안에서 바로 풀면
-      강제 레이아웃(getBoundingClientRect)으로 잡힌 '보임 높이 54px' → '숨김 0px' 사이에
-      전환이 시작돼 버립니다. 프레임을 넘겨 0→0 일 때 풀어야 전환이 안 걸립니다. */
-   if(typeof requestAnimationFrame==="function"){
-    requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove("b107-nomeasure");});});
-   }else{
-    setTimeout(function(){root.classList.remove("b107-nomeasure");},34);
+/* ── ② 아래 고정 줄 — 아래로 18px 내려가며 부드럽게 사라지고 / 올라오며 나타나기 ── */
+html .back-to-top-wrap.b83-dock:not(.b108-dock-x){
+  opacity:1!important;
+  transform:translate3d(0,0,0)!important;
+  visibility:visible!important;
+  pointer-events:auto;
+  transition:transform .22s cubic-bezier(.22,1,.36,1), opacity .2s ease, visibility 0s linear 0s!important;
+  will-change:transform,opacity!important;
+}
+html .back-to-top-wrap.b83-dock.b83-hidden:not(.b108-dock-x){
+  opacity:0!important;
+  transform:translate3d(0,18px,0)!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transition:transform .22s cubic-bezier(.22,1,.36,1), opacity .2s ease, visibility 0s linear .22s!important;
+}
+html .back-to-top-wrap.b83-dock.b83-boot{ transition:none!important; }
+html .b84-dock-mask:not(.b108-dock-x){
+  opacity:1!important;
+  transform:translate3d(0,0,0)!important;
+  visibility:visible!important;
+  transition:transform .22s cubic-bezier(.22,1,.36,1), opacity .2s ease, visibility 0s linear 0s!important;
+  will-change:transform,opacity!important;
+}
+html .b84-dock-mask.b83-hidden{
+  opacity:0!important;
+  transform:translate3d(0,18px,0)!important;
+  visibility:hidden!important;
+  transition:transform .22s cubic-bezier(.22,1,.36,1), opacity .2s ease, visibility 0s linear .22s!important;
+}
+html .b84-dock-mask.b83-boot{ transition:none!important; }
+
+/* ── ③ 사라짐/나타남 전환 통일 ──────────────────────────────────────────────── */
+.verse[data-verse-key] .verse-actions .b92-circle{transition:opacity .15s ease!important;}
+
+/* ── 04 고정 줄 위 — 회색 선 없이 순백 여백이 둥글게 감싸기 (#13899) ─────────── */
+/* 카드 윗 테두리(회색 1px 선)를 읽기 카드에서 걷어 내고, 붙박이 동안 고정 줄 위 5px 흰 띠
+   (#read.b45-pinned > .controls::before)와 좌우 흰 면이 #read 의 둥근 윗모서리(18px) 안에서
+   끊김 없이 이어지게 합니다. */
+html main.wrap > #read.panel:not(.hidden):not(#b108-x){
+  border-top:0!important;
+  background:#ffffff!important;
+}
+/* 붙박이 동안 — 위·아래·양옆 모두 5px 순백 여백(#13899 · #13922) */
+html #read.b45-pinned > .controls:not(#b108-x){
+  box-shadow:-5px 0 0 0 #ffffff, 5px 0 0 0 #ffffff!important;
+}
+html #read.b45-pinned > .controls:not(#b108-x)::before,
+html #read.b45-pinned > .controls:not(#b108-x)::after{
+  background:#ffffff!important;
+  height:5px!important;
+  top:auto!important;bottom:auto!important;
+  left:-5px!important;right:-5px!important;
+  border-radius:0!important;
+}
+html #read.b45-pinned > .controls:not(#b108-x)::before{ top:-5px!important; }
+html #read.b45-pinned > .controls:not(#b108-x)::after{ bottom:-5px!important; }
+</style>
+<script id="book108-js">
+/* ── 108판 (v80) ───────────────────────────────────────────────────────────────
+   ① 성경읽기표 '경건의 시간' 책 종료 뒤 녹색 '중' 배지 (#13815 · #13820)
+      · 업로드된 `경건의 시간 말씀`(localStorage globalBibleFilePlanV1:YYYY-MM)을 훑어
+        연도별 포함 책 집합(qtBooksByYear[YYYY])을 구합니다 (2안 #13981 · #13990).
+      · 읽기표 행 연도 Y = planDate.slice(0,4) 의 집합에 그 책이 포함돼 있으면
+        날짜(끝나는 날) 안 따지고 즉시 그 책 범위 덩이 끝에 '중' 배지 1개.
+        (장마다 쪼개지 않음 · 1독·2독·신약추가·업로드 표 모두 · 데이터 없으면 배지 0 · 다른 연도 0)
+      · 경건의 시간 말씀 파일을 올리거나 지우면 즉시 다시 계산해 읽기표를 다시 그립니다.
+   ② 상단 바(header · nav.tabs) — GPU translate3d 전용 슬라이드 (리플로우 0)
+      · 스크롤 내림(scrollTop > 40) 즉시 숨김 · 위로 올려 scrollTop <= 24 또는 1절이 보이면 복귀
+      · pull-down(이전 장 당기기) 중에는 숨기지 않음
+      · 시작 복원 스크롤 중에는 되살리지 않음(사용자 손짓·load 뒤에만)
+   ③ 노란 진도 박스(#readTodayBar) 높이에 맞춰 --b108-bar-push / b108-bar-open 갱신
+   ────────────────────────────────────────────────────────────────────────────── */
+(function(){
+ "use strict";
+ if(window.__b108)return;
+ window.__b108={installed:true};
+ var root=document.documentElement;
+ var read=document.getElementById("read");
+ var header=document.querySelector("body > header");
+ var tabs=document.querySelector("main.wrap > nav.tabs");
+
+ /* ══════════════════ ① 경건의 시간 책 종료 날짜 · '중' 배지 ══════════════════ */
+ var QT_PREFIX="globalBibleFilePlanV1:";
+ var qtCache=null;
+ function qtBooksByYear(){
+  var out={};
+  try{
+   for(var i=0;i<localStorage.length;i++){
+    var k=localStorage.key(i);
+    if(!k||k.indexOf(QT_PREFIX)!==0)continue;
+    var ym=k.slice(QT_PREFIX.length);
+    if(!/^\d{4}-\d{2}$/.test(ym))continue;
+    var y=ym.slice(0,4);
+    var d=null;
+    try{d=JSON.parse(localStorage.getItem(k)||"null");}catch(e){}
+    if(!d||!d.days)continue;
+    var days=d.days;
+    for(var day in days){
+     if(!Object.prototype.hasOwnProperty.call(days,day))continue;
+     var it=days[day];
+     if(!it)continue;
+     var b=Number(it.b);
+     if(!(b>=1&&b<=66))continue;
+     if(!out[y])out[y]={};
+     out[y][b]=1;
+    }
+   }
+  }catch(e){}
+  return out;
+ }
+ function qtMap(){
+  if(!qtCache)qtCache=qtBooksByYear();
+  return qtCache;
+ }
+ /* 2안 (#13981 · #13990): 같은 연도 경건의 시간에 '포함된 책'이면 날짜 안 따지고 즉시 중 */
+ function dupBadge(book,iso){
+  if(!(book>=1&&book<=66)||!iso)return false;
+  var y=String(iso).slice(0,4);
+  var set=qtMap()[y];
+  return !!(set&&set[book]);
+ }
+ var BADGE_HTML='<span class="b108-qt-dup-badge" role="img" aria-label="경건의 시간과 중복">중</span>';
+ window.__b108QtBooksByYear=qtMap;
+ window.__b108QtBookEndDates=qtMap;
+ window.__b108DupBadge=dupBadge;
+ window.__b108QtBadgeHtml=BADGE_HTML;
+
+ /* 업로드한 1년 읽기표(범위 글) — 책 이름 찾기 */
+ var BOOK_ALIAS_GROUPS=[
+  [1,['창세기','창세','창']],[2,['출애굽기','출애굽','탈출기','출']],[3,['레위기','레위','레']],[4,['민수기','민수','민']],
+  [5,['신명기','신명','신']],[6,['여호수아','여호','수']],[7,['사사기','사사','삿']],[8,['룻기','룻']],
+  [9,['사무엘상','삼상']],[10,['사무엘하','삼하']],[11,['열왕기상','왕상']],[12,['열왕기하','왕하']],
+  [13,['역대기상','역대상','대상']],[14,['역대기하','역대하','대하']],[15,['에스라','스']],[16,['느헤미야','느헤','느']],
+  [17,['에스더','에스','에']],[18,['욥기','욥']],[19,['시편','시']],[20,['잠언','잠']],
+  [21,['전도서','전도','전']],[22,['아가','아']],[23,['이사야','사']],[24,['예레미야서','예레미야','렘']],
+  [25,['예레미야애가','애가','애']],[26,['에스겔','겔']],[27,['다니엘','단']],[28,['호세아','호']],
+  [29,['요엘','욜']],[30,['아모스','암']],[31,['오바댜','옵']],[32,['요나','욘']],
+  [33,['미가','미']],[34,['나훔','나']],[35,['하박국','합']],[36,['스바냐','습']],
+  [37,['학개','학']],[38,['스가랴','슥']],[39,['말라기','말']],[40,['마태복음','마태','마']],
+  [41,['마가복음','마가','막']],[42,['누가복음','누가','눅']],[43,['요한복음','요한','요']],[44,['사도행전','행전','행']],
+  [45,['로마서','롬']],[46,['고린도전서','고전']],[47,['고린도후서','고후']],[48,['갈라디아서','갈']],
+  [49,['에베소서','엡']],[50,['빌립보서','빌']],[51,['골로새서','골']],[52,['데살로니가전서','살전','데살전']],
+  [53,['데살로니가후서','살후','데살후']],[54,['디모데전서','딤전']],[55,['디모데후서','딤후']],[56,['디도서','딛']],
+  [57,['빌레몬서','몬']],[58,['히브리서','히']],[59,['야고보서','약']],[60,['베드로전서','벧전','베전']],
+  [61,['베드로후서','벧후','베후']],[62,['요한일서','요한1서','요일','요1']],[63,['요한이서','요한2서','요이','요2']],
+  [64,['요한삼서','요한3서','요삼','요3']],[65,['유다서','유']],[66,['요한계시록','요한묵시록','계시록','묵시록','계']]
+ ];
+ var ALIST=[];
+ (function(){
+  for(var i=0;i<BOOK_ALIAS_GROUPS.length;i++){
+   var g=BOOK_ALIAS_GROUPS[i];
+   for(var j=0;j<g[1].length;j++)ALIST.push({a:g[1][j],b:g[0]});
+  }
+  ALIST.sort(function(x,y){return (y.a.length-x.a.length)||(x.a<y.a?-1:1);});
+ })();
+ function bookMentions(phrase){
+  var out=[];
+  for(var i=0;i<ALIST.length;i++){
+   var al=ALIST[i].a,from=0;
+   while(true){
+    var j=phrase.indexOf(al,from);
+    if(j<0)break;
+    var pre=j>0?phrase.charAt(j-1):"";
+    var after=phrase.slice(j+al.length);
+    if(!/[가-힣A-Za-z0-9]/.test(pre)&&/^[\s\u00a0]*[0-9０-９]/.test(after)){
+     out.push({b:ALIST[i].b,pos:j,len:al.length});
+     break;
+    }
+    from=j+1;
    }
   }
-
-  var hidden=root.classList.contains(CLS),lastST=0,hideArm=0,raf=0,ready=false;
-  var armed=false,armTimer=0,suppressUntil=0;
-
-  function readST(){try{return Math.max(0,read.scrollTop||0);}catch(e){return 0;}}
-  function isPinned(){
-   try{
-    if(read.classList.contains("b45-pinned"))return true;
-    var c=read.querySelector(":scope > .controls");
-    if(!c)return false;
-    var cr=c.getBoundingClientRect();
-    if(!(cr.height>0))return false;
-    if(c.classList.contains("b104-ctl-fixed"))return true;
-    var rr=read.getBoundingClientRect(), rs=getComputedStyle(read), cs=getComputedStyle(c);
-    var bTop=parseFloat(rs.borderTopWidth)||0, pTop=parseFloat(rs.paddingTop)||0, st=parseFloat(cs.top);
-    if(!isFinite(st))st=0;
-    return cr.top<=rr.top+bTop+pTop+st+0.6;
-   }catch(e){return false;}
-  }
-  function verse1(){
-   try{
-    var b=document.getElementById("book"), ch=document.getElementById("chapter");
-    if(!b||!ch||!b.value||!ch.value)return null;
-    return read.querySelector('#verses .verse[data-verse-key="'+b.value+":"+ch.value+':1"]');
-   }catch(e){return null;}
-  }
-  function verse1Visible(){
-   try{
-    var v1=verse1();
-    if(!v1)return false;
-    var rr=read.getBoundingClientRect(), vr=v1.getBoundingClientRect();
-    if(vr.height<=0)return false;
-    /* 1절 윗변(rect.top)이 스크롤 상자(#read) 위쪽 안으로 들어오면 '1절이 나타났다' */
-    return vr.top>=rr.top-0.5&&vr.top<rr.bottom-10&&vr.bottom>rr.top+4;
-   }catch(e){return false;}
-  }
-  function setHidden(v,why){
-   if(v===hidden)return;
-   hidden=v;
-   if(v)root.classList.add(CLS);else root.classList.remove(CLS);
-   try{window.__b107Log.push({t:Math.round(performance.now()),hidden:v,st:Math.round(read.scrollTop||0),why:why||""});}catch(_){}
-  }
-  function show(why){
-   if(!hidden)return;
-   setHidden(false,why||"show");
-   lastST=readST();
-   hideArm=lastST+12;   /* 다시 숨기려면 여기서 12px 더 내려야 (왕복 깜빡임 방지) */
-  }
-  function hide(why){
-   if(hidden)return;
-   setHidden(true,why||"hide");
-  }
-  function update(){
-   raf=0;
-   if(!ready)return;
-   if(read.classList.contains("hidden")){ /* 성경 읽기 탭이 아님 → 늘 표시 */
-    if(armed&&hidden)setHidden(false,"tab-not-read");
-    lastST=0;hideArm=0;return;
+  out.sort(function(x,y){return (x.pos-y.pos)||(y.len-x.len);});
+  var clean=[];
+  for(var k=0;k<out.length;k++){
+   var m=out[k],bad=false;
+   for(var q=0;q<clean.length;q++){
+    if(m.pos<clean[q].pos+clean[q].len&&clean[q].pos<m.pos+m.len){bad=true;break;}
    }
-   var st=readST();
-   if(!armed){ lastST=st; return; }   /* 시작 직후 복원 스크롤이 끝날 때까지는 자동 숨김/표시를 하지 않음 */
-   var d=st-lastST;
-   if(!hidden){
-    /* 탭을 막 바꾼 직후의 스크롤 복원(0 → 700 등)은 사용자가 내린 것이 아니므로 잠깐 숨기지 않음 */
-    if(suppressUntil&&performance.now()<suppressUntil){ if(d<-0.5)hideArm=st+12; lastST=st; return; }
-    /* 위로 스크롤(보임 상태) 중이면 숨김 기준을 지금 자리 + 12px 로 따라 내림
-       (예: ↑ 맨 위로를 눌러 부드럽게 올라온 뒤 다시 내려갈 때 지금 자리에서 바로 숨도록) */
-    if(d<-0.5)hideArm=st+12;
-    /* ① 스크롤 증가(본문을 내림) + 번역·성경·장 줄이 상단에 고정되는 순간 → 숨김 */
-    if(d>0.5&&isPinned()&&st>=10&&st>=hideArm)hide("scroll-down-pinned");
-   }else{
-    /* ② 맨 위(scrollTop 0) 또는 1절이 다시 화면에 나타나는 순간 → 표시 */
-    var toTop=(st<=1);
-    var v1back=(d<-0.5&&verse1Visible());
-    if(toTop)show("to-top");
-    else if(v1back)show("verse1-back");
-   }
-   lastST=st;
+   if(!bad)clean.push(m);
   }
-  function schedule(){
-   if(raf)return;
-   if(typeof requestAnimationFrame==="function")raf=requestAnimationFrame(update);
-   else raf=setTimeout(update,16);
-  }
-
-  /* 시작 안정화: 문서 load 후 1.1초(또는 첫 손짓)까지는 자동 숨김/표시를 보류
-     — 마지막에 보던 자리 • 일시정지 이어듣기 복원 스크롤이 도중에 0을 지나가도
-       header·탭 바가 깜빡이며 나타났다 사라지지 않게 */
-  function arm(){
-   if(armed)return;
-   armed=true;
-   try{window.__b107Log.push({t:Math.round(performance.now()),ev:"arm",hidden:hidden,st:Math.round(read.scrollTop||0)});}catch(_){}
-   if(armTimer){clearTimeout(armTimer);armTimer=0;}
-   lastST=readST();hideArm=0;
-   schedule();
-  }
-  window.__b107Arm=arm;
-  window.addEventListener("load",function(){
-   if(armed)return;
-   if(armTimer)clearTimeout(armTimer);
-   armTimer=setTimeout(arm,1100);
+  return clean;
+ }
+ function escHtml(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
-  try{["pointerdown","touchstart","wheel","keydown"].forEach(function(t){window.addEventListener(t,arm,{capture:true,passive:true});});}catch(_){}
+ }
+ /* 업로드한 1년 읽기표의 범위 글 → 배지가 붙을 때만 덩이를 나눠 그립니다.
+   (배지가 없으면 예전과 똑같은 한 덩이로 — 글씨 크기·줄바꿈 그대로) */
+ window.__b108YearRangeHtml=function(it,iso,esc){
+  esc=esc||escHtml;
+  var text=String(it&&it.rangeText||"");
+  if(!text)return "";
+  var parts=text.split(/\s*,\s*/);
+  var out=[],any=false;
+  for(var i=0;i<parts.length;i++){
+   var ph=parts[i];
+   var ms=bookMentions(ph);
+   var hit=false;
+   if(ms.length){
+    for(var k=0;k<ms.length;k++){if(dupBadge(ms[k].b,iso)){hit=true;break;}}
+   }else if(parts.length===1&&it){
+    hit=dupBadge(Number(it.b2)||Number(it.b)||0,iso)||dupBadge(Number(it.b)||0,iso);
+   }
+   var badge=hit?BADGE_HTML:"";
+   if(badge)any=true;
+   out.push('<span class="rp-seg">'+esc(ph)+badge+'</span>');
+  }
+  if(!any)return '<span class="rp-seg">'+esc(text)+'</span>';
+  return out.join(", ");
+ };
 
-  /* 설치: 전환 클래스 + 현재 치수 고정 */
-  root.classList.add("b107-hdr-anim");
-  measure();
+ function invalidateQt(why){
+  qtCache=null;
+  try{
+   var dlg=document.getElementById("readingPlanDialog");
+   if(dlg&&dlg.open&&window.__b72YearPlanCore&&typeof window.__b72YearPlanCore.refresh==="function"){
+    window.__b72YearPlanCore.refresh("keep");
+   }
+  }catch(e){}
+ }
+ window.__b108InvalidateQt=invalidateQt;
+ window.addEventListener("bible-file-plan-changed",function(){invalidateQt("file-plan-changed");});
+ window.addEventListener("storage",function(e){
+  try{
+   if(!e||!e.key||(String(e.key).indexOf(QT_PREFIX)===0))invalidateQt("storage");
+  }catch(_){}
+ });
+
+ /* ══════════════════ ② 상단 바 — GPU transform 슬라이드 ══════════════════ */
+ var CLS="b107-topbar-hidden";
+ var HIDE_AT=40,SHOW_AT=24,HYST=12;
+ var hidden=root.classList.contains(CLS);
+ var lastST=0,hideArm=0,raf=0,ready=false,armed=false,suppressUntil=0,slideTimer=0;
+
+ function pad2(n){return (n<10?"0":"")+n;}
+ function readST(){try{return Math.max(0,read?read.scrollTop||0:0);}catch(e){return 0;}}
+ function isReadTab(){return !!(read&&!read.classList.contains("hidden"));}
+ function verse1Visible(){
+  try{
+   var b=document.getElementById("book"),ch=document.getElementById("chapter");
+   if(!b||!ch||!b.value||!ch.value||!read)return false;
+   var v1=read.querySelector('#verses .verse[data-verse-key="'+b.value+":"+ch.value+':1"]');
+   if(!v1)return false;
+   var rr=read.getBoundingClientRect(),vr=v1.getBoundingClientRect();
+   if(!(vr.height>0))return false;
+   var ctl=read.querySelector(":scope > .controls");
+   var topLimit=rr.top;
+   if(ctl){var cr=ctl.getBoundingClientRect();if(cr.height>0&&cr.top<rr.top+40)topLimit=Math.max(topLimit,cr.bottom);}
+   return vr.top>=topLimit-0.5&&vr.top<rr.bottom-10&&vr.bottom>topLimit+4;
+  }catch(e){return false;}
+ }
+ function pullPrevActive(){
+  try{
+   var s=window.__pullUpNextChapterState;
+   if(!s)return false;
+   if(s.prevBlocks&&s.prevBlocks.length)return true;
+   var g=s.gesture;
+   if(g&&g.mode==="prev"&&(g.consuming||g.committed||g.dragging))return true;
+  }catch(e){}
+  return false;
+ }
+ function guardSlide(ms){
+  try{
+   root.classList.add("b108-sliding");
+   if(slideTimer)clearTimeout(slideTimer);
+   slideTimer=setTimeout(function(){root.classList.remove("b108-sliding");slideTimer=0;},ms||280);
+  }catch(e){}
+ }
+ function setHidden(v,why){
+  if(v===hidden)return;
+  hidden=v;
+  if(v)root.classList.add(CLS);else root.classList.remove(CLS);
+  /* 슬라이드 전환 중에는 104판 sticky 안전망이 끼어들지 않게 표시 */
+  guardSlide(280);
+  try{(window.__b108Log=window.__b108Log||[]).push({t:Math.round(performance.now()),hidden:v,st:Math.round(readST()),why:why||""});}catch(e){}
+ }
+ function show(why){
+  if(!hidden)return;
+  setHidden(false,why||"show");
+  lastST=readST();
+  hideArm=lastST+HYST;
+ }
+ function hide(why){if(!hidden)setHidden(true,why||"hide");}
+ function update(){
+  raf=0;
+  if(!ready||!read)return;
+  if(!isReadTab()){if(hidden)setHidden(false,"tab-not-read");lastST=0;hideArm=0;return;}
+  var st=readST();
+  /* pull-down(이전 장 당기기) 중에는 상단 바를 숨기지 않습니다 */
+  if(pullPrevActive()){if(hidden)setHidden(false,"pull-prev");lastST=st;return;}
+  var d=st-lastST;
+  if(!hidden){
+   if(suppressUntil&&performance.now()<suppressUntil){lastST=st;return;}
+   /* 위로 올리는 중에는 숨김 기준을 지금 자리 + 12px 로 따라 내림 */
+   if(d<-0.5)hideArm=st+HYST;
+   if(d>0.5&&st>HIDE_AT&&st>=hideArm)hide("scroll-down");
+  }else{
+   if(!armed)return;   /* 시작 복원 스크롤 중에는 되살리지 않음 */
+   if(d<0&&(st<=SHOW_AT||verse1Visible()))show("top-or-verse1");
+  }
+  lastST=st;
+ }
+ function schedule(){
+  if(raf)return;
+  raf=(typeof window.requestAnimationFrame==="function")?window.requestAnimationFrame(update):setTimeout(update,16);
+ }
+ function arm(){
+  if(armed)return;
+  armed=true;
+  lastST=readST();
+  schedule();
+ }
+ window.__b108Arm=arm;
+
+ /* ══════════════════ ③ 노란 진도 박스 높이 추종 + 상단 바 치수 ══════════════ */
+ var lastGeom="",lastBarSig="";
+ function measureTopbar(){
+  try{
+   if(!header||!tabs||!read)return;
+   var hdrH=header.getBoundingClientRect().height||0;
+   var tabsH=tabs.getBoundingClientRect().height||0;
+   var desktop=window.matchMedia&&window.matchMedia("(min-width:651px) and (min-height:521px)").matches;
+   var mainPadTop=desktop?20:8;
+   var navMb=desktop?18:8;
+   var topH=hdrH+mainPadTop+tabsH+navMb;
+   var rr=read.getBoundingClientRect();
+   if(!(rr.width>1)){
+    /* 다른 탭(읽기 탭 숨김) — 탭 줄 좌우는 CSS 기본값(10px / calc(100%-20px))으로 */
+    if(lastGeom!=="hidden"){lastGeom="hidden";tabs.style.removeProperty("left");tabs.style.removeProperty("width");}
+    return;
+   }
+   var sig=[hdrH.toFixed(2),tabsH.toFixed(2),desktop?1:0,rr.left.toFixed(2),rr.width.toFixed(2)].join("|");
+   if(sig===lastGeom)return;
+   lastGeom=sig;
+   root.style.setProperty("--b108-tab-top",(hdrH+mainPadTop).toFixed(2)+"px");
+   root.style.setProperty("--b108-tab-h",tabsH.toFixed(2)+"px");
+   root.style.setProperty("--b108-top-h",topH.toFixed(2)+"px");
+   try{
+    var padTop=parseFloat(getComputedStyle(read).paddingTop)||0;
+    root.style.setProperty("--b108-read-pad-top",padTop+"px");
+    root.style.setProperty("--b108-ctl-top",(5-padTop).toFixed(2)+"px");
+   }catch(e){}
+   tabs.style.setProperty("left",rr.left.toFixed(2)+"px","important");
+   tabs.style.setProperty("width",rr.width.toFixed(2)+"px","important");
+  }catch(e){}
+ }
+ function measureBar(){
+  try{
+   var bar=document.getElementById("readTodayBar");
+   var on=false,h=0;
+   if(bar&&!bar.hidden&&isReadTab()){
+    h=bar.getBoundingClientRect().height||0;
+    on=h>0;
+   }
+   var sig=(on?h.toFixed(2):"0")+"|"+(bar&&bar.hidden?"h":"v");
+   if(sig===lastBarSig)return;
+   lastBarSig=sig;
+   root.style.setProperty("--b108-bar-push",on?(((Math.round((h+8)*100))/100)+"px"):"0px");
+   root.classList.toggle("b108-bar-open",!!on);
+   if(bar&&on&&h>0)root.style.setProperty("--rtb-sticky-h",(Math.round(h*100)/100)+"px");
+   try{var rr=read.getBoundingClientRect();bar.style.setProperty("left",rr.left.toFixed(2)+"px","important");bar.style.setProperty("width",rr.width.toFixed(2)+"px","important");}catch(_){}
+   try{if(window.__b104Ctl&&typeof window.__b104Ctl.sync==="function")window.__b104Ctl.sync();}catch(e){}
+   try{if(typeof window.__b45MeasurePinned==="function")window.__b45MeasurePinned();}catch(e){}
+  }catch(e){}
+ }
+
+ function onUserGesture(){arm();}
+ function boot(){
+  if(ready)return;
+  if(!read)return;
+  root.classList.remove("b107-hdr-anim");
+  measureTopbar();
+  measureBar();
   ready=true;
   lastST=readST();
-  /* hidden 은 첫 프레임 처리(book107-early-scroll) 상태를 그대로 이어받습니다. */
-  if(hidden)root.classList.add(CLS); else root.classList.remove(CLS);
-
-  try{read.addEventListener("scroll",schedule,{passive:true});}catch(_){}
-  window.addEventListener("scroll",schedule,{passive:true});
-  window.addEventListener("resize",function(){
-   measure();
-   schedule();
-  },{passive:true});
-  window.addEventListener("orientationchange",schedule,{passive:true});
-  window.addEventListener("pageshow",function(){measure();schedule();});
-  window.addEventListener("load",function(){measure();schedule();});
-  /* 탭 전환 · ↑ 맨 위로 · 닫기 단추를 누르면 바로 표시 */
-  document.addEventListener("click",function(e){
-   var t=e.target;
-   if(!t||!t.closest)return;
-   if(t.closest("nav.tabs .tab, #compareTranslationBtn, #savedTab, #b35SearchClose, #b35SavedClose, #b80SettingsClose, #b90SettingsTopBtn, #b90SettingsBottomBtn, #backToTopBtn, #headerReadButton, #readingPlanOpenBtn")){
-    suppressUntil=performance.now()+420;
-    show("click");
-   }
-  },true);
-  /* 탭이 바뀌어 #read 가 숨겨지면 표시 */
-  if(window.MutationObserver){
-   try{
+  if(hidden)root.classList.add(CLS);else root.classList.remove(CLS);
+  try{
+   read.addEventListener("scroll",schedule,{passive:true});
+   window.addEventListener("scroll",schedule,{passive:true});
+   window.addEventListener("resize",function(){lastGeom="";measureTopbar();measureBar();schedule();},{passive:true});
+   window.addEventListener("orientationchange",function(){setTimeout(function(){lastGeom="";measureTopbar();measureBar();schedule();},80);},{passive:true});
+   window.addEventListener("pageshow",function(){lastGeom="";measureTopbar();measureBar();schedule();});
+   ["pointerdown","touchstart","wheel","keydown"].forEach(function(t){window.addEventListener(t,onUserGesture,{capture:true,passive:true});});
+   document.addEventListener("click",function(e){
+    var t=e.target;
+    if(!t||!t.closest)return;
+    if(t.closest("nav.tabs .tab, #compareTranslationBtn, #savedTab, #b35SearchClose, #b35SavedClose, #b80SettingsClose, #b90SettingsTopBtn, #b90SettingsBottomBtn, #backToTopBtn, #headerReadButton, #readingPlanOpenBtn")){
+     suppressUntil=performance.now()+520;
+     guardSlide(520);
+     show("click");
+    }
+   },true);
+   if(window.MutationObserver){
     new MutationObserver(function(){
-     if(read.classList.contains("hidden")){if(hidden)setHidden(false,"tab-hidden");lastST=0;hideArm=0;}
+     if(!isReadTab()){if(hidden)setHidden(false,"tab-hidden");lastST=0;hideArm=0;}
+     measureBar();schedule();
     }).observe(read,{attributes:true,attributeFilter:["class"]});
-   }catch(_){}
-  }
-  /* 다른 스크립트(복원 등)가 scrollTop 을 바꾼 직후에도 한 번 점검 */
-  setTimeout(schedule,60);
-  setTimeout(schedule,400);
-  setTimeout(function(){measure();schedule();},900);
-  window.__b107Topbar={show:show,isHidden:function(){return hidden;},update:update,measure:measure,state:function(){return {hidden:hidden,armed:armed,lastST:lastST,hideArm:hideArm,readST:readST()};}};
- })();
+    var bar=document.getElementById("readTodayBar");
+    if(bar){
+     new MutationObserver(function(){measureBar();}).observe(bar,{attributes:true,attributeFilter:["hidden","class","style"]});
+     var host=document.getElementById("verses");if(host)new MutationObserver(function(){measureBar();}).observe(host,{childList:true});
+    }
+   }
+   if(window.ResizeObserver){
+    try{
+     var ro=new ResizeObserver(function(){lastGeom="";lastBarSig="";measureTopbar();measureBar();});
+     ro.observe(read);if(header)ro.observe(header);if(tabs)ro.observe(tabs);
+    }catch(_){}
+   }
+  }catch(e){}
+  /* 자동 접힘 전환은 설치 2프레임 뒤부터 (첫 로드 CLS 0) */
+  var go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove("b107-nomeasure");root.classList.add("b108-anim");});});};
+  if(typeof requestAnimationFrame==="function")go();else setTimeout(function(){root.classList.remove("b107-nomeasure");root.classList.add("b108-anim");},34);
+  /* 복원 스크롤이 끝난 뒤에만 사용자 손짓 없이도 복귀 판정 */
+  window.addEventListener("load",function(){setTimeout(function(){arm();},260);});
+  setTimeout(function(){if(document.readyState==="complete")arm();},900);
+  schedule();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+
+ function state(){
+  return {hidden:hidden,armed:armed,lastST:lastST,hideArm:hideArm,readST:readST()};
+ }
+ window.__b108Topbar={show:show,hide:hide,arm:arm,update:update,state:state,measureTopbar:measureTopbar};
+ /* 옛 이름 호환(검증·다른 스크립트) */
+ window.__b107Topbar={show:show,isHidden:function(){return hidden;},update:update,state:state};
 })();
 </script>
 </html>
