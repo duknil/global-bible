@@ -3271,7 +3271,7 @@ header .brand .logo img{width:100%!important;height:100%!important;object-fit:co
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 113판 (v85)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 114판 (v86)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -21881,8 +21881,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='113판';
- var SW_VERSION='v85';
+ var APP_VERSION='114판';
+ var SW_VERSION='v86';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -25059,6 +25059,7 @@ function cancelGesture(){
 
  var KEY='globalBibleFreehandV1';
  var ON_KEY='globalBibleFreehandOnV1';   /* 55판 — [자유] 켜짐을 기억 */
+ var PREF_KEY='globalBibleHlFreePrefV1'; /* 114판 (#14916) — 밑줄을 꺼도 [자유] 선택을 기억 */
  var COLORS={y:'#FFE033',g:'#78E08F',p:'#FF94B2',b:'#74C6FF'};
  var ALPHA=0.55;
  var STROKE=11;
@@ -25453,7 +25454,15 @@ function cancelGesture(){
   var v=verses();
   if(v)v.classList.toggle('b54-fh-active',on);
  }
- function setFree(v){
+ /* 114판 (#14916) — 사용자가 [자유] 를 고른 값(0/1). 밑줄을 꺼도 지우지 않습니다. */
+ function freePref(){
+  try{
+   var p=localStorage.getItem(PREF_KEY);
+   if(p==='1'||p==='0')return p;
+   return localStorage.getItem(ON_KEY)==='1'?'1':'0';
+  }catch(e){return '0';}
+ }
+ function setFree(v,keepPref){
   v=!!v;
   if(v){
    var hl=window.__b52Hl;
@@ -25466,13 +25475,17 @@ function cancelGesture(){
   setHint(on);
   if(on)paint();
   try{ localStorage.setItem(ON_KEY,on?'1':'0'); }catch(e){}
+  /* 114판 (#14916) — 밑줄을 꺼서 강제로 끄는 것(keepPref)이 아니면 고른 값을 저장합니다. */
+  if(!keepPref){ try{ localStorage.setItem(PREF_KEY,on?'1':'0'); }catch(e){} }
   return on;
  }
  function toggle(){ return setFree(!on); }
 
- /* 52판 setOn() 이 불러 줍니다 — 밑줄을 끄면 자유 모드도 함께 꺼집니다. */
+ /* 52판 setOn() 이 불러 줍니다 — 밑줄을 끄면 자유 모드도 함께 꺼집니다.
+    114판 (#14916) — 꺼 둔 [자유] 선택은 남겨 두고, 밑줄을 다시 켜면 그대로 되살립니다. */
  function onHlMode(v){
-  if(!v)setFree(false);
+  if(!v)setFree(false,true);
+  else if(freePref()==='1'&&!on)setFree(true,true);
   syncButton();
  }
 
@@ -25526,6 +25539,7 @@ function cancelGesture(){
  window.__b54Freehand={
   KEY:KEY,
   isOn:function(){return on;},
+  pref:freePref,
   setOn:setFree,
   toggle:toggle,
   onHlMode:onHlMode,
@@ -48051,6 +48065,205 @@ html.b111-read.b108-bar-open main.wrap > #read.panel:not(.b45-pinned) > .control
     prevSlide:!!PG};
   }catch(_){return null;}
  };
+})();
+</script>
+<style id="book114-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   114판 (v86)
+
+   ① 경건의 시간 노란 줄(.b104-qt-end-line) 바로 위 절의 가느다란 구분선 제거
+      (#14867 · #14884)
+      · 노란 줄 바로 앞 .verse 의 border-bottom(1px solid #f0f1ed)만 투명하게.
+        두께(1px)와 패딩은 그대로 두어 절 높이·아래 내용 위치가 1px도 움직이지 않게 하고
+        선 색만 지웁니다(transparent — 그 자리에는 절 바탕색이 이어집니다).
+      · :has() 를 지원하지 않는 브라우저용으로 book114-js 가 직전 절에
+        .b114-qt-end-prev 를 붙입니다.
+      · 노란 줄 자체에는 위쪽 테두리·그림자가 없음을 확인해 못 박습니다.
+   ② 밑줄/메모리 위 흰 여백 윗모서리를 카드(#read)와 같은 18px 곡률로 (#14896)
+      · 113판은 ::before 높이가 4~5px 뿐이라 border-radius 16px 이 세로 5px 로 잘려
+        곡률이 얕고 각져 보였습니다.
+      · ::before 를 20px 높이로 늘리고(위 top 은 그대로 -5px / 열림 -4px) z-index:-1 로
+        버튼·글자 뒤에 두며, left/right -9px · border-radius 17px 17px 0 0 으로 맞춥니다.
+        카드 테두리 안쪽 곡률(18px - 테두리 1px = 17px)과 같은 원 중심이라 흰 면이 카드
+        둥근 모서리 바깥으로 1px도 튀어나오지 않습니다.
+      · 겉으로 보이는 여백 두께(닫힘 5px · 열림 4px)와 여백 수치는 113판 그대로입니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 경건의 시간 노란 줄 바로 위 절 — 가느다란 border-bottom 선만 지움 ───────── */
+#verses .verse:has(+ .b104-qt-end-line){
+  border-bottom-color:transparent!important;
+}
+#verses .verse.b114-qt-end-prev{
+  border-bottom-color:transparent!important;
+}
+#verses .b104-qt-end-line,
+#verses .b104-qt-end-line::before,
+#verses .b104-qt-end-line::after{
+  border-top:0!important;
+  box-shadow:none!important;
+}
+
+/* ── 02 밑줄/메모리 위 흰 여백 윗모서리 — 카드와 같은 18px 곡률 (높이만 늘려 클램프 해제) ── */
+html #read:not(.b45-pinned) > .controls:not(#b112-a):not(#b112-b)::before{
+  top:-5px!important;
+  left:-9px!important;
+  right:-9px!important;
+  height:20px!important;
+  border-radius:17px 17px 0 0!important;
+  z-index:-1!important;
+}
+html.b111-read.b108-bar-open main.wrap > #read.panel:not(.b45-pinned) > .controls:not(#b108-x):not(#b111-x):not(#b112-a):not(#b112-b)::before{
+  top:-4px!important;
+  left:-9px!important;
+  right:-9px!important;
+  height:20px!important;
+  border-radius:17px 17px 0 0!important;
+  z-index:-1!important;
+}
+</style>
+<script id="book114-js">
+/* ── 114판 (v86) ───────────────────────────────────────────────────────────────
+   ① 경건의 시간 노란 줄(.b104-qt-end-line) 바로 앞 절 표시 (#14867 · #14884)
+      · CSS :has() 를 못 쓰는 브라우저에서도 직전 .verse 에 .b114-qt-end-prev 가 붙도록
+        #verses 의 자식 변화를 지켜봅니다(색은 style114.css 가 맑게 지웁니다).
+   ② 번역 선택 창(#translationDialog) — 항목을 눌러도 바로 적용하지 않고 [완료] 에서만
+      적용하고 닫습니다 (#14927).
+      · 항목 탭 → 임시 선택(pending)만 .active 로 옮기고 #translation 은 그대로.
+      · [완료] → 임시 선택을 #translation 에 적용(change 이벤트로 본문 갱신·저장) 후 창 닫기.
+      · 완료 없이 닫으면(Escape · 바깥 · 뒤로 가기) 기존 번역 그대로.
+      · 목록을 다시 그려도(순서 이동·맨위) 임시 선택 표시가 유지됩니다.
+   ③ 검증용 window.__b114 — 임시 선택·적용 함수·직전 절 표시 동기화.
+   ────────────────────────────────────────────────────────────────────────────── */
+(function(){
+ "use strict";
+ if(window.__b114)return;
+ window.__b114={installed:true,version:"114판 (v86)"};
+
+ /* ── ① 노란 줄 바로 앞 절 — 구형 브라우저용 클래스 ─────────────────────────── */
+ (function(){
+  var host=document.getElementById("verses");
+  if(!host)return;
+  var raf=0;
+  function sync(){
+   raf=0;
+   var list=host.querySelectorAll(".b104-qt-end-line");
+   for(var i=0;i<list.length;i++){
+    var prev=list[i].previousElementSibling;
+    if(prev&&prev.classList&&prev.classList.contains("verse")){
+     if(!prev.classList.contains("b114-qt-end-prev"))prev.classList.add("b114-qt-end-prev");
+    }
+   }
+   var olds=host.querySelectorAll(".verse.b114-qt-end-prev");
+   for(var j=0;j<olds.length;j++){
+    var nx=olds[j].nextElementSibling;
+    if(!(nx&&nx.classList&&nx.classList.contains("b104-qt-end-line")))olds[j].classList.remove("b114-qt-end-prev");
+   }
+  }
+  function schedule(){
+   if(raf)return;
+   if(typeof window.requestAnimationFrame==="function")raf=window.requestAnimationFrame(sync);
+   else raf=setTimeout(sync,16);
+  }
+  if(window.MutationObserver){
+   try{ new MutationObserver(schedule).observe(host,{childList:true}); }catch(_){}
+  }
+  window.addEventListener("pageshow",schedule);
+  sync();
+  window.__b114.syncQtPrev=sync;
+ })();
+
+ /* ── ② 번역 선택 창 — 임시 선택(pending) → [완료] 에서만 적용 + 닫기 ─────────── */
+ (function(){
+  var dlg=document.getElementById("translationDialog");
+  var box=document.getElementById("translationChoices");
+  var sel=document.getElementById("translation");
+  var filter=document.getElementById("translationFilter");
+  if(!dlg||!box||!sel)return;
+  var pending=null;
+
+  function hasValue(v){
+   if(v===null||v===undefined)return false;
+   for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===v)return true;
+   return false;
+  }
+  function current(){ return sel.value; }
+  function ensurePending(){ if(pending===null||!hasValue(pending))pending=current(); return pending; }
+  function paint(){
+   var want=ensurePending();
+   var btns=dlg.querySelectorAll("#translationChoices .translation-choice");
+   for(var i=0;i<btns.length;i++){
+    var v=btns[i].getAttribute("data-value");
+    var on=(v===want);
+    if(btns[i].classList.contains("active")!==on)btns[i].classList.toggle("active",on);
+    if(btns[i].getAttribute("aria-pressed")!==(on?"true":"false"))btns[i].setAttribute("aria-pressed",on?"true":"false");
+   }
+  }
+  function applyAndClose(){
+   var want=ensurePending();
+   var changed=!!(want&&want!==sel.value);
+   if(changed){
+    sel.value=want;
+    try{ sel.dispatchEvent(new Event("change")); }catch(_){}
+    if(typeof updateTranslationPicker==="function"){try{updateTranslationPicker();}catch(_){}}
+   }
+   pending=null;
+   try{ dlg.close(); }catch(_){ dlg.removeAttribute("open"); }
+   if(filter){
+    filter.value="";
+    if(typeof filterTranslations==="function"){try{filterTranslations("");}catch(_){}}
+   }
+   return changed;
+  }
+  function cancelPending(){ pending=null; }
+
+  /* 창이 열리면 지금 읽는 번역에서 임시 선택을 새로 시작, 닫히면 버림 */
+  if(window.MutationObserver){
+   try{
+    new MutationObserver(function(){
+     if(dlg.open){ if(pending===null)pending=current(); paint(); }
+     else { pending=null; }
+    }).observe(dlg,{attributes:true,attributeFilter:["open"]});
+   }catch(_){}
+   try{
+    new MutationObserver(function(){ if(dlg.open)paint(); }).observe(box,{childList:true,subtree:true});
+   }catch(_){}
+  }
+  dlg.addEventListener("close",cancelPending);
+
+  /* 항목 탭 — 실제 적용 없이 임시 선택 표시만 옮김 (앱의 원래 탭 선택은 막음) */
+  document.addEventListener("click",function(e){
+   var t=e.target;
+   if(!t||!t.closest||!dlg.open)return;
+   var btn=t.closest("#translationDialog .translation-choice");
+   if(!btn)return;
+   e.preventDefault();
+   e.stopPropagation();
+   if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   var v=btn.getAttribute("data-value");
+   if(!hasValue(v))return;
+   pending=v;
+   paint();
+  },true);
+
+  /* [완료] — 임시 선택을 적용하고 닫음 */
+  document.addEventListener("click",function(e){
+   var t=e.target;
+   if(!t||!t.closest||!dlg.open)return;
+   if(!t.closest("#closeTranslationDialog"))return;
+   e.preventDefault();
+   e.stopPropagation();
+   if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+   applyAndClose();
+  },true);
+
+  window.__b114.tr={
+   pending:function(){return pending;},
+   choice:function(){return ensurePending();},
+   apply:applyAndClose,
+   cancel:cancelPending,
+   paint:paint
+  };
+ })();
 })();
 </script>
 </html>
