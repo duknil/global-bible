@@ -3271,7 +3271,7 @@ header .brand .logo img{width:100%!important;height:100%!important;object-fit:co
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 112판 (v84)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 113판 (v85)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -9024,6 +9024,7 @@ html,body{overscroll-behavior-y:contain}
   state.ctlApplied=0;
   try{var _rd96b=readPanel();if(_rd96b)_rd96b.classList.remove("b96-band");}catch(_e96b){}
   state.prevYTop=0;
+  try{ if(typeof window.__b113PrevReset==="function")window.__b113PrevReset(); }catch(_pr113){}
   clearPrevPad();
   if(!state.prevBlocks||!state.prevBlocks.length){
    setAnchorOff(false);
@@ -9102,6 +9103,10 @@ html,body{overscroll-behavior-y:contain}
    var need=Math.ceil(s+H106-contentH+2);
    if(need<state.prevPad)setPrevPad(Math.max(0,need));
   }
+  /* 113판 (#14777) — b111-read pull-down: 위쪽 창(머리·탭·노란 박스)이 1프레임 만에 사라지지 않고
+     손가락 따라 1:1 로 부드럽게 위로 밀려 올라가 사라지게 합니다(__b113PrevSlide).
+     내려오는 경계 줄 · exit 즉시 불투명 안착 · 두 줄 겹침 방지 규칙은 112판 그대로입니다. */
+  if(document.documentElement.classList.contains("b111-read")&&typeof window.__b113PrevSlide==="function"){try{window.__b113PrevSlide(s);}catch(_ps113){}}
   state.prevYTop=0;
   return 0;
  }
@@ -9347,6 +9352,18 @@ html,body{overscroll-behavior-y:contain}
     var base106=parseFloat(controls.style.top);
     if(!isFinite(base106))base106=rt106+5;
     var clipTop=rt106-(base106+ty);
+    /* 113판 (#14685) — 노란 박스(#readTodayBar)가 보이면 자르는 경계를 화면 맨 위(0)가 아니라
+       '박스 아래끝 + 4px'(= 고정 줄이 원래 붙어 있는 자리)로 내립니다. 고정 줄은 그 경계
+       뒤로만 미끄러져 사라지고 경계 위(4px 순백 틈 · 노란 박스)로는 1px도 나오지 않습니다. */
+    if(document.documentElement.classList.contains("b111-read")&&typeof window.__b113PullUpBoundary==="function"){
+     var _bnd113=0;
+     try{_bnd113=window.__b113PullUpBoundary()||0;}catch(_b113c){}
+     if(_bnd113>0.5){
+      var _cr113=controls.getBoundingClientRect();
+      var _top113=(_cr113&&_cr113.height>0)?_cr113.top:(base106+ty);
+      clipTop=_bnd113-_top113;
+     }
+    }
     if(clipTop>0.01)controls.style.setProperty("clip-path","inset("+clipTop.toFixed(1)+"px -30px -30px -30px)","important");
     else controls.style.removeProperty("clip-path");
    }else controls.style.removeProperty("clip-path");
@@ -9389,6 +9406,7 @@ html,body{overscroll-behavior-y:contain}
   try{var t=c?parseFloat(window.getComputedStyle(c).top):NaN;if(isFinite(t)&&t>=0)gap=t;}catch(_){}
   /* 106판 — 고정 줄은 패널(스크롤 상자) 윗변 + 5px. 흰 띠 판은 그 바로 위 5px(패널 윗변). */
   var top=document.documentElement.classList.contains("b111-read")?0:rr.top;
+  var mh=CONTROLS_BAND_PX;
   var el=ensureTopMask();
   el.style.display="block";
   if(document.documentElement.classList.contains("b111-read")&&c&&c.getBoundingClientRect){
@@ -9396,12 +9414,23 @@ html,body{overscroll-behavior-y:contain}
    var _cr112=c.getBoundingClientRect();
    el.style.left=(_cr112.left-6)+"px";
    el.style.width=Math.max(0,_cr112.width+12)+"px";
+   /* 113판 (#14685) — 노란 박스가 보이면 고정 줄은 '박스 아래끝 + 4px' 경계 뒤로 미끄러져
+      사라집니다. 그 4px 틈(박스 아래끝 ~ 경계)을 순백 판으로 막아, 올라오는 고정 줄과
+      새 장 머리말이 틈으로 비치지 않게 합니다(박스 아래 테두리는 그대로 둡니다). */
+   var _bndM113=0;
+   try{ if(typeof window.__b113PullUpBoundary==="function")_bndM113=window.__b113PullUpBoundary()||0; }catch(_b113m){}
+   if(_bndM113>0.5){
+    var _barM113=document.getElementById("readTodayBar");
+    var _bbM113=_barM113?_barM113.getBoundingClientRect().bottom:(_bndM113-4);
+    top=Math.max(0,_bbM113);
+    mh=Math.max(1,_bndM113-top);
+   }
   }else{
    el.style.left=(rr.left+1)+"px";
    el.style.width=Math.max(0,rr.width-2)+"px";
   }
   el.style.top=top+"px";
-  el.style.height=CONTROLS_BAND_PX+"px";
+  el.style.height=mh+"px";
  }
  function updateScrollEffects(){
   var nowTop=currentScrollTop();
@@ -9454,11 +9483,10 @@ html,body{overscroll-behavior-y:contain}
     shift=Math.min(_trav106,appeared*_trav106/_span106);
    }
   }
-  /* 112판 (#14550) — 노란 박스가 보이면 고정 줄은 박스 아래+8px 자리에 그대로 붙어 있고
-     밀어 올리지 않습니다. 새 장 머리말이 고정 줄 뒤(박스 아래+8px)까지 올라오면
-     viewTop 이 그 자리를 경계로 삼아 장이 바뀌고, 같은 자리에서 고정 줄 내용이 바뀝니다.
-     → 스크롤·pull-up 어느 프레임에도 고정 줄이 노란 박스를 덮지 않습니다. */
-  if(shift>0.5&&(document.documentElement.classList.contains("b111-read")&&typeof window.__b112BarBottomGap==="function"&&window.__b112BarBottomGap()>=0))shift=0;
+  /* 113판 (#14685) — 노란 박스가 보여도 기존 고정 줄을 112판처럼 멈춰 두지 않고
+     새 장 머리말이 올라온 만큼 1:1 로 위로 밀어 올립니다. 자르는 경계는 '박스 아래끝 + 4px'
+     (setControlsTransform 의 clip-path · 아래 updatePullUpTopMask 의 4px 순백 판)이라
+     고정 줄은 그 경계 뒤로 깔끔하게 잘려 사라지고 박스와는 1px도 겹치지 않습니다. */
   if(shift>0.5)setControlsTransform(ctlT-shift);
   updatePullUpTopMask(shift);
   updateFadeBar(appeared,nextVisible);
@@ -9694,6 +9722,8 @@ html,body{overscroll-behavior-y:contain}
    // 밀어 올리던 transform 을 지웁니다(새 장을 그리면 상단 줄은 제자리).
    controls.style.transform="";
    controls.style.willChange="";
+   /* 113판 — 박스 아래 경계로 자르던 clip-path 도 함께 지웁니다. */
+   controls.style.removeProperty("clip-path");
   }
   hidePullUpTopMask();   // 98판 — pull-up 이 끝나면 맨 위 흰 띠 판도 함께 치웁니다.
   setContinFlag(false);
@@ -21851,8 +21881,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='112판';
- var SW_VERSION='v84';
+ var APP_VERSION='113판';
+ var SW_VERSION='v85';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -45507,7 +45537,7 @@ header .brand .logo img{
   /* 106판 — 고정 줄은 본문 패널(#read, 스크롤 상자) 윗변 + 5px. 노란 진도 박스는 스크롤 상자
      밖의 고정 줄이라 따로 더하지 않습니다(열리면 패널 윗변이 그만큼 내려가 있음). */
   function readTop106(){try{if(document.documentElement.classList.contains("b111-read"))return 0;var rd=document.getElementById("read");return rd?rd.getBoundingClientRect().top:0;}catch(_){return 0;}}
-  function stickTop(){var _de=document.documentElement; if(_de.classList.contains("b111-read")){var _g112=5; if(_de.classList.contains("b108-bar-open")){var _h=0;try{_h=parseFloat(getComputedStyle(_de).getPropertyValue("--rtb-sticky-h"))||0;}catch(_e){} _g112=5+_h+8;} return _g112;} var _o=9;try{var _cs=getComputedStyle(_de); if(_de.classList.contains("b108-bar-open"))_o+=(parseFloat(_cs.getPropertyValue("--rtb-sticky-h"))||0)+16;}catch(_e){}return readTop106()+_o;} function fixedTopExtra(){return 0;} /* 111판 — 흐름 스크롤이라 상단 바 shift 보정 없음 */
+  function stickTop(){var _de=document.documentElement; if(_de.classList.contains("b111-read")){var _g112=5; if(_de.classList.contains("b108-bar-open")){var _h=0;try{_h=parseFloat(getComputedStyle(_de).getPropertyValue("--rtb-sticky-h"))||0;}catch(_e){} _g112=5+_h+4;} return _g112;} var _o=9;try{var _cs=getComputedStyle(_de); if(_de.classList.contains("b108-bar-open"))_o+=(parseFloat(_cs.getPropertyValue("--rtb-sticky-h"))||0)+16;}catch(_e){}return readTop106()+_o;} function fixedTopExtra(){return 0;} /* 111판 — 흐름 스크롤이라 상단 바 shift 보정 없음 */
   function overlayOn(){
    var s=window.__pullUpNextChapterState;
    if(!s)return false;
@@ -47541,7 +47571,7 @@ dialog#memoryDialog .mem-head .mem-ref{min-width:0!important;}
     var b112=document.getElementById("readTodayBar");
     if(b112&&!b112.hidden){
      var br112=b112.getBoundingClientRect();
-     if(br112.height>0&&br112.bottom>0){var ch112=(cr&&cr.height)||0; cover=Math.max(cover,br112.bottom+8+ch112+5);}
+     if(br112.height>0&&br112.bottom>0){var ch112=(cr&&cr.height)||0; cover=Math.max(cover,br112.bottom+4+ch112+5);}   /* 113판 (#14748) 8 → 4px */
     }
     if(cover>0)top=cover+3;
    }
@@ -47672,7 +47702,7 @@ dialog#memoryDialog .mem-head .mem-ref{min-width:0!important;}
   --b112-cream:#f7f6f1;
   --b112-edge:5px;      /* [A] 박스 위 크림 여백 · [C] 고정 줄 위·아래 순백 — 9px 의 절반 */
   --b112-side:6px;      /* 고정 줄 좌우 순백 (절 바탕 폭과 일치) */
-  --b112-gap:8px;       /* [B] 박스 ↔ 고정 줄 */
+  --b112-gap:4px;       /* [B] 박스 ↔ 고정 줄 — 113판 (#14748) 8px → 절반 4px */
   --b112-bar-top:5px;   /* 박스 sticky top */
 }
 
@@ -47718,7 +47748,7 @@ html.b111-read body > main.wrap > #read.panel:not(.hidden):not(#b107-x):not(#b10
 }
 html.b111-read.b108-bar-open body > main.wrap > #read.panel:not(.hidden):not(#b107-x):not(#b108-x):not(#b109-x):not(#b111-x):not(#b112-a):not(#b112-b){
   border-top:0!important;
-  padding-top:8px!important;
+  padding-top:4px!important;   /* 113판 (#14748) — [B] 박스 ↔ 고정 줄 8 → 4px */
   border-top-left-radius:0!important;
   border-top-right-radius:0!important;
 }
@@ -47771,12 +47801,12 @@ html.b111-read main.wrap > #read.panel > .controls.b104-ctl-fixed:not(#b108-x):n
   z-index:1002!important;
 }
 html.b111-read.b108-bar-open main.wrap > #read.panel > .controls:not(#b108-x):not(#b111-x):not(#b112-a):not(#b112-b){
-  top:calc(5px + var(--rtb-sticky-h,0px) + 8px)!important;
+  top:calc(5px + var(--rtb-sticky-h,0px) + 4px)!important;   /* 113판 (#14748) 8 → 4px */
 }
 /* 열림 상태의 위 ::before 는 5px → 8px 로 넓어져 [B] 틈을 순백으로 채운다(테두리 아래에서 시작) */
 html.b111-read.b108-bar-open main.wrap > #read.panel > .controls:not(#b108-x):not(#b111-x):not(#b112-a):not(#b112-b)::before{
-  top:-8px!important;
-  height:8px!important;
+  top:-4px!important;      /* 113판 (#14748) — 4px 틈을 순백으로 채움(8 → 4px) */
+  height:4px!important;
   border-radius:0!important;
 }
 </style>
@@ -47816,7 +47846,7 @@ html.b111-read.b108-bar-open main.wrap > #read.panel > .controls:not(#b108-x):no
    if(!bar||bar.hidden)return -1;
    var r=bar.getBoundingClientRect();
    if(!(r.height>0))return -1;
-   return r.bottom+8;
+   return r.bottom+4;   /* 113판 (#14748) — 박스 아래끝 + 4px (8 → 4px) */
   }catch(_){return -1;}
  }
  function syncBarH(){
@@ -47874,6 +47904,153 @@ html.b111-read.b108-bar-open main.wrap > #read.panel > .controls:not(#b108-x):no
  setTimeout(syncBarH,0);
  setTimeout(syncBarH,120);
  try{ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",syncBarH); }catch(_){}
+})();
+</script>
+<style id="book113-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   113판 (v85) — 고정 줄 위 순백 띠 윗 모서리 둥글게 (#14726)
+
+   · 112판은 #read > .controls::before 위 띠도 border-radius:0 (직선)이었습니다.
+     그런데 스크롤 0 근처에서는 그 띠가 #read 흰 카드의 둥근 윗모서리(18px) 바깥
+     크림(#f7f6f1) 위로 각진 흰 귀퉁이로 삐져나와 보였습니다.
+   · 카드 윗모서리가 화면에 남아 있는 동안(#read 에 b45-pinned 가 붙기 전)에는
+     띠의 위쪽 두 모서리를 카드와 같은 둥글기(16px 16px 0 0)로 맞춥니다.
+   · 화면 맨 위(또는 노란 박스 아래)에 붙박이로 붙은 뒤(b45-pinned)에는 지금처럼 직선 —
+     모서리에 본문 글씨가 비치지 않게 합니다.
+   · 여백 수치(5px · 4px · 좌우 6px)는 하나도 바꾸지 않습니다.
+   ══════════════════════════════════════════════════════════════════════════════ */
+html #read:not(.b45-pinned) > .controls:not(#b112-a):not(#b112-b)::before{
+  border-radius:16px 16px 0 0!important;
+}
+html.b111-read.b108-bar-open main.wrap > #read.panel:not(.b45-pinned) > .controls:not(#b108-x):not(#b111-x):not(#b112-a):not(#b112-b)::before{
+  border-radius:16px 16px 0 0!important;
+}
+</style>
+<script id="book113-js">
+/* ── 113판 (v85) ───────────────────────────────────────────────────────────────
+   ① pull-up (#14685 · #14735) — 노란 진도 박스(#readTodayBar)가 보여도 기존 고정 줄(.controls)이
+      새 장 머리말이 올라온 만큼 1:1 로 부드럽게 위로 밀려 사라집니다
+      (112판은 박스가 보이면 겹침을 피하려고 고정 줄을 밀지 않고 제자리에 얼려 두었습니다).
+      · 자르는 경계 = #readTodayBar 아래끝 + 4px (= 고정 줄이 원래 붙어 있는 자리).
+      · 고정 줄은 그 경계 위로 clip-path 로 잘려 사라지고(경계 위 = 4px 틈 + 노란 박스),
+        4px 틈(박스 아래끝 ~ 경계)은 #b98TopMask 순백 판(z 1003)으로 막습니다.
+      · 노란 박스는 z 1180 > 고정 줄 1002 이라, 박스 자리로 올라간 고정 줄은 박스 뒤로 숨습니다.
+      · 박스가 숨겨진(닫힘) 상태에서는 예전처럼 화면 맨 위(0px)가 경계이고 5px 순백 판을 씁니다.
+   ② pull-down (#14777) — 이전 장을 끌어내리면, 내려오는 경계 줄(.pull-prev-boundary — 지금 장
+      31장 머리말과 같은 자리·같은 모양의 복제 줄)이 그 자리에서 이어져 1:1 로 내려오고,
+      그 위에 있던 위쪽 창(머리·탭·노란 박스)은 1프레임 만에 사라지지 않고 손가락이 내려온 만큼
+      (k = prevTotal - scrollTop) 1:1 로 위로 부드럽게 밀려 올라가 화면 밖으로 사라집니다.
+      · 고정 줄을 opacity 0 으로 감추는 112판 규칙(data-top-hidden)과, 경계 줄이 화면 아래로
+        빠지면 새 고정 줄이 제자리에 불투명하게 바로 안착하는 exit 규칙은 그대로 둡니다
+        (112판처럼 화면에는 .controls 줄이 언제나 하나만 보입니다).
+      · 손을 되돌리면(k→0) 위쪽 창이 같은 식으로 제자리로 내려오고, 1절 자리(scrollTop→0)에서는
+        scrollTop 이 줄어드는 만큼 창이 저절로 제자리로 돌아옵니다(sh = min(k, T, s)).
+   ③ 노란 박스 부드럽게 걸림 (#14788) — pull-down 중에는 노란 박스가 위쪽 창과 함께 손가락 따라
+      올라가 사라지고(105 → 5 로 툭 튀지 않음), 일반 스크롤에서는 sticky 1:1 로 top:5px 에 걸리며,
+      scrollTop 이 줄면 그대로 제자리(탭 아래)로 돌아옵니다.
+   ④ window.__b113PullUpBoundary() — 지금 pull-up 이 잘려야 할 경계(px)
+        박스 보임 = 박스 아래끝 + 4 · 숨김·닫힘 = 0
+   ⑤ window.__b113State() — 검증용 읽기 전용 상태.
+   ────────────────────────────────────────────────────────────────────────────── */
+(function(){
+ "use strict";
+ if(window.__b113)return;
+ var root=document.documentElement;
+ var GAP=4, BAND=5, SIDE=6, BAR_TOP=5;
+ window.__b113={installed:true,version:"113판 (v85)",band:BAND,side:SIDE,gap:GAP,barTop:BAR_TOP};
+ window.__b113PullUpBoundary=function(){
+  try{
+   if(!root||!root.classList.contains("b111-read"))return 0;
+   if(typeof window.__b112BarBottomGap!=="function")return 0;
+   var g=window.__b112BarBottomGap();
+   return g>0.5?g:0;
+  }catch(_){return 0;}
+ };
+
+ /* ── ② pull-down: 위쪽 창(머리·탭·노란 박스)을 손가락 따라 위로 밀어 올림 ─────────── */
+ var PG=null;
+ function setTy(el,ty){
+  if(!el||!el.style)return;
+  /* 문서 CSS 가 header·탭·박스에 transform:…!important 를 걸고 있어(110·111판 규칙)
+     인라인도 !important 로 올려야 실제로 움직입니다. */
+  if(Math.abs(ty)>0.05){
+   try{el.style.setProperty("transform","translate3d(0,"+ty.toFixed(2)+"px,0)","important");}catch(_){el.style.transform="translate3d(0,"+ty.toFixed(2)+"px,0)";}
+   el.style.setProperty("will-change","transform");
+  }else{
+   el.style.removeProperty("transform");
+   el.style.removeProperty("will-change");
+  }
+ }
+ function prevReset(){
+  try{
+   if(PG){
+    setTy(PG.hd,0); setTy(PG.nav,0); setTy(PG.bar,0);
+    if(PG.hd){PG.hd.style.removeProperty("position");PG.hd.style.removeProperty("z-index");PG.hd.style.removeProperty("will-change");}
+    if(PG.nav){PG.nav.style.removeProperty("position");PG.nav.style.removeProperty("z-index");PG.nav.style.removeProperty("will-change");}
+   }
+  }catch(_){}
+  PG=null;
+  try{root.classList.remove("b113-prev-slide");}catch(_e){}
+ }
+ window.__b113PrevReset=prevReset;
+ window.__b113PrevSlide=function(s){
+  try{
+   if(!root.classList.contains("b111-read"))return null;
+   var st=window.__pullUpNextChapterState||{};
+   var PT=st.prevTotal||0;
+   if(!(PT>0)){ if(PG)prevReset(); return; }
+   if(s===undefined||s===null||!isFinite(s))s=(window.scrollY||window.pageYOffset||0);
+   if(!PG){
+    var hd=document.querySelector("body > header");
+    var nav=document.querySelector("main.wrap > nav.tabs");
+    var bar=document.getElementById("readTodayBar");
+    var navR=nav?nav.getBoundingClientRect():null;
+    var navTop0=navR?navR.top+s:62;
+    var navH=navR?navR.height:38;
+    var barShown=!!(bar&&!bar.hidden&&bar.getBoundingClientRect().height>0);
+    var barR=barShown?bar.getBoundingClientRect():null;
+    var barTop0=navTop0+navH+5;      /* 탭 아래 크림 5px 아래 = 노란 박스가 흐름에서 시작하는 자리 */
+    var barH=barR?barR.height:0;
+    var ctl=document.querySelector("#read > .controls");
+    var cr=ctl?ctl.getBoundingClientRect():{height:55};
+    var Tt=Math.max(0,barTop0+(barShown?barH:0)+4+(cr.height||55)+5);  /* 위쪽 덩어리(헤더…고정 줄+5px)가 다 빠지는 이동 거리 */
+    if(hd){try{hd.style.setProperty("position","relative","important");hd.style.setProperty("z-index","1002","important");}catch(_h){}}
+    if(nav){try{nav.style.setProperty("position","relative","important");nav.style.setProperty("z-index","1002","important");}catch(_n){}}
+    PG={hd:hd,nav:nav,bar:bar,barShown:barShown,barTop0:barTop0,barH:barH,T:Tt};
+    try{root.classList.add("b113-prev-slide");}catch(_c){}
+   }
+   var k=PT-s; if(k<0)k=0;
+   /* 올라가는 거리: 손가락 1:1, 최대 T(화면 밖), 그리고 scrollTop 이 T 아래로 줄면 그만큼만(제자리로 돌아옴) */
+   var sh=Math.min(k,PG.T,Math.max(0,s));
+   if(sh<0)sh=0;
+   /* 머리·탭: 자연 위치는 top0 - s, 원하는 화면 위치는 top0 - sh → translate = s - sh */
+   setTy(PG.hd, s-sh);
+   setTy(PG.nav, s-sh);
+   /* 노란 박스: sticky(자연 top = max(5, barTop0 - s)) 에서 원하는 화면 위치 = barTop0 - sh (5px 에서 멈추지 않고 계속 위로) */
+   if(PG.barShown&&PG.bar){
+    var natB=Math.max(BAR_TOP,PG.barTop0-s);
+    var desB=PG.barTop0-sh;
+    setTy(PG.bar, desB-natB);
+   }
+   return;
+  }catch(_){}
+ };
+ window.__b113State=function(){
+  try{
+   var c=document.querySelector("#read > .controls");
+   var b=document.getElementById("readTodayBar");
+   var m=document.getElementById("b98TopMask");
+   var cr=c?c.getBoundingClientRect():null;
+   var br=(b&&!b.hidden)?b.getBoundingClientRect():null;
+   var mr=(m&&m.style.display!=="none")?m.getBoundingClientRect():null;
+   var cs=c?getComputedStyle(c):null;
+   return {boundary:window.__b113PullUpBoundary(), barShown:!!br&&br.height>0,
+    bar:br?{t:+br.top.toFixed(2),b:+br.bottom.toFixed(2),h:+br.height.toFixed(2)}:null,
+    ctl:cr?{t:+cr.top.toFixed(2),b:+cr.bottom.toFixed(2),h:+cr.height.toFixed(2),tr:cs.transform,clip:cs.clipPath,pos:cs.position,op:cs.opacity}:null,
+    mask:mr?{t:+mr.top.toFixed(2),b:+mr.bottom.toFixed(2),l:+mr.left.toFixed(1),w:+mr.width.toFixed(1)}:null,
+    prevSlide:!!PG};
+  }catch(_){return null;}
+ };
 })();
 </script>
 </html>
