@@ -371,6 +371,7 @@ html.b107-nomeasure main.wrap > nav.tabs{transition:none!important;}
  var PANELS=["read","search","saved","settings"];
  function panel(id){return document.getElementById(id);}
  function active(){
+  try{ if(document.documentElement&&document.documentElement.classList.contains("b111-read"))return document.body; }catch(_){}
   for(var i=0;i<PANELS.length;i++){
    var el=panel(PANELS[i]);
    if(el&&!el.classList.contains("hidden"))return el;
@@ -3270,7 +3271,7 @@ header .brand .logo img{width:100%!important;height:100%!important;object-fit:co
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 110판 (v82)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 111판 (v83)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -8252,7 +8253,7 @@ html,body{overscroll-behavior-y:contain}
   return Math.max((doc&&doc.clientHeight)||0,window.innerHeight||0,(docEl&&docEl.clientHeight)||0);
  }
  /* 106판 — 본문 패널(#read, 스크롤 상자)의 화면 위쪽 끝. 머리말이 "맨 위에 닿았다" 의 기준입니다. */
- function viewTop(){var r=readPanel();try{return r?r.getBoundingClientRect().top:0;}catch(_){return 0;}}
+ function viewTop(){var r=readPanel();try{ if(document.documentElement.classList.contains("b111-read"))return 0; return r?r.getBoundingClientRect().top:0;}catch(_){return 0;}}
  /* 106판 — 본문이 보이는 아래 끝(하단 둥근 바에 가린 부분 거오기) */
  function pullBottomLimit(){try{var b=barEl();if(b){var r=b.getBoundingClientRect();if(r.height>0&&r.top>viewTop()+40&&r.top<viewportHeight())return r.top;}}catch(_){}return viewportHeight();}
 
@@ -9095,7 +9096,7 @@ html,body{overscroll-behavior-y:contain}
      본문이 짧은 장에서 1:1 로 끌어내릴 수 있게 아래 여백만 조절합니다. */
   if(state.prevPad>0){
    var rd106=readPanel();
-   var H106=rd106?rd106.clientHeight:viewportHeight();
+   var H106=(rd106&&!document.documentElement.classList.contains("b111-read"))?rd106.clientHeight:viewportHeight();
    var _se106=document.scrollingElement||document.documentElement;
    var contentH=(((_se106&&_se106.scrollHeight)||0))-state.prevPad;
    var need=Math.ceil(s+H106-contentH+2);
@@ -9342,7 +9343,7 @@ html,body{overscroll-behavior-y:contain}
       → 상단 바(헤더·탭 줄) 위로 밀려 나오는 일 없이 패널 윗변 밑으로 미끄러져 사라집니다. */
    var rd106=readPanel();
    if(rd106&&ty<0){
-    var rt106=rd106.getBoundingClientRect().top;
+    var rt106=document.documentElement.classList.contains("b111-read")?0:rd106.getBoundingClientRect().top;
     var base106=parseFloat(controls.style.top);
     if(!isFinite(base106))base106=rt106+9;
     var clipTop=rt106-(base106+ty);
@@ -9387,7 +9388,7 @@ html,body{overscroll-behavior-y:contain}
   var gap=CONTROLS_BAND_PX;
   try{var t=c?parseFloat(window.getComputedStyle(c).top):NaN;if(isFinite(t)&&t>=0)gap=t;}catch(_){}
   /* 106판 — 고정 줄은 패널(스크롤 상자) 윗변 + 5px. 흰 띠 판은 그 바로 위 5px(패널 윗변). */
-  var top=rr.top;
+  var top=document.documentElement.classList.contains("b111-read")?0:rr.top;
   var el=ensureTopMask();
   el.style.display="block";
   el.style.left=(rr.left+1)+"px";
@@ -15832,7 +15833,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    note.className='b32-tnote';
    a.parentNode.insertBefore(note,a);
   }
-  note.textContent='오른쪽 \u2261 손잡이 또는 번역 이름을 잠깐(0.16초) 누르고 끌면 순서를 바꿀 수 있습니다';
+  note.textContent='오른쪽 \u2261 손잡이를 잡고 끌면 순서를 바꿀 수 있습니다';
  }
 
  /* ── 앱의 목록 만들기·검색을 우리 것으로 ──────────────────────────────────────── */
@@ -16219,6 +16220,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   var t=e.target&&e.target.closest?e.target.closest('.b32-tcell'):null;
   if(!t)return;
   if(e.target.closest('.b32-top'))return;              /* 맨위 단추에서는 끌기 시작 안 함 */
+  if(e.target.closest('.translation-choice'))return;  /* 111판 (#14290) — 번역 이름 글자로는 순서 이동 안 함(짧은 탭 선택은 그대로) */
   if(drag)cancelDrag();
   drag={cell:t,x0:e.clientX,y0:e.clientY,lastX:e.clientX||0,lastY:e.clientY||0,active:false,armed:false,moved:false,reordered:false,timer:null,t0:Date.now(),
         pointerId:e.pointerId,handle:null,lost:false};
@@ -19727,10 +19729,10 @@ html.b34-dragging body{
    row.dataset.slot=String(n);
    row.innerHTML='<div class="mem-head">'
      +'<span class="mem-no">'+n+'번</span>'
+     +'<button type="button" class="mem-btn mem-save" id="memorySave'+n+'" data-slot="'+n+'">저장</button>'
      +'<span class="mem-ref" id="memoryRef'+n+'">'+refHTML(s)+'</span>'
      +'</div>'
      +'<div class="mem-actions">'
-     +'<button type="button" class="mem-btn mem-save" id="memorySave'+n+'" data-slot="'+n+'">저장</button>'
      +'<button type="button" class="mem-btn mem-go" id="memoryGo'+n+'" data-slot="'+n+'"'
      +(s?'':' disabled')+'>이동</button>'
      +'</div>';
@@ -20251,7 +20253,7 @@ html.b34-dragging body{
   return b.getBoundingClientRect().bottom;
  }
  function band(){
-  var top=barBottom()+4;
+  var top=barBottom()+(document.documentElement.classList.contains("b111-read")?13:4);
   var bottom=Math.min(panelTop(),window.innerHeight-6);
   if(bottom-top<180)bottom=window.innerHeight-6;   /* 판이 아주 클 때의 안전선 */
   return {top:top,bottom:bottom};
@@ -21216,6 +21218,7 @@ html.b34-dragging body{
     try{
      var t=parseFloat(getComputedStyle(controls).top);if(!isFinite(t))t=PIN_TOP;
      if(controls.classList.contains('b104-ctl-fixed'))return t;
+     if(document.documentElement.classList.contains('b111-read'))return t; /* 111판 — body 스크롤 상자 */
      var rd=document.getElementById('read');
      if(rd){var rs=getComputedStyle(rd);return rd.getBoundingClientRect().top+(parseFloat(rs.borderTopWidth)||0)+(parseFloat(rs.paddingTop)||0)+t;}
      return t;
@@ -21836,8 +21839,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='110판';
- var SW_VERSION='v82';
+ var APP_VERSION='111판';
+ var SW_VERSION='v83';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -38651,6 +38654,12 @@ main.wrap:has(> #read.panel:not(.hidden)){ padding-bottom:0!important; }
   var c=controlsEl();
   if(!c)return 0;
   try{
+   if(document.documentElement.classList.contains("b111-read")){
+    var _y=window.pageYOffset||window.scrollY||0;
+    var _rs=getComputedStyle(read),_cs=getComputedStyle(c);
+    var _docReadTop=read.getBoundingClientRect().top+_y;
+    return Math.max(0,Math.round(_docReadTop+(parseFloat(_rs.borderTopWidth)||0)+(parseFloat(_rs.paddingTop)||0)+(parseFloat(_cs.marginTop)||0)-(parseFloat(_cs.top)||0)));
+   }
    var rcs=getComputedStyle(read),ccs=getComputedStyle(c);
    var bt=parseFloat(rcs.borderTopWidth)||0,pt=parseFloat(rcs.paddingTop)||0;
    var mt=parseFloat(ccs.marginTop)||0,st=parseFloat(ccs.top)||0;
@@ -41651,7 +41660,7 @@ body:has(#settings:not(.hidden)) #settings .b35-panel-head{
  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
  function scrollYNow() { return window.pageYOffset || window.scrollY || document.documentElement.scrollTop || 0; }
  /* 106판 — 스크롤 상자(#read)의 위쪽 끝(패딩 상자 윗변). 고정 줄은 이 위에 sticky 로 붙습니다. */
- function areaTopNow() { var rd = document.getElementById('read'); if (!rd) return 0; try { var cs = getComputedStyle(rd); return rd.getBoundingClientRect().top + (parseFloat(cs.borderTopWidth) || 0); } catch (e) { return 0; } }
+ function areaTopNow() { if (document.documentElement.classList.contains('b111-read')) return 0; var rd = document.getElementById('read'); if (!rd) return 0; try { var cs = getComputedStyle(rd); return rd.getBoundingClientRect().top + (parseFloat(cs.borderTopWidth) || 0); } catch (e) { return 0; } }
  function isStickyPos(cs) { return cs.position === 'sticky' || cs.position === '-webkit-sticky' || cs.position === 'fixed'; }
  function isShown(el) {
   if (!el || !el.isConnected) return false;
@@ -45485,8 +45494,8 @@ header .brand .logo img{
   }
   /* 106판 — 고정 줄은 본문 패널(#read, 스크롤 상자) 윗변 + 5px. 노란 진도 박스는 스크롤 상자
      밖의 고정 줄이라 따로 더하지 않습니다(열리면 패널 윗변이 그만큼 내려가 있음). */
-  function readTop106(){try{var rd=document.getElementById("read");return rd?rd.getBoundingClientRect().top:0;}catch(_){return 0;}}
-  function stickTop(){var _o=9;try{var _de=document.documentElement,_cs=getComputedStyle(_de); if(_de.classList.contains("b108-bar-open"))_o+=(parseFloat(_cs.getPropertyValue("--rtb-sticky-h"))||0)+16;}catch(_e){}return readTop106()+_o;} function fixedTopExtra(){try{var _de2=document.documentElement,_cs2=getComputedStyle(_de2);var _sh2=parseFloat(_cs2.getPropertyValue("--b110-shift"));if(!isFinite(_sh2))_sh2=_de2.classList.contains("b107-topbar-hidden")?-9999:0;var _th2=parseFloat(_cs2.getPropertyValue("--b108-top-h"))||0;return Math.max(0,_th2+_sh2);}catch(_e2){}return 0;}
+  function readTop106(){try{if(document.documentElement.classList.contains("b111-read"))return 0;var rd=document.getElementById("read");return rd?rd.getBoundingClientRect().top:0;}catch(_){return 0;}}
+  function stickTop(){var _de=document.documentElement; if(_de.classList.contains("b111-read")&&_de.classList.contains("b108-bar-open")){var _h=0;try{_h=parseFloat(getComputedStyle(_de).getPropertyValue("--rtb-sticky-h"))||0;}catch(_e){}return 8+_h;} var _o=9;try{var _cs=getComputedStyle(_de); if(_de.classList.contains("b108-bar-open"))_o+=(parseFloat(_cs.getPropertyValue("--rtb-sticky-h"))||0)+16;}catch(_e){}return readTop106()+_o;} function fixedTopExtra(){return 0;} /* 111판 — 흐름 스크롤이라 상단 바 shift 보정 없음 */
   function overlayOn(){
    var s=window.__pullUpNextChapterState;
    if(!s)return false;
@@ -45580,7 +45589,7 @@ header .brand .logo img{
     var expected=Math.max(bt, flowTopFromRead());
     var r=ctl.getBoundingClientRect();
     if(!(r.height>0))return;
-    if(overlayOn()||(!document.documentElement.classList.contains("b108-sliding")&&!document.documentElement.classList.contains("b107-nomeasure")&&Math.abs(r.top-expected)>1.2))engage();
+    if(overlayOn()||(!document.documentElement.classList.contains("b111-read")&&!document.documentElement.classList.contains("b108-sliding")&&!document.documentElement.classList.contains("b107-nomeasure")&&Math.abs(r.top-expected)>1.2))engage();
    }else{
     if(!S.spacer||!S.spacer.isConnected){
      /* 빈 칸이 사라졌다면(다른 스크립트가 #read 자식을 갈아엎은 경우) 스스로 풀립니다. */
@@ -46137,6 +46146,8 @@ body:has(#settings:not(.hidden)) #settings .b35-panel-head{
  var PANELS=["read","search","saved","settings"];
  function panel(id){return document.getElementById(id);}
  function activePanel(){
+  /* 111판 — 성경 읽기 탭에서는 body 가 문서 스크롤 상자 */
+  if(document.documentElement.classList.contains("b111-read"))return document.body;
   for(var i=0;i<PANELS.length;i++){
    var el=panel(PANELS[i]);
    if(el&&!el.classList.contains("hidden"))return el;
@@ -46191,6 +46202,11 @@ body:has(#settings:not(.hidden)) #settings .b35-panel-head{
    },{passive:true});
   })(panel(PANELS[i]));
  }
+ /* 111판 — 읽기 탭에서는 body 스크롤도 window 로 알림 */
+ if(document.body)document.body.addEventListener("scroll",function(){
+  STAT.scrollEvents++;
+  try{window.dispatchEvent(new Event("scroll"));STAT.synth++;}catch(e){}
+ },{passive:true});
 
  /* ⑤ 우측 빈 동그라미 — 마지막으로 터치 선택한 절에서만 표시 (#13392)
     본문 절 클릭(선택 토글)은 #verses 의 click 리스너가 먼저 처리합니다. 그 뒤에 도달하는
@@ -46646,7 +46662,7 @@ html #read.b45-pinned > .controls:not(#b108-x)::after{ bottom:-5px!important; }
  /* ══════════════════ ② 상단 바 — GPU transform 슬라이드 ══════════════════ */
  var CLS="b107-topbar-hidden";
  var HIDE_AT=40,SHOW_AT=24,HYST=12;
- var hidden=root.classList.contains(CLS);
+ var hidden=false; /* 111판 — 상단 바는 흐름 스크롤이 대신 옮긴다 */
  var lastST=0,hideArm=0,raf=0,ready=false,armed=false,suppressUntil=0,slideTimer=0,wasPullPrev=false;
 
  function pad2(n){return (n<10?"0":"")+n;}
@@ -46684,6 +46700,7 @@ html #read.b45-pinned > .controls:not(#b108-x)::after{ bottom:-5px!important; }
   }catch(e){}
  }
  function setHidden(v,why){
+  if(window.__b111)return;
   if(v===hidden)return;
   hidden=v;
   if(v)root.classList.add(CLS);else root.classList.remove(CLS);
@@ -46700,6 +46717,7 @@ html #read.b45-pinned > .controls:not(#b108-x)::after{ bottom:-5px!important; }
  function hide(why){if(!hidden)setHidden(true,why||"hide");}
  function update(){
   raf=0;
+  if(window.__b111)return;
   if(!ready||!read)return;
   if(!isReadTab()){if(hidden)setHidden(false,"tab-not-read");lastST=0;hideArm=0;return;}
   var st=readST();
@@ -47078,103 +47096,494 @@ html.b110 body:has(#settings:not(.hidden)) #settings .b35-panel-head::before{
 }
 </style>
 <script id="book110-js">
-/* ── 110판 (v82) ───────────────────────────────────────────────────────────────
-   ① 상단 바 1:1 스크롤 연동 (#14149)
-      · 매 스크롤마다 --b110-shift = -min(scrollTop, TOP_H) 를 즉시 계산해 CSS 로 넘깁니다.
-        header · nav.tabs · body::before/after 는 그 값만큼 translate3d (transition 없음).
-      · pull-down(이전 장 당기기) · pull-up(다음 장 밀어 올리기) 중에는 -TOP_H 로 완전히 숨김.
-      · 성경 읽기 탭이 아니면(#settings · #search · #saved) 0 — 제자리 고정.
-      · 노란 진도 박스(#readTodayBar)용 --b110-barshift 는 -min(shift, TOP_H-8).
-   ② 9px 순백 띠·설정 머리줄 가리기는 style110.css 가 맡습니다(상태와 무관하게 항상).
-   ────────────────────────────────────────────────────────────────────────────── */
+/* 111판 (v83) — 110판의 JS --b110-shift(매 스크롤 translate3d)는 꺼 둡니다.
+   (상단 바·고정 줄이 같은 네이티브 스크롤 레이어에서 1:1 로 움직이므로 JS 추적 0회)
+   CSS 의 var(--b110-shift, 0px) 는 값이 없어 0px 로 풀리고, html.b110 클래스와
+   호환 객체만 남깁니다 — 설정(#settings) 머리줄 고침(110 CSS)이 계속 적용되도록. */
 (function(){
  "use strict";
  if(window.__b110)return;
- window.__b110={installed:true,version:"110판 (v82)",band:9,radius:16};
+ window.__b110={installed:true,version:"110판 (v82)",disabledBy111:true,band:9,radius:16};
+ try{document.documentElement.classList.add("b110");}catch(_){}
+ var noop=function(){};
+ window.__b110Topbar={apply:noop,sync:noop,shift:function(){return 0;},topH:function(){return 0;}};
+})();
+</script>
+<style id="book111-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   111판 (v83) — 상단 바 + 고정 줄을 같은 네이티브 스크롤 레이어로 결합 (#14239 · #14252)
+
+   110판: header · nav.tabs 는 position:fixed 로 두고 JS(--b110-shift, scroll+rAF)가
+           매 프레임 translate3d 로 따라 올렸고, .controls(#read 안 sticky)는 네이티브로
+           움직였다 → 터치 스크롤 때 컴포지터가 JS 보다 1~2프레임 앞서 둘이 살짝 분리·흔들림.
+   111판(안 A): 성경 읽기 탭(html.b111-read)일 때만 body 가 문서 스크롤 상자
+                (html 은 잠금 · body 100dvh · overflow-y:auto — 103판 구조)가 되고,
+                header · nav.tabs · #readTodayBar · #read 는 모두 body 안 **일반 흐름**에
+                놓입니다. .controls 는 #read 안에서 position:sticky; top:9px.
+                → header·nav·controls 가 브라우저의 **같은 컴포지터 스크롤 레이어**에서
+                  JS 0회로 1:1 로 함께 움직입니다.
+                → JS --b110-shift 없음(0회) · 고정 줄 top 은 맨 위 9px(순백 여백·16px 모서리).
+
+   그 밖에:
+   ② 노란 진도 박스(#readTodayBar)도 흐름 속 sticky(top:8px) + 위·아래 순백 스커트
+      (::before 8px · ::after 17px) — 노란 박스·상단·고정 줄 사이로 본문이 1px도 비치지 않음 (#14339)
+   ③ 번역 선택 창(#translationDialog) 아래 여백 — 맨 카드가 잘리지 않게 (#14310)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 읽기 탭: body = 문서 스크롤 상자 (103판 구조) ───────────────────────────── */
+html.b111-read body:not(#b111-x){
+  display:block!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;
+  overscroll-behavior-x:none!important;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none!important;
+}
+html.b111-read body::-webkit-scrollbar{ display:none!important; width:0!important; height:0!important; }
+
+/* header — 흐름 속 첫 줄 (full-bleed · 고정 아님 · transform 없음) */
+html.b111-read body > header:not(#b108-x):not(#b109-x):not(#b111-x){
+  position:static!important;
+  top:auto!important; left:auto!important; right:auto!important; bottom:auto!important;
+  flex:none!important;
+  width:100%!important;
+  height:auto!important; max-height:none!important; min-height:0!important;
+  margin:0!important;
+  z-index:auto!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+  will-change:auto!important;
+  transition:none!important;
+  pointer-events:auto!important;
+}
+
+/* main.wrap — 흐름 속 일반 블록 (flex 아님 · overflow 보임) */
+html.b111-read body > main.wrap:not(#b108-x):not(#b111-x){
+  display:block!important;
+  flex:none!important;
+  height:auto!important;
+  max-height:none!important;
+  min-height:0!important;
+  overflow:visible!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  contain:none!important;
+  transform:none!important;
+}
+
+/* nav.tabs — 흐름 속 탭 줄 (header 아래 8 / 넓은 화면 20 · 아래 8 / 18) */
+html.b111-read main.wrap > nav.tabs:not(#b108-x):not(#b111-x){
+  position:static!important;
+  top:auto!important; left:auto!important; right:auto!important;
+  width:auto!important; max-width:none!important;
+  height:auto!important;
+  margin:8px 0 8px!important;
+  z-index:auto!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+  will-change:auto!important;
+  transition:none!important;
+  pointer-events:auto!important;
+  flex:none!important;
+  overflow:visible!important;
+}
+@media (min-width:651px) and (min-height:521px){
+  html.b111-read main.wrap > nav.tabs:not(#b108-x):not(#b111-x){
+    margin:20px 0 18px!important;
+  }
+}
+/* b107-topbar-hidden 가 남아도 읽기 탭 흐름에서는 절대 접히지 않게 (안전 여분) */
+html.b111-read.b107-topbar-hidden body > header:not(#b108-x):not(#b111-x){
+  height:auto!important;
+  padding-top:10px!important; padding-bottom:10px!important;
+  opacity:1!important; pointer-events:auto!important; transform:none!important;
+}
+html.b111-read.b107-topbar-hidden main.wrap > nav.tabs:not(#b108-x):not(#b111-x){
+  height:auto!important; margin:8px 0 8px!important; opacity:1!important; pointer-events:auto!important;
+}
+@media (min-width:651px) and (min-height:521px){
+  html.b111-read.b107-topbar-hidden body > header:not(#b108-x):not(#b111-x){
+    padding-top:20px!important; padding-bottom:20px!important;
+  }
+  html.b111-read.b107-topbar-hidden main.wrap > nav.tabs:not(#b108-x):not(#b111-x){
+    margin:20px 0 18px!important;
+  }
+}
+
+/* 노란 진도 박스(#readTodayBar) — 흐름 속 sticky(top:8px) + 위·아래 순백 스커트 (#14339) */
+html.b111-read main.wrap > #readTodayBar.read-today-bar:not(#b108-x):not(#b111-x){
+  position:sticky!important;
+  top:8px!important;
+  left:auto!important; right:auto!important;
+  width:auto!important; max-width:none!important;
+  margin:0 0 8px!important;
+  z-index:1180!important;
+  transform:none!important;
+  will-change:auto!important;
+  transition:none!important;
+  overflow:visible!important;
+}
+html.b111-read main.wrap > #readTodayBar.read-today-bar:not(#b108-x):not(#b111-x)::before,
+html.b111-read main.wrap > #readTodayBar.read-today-bar:not(#b108-x):not(#b111-x)::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  left:0!important; right:0!important;
+  background:#ffffff!important;
+  pointer-events:none!important;
+  z-index:0!important;
+}
+html.b111-read main.wrap > #readTodayBar.read-today-bar:not(#b108-x):not(#b111-x)::before{
+  top:-9px!important; height:9px!important;  /* 절대 위치 기준은 padding box(테두리 1px 안쪽) → 테두리 위까지 9px */
+}
+html.b111-read main.wrap > #readTodayBar.read-today-bar:not(#b108-x):not(#b111-x)::after{
+  content:none!important; display:none!important;   /* 111판 (#14358) — 박스는 고정 줄에 딱 붙어 한 덩어리라 아래 스커트 없음 */
+}
+
+/* #read 카드 — 흐름 속 카드 (맨 위 1px 테두리 · 18px 모서리 · 세로 스크롤 아님) */
+html.b111-read body > main.wrap > #read.panel:not(.hidden):not(#b107-x):not(#b108-x):not(#b109-x):not(#b111-x){
+  position:static!important;
+  display:block!important;
+  flex:none!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  overflow:visible!important;
+  border-top:1px solid var(--line,#e6e8e1)!important;
+  border-radius:18px!important;
+  background:#ffffff!important;
+  transform:none!important;
+  contain:none!important;
+  -webkit-overflow-scrolling:auto;
+}
+
+/* 고정 줄(.controls) — #read 안 sticky · 맨 위 9px (body 스크롤 상자 기준) */
+html.b111-read main.wrap > #read.panel > .controls:not(#b108-x):not(#b111-x){
+  position:sticky!important;
+  top:9px!important;
+  margin-top:0!important;
+  margin-bottom:9px!important;   /* 111판 (#14418) — 아래 9px 띠가 다음 내용(소개 줄·1절)을 덮지 않고 정확히 9px 한 겹 여백 */
+  z-index:1002!important;
+}
+html.b111-read main.wrap > #read.panel > .controls.b104-ctl-fixed:not(#b108-x):not(#b111-x){
+  position:fixed!important;
+  margin-top:0!important;
+  z-index:1002!important;
+}
+/* ── 노란 진도 박스가 열려 있으면 박스와 고정 줄이 딱 붙은 한 덩어리 (#14358) ────────
+   · 박스(bottom) = 고정 줄(top) — 틈 0px
+   · 박스 윗변(TOP_H)과 고정 줄 윗변(TOP_H+h)이 같은 비율로 흐름을 따라 올라가고,
+     박스가 맨 위 8px 에 닿는 바로 그 순간 고정 줄도 8px+h 에 붙습니다 (둘이 함께 고정). */
+html.b111-read.b108-bar-open main.wrap > #readTodayBar.read-today-bar:not(#b108-x):not(#b111-x){
+  margin-bottom:0!important;
+  border-radius:10px 10px 0 0!important;
+  box-shadow:none!important;
+}
+html.b111-read.b108-bar-open body > main.wrap > #read.panel:not(.hidden):not(#b107-x):not(#b108-x):not(#b109-x):not(#b111-x){
+  border-top:0!important;
+  padding-top:0!important;
+  border-top-left-radius:0!important;
+  border-top-right-radius:0!important;
+}
+html.b111-read.b108-bar-open main.wrap > #read.panel > .controls:not(#b108-x):not(#b111-x){
+  top:calc(8px + var(--rtb-sticky-h,0px))!important;
+}
+
+/* body::before(크림 판) · body::after(카드 윗 테두리) — 흐름 속에서는 필요 없음 */
+html.b111-read body::before,
+html.b111-read body::after{
+  content:none!important;
+  display:none!important;
+}
+
+/* ── ④ 메모리 창 — [저장] 을 번호(1~5) 바로 옆으로 (#14385) ─────────────────────
+   한 줄: [1번] [저장] [범위 …………] [이동]  (1줄 높이 42px · 긴 범위 자동 축소 유지) */
+dialog#memoryDialog .mem-head .mem-btn.mem-save{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:40px!important;
+  height:30px!important; min-height:30px!important; max-height:30px!important;
+  padding:0 7px!important;
+  border-radius:8px!important;
+  font-size:12px!important; font-weight:800!important; line-height:1!important;
+  white-space:nowrap!important;
+  align-self:center!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+dialog#memoryDialog .mem-head{gap:5px!important;}
+dialog#memoryDialog .mem-head .mem-ref{min-width:0!important;}
+
+/* ── ③ 번역 선택 창 맨 아래 여유 (#14310) ────────────────────────────────────── */
+#translationDialog[open]{
+  padding-bottom:12px!important;
+}
+#translationDialog #translationChoices{
+  padding-bottom:6px!important;
+}
+</style>
+<script id="book111-js">
+/* ── 111판 (v83) ───────────────────────────────────────────────────────────────
+   ① 읽기 탭(html.b111-read) — body 가 문서 스크롤 상자 (안 A · 같은 네이티브 스크롤 레이어)
+      · 시작: #read 가 지금까지 스크롤해 둔 자리(마지막에 보던 절 복원 등)를 body.scrollTop 으로
+        옮겨 싣고, 고정 상단 바용 클래스(b107-topbar-hidden 등)를 치웁니다.
+        (첫 렌더 전에 복원된 #read.scrollTop 을 잃지 않게)
+      · 탭 전환: showTab 을 감싸 읽기 탭이면 html.b111-read 를 켜고, 다른 탭이면 끈다.
+        → 다른 탭(#search · #saved · #settings)은 110판 그대로(패널 스크롤 · 상단 바 고정).
+      · JS 스크롤 추적 없음 — --b110-shift 를 한 번도 쓰지 않습니다(110 스크립트는 빌드에서 꺼 둠).
+   ② 앱 설정(#settings)을 열 때마다 맨 위에서 시작  (#14279)
+   ③ 번역 선택 창(#translationDialog) 맨 아래 잘림 보정 (#14310)
+      · 28판 freeze 가 창 높이를 내용보다 2px 작게 잠가 아래 패딩이 잘리던 것을,
+        내용이 다 들어가는 순간(≤ 화면-16) 다시 잰 높이로 max-height 를 맞춥니다.
+   ④ (번역 이름 글자 드래그 차단 #14290 은 book37 스크립트 빌드 패치)
+   ────────────────────────────────────────────────────────────────────────────── */
+(function(){
+ "use strict";
+ if(window.__b111)return;
  var root=document.documentElement;
- try{root.classList.add("b110");}catch(_){}
  var read=document.getElementById("read");
  var header=document.querySelector("body > header");
- var tabs=document.querySelector("main.wrap > nav.tabs");
- var lastShift=null,lastBar=null,raf=0,armed=false;
+ var settings=document.getElementById("settings");
+ window.__b111={installed:true,version:"111판 (v83)"};
 
- function numv(v,d){var n=parseFloat(v);return isFinite(n)?n:d;}
- function topH(){
+ function isReadVisible(){ try{return !!(read&&!read.classList.contains("hidden"));}catch(_){return false;} }
+ function clearHeaderInline(){
+  if(!header)return;
   try{
-   var v=numv(getComputedStyle(root).getPropertyValue("--b108-top-h"),NaN);
-   if(isFinite(v)&&v>10)return v;
-  }catch(e){}
-  return 108;
+   header.style.removeProperty("position");
+   header.style.removeProperty("top");
+   header.style.removeProperty("left");
+   header.style.removeProperty("right");
+  }catch(_){}
  }
- function isReadTab(){return !!(read&&!read.classList.contains("hidden"));}
- function readST(){try{return Math.max(0,read?(read.scrollTop||0):0);}catch(e){return 0;}}
- function pullPrevActive(){
-  try{
-   var s=window.__pullUpNextChapterState;
-   if(!s)return false;
-   if(s.prevBlocks&&s.prevBlocks.length)return true;
-   var g=s.gesture;
-   if(g&&g.mode==="prev"&&(g.consuming||g.committed||g.dragging))return true;
-  }catch(e){}
-  return false;
+ function cleanTopbarClasses(){
+  try{root.classList.remove("b107-topbar-hidden","b107-hdr-anim","b107-nomeasure","b108-sliding");}catch(_){}
  }
- function overlayOn(){
-  try{
-   var s=window.__pullUpNextChapterState;
-   if(!s)return false;
-   return !!((s.blocks&&s.blocks.length)||(s.prevBlocks&&s.prevBlocks.length)||(s.prevTotal||0)>0);
-  }catch(e){return false;}
+ function pageY(){ try{return Math.max(0,window.pageYOffset||window.scrollY||0);}catch(_){return 0;} }
+ function scrollToY(y){
+  y=Math.max(0,Math.round(y||0));
+  try{ window.scrollTo(0,y); }catch(_){}
+  try{ if(document.body&&Math.abs((document.body.scrollTop||0)-y)>0.5) document.body.scrollTop=y; }catch(_){}
  }
- function computeShift(){
-  var H=topH();
-  if(!isReadTab())return 0;
-  if(pullPrevActive()||overlayOn())return -H;
-  return -Math.min(readST(),H);
- }
- function apply(){
-  raf=0;
-  try{
-   var H=topH(),off=computeShift();
-   var s=off.toFixed(2)+"px";
-   if(s!==lastShift){root.style.setProperty("--b110-shift",s);lastShift=s;}
-   var bs=Math.max(off,-(H-8)).toFixed(2)+"px";
-   if(bs!==lastBar){root.style.setProperty("--b110-barshift",bs);lastBar=bs;}
-  }catch(e){}
- }
- function schedule(){
-  if(raf)return;
-  raf=(typeof window.requestAnimationFrame==="function")?window.requestAnimationFrame(apply):setTimeout(apply,16);
- }
- function sync(){apply();}
 
- /* 스크롤 — 손가락을 따라 바로(같은 이벤트 안에서) 값 갱신 */
- try{
-  read&&read.addEventListener("scroll",sync,{passive:true});
-  document.addEventListener("scroll",sync,{capture:true,passive:true});
- }catch(_){}
- window.addEventListener("scroll",sync,{passive:true});
-
- /* pull-up / pull-down — touchmove 안에서 scrollTo·transform 이 바뀐 직후에도 맞추도록 */
- ["touchstart","touchmove","touchend","touchcancel","pointerdown","pointerup"].forEach(function(t){
-  try{document.addEventListener(t,function(){sync();schedule();},{capture:true,passive:true});}catch(_){}
- });
- ["resize","orientationchange","pageshow","load","wheel"].forEach(function(t){
-  try{window.addEventListener(t,function(){schedule();},{passive:true});}catch(_){}
- });
- try{
-  if(window.MutationObserver){
-   if(read)new MutationObserver(function(){schedule();}).observe(read,{attributes:true,attributeFilter:["class"]});
-   var vs=document.getElementById("verses");
-   if(vs)new MutationObserver(function(){schedule();}).observe(vs,{childList:true});
+ /* ── ① 시작 ─────────────────────────────────────────────────────────────────── */
+ var bootY=0, bootArmed=false, bootUser=false;
+ if(isReadVisible()){
+  try{ bootY=(read&&read.scrollTop)||0; }catch(_){ bootY=0; }
+  cleanTopbarClasses();
+  clearHeaderInline();
+  root.classList.add("b111-read");
+  if(bootY>0.5){
+   bootArmed=true;
+   scrollToY(bootY);
   }
-  if(window.ResizeObserver&&read){new ResizeObserver(function(){schedule();}).observe(read);}
+  try{
+   ["touchstart","pointerdown","wheel","keydown"].forEach(function(t){
+    window.addEventListener(t,function(){bootUser=true;},{capture:true,passive:true,once:true});
+   });
+  }catch(_){}
+  [0,60,180,420].forEach(function(ms){
+   setTimeout(function(){
+    if(!bootArmed||bootUser||!isReadVisible())return;
+    if(pageY()<0.5&&bootY>0.5){ try{window.scrollTo(0,bootY);}catch(_){} try{document.body.scrollTop=bootY;}catch(_){} }
+   },ms);
+  });
+  setTimeout(function(){bootArmed=false;},1300);
+ }
+ window.__b111BootY=function(){return bootY;};
+
+ /* ── ② 탭 전환 ───────────────────────────────────────────────────────────────── */
+ try{
+  var prevShowTab=window.showTab;
+  if(typeof prevShowTab==="function"&&!prevShowTab.__b111wrapped){
+   var wrappedShowTab=function(name){
+    if(name==="read"){
+     cleanTopbarClasses();
+     clearHeaderInline();
+     root.classList.add("b111-read");
+    }
+    var out=prevShowTab.apply(this,arguments);
+    if(name==="read"){
+     clearHeaderInline();
+     setTimeout(clearHeaderInline,0);
+     setTimeout(clearHeaderInline,160);
+    }else{
+     try{root.classList.remove("b111-read");}catch(_){}
+    }
+    if(name==="settings")scheduleSettingsReset();
+    return out;
+   };
+   wrappedShowTab.__b111wrapped=true;
+   window.showTab=wrappedShowTab;
+  }
  }catch(_){}
 
- /* 시작 — 첫 페인트 전에 한 번, 그리고 글꼴·측정(measureTopbar) 뒤 한 번 더 */
- sync();
- if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",function(){sync();schedule();});}
- [0,60,200,600,1200].forEach(function(ms){setTimeout(function(){sync();},ms);});
- window.__b110Topbar={apply:apply,sync:sync,shift:function(){return computeShift();},topH:topH};
+ /* ── ③ 앱 설정을 열 때마다 맨 위에서 시작 (#14279) ───────────────────────────── */
+ var resetTimers=[];
+ function resetSettingsScroll(){
+  if(!settings)return;
+  if(settings.classList.contains("hidden"))return;
+  try{ if(settings.scrollTop)settings.scrollTop=0; }catch(_){}
+  try{
+   var nodes=settings.querySelectorAll("*");
+   for(var i=0;i<nodes.length;i++){
+    try{ if(nodes[i].scrollTop) nodes[i].scrollTop=0; }catch(_){}
+   }
+  }catch(_){}
+ }
+ function scheduleSettingsReset(){
+  resetTimers.forEach(function(id){clearTimeout(id);});
+  resetTimers=[];
+  resetSettingsScroll();
+  [0,40,120,260].forEach(function(ms){ resetTimers.push(setTimeout(resetSettingsScroll,ms)); });
+  try{ requestAnimationFrame(resetSettingsScroll); }catch(_){}
+ }
+ window.__b111ResetSettings=scheduleSettingsReset;
+ try{
+  if(settings){
+   ["touchstart","pointerdown","wheel","keydown"].forEach(function(t){
+    settings.addEventListener(t,function(){
+     resetTimers.forEach(function(id){clearTimeout(id);});
+     resetTimers=[];
+    },{capture:true,passive:true});
+   });
+  }
+  if(settings&&window.MutationObserver){
+   var wasHidden=settings.classList.contains("hidden");
+   new MutationObserver(function(){
+    var nowHidden=settings.classList.contains("hidden");
+    if(wasHidden&&!nowHidden)scheduleSettingsReset();
+    wasHidden=nowHidden;
+   }).observe(settings,{attributes:true,attributeFilter:["class"]});
+  }
+ }catch(_){}
+
+ /* ── ④ 번역 선택 창 맨 아래 잘림 보정 (#14310) ──────────────────────────────── */
+ var TD=document.getElementById("translationDialog");
+ var tdTimers=[];
+ function fixTranslationDialog(){
+  if(!TD||!TD.open)return;
+  try{
+   var ch=document.getElementById("translationChoices");
+   if(!ch)return;
+   var vh=window.innerHeight||document.documentElement.clientHeight||0;
+   var cap=Math.max(120,vh-16);
+   var r=TD.getBoundingClientRect();
+   if(!(r.height>0))return;
+   var over=Math.max(0,(ch.scrollHeight||0)-(ch.clientHeight||0));
+   var dOver=Math.max(0,(TD.scrollHeight||0)-(TD.clientHeight||0));
+   var extra=Math.max(over,dOver);
+   var need=Math.ceil((r.height+extra)*100)/100+(extra>0.4?1:0);
+   var want=Math.min(cap,need);
+   var cur=parseFloat(getComputedStyle(TD).maxHeight)||0;
+   if(Math.abs(want-cur)>0.5){
+    TD.style.setProperty("max-height",want.toFixed(2)+"px","important");
+   }
+  }catch(_){}
+ }
+ function scheduleTranslationFix(){
+  tdTimers.forEach(function(id){clearTimeout(id);});
+  tdTimers=[];
+  [0,50,140,300,600].forEach(function(ms){ tdTimers.push(setTimeout(fixTranslationDialog,ms)); });
+  try{
+   requestAnimationFrame(fixTranslationDialog);
+   requestAnimationFrame(function(){requestAnimationFrame(fixTranslationDialog);});
+  }catch(_){}
+ }
+ window.__b111FixTranslation=fixTranslationDialog;
+ try{
+  if(TD){
+   if(window.MutationObserver){
+    new MutationObserver(function(){ if(TD.open)scheduleTranslationFix(); }).observe(TD,{attributes:true,attributeFilter:["open"]});
+   }
+   window.addEventListener("resize",function(){ if(TD.open)scheduleTranslationFix(); },{passive:true});
+   window.addEventListener("orientationchange",function(){ if(TD.open)setTimeout(scheduleTranslationFix,80); },{passive:true});
+  }
+  var tpick=document.getElementById("translationPickerBtn");
+  if(tpick){ tpick.addEventListener("click",function(){ setTimeout(scheduleTranslationFix,0); },{passive:true}); }
+ }catch(_){}
+ /* ── ⑤ 듣기 노란 상자(.tts-speaking) · 터치 선택 상자 — 위·아래·좌·우 테두리 잘림 0 (#14396 · #14407 · #14418) ──
+   노란 테두리(outline 2px) · 선택 테두리(box-shadow 0 0 0 2px)는 절 상자 밖으로 2px 나갑니다.
+   위 고정 줄 아래 9px 순백 띠(::after) 아래끝 / 아래 듣기 바·하단 고정 줄 위끝 / 카드 좌우 안쪽 안에
+   상자(±2px)가 온전히 들어오도록, 가려진 만큼만 최소로 스크롤해 맞춥니다. */
+ var boxTimers=[];
+ function boxCovers(){
+  var top=0, bot=window.innerHeight||document.documentElement.clientHeight||0;
+  try{
+   if(root.classList.contains("b111-read")){
+    var c=document.querySelector("#read > .controls");
+    if(c){var cr=c.getBoundingClientRect(); if(cr.height>2&&cr.bottom>0&&cr.top<bot) top=Math.max(top,cr.bottom+9);} /* +9 = 고정 줄 아래 순백 9px 띠 */
+   }
+  }catch(_){}
+  try{
+   var p=document.getElementById("bibleTtsPanel");
+   if(p&&!p.hidden){var pr=p.getBoundingClientRect(); if(pr.height>4&&pr.top<bot) bot=Math.min(bot,pr.top);}
+  }catch(_){}
+  try{
+   var d=document.querySelector("#read > .back-to-top-wrap.b83-dock");
+   if(d&&d.classList.contains("b83-dock")&&!d.classList.contains("b83-hidden")){
+    var dc=getComputedStyle(d);
+    if(dc.display!=="none"&&dc.visibility!=="hidden"&&parseFloat(dc.opacity)>0.05){
+     var dr=d.getBoundingClientRect(); if(dr.height>2&&dr.top>0&&dr.top<bot) bot=Math.min(bot,dr.top);
+    }
+   }
+  }catch(_){}
+  return {top:top,bot:bot};
+ }
+ function fixBoxRow(row){
+  try{
+   if(!row||!row.isConnected||!root.classList.contains("b111-read"))return false;
+   var r=row.getBoundingClientRect(); if(!(r.height>0))return false;
+   var cv=boxCovers(), top=cv.top, bot=cv.bot;
+   if(r.bottom<=top||r.top>=bot)return false;   /* 이미 화면 위로 지나갔거나 아래로 멀리 — 사용자가 스크롤한 것을 되돌리지 않음 */
+   var boxTop=r.top-2, boxBot=r.bottom+2;
+   var delta=0;
+   if(r.height+4>=bot-top-2){ delta=boxTop-(top+2); }
+   else if(boxTop<top+2){ delta=boxTop-(top+2); }
+   else if(boxBot>bot-2){ delta=boxBot-(bot-2); }
+   if(Math.abs(delta)<0.5)return false;
+   try{ window.scrollTo(0,Math.max(0,Math.round((window.pageYOffset||0)+delta))); }catch(_){}
+   return true;
+  }catch(_){return false;}
+ }
+ function checkBoxRoom(){
+  try{
+   if(!root.classList.contains("b111-read"))return;
+   var tts=document.querySelector("#verses .verse.tts-speaking");
+   if(tts&&tts.getBoundingClientRect().height>0){ fixBoxRow(tts); return; }
+   var sel=document.querySelector("#verses .verse.b106-last-sel");
+   if(sel&&sel.classList.contains("verse-highlighted"))fixBoxRow(sel);
+  }catch(_){}
+ }
+ function queueBoxRoom(){
+  boxTimers.forEach(function(id){clearTimeout(id);});
+  boxTimers=[];
+  checkBoxRoom();
+  [40,150,340,700].forEach(function(ms){ boxTimers.push(setTimeout(checkBoxRoom,ms)); });
+ }
+ window.__b111BoxRoom=checkBoxRoom;
+ window.__b111BoxCovers=boxCovers;
+ try{
+  var vs111=document.getElementById("verses");
+  if(vs111&&window.MutationObserver){
+   new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){ if(muts[i].attributeName==="class"){ queueBoxRoom(); break; } }
+   }).observe(vs111,{subtree:true,attributes:true,attributeFilter:["class"]});
+  }
+  var sm111=document.getElementById("readTodayBar");
+  if(sm111&&window.MutationObserver){ new MutationObserver(function(){queueBoxRoom();}).observe(sm111,{attributes:true,attributeFilter:["hidden"]}); }
+  window.addEventListener("resize",function(){ if(root.classList.contains("b111-read"))setTimeout(queueBoxRoom,80); },{passive:true});
+ }catch(_){}
+
 })();
 </script>
 </html>
