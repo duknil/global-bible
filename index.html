@@ -3,6 +3,446 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style id="book107-critical-head">
+/* ══════════════════════════════════════════════════════════════════════════════
+   107판 (v79) — 첫 화면 흔들림(FOUC / CLS) 근본 제거용 '핵심 스타일'
+
+   이 블록은 <head> 맨 앞에 있어 첫 페인트 전에 반드시 적용됩니다.
+   106판에서는 아래 규칙들이 문서 뒤쪽(9MB 뒤) style 블록들에 있어서,
+   브라우저가 앞부분만 읽고 먼저 그린 '첫 그림'과 최종 그림이 달라 화면이 흔들렸습니다:
+     · 빈 동그라미(○)가 잠깐 보였다 사라짐
+     · 맨 밑 footer 글과 하단 버튼 줄(↑ 맨 위로 …)이 흐름 속에 잠깐 나타났다 사라짐
+     · 밑줄 단추가 흐름 속에 있어 번역·성경·장 줄이 71px → 55px 로 덜컥거림
+     · 탭 바·로고·절 줄 크기·자리가 뒤늦게 바뀌며 전체 화면이 흔들림
+   아래 값은 모두 106판의 '최종 상태'를 그대로 옮겨 적은 것입니다.
+   (head 안의 옛 style 들도 !important 로 같은 요소를 덮으므로, 이 블록의 선택자를
+    html·#read·:not(#b107-x) 로 조금 더 구체적으로 적어 첫 프레임부터 이 값이 이기게 했습니다)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 106판 스크롤 구조 — html·body 잠금 + header/탭 줄 밖, 활성 패널만 스크롤 ── */
+html:root{
+  height:100dvh!important;
+  max-height:100dvh!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  --green:#3E7C66!important;
+  --green2:#437E69!important;
+  --b83-bar-h:44px;
+}
+html:root,html body{width:100%!important;max-width:100%!important;}
+html body{
+  box-sizing:border-box!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  min-height:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overscroll-behavior:none!important;
+}
+html body > header{flex:0 0 auto!important;position:static!important;z-index:auto!important;margin:0!important;}
+html body > main.wrap{
+  flex:1 1 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  width:100%!important;
+  overflow:hidden!important;
+  contain:none!important;
+  transform:none!important;
+}
+html main.wrap > nav.tabs,
+html body:has(#settings:not(.hidden)) main.wrap > nav.tabs{
+  flex:0 0 auto!important;
+  position:static!important;
+  top:auto!important;
+  z-index:auto!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html main.wrap > #readTodayBar.read-today-bar{
+  flex:0 0 auto!important;
+  position:static!important;
+  top:auto!important;
+  z-index:auto!important;
+  border-radius:8px!important;
+}
+html main.wrap > section.panel{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain!important;
+  contain:none!important;
+  transform:none!important;
+}
+html main.wrap > #read.panel:not(.hidden):not(#b107-x){
+  display:block!important;
+  position:static!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  height:auto!important;
+  min-height:0!important;
+  transform:none!important;
+  contain:none!important;
+  padding-bottom:calc(var(--b83-bar-h,44px) + 5px)!important;
+}
+html main.wrap > #read.panel:not(.hidden):has(#bibleTtsPanel:not([hidden])):not(#b107-x){
+  padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px) + var(--b83-tts-h, 0px) + var(--b83-bar-h, 44px) + 5px)!important;
+}
+html main.wrap > #search.panel:not(.hidden),
+html main.wrap > #saved.panel:not(.hidden),
+html main.wrap > #settings.panel:not(.hidden){
+  display:block!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  height:auto!important;
+  min-height:0!important;
+}
+html main.wrap:has(> #read.panel:not(.hidden)){padding-bottom:0!important;}
+html main.wrap > .footer{display:none!important;}
+
+/* ── 02 헤더 — 로고 아이콘·제목·버튼 최종 크기 (book103 최종값) ───────────────── */
+html body header .brand .logo{padding:0!important;overflow:hidden!important;}
+html body header .brand .logo img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important;border-radius:inherit!important;}
+html body header .brand h1{white-space:nowrap!important;flex:0 0 auto!important;}
+html body header .brand-main{flex:0 1 auto!important;}
+html body header .header-actions .header-settings-btn{background:rgba(255,255,255,.13)!important;border-color:rgba(255,255,255,.38)!important;color:#F7FBF8!important;}
+html body header .header-actions .header-settings-btn.active{background:#FFFFFF!important;border-color:#FFFFFF!important;color:#2E5B4A!important;}
+html body header .header-actions .header-read-btn{background:#E3C489!important;border-color:#CFA96A!important;color:#3B2C0E!important;}
+html body header .header-actions .header-read-btn.is-reading{background:#E8C050!important;border-color:#E8C050!important;color:#2E2410!important;}
+html body header .header-actions .header-read-btn{
+  flex:0 0 64px!important;box-sizing:border-box!important;width:64px!important;min-width:64px!important;max-width:64px!important;
+  padding-left:0!important;padding-right:0!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;text-align:center!important;white-space:nowrap!important;
+}
+@media (max-width:380px){
+  html body header .brand{gap:5px!important;}
+  html body header .brand-main{gap:7px!important;}
+  html body .header-actions{gap:3px!important;}
+  html body .header-actions .header-settings-btn{padding-left:7px!important;padding-right:7px!important;}
+}
+
+/* ── 03 탭 바 — 밝은 세이지 색 · 번역대조(두 줄) · 묵상노트(한 줄) 최종 모양 ─────── */
+html body .tabs .tab{background:#FFFFFF!important;border-color:#E4E2D6!important;color:#55655C!important;}
+html body .tabs .tab.active{background:#3E7C66!important;border-color:#3E7C66!important;color:#FFFFFF!important;}
+#compareTabTitles{display:none!important;}
+#compareTranslationBtn{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:1px!important;padding:5px 2px!important;overflow:hidden!important;line-height:1.12!important;
+}
+#compareTranslationBtn .cb-label{display:block;max-width:100%;white-space:nowrap;font-size:inherit;font-weight:inherit;letter-spacing:-.2px;line-height:1.12;}
+#compareTranslationBtn .cb-names{display:block;max-width:100%;white-space:nowrap;font-size:9px;font-weight:600;letter-spacing:-.3px;line-height:1.12;color:inherit;opacity:.92;}
+#compareTranslationBtn.active .cb-names{opacity:1;}
+#compareTranslationBtn .cb-name{white-space:nowrap;}
+#compareTranslationBtn .cb-sep{margin:0 2px;opacity:.72;font-weight:500;}
+#compareTranslationBtn .compare-button-name{display:none!important;}
+html body .tabs #savedTab{
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:1px!important;padding:9px 2px!important;overflow:hidden!important;line-height:1.2!important;
+}
+#savedTab .ts-label{font-size:inherit!important;font-weight:inherit!important;letter-spacing:-.2px!important;line-height:1.2!important;}
+#savedTab .ts-sub{display:none!important;}
+@media(max-width:400px){
+  html body .tabs .tab{font-size:clamp(11px,3vw + 1.6px,13.333px)!important;letter-spacing:-.15px!important;}
+}
+@media (min-width:651px){
+  html body .tabs #compareTranslationBtn{padding:5px 17px!important;min-width:88px!important;}
+  html body .tabs #savedTab{padding:10px 17px!important;min-width:88px!important;}
+  html body .tabs .tab{min-height:38px;}
+}
+
+/* ── 04 번역·성경·장 고정 줄 — 위치·밝은 베이지 버튼 색 · [밑줄] 단추는 절대 배치 ──
+   [밑줄] 단추(.hl-toggle-btn)가 문서 뒤 book52-underline-style 전까지 흐름 속(inline-block)
+   으로 있어 번역·성경·장 줄을 71px 로 밀어 올리던 것(→ 나중에 55px 로 줄며 화면 흔들림)을 막음 */
+html #read > .controls{
+  position:sticky!important;top:-2px!important;z-index:1002!important;
+  background:var(--card,#fff)!important;margin-top:0!important;transition:opacity 160ms ease-out;
+}
+html #read .controls > .compact-field:first-child{position:relative!important;}
+html #read .controls .hl-toggle-btn{
+  position:absolute!important;left:0!important;bottom:38px!important;z-index:3;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+  width:auto!important;min-width:0!important;max-width:none!important;height:17px!important;min-height:17px!important;
+  padding:0 4px!important;border:1px solid #E8D79B!important;border-radius:9px!important;
+  background:#FFF6D9!important;color:#8A6A00!important;
+  font:800 10px/1 system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif!important;
+  letter-spacing:-.3px!important;white-space:nowrap!important;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 1px 1px rgba(140,110,20,.10);
+}
+html #read .controls .hl-toggle-btn[aria-pressed="true"]{
+  border:1.5px solid #E53935!important;background:#FFF4F2!important;color:#C62828!important;padding:0 3.5px!important;
+}
+@media(max-width:380px){
+  html #read .controls .hl-toggle-btn{height:16px!important;min-height:16px!important;bottom:37px!important;font-size:9.5px!important;padding:0 3px!important;}
+  html #read .controls .hl-toggle-btn[aria-pressed="true"]{padding:0 2.5px!important;}
+}
+html #read .controls.compact-controls .compact-field label{text-align:center!important;margin-left:0!important;margin-right:0!important;color:#7B6E5B!important;}
+html #read .controls.compact-controls .compact-field .book-picker-btn{
+  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;padding-left:3px!important;padding-right:3px!important;
+  background:#F7F1E5!important;border-color:#B9A688!important;color:#3B3226!important;overflow:hidden!important;
+}
+html #read .controls.compact-controls .compact-field .book-picker-btn > span{
+  position:absolute!important;right:3px!important;top:50%!important;transform:translateY(-50%)!important;
+  margin:0!important;font-size:9px!important;line-height:1!important;color:#8B7A5E!important;
+}
+html #read .controls.compact-controls .compact-field .book-picker-btn.chapter-picker-btn{justify-content:center!important;gap:2px!important;white-space:nowrap!important;}
+html #read .controls.compact-controls .compact-nav .navicon{
+  background:#F7F1E5!important;border-color:#B9A688!important;color:#3B3226!important;box-shadow:none!important;
+}
+
+/* ── 05 절 오른쪽 — 대조(위) · 동그라미(아래), 빈 동그라미는 첫 프레임부터 숨김 ──
+   106판 book106-style 의 규칙을 head 맨 앞으로 옮겨, 본문이 그려지는 그 순간부터
+   기록 없는 빈 동그라미(○)가 보이지 않게 합니다. (숫자 기록 있는 .has-notes 는 표시) */
+.verse-actions{flex-direction:column-reverse!important;}
+.verse-actions .verse-compare-toggle{
+  margin-top:1px!important;position:relative!important;z-index:1!important;
+  background:#F1F7F2!important;border-color:#D3E1D6!important;color:#3A6E58!important;
+}
+.verse-actions .verse-compare-toggle.active{background:#CDE8D7!important;border-color:#74B295!important;color:#1C5443!important;}
+#verses .verse .verse-actions .b92-circle{
+  position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important;
+  margin:0!important;padding:0!important;
+  border:1.6px solid #b6c8bf!important;border-radius:50%!important;
+  background:#fff!important;color:#fff!important;
+  font-size:10.5px!important;font-weight:800!important;line-height:1!important;letter-spacing:-.2px!important;
+  appearance:none!important;-webkit-appearance:none!important;
+}
+#verses .verse .verse-actions .b92-circle.has-notes{background:#3E7C66!important;border-color:#3E7C66!important;color:#ffffff!important;}
+.verse[data-verse-key] .verse-actions .b92-circle{transition:opacity 120ms ease!important;}
+.verse[data-verse-key] .verse-actions .b92-circle:not(.has-notes){opacity:0!important;visibility:hidden!important;pointer-events:none!important;}
+.verse[data-verse-key].verse-highlighted.b106-last-sel .verse-actions .b92-circle{opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
+.verse[data-verse-key] .verse-actions .b92-circle:not(.has-notes)::after{pointer-events:none!important;}
+.verse[data-verse-key].verse-highlighted.b106-last-sel .verse-actions .b92-circle::after{pointer-events:auto!important;}
+
+/* ── 06 맨 밑 — footer 숨김 · 하단 고정 바가 JS 설치 전 흐름 속에 보이지 않게 ──────
+   (book83-bottom-bar-js 가 .b83-dock 을 붙이기 전까지는 화면 밖 고정 + 투명) */
+html #read > .back-to-top-wrap:not(.b83-dock){
+  position:fixed!important;left:10px!important;right:auto!important;bottom:0!important;top:auto!important;
+  width:calc(100% - 20px)!important;max-width:none!important;height:44px!important;
+  margin:0!important;padding:5px 9px calc(6px + env(safe-area-inset-bottom, 0px))!important;
+  gap:8px!important;display:flex!important;justify-content:center!important;align-items:center!important;
+  box-sizing:border-box!important;background:#ffffff!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  border-top:0!important;
+  border-left:1px solid var(--line,#e6e8e1)!important;
+  border-right:1px solid var(--line,#e6e8e1)!important;
+  border-bottom:1px solid var(--line,#e6e8e1)!important;
+  border-radius:0 0 18px 18px!important;box-shadow:none!important;z-index:1000!important;
+  opacity:0!important;transform:translateY(100%)!important;visibility:hidden!important;pointer-events:none!important;
+  transition:none!important;overflow:hidden!important;
+}
+
+/* ── 06b 하단 고정 바(.b83-dock) 최종 모양 — book83 + book88 (재열기는 '마지막에 보던 절'로
+      스크롤해 고정 줄이 상단에 붙은 상태로 시작하므로, 그 첫 프레임부터 고정 바가 최종 크기·색) */
+.back-to-top-wrap.b83-dock{
+  position:fixed!important;left:10px!important;right:auto!important;bottom:0!important;top:auto!important;
+  width:calc(100% - 20px)!important;max-width:none!important;margin:0!important;
+  padding:5px 8px 6px 8px!important;gap:5px!important;
+  display:flex!important;justify-content:flex-start!important;align-items:center!important;
+  box-sizing:border-box!important;background:#ffffff!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:0!important;
+  border-left:1px solid var(--line,#e6e8e1)!important;border-right:1px solid var(--line,#e6e8e1)!important;border-bottom:1px solid var(--line,#e6e8e1)!important;
+  border-radius:0 0 18px 18px!important;box-shadow:none!important;z-index:1000!important;
+  opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;
+  transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  will-change:opacity, transform;
+}
+.back-to-top-wrap.b83-dock.b83-hidden{
+  opacity:0!important;transform:translateY(100%)!important;visibility:hidden!important;pointer-events:none!important;
+  transition:opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 220ms;
+}
+.back-to-top-wrap.b83-dock.b83-boot{transition:none!important;}
+.back-to-top-wrap.b83-dock .back-to-top-btn{
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  padding:0 8.5px!important;border-radius:16px!important;font-size:11.5px!important;gap:3px!important;
+  white-space:nowrap!important;box-shadow:0 1px 4px rgba(0,0,0,.07)!important;
+}
+.back-to-top-wrap.b83-dock #backToTopBtn{background:#c9efad!important;border:1px solid #8fc66d!important;color:#315b25!important;font-weight:800!important;}
+#read:has(#bibleTtsPanel:not([hidden])) > .back-to-top-wrap.b83-dock{bottom:calc(14px + env(safe-area-inset-bottom, 0px) + var(--b83-tts-h, 0px))!important;}
+.back-to-top-wrap.b83-dock .b88-gauge,
+#b88TodayGauge{
+  margin-left:auto!important;flex:0 0 auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;
+  gap:3px!important;height:32px!important;min-height:32px!important;max-height:32px!important;
+  min-width:96px!important;max-width:none!important;padding:0 9px!important;box-sizing:border-box!important;
+  border-radius:10px!important;background:#f4f7f3!important;border:1px solid #d5e0d5!important;color:#2c4a38!important;
+  font-family:inherit!important;font-size:10.5px!important;font-weight:700!important;line-height:1!important;
+  letter-spacing:0!important;white-space:nowrap!important;text-align:left!important;cursor:pointer!important;
+  -webkit-appearance:none!important;appearance:none!important;-webkit-tap-highlight-color:transparent!important;box-shadow:none!important;
+  overflow:visible!important;text-transform:none!important;
+}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-top,
+#b88TodayGauge .b88-top{display:flex!important;justify-content:space-between!important;align-items:baseline!important;gap:5px!important;width:100%!important;line-height:1!important;}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-date,
+#b88TodayGauge .b88-date{color:#2c4a38!important;font-size:10.5px!important;font-weight:700!important;line-height:1!important;}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-pct,
+#b88TodayGauge .b88-pct{color:#1b6b3f!important;font-size:11.5px!important;font-weight:900!important;line-height:1!important;letter-spacing:-.2px!important;}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-bar,
+#b88TodayGauge .b88-bar{display:block!important;width:100%!important;height:4px!important;background:#dde7dd!important;border-radius:999px!important;overflow:hidden!important;}
+.back-to-top-wrap.b83-dock .b88-gauge .b88-fill,
+#b88TodayGauge .b88-fill{display:block!important;height:100%!important;width:0%;background:#5aa448!important;border-radius:999px!important;transition:width 240ms cubic-bezier(0.22, 1, 0.36, 1);}
+.back-to-top-wrap.b83-dock .b88-gauge.is-done,
+#b88TodayGauge.is-done{background:#edf6e9!important;border-color:#a6cf94!important;}
+.back-to-top-wrap.b83-dock .b88-gauge.is-rest,
+#b88TodayGauge.is-rest{justify-content:center!important;align-items:center!important;}
+.back-to-top-wrap.b83-dock .b88-gauge.is-rest .b88-top,
+#b88TodayGauge.is-rest .b88-top{justify-content:center!important;gap:0!important;}
+.back-to-top-wrap.b83-dock .b88-gauge.is-rest .b88-pct,
+#b88TodayGauge.is-rest .b88-pct{display:none!important;}
+.back-to-top-wrap.b83-dock .b88-gauge.is-rest .b88-bar,
+#b88TodayGauge.is-rest .b88-bar{display:none!important;}
+@media (max-width:375px){
+  .back-to-top-wrap.b83-dock{gap:4px!important;padding:5px 7px 6px 7px!important;}
+  .back-to-top-wrap.b83-dock .back-to-top-btn{padding:0 7px!important;font-size:11px!important;}
+  .back-to-top-wrap.b83-dock .b88-gauge,
+  #b88TodayGauge{min-width:88px!important;padding:0 7px!important;gap:2px!important;}
+  .back-to-top-wrap.b83-dock .b88-gauge .b88-date,
+  #b88TodayGauge .b88-date{font-size:10px!important;}
+  .back-to-top-wrap.b83-dock .b88-gauge .b88-pct,
+  #b88TodayGauge .b88-pct{font-size:11px!important;}
+}
+
+/* ── 07 상단 헤더·탭 바 접힘/펼침 기본 규칙 (#13584 · #13595 · #13608) ──────────
+      book107-style 에도 같은 규칙이 있지만, '마지막에 보던 절(v>1)'로 시작하는 경우
+      첫 프레임부터 header·탭 바가 접힌 상태로 그려지도록 여기에도 둡니다.
+      (b107-topbar-hidden 이 아래에 와서 CSS 순서상 이깁니다) */
+html.b107-hdr-anim body > header{
+  height:var(--b107-hdr-h, 54px)!important;
+  overflow:hidden!important;
+  transition:height .2s cubic-bezier(.22,1,.36,1),padding-top .2s cubic-bezier(.22,1,.36,1),padding-bottom .2s cubic-bezier(.22,1,.36,1),opacity .14s ease!important;
+  will-change:height,opacity;
+}
+html.b107-hdr-anim main.wrap > nav.tabs{
+  height:var(--b107-tabs-h, 38px)!important;
+  margin-bottom:var(--b107-tabs-mb, 8px)!important;
+  overflow:hidden!important;
+  transition:height .2s cubic-bezier(.22,1,.36,1),margin-bottom .2s cubic-bezier(.22,1,.36,1),opacity .14s ease!important;
+  will-change:height,opacity;
+}
+html.b107-topbar-hidden body > header{
+  height:0!important;padding-top:0!important;padding-bottom:0!important;opacity:0!important;pointer-events:none!important;
+}
+html.b107-topbar-hidden main.wrap > nav.tabs{
+  height:0!important;margin-bottom:0!important;opacity:0!important;pointer-events:none!important;
+}
+html.b107-nomeasure body > header,
+html.b107-nomeasure main.wrap > nav.tabs{transition:none!important;}
+
+/* ── 08 이어 듣기 판 — 일시정지 복원 때 첫 프레임부터 최종 모양(발 줄 flex 포함) ── */
+#bibleTtsPanel .bible-tts-foot{display:flex!important;align-items:center!important;gap:6px!important;margin-top:4px!important;min-width:0!important;}
+#bibleTtsPanel .bible-tts-foot .bible-tts-status{margin-top:0!important;flex:1 1 auto!important;min-width:0!important;}
+#bibleTtsPanel #bibleTtsRestart{
+  flex:0 0 auto!important;min-width:0!important;height:24px!important;min-height:0!important;max-height:24px!important;
+  padding:0 9px!important;margin:0!important;border:1px solid #c8d6cc!important;border-radius:999px!important;
+  background:#eef5ef!important;color:#2e5b47!important;font-family:inherit!important;font-size:11px!important;
+  font-weight:750!important;line-height:1!important;letter-spacing:-.2px!important;white-space:nowrap!important;
+  cursor:pointer!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-shadow:none!important;
+}
+#bibleTtsPanel .bible-tts-actions #bibleTtsContinuous{font-size:15px!important;line-height:1.25!important;}
+#bibleTtsPanel .bible-tts-actions #bibleTtsPlay{background:#3E7C66!important;color:#FFFFFF!important;}
+#bibleTtsPanel .bible-tts-actions #bibleTtsPause,
+#bibleTtsPanel .bible-tts-actions #bibleTtsStop,
+#bibleTtsPanel .bible-tts-actions #bibleTtsContinuous{background:#EAF3EE!important;border-color:#C9DDD1!important;color:#2E5B4A!important;}
+</style>
+<script id="book107-early-scroll">
+/* ── 107판 (v79) — 아주 이른 window 스크롤 shim ─────────────────────────────
+   106판은 window.scrollY / scrollTo / document.scrollingElement 를 활성 탭 패널
+   (#read)로 이어 주는 shim(book106-js)이 문서 맨 끝에서야 설치됐습니다.
+   그런데 107판은 첫 페인트부터 html·body 를 잠그는 핵심 스타일이 적용되므로,
+   문서 맨 끝에 도달하기 전에 실행되는 '마지막으로 보던 자리 복원'
+   (restoreLastReadPositionV65 → window.scrollTo)이 body 를 못 움직여 실패할 수 있습니다.
+   그래서 head 에서 미리 같은 이어주기를 걸어 두어, 첫 렌더 직후부터 #read 스크롤로
+   마지막에 보던 절 자리가 바로 잡히게 합니다. (뒤에서 book106-js 가 같은 일을 다시 겁니다) */
+(function(){
+ "use strict";
+ if(window.__b107EarlyScroll)return;
+ window.__b107EarlyScroll=1;
+ var PANELS=["read","search","saved","settings"];
+ function panel(id){return document.getElementById(id);}
+ function active(){
+  for(var i=0;i<PANELS.length;i++){
+   var el=panel(PANELS[i]);
+   if(el&&!el.classList.contains("hidden"))return el;
+  }
+  var rd=panel("read");
+  return rd||document.documentElement;
+ }
+ window.__b107ActivePanel=active;
+ function topNow(){
+  var el=active();
+  return (el&&el.id)?Math.max(0,el.scrollTop||0):0;
+ }
+ try{
+  Object.defineProperty(window,"scrollY",{get:topNow,configurable:true});
+  Object.defineProperty(window,"pageYOffset",{get:topNow,configurable:true});
+ }catch(e){}
+ try{
+  Object.defineProperty(document,"scrollingElement",{get:active,configurable:true});
+ }catch(e){}
+ function optsFrom(args){
+  if(args.length===1&&args[0]&&typeof args[0]==="object"){
+   var o=args[0],out={};
+   if("left" in o)out.left=o.left;
+   if("top" in o)out.top=o.top;
+   if(o.behavior)out.behavior=o.behavior;
+   return out;
+  }
+  var out2={};
+  if(args.length>=1&&args[0]!==undefined)out2.left=args[0];
+  if(args.length>=2&&args[1]!==undefined)out2.top=args[1];
+  return out2;
+ }
+ window.scrollTo=function(){
+  try{
+   var el=active();
+   if(el&&el.id&&typeof el.scrollTo==="function")el.scrollTo(optsFrom(arguments));
+  }catch(e){}
+ };
+ window.scrollBy=function(){
+  try{
+   var el=active();
+   if(el&&el.id&&typeof el.scrollBy==="function")el.scrollBy(optsFrom(arguments));
+  }catch(e){}
+ };
+ /* 패널 스크롤 → window 로 알림 (book106-js 가 설치되기 전까지의 window scroll 리스너용) */
+ document.addEventListener("scroll",function(e){
+  if(window.__b106)return;
+  try{
+   var t=e.target;
+   if(t&&t.id&&PANELS.indexOf(t.id)>=0)window.dispatchEvent(new Event("scroll"));
+  }catch(_){}
+ },true);
+
+ /* ── 첫 프레임부터 상단 헤더·탭 바 숨김 — 앱을 다시 열 때 '마지막에 보던 절(v>1)'이나
+       '일시정지 이어 듣기(v>1)' 자리로 스크롤해서 시작하면 1절이 화면에 없으므로
+       (#13608: header 는 1절이 나타날 때만) 첫 프레임부터 접힌 모양으로 그립니다.
+       (v==1 이면 스크롤 0 → 1절 보임 → 표시) */
+ try{
+  var scrolledStart=false;
+  var rawResume=localStorage.getItem("globalBibleTtsResumeV1");
+  if(rawResume){var r0=JSON.parse(rawResume); if(r0&&+r0.v>1)scrolledStart=true;}
+  if(!rawResume){
+   var rawLast=localStorage.getItem("globalBibleLastReadChapterV1");
+   if(rawLast){var l0=JSON.parse(rawLast); if(l0&&+l0.v>1)scrolledStart=true;}
+  }
+  if(scrolledStart){
+   var de=document.documentElement;
+   de.classList.add("b107-topbar-hidden","b107-hdr-anim","b107-nomeasure");
+  }
+ }catch(_){}
+})();
+</script>
 <meta name="theme-color" content="#10322B">
 <title>글로벌 바이블 | 개역개정·개역한글 오프라인</title>
 <style>
@@ -2619,7 +3059,7 @@ header .brand .logo img{width:100%!important;height:100%!important;object-fit:co
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 106판 (v78)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 107판 (v79)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -8465,6 +8905,14 @@ html,body{overscroll-behavior-y:contain}
    if(!now)c.setAttribute("data-top-hidden","1");
   }else if(now){
    c.removeAttribute("data-top-hidden");
+   /* 107판 (#13548) — pull-down 완료로 고정 줄이 맨 위에 안착하는 순간은 투명하게 스며들지 않고
+      불투명(opacity 1)으로 즉시 선다. 경계 줄이 사라진 자리 위로 본문이 비쳐 보이지 않게. */
+   try{
+    c.classList.add("b107-bar-instant");
+    var _rel107=function(){c.classList.remove("b107-bar-instant");};
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){requestAnimationFrame(_rel107);});
+    else setTimeout(_rel107,32);
+   }catch(_e107){}
   }
  }
  /* 한 화면에 번역·성경·장 줄은 하나만.
@@ -21174,8 +21622,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='106판';
- var SW_VERSION='v78';
+ var APP_VERSION='107판';
+ var SW_VERSION='v79';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -45581,6 +46029,317 @@ body:has(#settings:not(.hidden)) #settings .b35-panel-head{
  else patchSettingsNav();
  setTimeout(patchSettingsNav,150);
  setTimeout(patchSettingsNav,700);
+})();
+</script>
+<style id="book107-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   107판 (v79) — ① 상단 헤더·탭 바 접힘/펼침  ② 경건의 시간 경계선 바탕색
+                ③ pull-down 완료 순간 고정 줄 즉시 불투명 안착
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 본문을 내리면(스크롤 고정 줄이 상단에 붙는 순간) 맨 위 header + 탭 바가
+      고정되지 않고 부드럽고 빠르게 위로 접혀 사라짐 (#13584 · #13595 · #13608)
+      · 1절이 다시 화면에 나타날 때(또는 ↑ 맨 위로 · 탭 전환) 다시 부드럽게 나타남
+      · height·padding·margin-bottom 을 200ms cubic-bezier(.22,1,.36,1) 로 접습니다
+        → #read 패널이 그만큼 위로 올라와 넓은 읽기 공간을 확보하고, scrollTop 은 그대로 */
+html.b107-hdr-anim body > header{
+  height:var(--b107-hdr-h, 54px)!important;
+  overflow:hidden!important;
+  transition:height .2s cubic-bezier(.22,1,.36,1),padding-top .2s cubic-bezier(.22,1,.36,1),padding-bottom .2s cubic-bezier(.22,1,.36,1),opacity .14s ease!important;
+  will-change:height,opacity;
+}
+html.b107-hdr-anim main.wrap > nav.tabs{
+  height:var(--b107-tabs-h, 38px)!important;
+  margin-bottom:var(--b107-tabs-mb, 8px)!important;
+  overflow:hidden!important;
+  transition:height .2s cubic-bezier(.22,1,.36,1),margin-bottom .2s cubic-bezier(.22,1,.36,1),opacity .14s ease!important;
+  will-change:height,opacity;
+}
+html.b107-topbar-hidden body > header{
+  height:0!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+html.b107-topbar-hidden main.wrap > nav.tabs{
+  height:0!important;
+  margin-bottom:0!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+/* 치수 다시 잴 때(리사이즈) 전환 없이 */
+html.b107-nomeasure body > header,
+html.b107-nomeasure main.wrap > nav.tabs{transition:none!important;}
+
+/* ── ② 경건의 시간 경계선 — 위 절 바탕색 | 아래 절 바탕색 (#13652)
+      노란 6px 선(수직 중심) 위쪽 절반은 위 절의 실제 바탕색, 아래쪽 절반은 아래 절의
+      실제 바탕색으로 채웁니다. margin 대신 같은 크기의 위·아래 padding(10px)을 써서
+      절과 선 사이 10px 틈까지 두 바탕색이 끊김 없이 이어집니다.
+      ( --qt-top-bg / --qt-bot-bg 는 book107-js 가 앞뒤 절의 computed backgroundColor 로 채웁니다 ) */
+.b104-qt-end-line{
+  margin:0!important;
+  padding:10px 2px!important;
+  border-radius:0!important;
+  background:linear-gradient(to bottom,
+    var(--qt-top-bg, #ffffff) 0%,
+    var(--qt-top-bg, #ffffff) 50%,
+    var(--qt-bot-bg, #ffffff) 50%,
+    var(--qt-bot-bg, #ffffff) 100%)!important;
+}
+.b104-qt-end-line .bar{background:#f5df86!important;}
+
+/* ── ③ pull-down 완료 순간 상단 고정 줄이 반투명하게 스며들며 본문이 비치지 않고
+      불투명(opacity 1)으로 즉시 안착 (setTopBarHidden 의 data-top-hidden 해제 순간) ── */
+#read > .controls.b107-bar-instant{transition:none!important;}
+</style>
+<script id="book107-js">
+/* ── 107판 (v79) ──────────────────────────────────────────────────────────────
+   ① 경건의 시간 경계선(.b104-qt-end-line) 바탕색 (#13652)
+      앞 절(위)과 뒤 절(아래)의 실제 computed backgroundColor 를 읽어 CSS 변수
+      --qt-top-bg / --qt-bot-bg 로 넣습니다. (107판 style 의 세로 50% 그라디언트가
+      노란 6px 선 중심 위 = 위 절 색, 아래 = 아래 절 색으로 칠합니다)
+   ② 본문을 내리면 맨 위 header + 탭 바가 부드럽고 빠르게 접혀 사라지고 (#13584),
+      .controls 고정 줄이 상단에 붙는 순간 숨김 / 1절이 다시 화면에 나타날 때 · ↑ 맨 위로 ·
+      탭 전환 때만 다시 나타남 (#13595 · #13608)
+      — 방향 + 히스테리시스(숨김 뒤 최소 12px 더 내려야 다시 숨김 · 1절 회복 시 12px 보호)
+        로 왕복 깜빡임 0.
+   ──────────────────────────────────────────────────────────────────────────── */
+(function(){
+ "use strict";
+ if(window.__b107)return;
+ window.__b107={installed:true};
+ var root=document.documentElement;
+ var read=document.getElementById("read");
+ var header=document.querySelector("body > header");
+ var tabs=document.querySelector("main.wrap > nav.tabs");
+
+ /* ───────────────────────── ① 경건의 시간 경계선 바탕색 ───────────────────────── */
+ function solidBg(el){
+  try{
+   if(!el)return "";
+   var c=getComputedStyle(el).backgroundColor||"";
+   var m=c.match(/rgba?\(([^)]+)\)/);
+   if(m){
+    var p=m[1].split(",");
+    if(p.length>3&&parseFloat(p[3])===0)c="";
+   }
+   if(c==="transparent")c="";
+   return c;
+  }catch(e){return "";}
+ }
+ function versesBg(){
+  var host=document.getElementById("verses");
+  return solidBg(host)||"#ffffff";
+ }
+ function syncQtLines(){
+  try{
+   var host=document.getElementById("verses");
+   if(!host)return;
+   var lines=host.querySelectorAll(".b104-qt-end-line");
+   for(var i=0;i<lines.length;i++){
+    var ln=lines[i], prev=ln.previousElementSibling, next=ln.nextElementSibling;
+    var top=(prev&&prev.classList&&prev.classList.contains("verse"))?solidBg(prev):"";
+    var bot=(next&&next.classList&&next.classList.contains("verse"))?solidBg(next):"";
+    if(!top)top=versesBg();
+    if(!bot)bot=versesBg();
+    if(ln.style.getPropertyValue("--qt-top-bg")!==top)ln.style.setProperty("--qt-top-bg",top);
+    if(ln.style.getPropertyValue("--qt-bot-bg")!==bot)ln.style.setProperty("--qt-bot-bg",bot);
+   }
+  }catch(e){}
+ }
+ (function watchQt(){
+  var host=document.getElementById("verses");
+  if(host&&window.MutationObserver){
+   try{
+    new MutationObserver(function(){syncQtLines();}).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class","hidden"]});
+   }catch(_){}
+  }
+  window.addEventListener("bible-file-plan-changed",function(){setTimeout(syncQtLines,0);});
+  window.addEventListener("bible-reading-plan-done-changed",function(){setTimeout(syncQtLines,0);});
+  window.addEventListener("pageshow",syncQtLines);
+  window.addEventListener("load",syncQtLines);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)syncQtLines();});
+  syncQtLines();
+  setTimeout(syncQtLines,120);
+  setTimeout(syncQtLines,500);
+ })();
+
+ /* ───────────────────── ② 헤더·탭 바 접힘/펼침 (방향 + 히스테리시스) ───────────────────── */
+ (function topbar(){
+  if(!read||!header||!tabs)return;
+  var CLS="b107-topbar-hidden";
+
+  /* 치수 측정 → CSS 변수 (접힌 상태에서도 잠깐 풀었다가 같은 작업 안에서 되돌림 — 화면에 안 보임) */
+  window.__b107Log=window.__b107Log||[];
+  function measure(){
+   var wasHidden=hidden;
+   try{window.__b107Log.push({t:Math.round(performance.now()),ev:"measure",hidden:hidden,hasCls:root.classList.contains(CLS),hasAnim:root.classList.contains("b107-hdr-anim"),st:Math.round(read.scrollTop||0)});}catch(_){}
+   root.classList.add("b107-nomeasure");
+   root.classList.remove("b107-hdr-anim");
+   if(wasHidden)root.classList.remove(CLS);
+   var hh=header.getBoundingClientRect().height;
+   var th=tabs.getBoundingClientRect().height;
+   var tm=parseFloat(getComputedStyle(tabs).marginBottom);
+   if(!isFinite(tm)||tm<0)tm=0;
+   if(hh>0)root.style.setProperty("--b107-hdr-h",hh.toFixed(2)+"px");
+   if(th>0)root.style.setProperty("--b107-tabs-h",th.toFixed(2)+"px");
+   root.style.setProperty("--b107-tabs-mb",tm.toFixed(2)+"px");
+   if(wasHidden)root.classList.add(CLS);
+   root.classList.add("b107-hdr-anim");
+   /* b107-nomeasure 해제는 다음 두 프레임 뒤에 — 같은 작업 안에서 바로 풀면
+      강제 레이아웃(getBoundingClientRect)으로 잡힌 '보임 높이 54px' → '숨김 0px' 사이에
+      전환이 시작돼 버립니다. 프레임을 넘겨 0→0 일 때 풀어야 전환이 안 걸립니다. */
+   if(typeof requestAnimationFrame==="function"){
+    requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove("b107-nomeasure");});});
+   }else{
+    setTimeout(function(){root.classList.remove("b107-nomeasure");},34);
+   }
+  }
+
+  var hidden=root.classList.contains(CLS),lastST=0,hideArm=0,raf=0,ready=false;
+  var armed=false,armTimer=0,suppressUntil=0;
+
+  function readST(){try{return Math.max(0,read.scrollTop||0);}catch(e){return 0;}}
+  function isPinned(){
+   try{
+    if(read.classList.contains("b45-pinned"))return true;
+    var c=read.querySelector(":scope > .controls");
+    if(!c)return false;
+    var cr=c.getBoundingClientRect();
+    if(!(cr.height>0))return false;
+    if(c.classList.contains("b104-ctl-fixed"))return true;
+    var rr=read.getBoundingClientRect(), rs=getComputedStyle(read), cs=getComputedStyle(c);
+    var bTop=parseFloat(rs.borderTopWidth)||0, pTop=parseFloat(rs.paddingTop)||0, st=parseFloat(cs.top);
+    if(!isFinite(st))st=0;
+    return cr.top<=rr.top+bTop+pTop+st+0.6;
+   }catch(e){return false;}
+  }
+  function verse1(){
+   try{
+    var b=document.getElementById("book"), ch=document.getElementById("chapter");
+    if(!b||!ch||!b.value||!ch.value)return null;
+    return read.querySelector('#verses .verse[data-verse-key="'+b.value+":"+ch.value+':1"]');
+   }catch(e){return null;}
+  }
+  function verse1Visible(){
+   try{
+    var v1=verse1();
+    if(!v1)return false;
+    var rr=read.getBoundingClientRect(), vr=v1.getBoundingClientRect();
+    if(vr.height<=0)return false;
+    /* 1절 윗변(rect.top)이 스크롤 상자(#read) 위쪽 안으로 들어오면 '1절이 나타났다' */
+    return vr.top>=rr.top-0.5&&vr.top<rr.bottom-10&&vr.bottom>rr.top+4;
+   }catch(e){return false;}
+  }
+  function setHidden(v,why){
+   if(v===hidden)return;
+   hidden=v;
+   if(v)root.classList.add(CLS);else root.classList.remove(CLS);
+   try{window.__b107Log.push({t:Math.round(performance.now()),hidden:v,st:Math.round(read.scrollTop||0),why:why||""});}catch(_){}
+  }
+  function show(why){
+   if(!hidden)return;
+   setHidden(false,why||"show");
+   lastST=readST();
+   hideArm=lastST+12;   /* 다시 숨기려면 여기서 12px 더 내려야 (왕복 깜빡임 방지) */
+  }
+  function hide(why){
+   if(hidden)return;
+   setHidden(true,why||"hide");
+  }
+  function update(){
+   raf=0;
+   if(!ready)return;
+   if(read.classList.contains("hidden")){ /* 성경 읽기 탭이 아님 → 늘 표시 */
+    if(armed&&hidden)setHidden(false,"tab-not-read");
+    lastST=0;hideArm=0;return;
+   }
+   var st=readST();
+   if(!armed){ lastST=st; return; }   /* 시작 직후 복원 스크롤이 끝날 때까지는 자동 숨김/표시를 하지 않음 */
+   var d=st-lastST;
+   if(!hidden){
+    /* 탭을 막 바꾼 직후의 스크롤 복원(0 → 700 등)은 사용자가 내린 것이 아니므로 잠깐 숨기지 않음 */
+    if(suppressUntil&&performance.now()<suppressUntil){ if(d<-0.5)hideArm=st+12; lastST=st; return; }
+    /* 위로 스크롤(보임 상태) 중이면 숨김 기준을 지금 자리 + 12px 로 따라 내림
+       (예: ↑ 맨 위로를 눌러 부드럽게 올라온 뒤 다시 내려갈 때 지금 자리에서 바로 숨도록) */
+    if(d<-0.5)hideArm=st+12;
+    /* ① 스크롤 증가(본문을 내림) + 번역·성경·장 줄이 상단에 고정되는 순간 → 숨김 */
+    if(d>0.5&&isPinned()&&st>=10&&st>=hideArm)hide("scroll-down-pinned");
+   }else{
+    /* ② 맨 위(scrollTop 0) 또는 1절이 다시 화면에 나타나는 순간 → 표시 */
+    var toTop=(st<=1);
+    var v1back=(d<-0.5&&verse1Visible());
+    if(toTop)show("to-top");
+    else if(v1back)show("verse1-back");
+   }
+   lastST=st;
+  }
+  function schedule(){
+   if(raf)return;
+   if(typeof requestAnimationFrame==="function")raf=requestAnimationFrame(update);
+   else raf=setTimeout(update,16);
+  }
+
+  /* 시작 안정화: 문서 load 후 1.1초(또는 첫 손짓)까지는 자동 숨김/표시를 보류
+     — 마지막에 보던 자리 • 일시정지 이어듣기 복원 스크롤이 도중에 0을 지나가도
+       header·탭 바가 깜빡이며 나타났다 사라지지 않게 */
+  function arm(){
+   if(armed)return;
+   armed=true;
+   try{window.__b107Log.push({t:Math.round(performance.now()),ev:"arm",hidden:hidden,st:Math.round(read.scrollTop||0)});}catch(_){}
+   if(armTimer){clearTimeout(armTimer);armTimer=0;}
+   lastST=readST();hideArm=0;
+   schedule();
+  }
+  window.__b107Arm=arm;
+  window.addEventListener("load",function(){
+   if(armed)return;
+   if(armTimer)clearTimeout(armTimer);
+   armTimer=setTimeout(arm,1100);
+  });
+  try{["pointerdown","touchstart","wheel","keydown"].forEach(function(t){window.addEventListener(t,arm,{capture:true,passive:true});});}catch(_){}
+
+  /* 설치: 전환 클래스 + 현재 치수 고정 */
+  root.classList.add("b107-hdr-anim");
+  measure();
+  ready=true;
+  lastST=readST();
+  /* hidden 은 첫 프레임 처리(book107-early-scroll) 상태를 그대로 이어받습니다. */
+  if(hidden)root.classList.add(CLS); else root.classList.remove(CLS);
+
+  try{read.addEventListener("scroll",schedule,{passive:true});}catch(_){}
+  window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("resize",function(){
+   measure();
+   schedule();
+  },{passive:true});
+  window.addEventListener("orientationchange",schedule,{passive:true});
+  window.addEventListener("pageshow",function(){measure();schedule();});
+  window.addEventListener("load",function(){measure();schedule();});
+  /* 탭 전환 · ↑ 맨 위로 · 닫기 단추를 누르면 바로 표시 */
+  document.addEventListener("click",function(e){
+   var t=e.target;
+   if(!t||!t.closest)return;
+   if(t.closest("nav.tabs .tab, #compareTranslationBtn, #savedTab, #b35SearchClose, #b35SavedClose, #b80SettingsClose, #b90SettingsTopBtn, #b90SettingsBottomBtn, #backToTopBtn, #headerReadButton, #readingPlanOpenBtn")){
+    suppressUntil=performance.now()+420;
+    show("click");
+   }
+  },true);
+  /* 탭이 바뀌어 #read 가 숨겨지면 표시 */
+  if(window.MutationObserver){
+   try{
+    new MutationObserver(function(){
+     if(read.classList.contains("hidden")){if(hidden)setHidden(false,"tab-hidden");lastST=0;hideArm=0;}
+    }).observe(read,{attributes:true,attributeFilter:["class"]});
+   }catch(_){}
+  }
+  /* 다른 스크립트(복원 등)가 scrollTop 을 바꾼 직후에도 한 번 점검 */
+  setTimeout(schedule,60);
+  setTimeout(schedule,400);
+  setTimeout(function(){measure();schedule();},900);
+  window.__b107Topbar={show:show,isHidden:function(){return hidden;},update:update,measure:measure,state:function(){return {hidden:hidden,armed:armed,lastST:lastST,hideArm:hideArm,readST:readST()};}};
+ })();
 })();
 </script>
 </html>
