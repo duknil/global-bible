@@ -595,9 +595,15 @@
  * ③ pull-down/pull-up 중 번역·성경·장 줄(.controls)은 한 화면에 하나만.
  * ④ 홈 버튼 등으로 앱을 내렸다 돌아와도 '일시정지 + ▶ 이어 듣기' 유지(음성 오류·장 듣기 리셋 없음).
  * 글꼴 미리 받기는 v12 그대로입니다.
+ *
+ * 109판(앱 설정 54px 이중 여백 제거 · 고정 줄 위·아래·양옆 9px 순백 여백 · 둥글게 16px ·
+ *        pull-down 중 상단 바 숨김 · #14039 · #14050 · #14067 · #14078)에서
+ * v80 → v81 로 올렸습니다 — 껍데기(index.html)가 바뀌었으니
+ * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v80';
+const CACHE = 'global-bible-pwa-v81';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

@@ -3270,7 +3270,7 @@ header .brand .logo img{width:100%!important;height:100%!important;object-fit:co
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 108판 (v80)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 109판 (v81)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -9323,7 +9323,7 @@ html,body{overscroll-behavior-y:contain}
     · 손을 떼어 되돌리면(appeared → 0) 같은 식으로 부드럽게 제자리로 내려오고,
       머리말 윗변이 1px 위로 올라와 장이 바뀌면 transform 이 풀려 새 장 줄이 top:5 에 안착합니다.
     · ctlApplied 에는 실제 transform 값이 들어갑니다(하단 바 숨김 · #b88ReadFrame 판정 유지). */
- var CONTROLS_BAND_PX=5;   // 고정 줄 위·아래 흰 띠 두께(85판)
+ var CONTROLS_BAND_PX=9;   // 고정 줄 위·아래 흰 띠 두께(85판)
  function controlsSlideTravel(){
   var c=controlsEl();
   var h=0;
@@ -9344,7 +9344,7 @@ html,body{overscroll-behavior-y:contain}
    if(rd106&&ty<0){
     var rt106=rd106.getBoundingClientRect().top;
     var base106=parseFloat(controls.style.top);
-    if(!isFinite(base106))base106=rt106+5;
+    if(!isFinite(base106))base106=rt106+9;
     var clipTop=rt106-(base106+ty);
     if(clipTop>0.01)controls.style.setProperty("clip-path","inset("+clipTop.toFixed(1)+"px -30px -30px -30px)","important");
     else controls.style.removeProperty("clip-path");
@@ -9427,6 +9427,7 @@ html,body{overscroll-behavior-y:contain}
    }
   }
   updatePrevBoundaries();
+  try{if(window.__b108Topbar&&typeof window.__b108Topbar.update==='function')window.__b108Topbar.update();}catch(_b109){}
   /* 98판(#12424) — 새 장 머리말이 아래에서 올라오면(appeared > 0) 위 고정 줄을
      머리말이 붙은 뒤 더 올라온 높이(risen = appeared - appeared0)만큼 1:1 로 위로 밀어 올립니다.
      최대 이동 거리 = 고정 줄 높이 + 줄 위 5px 흰 띠(보통 55+5=60px) — 다 밀리면 줄은 화면 맨 위
@@ -9993,6 +9994,8 @@ html,body{overscroll-behavior-y:contain}
  function claimSwipe(){state.claim=true;state.claimAt=Date.now();}
  function releaseSwipe(){state.claim=false;state.claimAt=Date.now();}
  function blocksOldSwipe(){
+  /* 109판 (#14104) — 밑줄(형광펜) 모드가 켜져 있으면 옛 좌우 밀기(#verses touchend)도 차단. */
+  if(underlineOn())return true;
   /* 71판 — 53판의 '밑줄이 켜지면 가로 손짓 전부 잠금'은 없앴습니다.
      장 넘김을 가져간 손짓(claim · pending/dragging/settling)만 옛 좌우 밀기를 막고,
      밑줄 손짓·자유 그리기·허용된 장 넘김은 아래 새 규칙(onStart)이 판단합니다. */
@@ -11057,14 +11060,10 @@ function canTurnDir(dir){
      · 일반 밑줄: 글자 바깥(여백·절 사이·절 번호 칸)에서 시작하면 바로 장 넘김.
                   글자 위에서 시작하면 밑줄 긋기가 우선 — 빠른 수평 플릭만 이 스크립트가
                   밑줄 손짓을 취소하고 넘겨받습니다(onMove·onEnd). */
+  /* 109판 (#14104) — 밑줄(형광펜) 모드가 켜져 있는 동안에는 좌우 장 넘김 손짓을 아예 받지 않습니다.
+     밑줄 긋기(형광펜·자유 그리기)만 동작하고 장은 절대 넘어가지 않게. 끄면 평소처럼 넘어갑니다. */
   var textStart=false;
-  if(underlineOn()){
-   if(freehandOn()){
-    if(!edgeZoneAt(t.clientX,t.clientY))return;
-   }else if(!edgeZoneAt(t.clientX,t.clientY)&&onTextAt(t.clientX,t.clientY)){
-    textStart=true;
-   }
-  }
+  if(underlineOn())return;
   // 움직임 줄이기를 켠 분에게는 말림 화면 없이 기존 좌우 밀기로 넘깁니다.
   var reducedMotion=false;
   try{
@@ -21837,8 +21836,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='108판';
- var SW_VERSION='v80';
+ var APP_VERSION='109판';
+ var SW_VERSION='v81';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -45487,7 +45486,7 @@ header .brand .logo img{
   /* 106판 — 고정 줄은 본문 패널(#read, 스크롤 상자) 윗변 + 5px. 노란 진도 박스는 스크롤 상자
      밖의 고정 줄이라 따로 더하지 않습니다(열리면 패널 윗변이 그만큼 내려가 있음). */
   function readTop106(){try{var rd=document.getElementById("read");return rd?rd.getBoundingClientRect().top:0;}catch(_){return 0;}}
-  function stickTop(){var _o=5;try{var _de=document.documentElement,_cs=getComputedStyle(_de); if(_de.classList.contains("b108-bar-open"))_o+=(parseFloat(_cs.getPropertyValue("--rtb-sticky-h"))||0)+16;}catch(_e){}return readTop106()+_o;} function fixedTopExtra(){try{var _de2=document.documentElement; if(!_de2.classList.contains("b107-topbar-hidden"))return parseFloat(getComputedStyle(_de2).getPropertyValue("--b108-top-h"))||0;}catch(_e2){}return 0;}
+  function stickTop(){var _o=9;try{var _de=document.documentElement,_cs=getComputedStyle(_de); if(_de.classList.contains("b108-bar-open"))_o+=(parseFloat(_cs.getPropertyValue("--rtb-sticky-h"))||0)+16;}catch(_e){}return readTop106()+_o;} function fixedTopExtra(){try{var _de2=document.documentElement; if(!_de2.classList.contains("b107-topbar-hidden"))return parseFloat(getComputedStyle(_de2).getPropertyValue("--b108-top-h"))||0;}catch(_e2){}return 0;}
   function overlayOn(){
    var s=window.__pullUpNextChapterState;
    if(!s)return false;
@@ -46648,7 +46647,7 @@ html #read.b45-pinned > .controls:not(#b108-x)::after{ bottom:-5px!important; }
  var CLS="b107-topbar-hidden";
  var HIDE_AT=40,SHOW_AT=24,HYST=12;
  var hidden=root.classList.contains(CLS);
- var lastST=0,hideArm=0,raf=0,ready=false,armed=false,suppressUntil=0,slideTimer=0;
+ var lastST=0,hideArm=0,raf=0,ready=false,armed=false,suppressUntil=0,slideTimer=0,wasPullPrev=false;
 
  function pad2(n){return (n<10?"0":"")+n;}
  function readST(){try{return Math.max(0,read?read.scrollTop||0:0);}catch(e){return 0;}}
@@ -46704,8 +46703,13 @@ html #read.b45-pinned > .controls:not(#b108-x)::after{ bottom:-5px!important; }
   if(!ready||!read)return;
   if(!isReadTab()){if(hidden)setHidden(false,"tab-not-read");lastST=0;hideArm=0;return;}
   var st=readST();
-  /* pull-down(이전 장 당기기) 중에는 상단 바를 숨기지 않습니다 */
-  if(pullPrevActive()){if(hidden)setHidden(false,"pull-prev");lastST=st;return;}
+  /* 109판 (#14067) — pull-down(이전 장 당기기) 중에도 상단 바(header·nav.tabs)를
+     GPU translate3d 로 부드럽고 빠르게 위로 올려 사라지게 합니다. */
+  var pp=pullPrevActive();
+  if(pp){wasPullPrev=true;if(!hidden)hide("pull-prev");lastST=st;return;}
+  /* pull-down 완료(이전 장으로 교체 후 scrollTop 이 맨 위 1절) → 상단 바 자연 복귀.
+     사용자가 1절 위가 아닌 상태로 내렸으면 숨김 유지. */
+  if(wasPullPrev){wasPullPrev=false;if(hidden&&(st<=SHOW_AT||verse1Visible()))show("pull-prev-done");}
   var d=st-lastST;
   if(!hidden){
    if(suppressUntil&&performance.now()<suppressUntil){lastST=st;return;}
@@ -46756,7 +46760,7 @@ html #read.b45-pinned > .controls:not(#b108-x)::after{ bottom:-5px!important; }
    try{
     var padTop=parseFloat(getComputedStyle(read).paddingTop)||0;
     root.style.setProperty("--b108-read-pad-top",padTop+"px");
-    root.style.setProperty("--b108-ctl-top",(5-padTop).toFixed(2)+"px");
+    root.style.setProperty("--b108-ctl-top",(9-padTop).toFixed(2)+"px");
    }catch(e){}
    tabs.style.setProperty("left",rr.left.toFixed(2)+"px","important");
    tabs.style.setProperty("width",rr.width.toFixed(2)+"px","important");
@@ -46842,6 +46846,117 @@ html #read.b45-pinned > .controls:not(#b108-x)::after{ bottom:-5px!important; }
  window.__b108Topbar={show:show,hide:hide,arm:arm,update:update,state:state,measureTopbar:measureTopbar};
  /* 옛 이름 호환(검증·다른 스크립트) */
  window.__b107Topbar={show:show,isHidden:function(){return hidden;},update:update,state:state};
+})();
+</script>
+<style id="book109-style">
+/* ══════════════════════════════════════════════════════════════════════════════
+   109판 (v81) — ① 앱 설정(#settings) 54px 이중 여백 제거 (#14039)
+                 ② 붙박이 고정 줄 위·아래·양옆 9px 순백 여백 · 둥글게 16px (#14050)
+                 ③ pull-down 중 상단 바(header·nav.tabs)도 GPU translate3d 로 위로 숨김 (#14067)
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+:root{
+  --b109-band:9px;
+  --b109-radius:16px;
+  /* 108판은 붙박이 줄 위치를 '화면 위 5px'로 잡았다 → 109판은 9px (read padding-top 6 + 3) */
+  --b108-ctl-top:3px;
+}
+@media (min-width:651px) and (min-height:521px){
+  :root{ --b108-ctl-top:-5px; } /* 넓은 화면: padding-top 14 - 9 = 5px 위? 아래 규칙 참고: 9-14 */
+}
+
+/* ── ① 앱 설정을 열어도 header 는 화면 고정(fixed) ────────────────────────────
+   91판 `body:has(#settings:not(.hidden)) > header{position:sticky}` 가 108판의
+   `html body > header:not(#b108-x){position:fixed}` 보다 명시도가 높아,
+   앱 설정을 열면 header 가 흐름 속(sticky)으로 돌아가 main.wrap 이 54px 밀렸습니다.
+   (그 위에 108판의 section.panel margin-top:var(--b108-top-h)=107.97px 이 더해져
+    설정 카드가 161.97px 에서 시작 → 54px 빈 틈 + '글씨체·굵기' 잘림)
+   여기서 header 를 다시 fixed 로 고정해 main.wrap 을 원점(0)으로 되돌립니다.
+   → #settings top 107.97 · height 712.03 · 머리줄 126.97 = 107판과 0.00px 일치. */
+html body:has(#settings:not(.hidden)) > header:not(#b109-x){
+  position:fixed!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+}
+
+/* ── ② 붙박이 고정 줄(#read.b45-pinned > .controls) — 위·아래·양옆 9px 순백 ──
+   · 위 띠 = ::before (top:-9px · height:9px) → 화면 0~9px
+   · 아래 띠 = ::after (bottom:-9px · height:9px)
+   · 양옆 9px = box-shadow -9px / +9px (#read 카드 테두리 안쪽 11px~20px)
+   · 바깥 네 모서리 border-radius:16px 로 둥글게 감싸고, 위쪽 회색 선은 0px 그대로
+     (108판 5px 여백을 9px 로 키우고 모서리를 16px 로 둥글게) */
+html main.wrap > #read.panel:not(.hidden):not(#b109-x){
+  border-top:0!important;
+  background:#ffffff!important;
+}
+html #read.b45-pinned > .controls:not(#b109-x){
+  background:#ffffff!important;
+  box-shadow:-9px 0 0 0 #ffffff, 9px 0 0 0 #ffffff!important;
+}
+html #read.b45-pinned > .controls:not(#b109-x)::before,
+html #read.b45-pinned > .controls:not(#b109-x)::after{
+  content:""!important;
+  position:absolute!important;
+  background:#ffffff!important;
+  height:9px!important;
+  top:auto!important;
+  bottom:auto!important;
+  left:-9px!important;
+  right:-9px!important;
+  border-radius:0!important;
+  pointer-events:none!important;
+}
+html #read.b45-pinned > .controls:not(#b109-x)::before{
+  top:-9px!important;
+  border-radius:16px 16px 0 0!important;
+}
+html #read.b45-pinned > .controls:not(#b109-x)::after{
+  bottom:-9px!important;
+  border-radius:0 0 16px 16px!important;
+}
+</style>
+<script id="book109-js">
+/* ── 109판 (v81) ───────────────────────────────────────────────────────────────
+   · 앱 설정(#settings) 54px 이중 여백 제거 — CSS 가 header 를 fixed 로 되돌리고,
+     혹시 다른 규칙이 sticky 로 이기면 여기서 한 번 더 fixed 로 되돌립니다.
+   · 붙박이 고정 줄 흰 여백 9px · 모서리 16px (CSS)
+   · pull-down 중 상단 바 숨김은 book108-js 의 상단 바 로직에 반영(빌드 패치).
+   ────────────────────────────────────────────────────────────────────────────── */
+(function(){
+ "use strict";
+ if(window.__b109)return;
+ window.__b109={installed:true,version:"109판 (v81)",band:9,radius:16};
+
+ function settingsShown(){
+  var s=document.getElementById("settings");
+  return !!(s&&!s.classList.contains("hidden"));
+ }
+ function fixSettingsHeader(){
+  try{
+   if(!settingsShown())return;
+   var hd=document.querySelector("body > header");
+   if(!hd)return;
+   if(getComputedStyle(hd).position!=="fixed"){
+    hd.style.setProperty("position","fixed","important");
+    hd.style.setProperty("top","0","important");
+   }
+  }catch(e){}
+ }
+ window.__b109.fixSettingsHeader=fixSettingsHeader;
+ document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest(".tab[data-tab=\"settings\"]")){setTimeout(fixSettingsHeader,0);setTimeout(fixSettingsHeader,120);}
+ },true);
+ try{
+  var st=document.getElementById("settings");
+  if(st&&window.MutationObserver){
+   new MutationObserver(function(){setTimeout(fixSettingsHeader,0);}).observe(st,{attributes:true,attributeFilter:["class"]});
+  }
+ }catch(_){}
+ window.addEventListener("resize",function(){setTimeout(fixSettingsHeader,80);},{passive:true});
+ window.addEventListener("pageshow",function(){setTimeout(fixSettingsHeader,80);});
+ setTimeout(fixSettingsHeader,200);
 })();
 </script>
 </html>
