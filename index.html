@@ -125,6 +125,105 @@
  }catch(e){}
 })();
 </script>
+<script id="book128-boot-js">
+/* ══════════════════════════════════════════════════════════════════════════════
+   128판 (v100) — 앱을 열 때 화면이 위아래·좌우로 덜컹·출렁 흔들리던 현상
+   (CLS / Layout Shift) 근본 수정 — <head> 맨 앞 동기 부트 스크립트
+
+   원인 (127판까지 실측)
+     ① book107-early-scroll 의 window.scrollY shim 이 `el.id` 가 있는 패널만
+        scrollTop 으로 읽었습니다. 116판부터 읽기 탭은 body 가 스크롤 상자
+        (html.b111-read)인데 body 에는 id 가 없어, 문서 끝의 book106-js 가
+        올 때까지(파일 16MB 파싱·실행 동안) window.scrollY 가 늘 0 이었습니다.
+        그 사이 restoreLastReadPositionV65 의 1.2초 rAF 정렬은
+        `scrollY(0) + drift` 를 계산해 매 프레임 29 ↔ 5137px 로 본문을
+        왕복시켜 화면 전체가 초당 여러 번 덜컹 올라갔다 내려왔습니다.
+     ② 저장된 글씨 크기(--reader-font-size)·줄 간격(--reader-line-spacing)·
+        바탕색 등 readingSettings 는 본문을 그린 뒤(파일 가운데)에야 적용돼,
+        첫 계산 위치와 실제 높이가 달라 복원 스크롤이 다시 튀었습니다.
+
+   128판은 이 스크립트가 본문을 파싱·그리기 전에
+     · localStorage 'globalBibleReadingSettingsV1' 의 글씨 크기·줄 간격·색을
+       book40-js 의 applyReadingSettings 와 똑같은 CSS 변수(--reader-*)로
+       document.documentElement 에 즉시 적용합니다.
+       (book40-js 가 파일 가운데에서 같은 값을 다시 씁니다 — 충돌 없음)
+     · root.classList.add('b128-boot') 로 128판 스타일 표식을 답니다. */
+(function(){
+ "use strict";
+ if(window.__b128Boot)return;
+ window.__b128Boot=1;
+ window.__b128={installed:true,version:'128판 (v100)'};
+
+ var root=document.documentElement;
+ if(!root)return;
+ var KEY="globalBibleReadingSettingsV1";
+ var D={fontSize:16,compareFontSize:14,compareTranslation1Color:"#43564d",compareTranslation2Color:"#527363",textColor:"#20312d",verseHighlightColor:"#fff0b8",verseHighlightTextColor:"#20312d",lineSpacing:1.5,backgroundColor:"#ffffff",evenVerseBackgroundColor:"#f3f6f2",evenVerseTextColor:"#20312d"};
+ var saved={};
+ try{ var raw=localStorage.getItem(KEY); if(raw){ var o=JSON.parse(raw); if(o&&typeof o==="object") saved=o; } }catch(e){}
+ function v(key){
+  /* book40-js: readingSettings={...defaultSettings,...JSON.parse(raw)} — 저장된 값이 있으면
+     빈 문자열("")이라도 그대로 씁니다(아래 식도 applyReadingSettings 와 한 글자씩 같게). */
+  try{ if(saved&&Object.prototype.hasOwnProperty.call(saved,key)) return saved[key]; }catch(e){}
+  return D[key];
+ }
+ function setVar(n,val){try{root.style.setProperty(n,String(val));}catch(e){}}
+ function verseBorderShade2(hex){
+  var s=String(hex||"").trim().replace(/^#/,"");
+  if(s.length===3)s=s.split("").map(function(c){return c+c}).join("");
+  if(!/^[0-9a-fA-F]{6}$/.test(s))return "#d1b961";
+  var r=parseInt(s.slice(0,2),16)/255,g=parseInt(s.slice(2,4),16)/255,b=parseInt(s.slice(4,6),16)/255;
+  var max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+  var h=0;
+  if(d){
+   if(max===r)h=60*(((g-b)/d)%6);
+   else if(max===g)h=60*((b-r)/d+2);
+   else h=60*((r-g)/d+4);
+  }
+  if(h<0)h+=360;
+  var sat=max===0?0:d/max;
+  var val=max;
+  var sat2=d===0?0:Math.min(1,sat*2.1+0.12);
+  var val2;
+  if(val<0.5){ sat2=Math.min(1,sat+0.12); val2=Math.min(1,val+0.34); }
+  else{ val2=Math.max(0.30,val*0.78); }
+  var c=val2*sat2,x=c*(1-Math.abs(((h/60)%2)-1)),m=val2-c,rr,gg,bb;
+  if(h<60){rr=c;gg=x;bb=0}
+  else if(h<120){rr=x;gg=c;bb=0}
+  else if(h<180){rr=0;gg=c;bb=x}
+  else if(h<240){rr=0;gg=x;bb=c}
+  else if(h<300){rr=x;gg=0;bb=c}
+  else{rr=c;gg=0;bb=x}
+  return "#"+[rr,gg,bb].map(function(t){
+   var n=Math.round((t+m)*255);
+   if(n<0)n=0; if(n>255)n=255;
+   return n.toString(16).padStart(2,"0");
+  }).join("");
+ }
+
+ var fontSize=v("fontSize");
+ var lineSpacing=v("lineSpacing");
+ var highlightColor=v("verseHighlightColor")||"#fff0b8";
+ var evenBg=v("evenVerseBackgroundColor")||"transparent";
+ var evenText=v("evenVerseTextColor")?v("evenVerseTextColor"):"var(--reader-text-color,var(--ink,#20312d))";
+
+ setVar("--reader-font-size",fontSize+"px");
+ setVar("--reader-compare-font-size",(v("compareFontSize")??14)+"px");
+ setVar("--reader-compare-1-color",v("compareTranslation1Color")||"#43564d");
+ setVar("--reader-compare-2-color",v("compareTranslation2Color")||"#527363");
+ setVar("--reader-text-color",v("textColor"));
+ setVar("--reader-verse-highlight",highlightColor);
+ setVar("--reader-verse-highlight-text",v("verseHighlightTextColor")||"#20312d");
+ setVar("--reader-verse-highlight-border",verseBorderShade2(highlightColor));
+ setVar("--reader-line-spacing",lineSpacing);
+ setVar("--reader-background",v("backgroundColor"));
+ setVar("--reader-even-verse-bg",evenBg);
+ setVar("--reader-even-verse-text",evenText);
+
+ try{ root.classList.add("b128-boot"); root.setAttribute("data-b128-boot","1"); }catch(e){}
+ window.__b128.readingBoot={fontSize:String(fontSize),lineSpacing:String(lineSpacing),
+  backgroundColor:String(v("backgroundColor")),evenVerseBackgroundColor:String(evenBg)};
+})();
+</script>
 <style id="book127-style">
 /* ── 127판 (v99) — 글씨체 준비 동안 첫 본문만 잠깐 감췄다가 부드럽게 보여 줍니다 ─────
    book127-boot-js 가 <head> 맨 앞에서 html.b127-fontwait 를 켭니다.
@@ -137,6 +236,37 @@ html.b127-fontwait body{
 html.b127-fontreveal body{
   opacity:1!important;
   transition:opacity .12s ease!important;
+}
+</style>
+<style id="book128-style">
+/* ── 128판 (v100) — 첫 열림 화면 흔들림(CLS / 가로 넘침) 0 보조 스타일 ─────────
+   · 116판부터 읽기 탭은 body 가 스크롤 상자(html.b111-read). 가로 방향은 어느
+     상태에서도 넘치지 않게 clip 으로 잠급니다(세로 스크롤은 그대로).
+   · #book · #chapter 는 화면에 안 보이는 <select class="visually-hidden"> 인데
+     `.controls.compact-controls .compact-field select{width:100%!important}` 가
+     .visually-hidden 의 width:1px!important 를 이겨 실제 폭 350px(오른끝 576px)로
+     잡혀 body.scrollWidth 가 576px 이었습니다(127판 실측). 1px 로 되돌려
+     scrollWidth === clientWidth 를 지키고, 좌우 덜컹거림의 원인을 없앱니다. */
+html.b111-read body{
+  overflow-x:clip!important;
+}
+html:not(.b111-read) body{
+  overflow-x:clip!important;
+}
+html #read .controls.compact-controls .compact-field select.visually-hidden#book,
+html #read .controls.compact-controls .compact-field select.visually-hidden#chapter{
+  width:1px!important;
+  min-width:0!important;
+  max-width:1px!important;
+  height:1px!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;
+  border:0!important;
+  pointer-events:none!important;
 }
 </style>
 <style id="book107-critical-head">
@@ -517,8 +647,11 @@ html.b107-nomeasure main.wrap > nav.tabs{transition:none!important;}
  }
  window.__b107ActivePanel=active;
  function topNow(){
+  /* 128판 — 116판부터 읽기 탭 스크롤 상자는 id 없는 body(html.b111-read).
+     예전에는 el.id 가 있어야만 scrollTop 을 읽어 body 일 때 늘 0 이었고,
+     그 0 때문에 첫 열림 복원(rAF 정렬)이 매 프레임 왕복하며 화면을 흔들었습니다. */
   var el=active();
-  return (el&&el.id)?Math.max(0,el.scrollTop||0):0;
+  return (el&&typeof el.scrollTop==="number")?Math.max(0,el.scrollTop||0):0;
  }
  try{
   Object.defineProperty(window,"scrollY",{get:topNow,configurable:true});
@@ -6473,7 +6606,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 127판 (v99)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 128판 (v100)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -7727,41 +7860,78 @@ function restoreLastReadPositionV65(ch){
  try{
   /* 103판 (#13091) — 듣기 일시정지/재생 중 닫기 저장 자리(globalBibleTtsResumeV1)가 있으면
      그 책·장·절로 되돌리는 듣기 복원(__b41ResumeState)이 우선입니다.
-     마지막으로 보던 곳 rAF 정렬(1.2초)이 노란 절 스크롤과 싸우지 않게 건너뜁니다. */
+     마지막으로 보던 곳 정렬이 노란 절 스크롤과 싸우지 않게 건너뜁니다. */
   try{ var _ttsSaved103=JSON.parse(localStorage.getItem('globalBibleTtsResumeV1')||'null');
    if(_ttsSaved103&&_ttsSaved103.b&&_ttsSaved103.c&&_ttsSaved103.v)return false; }catch(_e103lr){}
   if(!ch||!(Number(ch.v)>1))return false;
   const key=ch.b+":"+ch.c+":"+ch.v;
   const findRow=function(){return document.querySelector('#verses .verse[data-verse-key="'+key+'"]');};
   if(!findRow())return false;
-  const align=function(){
+  /* 128판 — 지금 실제 스크롤 위치. html.b111-read(읽기 탭)이면 body 가 스크롤 상자입니다.
+     (head 의 window.scrollY shim 도 128판에서 body 를 읽도록 고쳤지만, 여기서도 직접 읽습니다) */
+  const currentY128=function(){
+   try{
+    if(document.documentElement&&document.documentElement.classList.contains("b111-read"))
+     return Math.max(0,(document.body&&document.body.scrollTop)||0);
+    return Math.max(0,window.scrollY||0);
+   }catch(e){return 0;}
+  };
+  const stats=window.__b128Restore={key:key,calls:0,ys:[],frames:0,quiet:0,reason:"",startedAt:Math.round(performance.now())};
+  const driftNow128=function(){
    const row=findRow();
-   if(!row||!document.getElementById("read")||document.getElementById("read").classList.contains("hidden"))return false;
+   if(!row||!document.getElementById("read")||document.getElementById("read").classList.contains("hidden"))return null;
    const bar=readerStuckBarV65();
-   const drift=row.getBoundingClientRect().top-(bar.bottom+readerTopGapV65);
-   if(Math.abs(drift)>0.5)window.scrollTo(0,Math.max(0,Math.round((window.scrollY||0)+drift)));
+   return row.getBoundingClientRect().top-(bar.bottom+readerTopGapV65);
+  };
+  const align=function(){
+   const drift=driftNow128();
+   if(drift===null)return false;
+   if(Math.abs(drift)>0.5){
+    const y=Math.max(0,Math.round(currentY128()+drift));
+    /* 128판 — 애니메이션 없는 즉시 이동(behavior:'auto'), 한 번의 점프 */
+    try{ window.scrollTo({top:y,left:0,behavior:"auto"}); }catch(e){ window.scrollTo(0,y); }
+    stats.calls++;
+    stats.ys.push(y);
+    if(stats.ys.length>20)stats.ys.shift();
+   }
    return true;
   };
+  /* 128판 — 같은 틱(그림 그리기 전) 안에서 두 번 맞춥니다.
+     ① 스크롤 0에서 계산한 목표로 한 번 이동 → 고정 줄이 위에 붙고
+     ② 붙은 고정 줄 높이까지 반영해 다시 맞춤. 브라우저는 이 스크립트가 끝난 뒤 한 번만
+        그리므로 중간 위치는 화면에 보이지 않습니다. */
   align();
   if(typeof window.__b45MeasurePinned==="function"){try{window.__b45MeasurePinned();}catch(e){}}
+  align();
   if(typeof requestAnimationFrame==="function"){
    const started=(window.performance&&performance.now)?performance.now():Date.now();
    let raf=0,stopped=false;
-   const stop=function(){stopped=true;if(raf)try{cancelAnimationFrame(raf);}catch(e){}};
+   const stop=function(){stopped=true;stats.reason=stats.reason||"input";if(raf)try{cancelAnimationFrame(raf);}catch(e){}};
    ["pointerdown","touchstart","wheel","keydown"].forEach(function(t){
     try{document.addEventListener(t,stop,{capture:true,once:true,passive:true});}catch(e){}
    });
    const step=function(){
     if(stopped)return;
     if(!findRow())return;
+    stats.frames++;
+    const before=currentY128();
     align();
     if(typeof window.__b45MeasurePinned==="function"){try{window.__b45MeasurePinned();}catch(e){}}
+    const after=currentY128();
+    /* 128판 — 화면이 자리 잡았으면 더 돌지 않습니다(연속 3프레임 0.5px 안 = 안정). */
+    if(Math.abs(after-before)<=0.5)stats.quiet++; else stats.quiet=0;
     const now=(window.performance&&performance.now)?performance.now():Date.now();
-    if(now-started<1200)raf=requestAnimationFrame(step);
+    if(now-started<1200&&stats.quiet<3)raf=requestAnimationFrame(step);
+    else{stats.reason=stats.reason||"settled";}
    };
    raf=requestAnimationFrame(step);
    try{
-    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!stopped)align();});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
+     if(stopped)return;
+     const before=currentY128();
+     align();
+     if(Math.abs(currentY128()-before)>0.5)stats.lateFontAlign=1;
+    });
    }catch(e){}
   }
   return true;
@@ -24010,8 +24180,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='127판';
- var SW_VERSION='v99';
+ var APP_VERSION='128판';
+ var SW_VERSION='v100';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */

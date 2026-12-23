@@ -664,9 +664,15 @@
  * 이미 앱을 설치해 둔 기기도 새 껍데기를 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기(로컬 글꼴 9개)는 v12 그대로이고, 새 글씨체 10개는 처음 쓸 때 CDN 에서
  * 받아 이 캐시에 함께 넣어 두어 다음부터는 망이 없어도 그대로 보입니다.
+ * 128판(앱을 열 때 화면이 위아래로 덜컹·출렁 흔들리던 현상(CLS / Layout Shift) 근본 수정 —
+ * <head> 맨 앞 book128-boot-js 가 저장된 읽기 설정(글씨 크기·줄 간격·색)을 --reader-* 변수로
+ * 즉시 적용 · book107-early-scroll 의 window.scrollY shim 이 body(읽기 탭 스크롤 상자)를 읽도록
+ * 고침 · restoreLastReadPositionV65 즉시 복원 · book128-style 가로 넘침 0)에서
+ * v99 → v100 으로 올렸습니다 — 128판 껍데기(index.html)가 바뀌었으니
+ * 이미 앱을 설치해 둔 기기도 새 껍데기를 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  */
 
-const CACHE = 'global-bible-pwa-v99';
+const CACHE = 'global-bible-pwa-v100';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
