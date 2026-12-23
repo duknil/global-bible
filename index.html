@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 120판 (v92)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 121판 (v93)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -23659,8 +23659,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='120판';
- var SW_VERSION='v92';
+ var APP_VERSION='121판';
+ var SW_VERSION='v93';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -51998,6 +51998,836 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   rules:{close:Object.keys(CLOSE),dirtyCheck:Object.keys(DIRTY_CHECK),excluded:Object.keys(EXCLUDED)},
   isDirty:function(id){var d=document.getElementById(id);return !!(d&&d.__b120Snap&&dirty(d));},
   snapCount:function(id){var d=document.getElementById(id);return d&&d.__b120Snap?d.__b120Snap.length:-1;}
+ };
+})();
+</script>
+<style id="book121-style">
+/* ── 121판 (v93) — 성경읽기표 두 박스 쌍둥이 통일 · 경건의 시간 토/일 색 · 확인 필요 줄 편집 ──
+   사용자 승인 시안: downloads/bible_121_rp_boxes_v4.png
+
+   ① 「경건의 시간」 박스(#rpFileBox)와 아래 「성경 읽기」 표 박스(#rpBody)를 똑같은
+      연초록 둥근 테두리(1.5px solid #c0d4c6 · 반지름 13px)로 전체 네 변을 감싼다.
+      · 119판의 주황 상하 3px 테두리는 걷어 내고, 연주황 3px 선(#F3BE7E)은 박스 밖
+        독립된 수평선 두 줄(#b121RpLineTop — 위 박스 바로 위, #b121RpLineMid — 두 박스 사이)로만.
+      · 두 제목바 배경 #e9f2ec · 아래 구분선 #c0d4c6 · 높이 39.39px 로 통일.
+      · 두 제목줄 글씨: 14px · 800 (한국어 제목과 표 머리글 날짜/성경 읽기 범위/진행/이동).
+      · 제목 글자는 스크립트가 `경건의 시간` / `진행/이동` 으로 바꿉니다(book121-js).
+   ② 경건의 시간 박스 날짜(#rpFileBox .fp-date)만 — 토요일 (토) 주황 · 일요일 (일) 빨강.
+      아래 성경 읽기 표의 토·일·공휴일 색은 120판 그대로 손대지 않습니다.
+   ③ 경건의 시간 업로드 확인·수정 창(#fpPreviewDialog) —
+      확인 필요 줄을 목록에 남기고(연한 주황 강조 · 배지), 고치지 않고 적용해도
+      #rpFileBox 목록에 「확인 필요」 줄로 보존합니다. */
+
+/* ══ ① 독립 수평선 (연주황 3px) ══════════════════════════════════════════════════ */
+#readingPlanDialog .b121-rp-sep{
+  flex:0 0 auto!important;
+  height:3px!important;
+  min-height:3px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:1.5px!important;
+  background:#F3BE7E!important;
+  margin-left:10px!important;
+  margin-right:10px!important;
+  box-sizing:content-box!important;
+}
+#readingPlanDialog #b121RpLineTop{ margin-top:9px!important; margin-bottom:7px!important; }
+#readingPlanDialog #b121RpLineMid{ margin-top:8px!important; margin-bottom:8px!important; }
+
+/* ══ ② 위 박스 — 경건의 시간 (#rpFileBox) ══════════════════════════════════════ */
+#readingPlanDialog #rpFileBox{
+  border:1.5px solid #c0d4c6!important;
+  border-top:1.5px solid #c0d4c6!important;
+  border-bottom:1.5px solid #c0d4c6!important;
+  border-radius:13px!important;
+  margin:0 10px!important;
+  background:#fff!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+#readingPlanDialog #rpFileBox .fp-head{
+  height:39.39px!important;
+  min-height:39.39px!important;
+  box-sizing:border-box!important;
+  background:#e9f2ec!important;
+  border-bottom:1px solid #c0d4c6!important;
+  padding-top:5px!important;
+  padding-bottom:5px!important;
+}
+#readingPlanDialog #rpFileBox .fp-title{
+  font-size:14px!important;
+  font-weight:800!important;
+  color:#1d4636!important;
+  letter-spacing:-.25px!important;
+  line-height:1.35!important;
+}
+
+/* ══ ③ 아래 박스 — 성경 읽기 표 (#rpBody) ═════════════════════════════════════ */
+#readingPlanDialog[open] > #rpBody,
+#readingPlanDialog #rpBody{
+  margin:0 10px 8px!important;
+  padding:0 6px 6px!important;
+  border:1.5px solid #c0d4c6!important;
+  border-top:1.5px solid #c0d4c6!important;
+  border-bottom:1.5px solid #c0d4c6!important;
+  border-radius:13px!important;
+  background:#fff!important;
+  box-sizing:border-box!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+}
+/* 표의 위쪽 border-spacing 3px 를 당겨 머리줄을 박스 위 테두리에 바짝 붙임 */
+#readingPlanDialog .rp-table{ margin-top:-3px!important; }
+#readingPlanDialog .rp-table thead{ top:0!important; }
+#readingPlanDialog .rp-table thead th{
+  font-size:14px!important;
+  font-weight:800!important;
+  color:#1d4636!important;
+  letter-spacing:-.25px!important;
+  line-height:19px!important;
+  height:39.4px!important;
+  box-sizing:border-box!important;
+  padding-top:10.2px!important;
+  padding-bottom:10.2px!important;
+  vertical-align:middle!important;
+  background:#e9f2ec!important;
+  /* 1px #c0d4c6 구분선 + 그 아래 남는 border-spacing 2px 를 흰색으로 덮어 스크롤 줄이 비치지 않게 */
+  box-shadow:0 1px 0 #c0d4c6, 0 3px 0 0 #ffffff!important;
+}
+#readingPlanDialog .rp-table thead th:first-child{
+  border-radius:11.5px 0 0 0!important;
+}
+#readingPlanDialog .rp-table thead th:last-child{
+  border-radius:0 11.5px 0 0!important;
+}
+/* 머리글 글씨 크기·굵기 = 경건의 시간 제목(14px · 800)과 똑같이 */
+#readingPlanDialog .rp-table thead th.rp-jump-head{
+  font-size:14px!important;
+  font-weight:800!important;
+  color:#1d4636!important;
+  letter-spacing:-.25px!important;
+  text-align:center!important;
+  width:74px!important;
+  min-width:74px!important;
+  max-width:74px!important;
+  padding-left:1px!important;
+  padding-right:1px!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+/* 오른쪽 열 너비 — 14px 「진행/이동」이 한 줄에 들어가고, 머리글 중심 = 아래 셀 중심 */
+#readingPlanDialog .rp-table td.rp-act-cell,
+#readingPlanDialog .rp-table td:last-child{
+  width:74px!important;
+  min-width:74px!important;
+  max-width:74px!important;
+  padding-left:3px!important;
+  padding-right:2px!important;
+}
+@media(max-width:380px){
+  #readingPlanDialog .rp-table thead th.rp-jump-head,
+  #readingPlanDialog .rp-table td.rp-act-cell,
+  #readingPlanDialog .rp-table td:last-child{
+    width:70px!important;
+    min-width:70px!important;
+    max-width:70px!important;
+  }
+}
+
+/* ══ ④ 경건의 시간 박스 날짜 — 토요일 주황 · 일요일 빨강 (이 박스만) ══════════════ */
+#readingPlanDialog #rpFileBox .fp-row.b121-sat .fp-date{
+  color:#d96b1f!important;
+  font-weight:800!important;
+}
+#readingPlanDialog #rpFileBox .fp-row.b121-sun .fp-date{
+  color:#d12f2f!important;
+  font-weight:800!important;
+}
+/* 오늘 노란 줄과 겹쳐도 읽히도록 조금 더 진하게 */
+#readingPlanDialog #rpFileBox .fp-row.b121-sat.fp-today .fp-date{
+  color:#b45309!important;
+}
+#readingPlanDialog #rpFileBox .fp-row.b121-sun.fp-today .fp-date{
+  color:#b3261e!important;
+}
+
+/* ══ ⑤ 경건의 시간 — 확인 필요로 남긴 줄 (연한 주황 강조) ═══════════════════════ */
+#readingPlanDialog #rpFileBox .fp-row.b121-unres{
+  height:auto!important;
+  min-height:31px!important;
+  padding-top:4px!important;
+  padding-bottom:4px!important;
+  background:#fff6e6!important;
+  border-top:1px solid #f4dbb0!important;
+  cursor:pointer!important;
+  align-items:center!important;
+}
+#readingPlanDialog #rpFileBox .fp-row.b121-unres + .fp-row.b121-unres{
+  border-top:1px solid #f0d3a0!important;
+}
+#readingPlanDialog #rpFileBox .fp-row.b121-unres .fp-range{
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  word-break:break-word!important;
+  line-height:1.35!important;
+}
+#readingPlanDialog #rpFileBox .b121-badge{
+  display:inline-block!important;
+  margin-right:4px!important;
+  padding:1px 6px!important;
+  border-radius:999px!important;
+  background:#ffe2bd!important;
+  border:1px solid #e6b27c!important;
+  color:#8c4710!important;
+  font-size:10.5px!important;
+  font-weight:800!important;
+  font-style:normal!important;
+  letter-spacing:-.2px!important;
+  line-height:1.35!important;
+  vertical-align:1px!important;
+  white-space:nowrap!important;
+}
+#readingPlanDialog #rpFileBox .fp-row.b121-unres .b121-fix{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  height:21px!important;
+  padding:0 8px!important;
+  border-radius:8px!important;
+  border:1px solid #e0a66f!important;
+  background:#fde8d2!important;
+  color:#8c4710!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+  white-space:nowrap!important;
+}
+@media(max-width:380px){
+  #readingPlanDialog #rpFileBox .fp-row.b121-unres .b121-fix{ padding:0 6px!important; font-size:10.5px!important; }
+}
+
+/* ══ ⑥ 확인·수정 창(#fpPreviewDialog) — 확인 필요 줄 강조 판 ═════════════════════ */
+#fpPreviewDialog #b121FpFlag{
+  display:block!important;
+  flex:0 0 auto!important;
+  margin:8px 14px 0!important;
+  padding:8px 10px!important;
+  border:1px solid #efcf94!important;
+  border-radius:10px!important;
+  background:#fff6e6!important;
+  box-sizing:border-box!important;
+  max-height:150px!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+#fpPreviewDialog #b121FpFlag[hidden]{ display:none!important; }
+#fpPreviewDialog #b121FpFlag .b121-flag-head{
+  margin:0 0 5px!important;
+  font-size:11.5px!important;
+  font-weight:700!important;
+  color:#7a4a0c!important;
+  line-height:1.45!important;
+  word-break:keep-all!important;
+}
+#fpPreviewDialog #b121FpFlag .b121-flag-title{
+  font-weight:850!important;
+  color:#a54c12!important;
+}
+#fpPreviewDialog #b121FpFlag .b121-flag-row{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  width:100%!important;
+  margin:0 0 4px!important;
+  padding:5px 8px!important;
+  border:1px solid #f0d3a0!important;
+  border-radius:8px!important;
+  background:#fffdf8!important;
+  color:#5a430b!important;
+  font-family:inherit!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.4!important;
+  text-align:left!important;
+  cursor:pointer!important;
+  box-sizing:border-box!important;
+}
+#fpPreviewDialog #b121FpFlag .b121-flag-row:last-child{ margin-bottom:0!important; }
+#fpPreviewDialog #b121FpFlag .b121-flag-badge{
+  flex:0 0 auto!important;
+  display:inline-block!important;
+  padding:1px 6px!important;
+  border-radius:999px!important;
+  background:#ffe2bd!important;
+  border:1px solid #e6b27c!important;
+  color:#8c4710!important;
+  font-size:10.5px!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+}
+#fpPreviewDialog #b121FpFlag .b121-flag-text{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  overflow-wrap:anywhere!important;
+  font-weight:750!important;
+}
+#fpPreviewDialog.b121-hasflag #fpPreviewText{
+  border-color:#efcf94!important;
+  background:#fffaf1!important;
+}
+#fpPreviewDialog #b121FpFlag .b121-flag-row:focus-visible{
+  outline:2px solid #d49253!important;
+  outline-offset:1px!important;
+}
+</style>
+<script id="book121-js">
+/* ── 121판 (v93) — 스크립트 덧붙임 ──────────────────────────────────────────────
+   ① 성경읽기표 두 박스 쌍둥이 통일 (#16145 · 시안 bible_121_rp_boxes_v4)
+      · 「경건의 시간 말씀」 제목 → 「경건의 시간」 (이 상자 제목 한 곳만).
+      · 표 머리글 「진행·본문이동」 → 「진행/이동」 (렌더될 때마다 두 곳 모두).
+      · 박스 밖 독립 수평선 두 줄(#b121RpLineTop · #b121RpLineMid, 연주황 3px)을 끼워 넣고,
+        창 높이 계산(__b66SizeDialog)에 그 두 줄 높이를 더해 4일 줄 보기가 그대로 유지되게 함.
+      · 경건의 시간 박스 날짜만 토요일 (토) 주황 · 일요일 (일) 빨강으로 표시(클래스 b121-sat/b121-sun).
+   ② 경건의 시간 업로드 확인·수정 창(#fpPreviewDialog) — 「확인 필요」 줄을 편집 목록에 포함 (#16119)
+      · 열 분할 OCR 이 읽었지만 말씀 범위로 해석되지 않아 빠진 줄(ocrMeta.suspicious · 비표 OCR 은
+        analyze 결과)을 textarea 목록에 날짜 순서대로 넣고, 연한 주황 강조 판(#b121FpFlag)에 줄별
+        「확인 필요」 배지를 보여 줌(누르면 그 줄을 textarea 에서 선택).
+      · 사용자가 고치거나 지우면 [적용]이 정상 반영. 고치지 않고 [적용]해도 그 줄을 버리지 않고
+        저장 본에 `unresolved` 로 남겨 #rpFileBox 목록에 연주황 「확인 필요」 줄로 보여 주며,
+        그 줄을 누르면 다시 확인·수정 창이 열림(고칠 값·날짜를 채워 재적용).
+      · 1년 읽기표 확인 창(#ypPreviewDialog)은 건드리지 않음.
+   ③ 120판의 모든 기능·바이트 그대로 — 이 블록만 더합니다. */
+(function(){
+ "use strict";
+ if(window.__b121) return;
+
+ var WEEK=['일','월','화','수','목','금','토'];
+ var STORE_PREFIX='globalBibleFilePlanV1:';
+ var initialized=false, busyDecorate=false, repairCtx=null, lastApply=null, lastOcr=null;
+
+ function $(id){return document.getElementById(id);}
+ function qsa(sel,root){return Array.prototype.slice.call((root||document).querySelectorAll(sel));}
+ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+ function normLine(s){return String(s==null?'':s).replace(/\r\n?/g,'\n').replace(/\s+/g,' ').trim();}
+ function pad2(n){return (n<10?'0':'')+n;}
+ function ymOf(y,m){return y+'-'+pad2(m);}
+
+ function viewYM(){
+  try{ var v=window.__b66PlanView; if(v&&v.year&&v.month) return {year:+v.year,month:+v.month}; }catch(e){}
+  var n=new Date();
+  return {year:n.getFullYear(),month:n.getMonth()+1};
+ }
+ function loadPayload(y,m){
+  try{ var d=JSON.parse(localStorage.getItem(STORE_PREFIX+ymOf(y,m))||'null'); if(d&&d.days) return d; }catch(e){}
+  return null;
+ }
+ function savePayload(y,m,p){
+  try{ localStorage.setItem(STORE_PREFIX+ymOf(y,m),JSON.stringify(p)); }catch(e){}
+ }
+
+ /* ── 줄 첫머리 날짜 (`19(토) …` · `19) …` · `19일 …` · `19 민 …` · `19민…`) ───────── */
+ function lineDay(t){
+  var s=String(t==null?'':t).trim(); if(!s) return null;
+  var m=s.match(/^(\d{1,2})\s*(?:일)?\s*[\(（]\s*([가-힣]{0,2})\s*[\)）]?\s*(.*)$/);
+  if(m) return {day:+m[1], wk:m[2]||'', rest:(m[3]||'').trim()};
+  m=s.match(/^(\d{1,2})\s*(?:일)?\s*[\)）]\s*(.*)$/);
+  if(m) return {day:+m[1], wk:'', rest:(m[2]||'').trim()};
+  m=s.match(/^(\d{1,2})\s*일\s+(.+)$/);
+  if(m) return {day:+m[1], wk:'', rest:m[2].trim()};
+  m=s.match(/^(\d{1,2})\s+([가-힣A-Za-z].*)$/);
+  if(m) return {day:+m[1], wk:'', rest:m[2].trim()};
+  m=s.match(/^(\d{1,2})\s*([가-힣]{1,4}\s*\d.*)$/);
+  if(m) return {day:+m[1], wk:'', rest:m[2].trim()};
+  return null;
+ }
+
+ /* ── 목록의 줄들을 한 줄씩 해석해 「말씀으로 남지 못한 줄」을 골라냄 ──────────────────
+   applyFromEdit(parseSermonText) 와 같은 규칙(같은 날짜는 뒤 줄이 이김)으로 재어, 실제 저장
+   결과에서 빠지거나 덮여 사라지는 줄만 unresolved 로 돌려줍니다.
+   · 날짜 없이 말씀 범위만 남은 줄, 날짜가 이 달 범위 밖인 줄, 범위를 해석하지 못한 줄
+   · 같은 날짜가 두 번 나오고 범위가 달라 앞 줄이 덮이는 줄
+   · 요일만 틀린 줄은 범위가 정상 저장되고 달력 요일로 다시 그려지므로 unresolved 가 아님 */
+ function classifyLines(raw, y, m){
+  var mod=window.__b66FilePlan||{};
+  var parse=mod.parseSermonText;
+  var lines=String(raw==null?'':raw).replace(/\r\n?/g,'\n').split('\n');
+  var dim=new Date(y,m,0).getDate();
+  var items=[];
+  lines.forEach(function(line){
+   var t=normLine(line); if(!t) return;
+   var one=null;
+   try{ if(typeof parse==='function') one=parse(t,y,m); }catch(e){}
+   var days=(one&&one.days)||{};
+   var keys=Object.keys(days);
+   var ok=false, day=0, entry=null;
+   if(keys.length===1 && (!one || !one.month || one.month===m)){
+    day=+keys[0];
+    if(day>=1 && day<=dim){ ok=true; entry=days[keys[0]]; }
+   }
+   items.push({t:t, ok:ok, day:day, entry:entry});
+  });
+  /* 같은 날짜가 두 번 나오면 앞 줄을 남깁니다(원래 목록 = 신뢰하는 줄, 뒤에 붙인 확인 필요 줄이 덮지 않게).
+     뒤 줄은 범위가 같으면 버리고, 다르면 확인 필요로 보존합니다. */
+  var seenDay={}, unresolved=[], daysOut={}, resolved=0;
+  items.forEach(function(it){
+   if(!it.ok){ unresolved.push(it.t); return; }
+   if(!seenDay[it.day]){
+    seenDay[it.day]=it;
+    daysOut[String(it.day)]=it.entry;
+    resolved++;
+    return;
+   }
+   var first=seenDay[it.day];
+   var t1=(first.entry&&first.entry.text)||'', t2=(it.entry&&it.entry.text)||'';
+   if(t1===t2) return;
+   unresolved.push(it.t);
+  });
+  return {unresolved:unresolved, resolved:resolved, days:daysOut};
+ }
+
+ /* ════════════════════════════════════════════════════════════════════════════
+    ① 두 박스 쌍둥이 — 제목·머리글 글자, 독립 수평선, 창 높이, 주말 날짜 색
+    ════════════════════════════════════════════════════════════════════════════ */
+ function fixTitle(){
+  var t=document.querySelector('#rpFileBox .fp-title');
+  if(t && t.textContent && normLine(t.textContent)==='경건의 시간 말씀') t.textContent='경건의 시간';
+ }
+ function fixJumpHead(){
+  qsa('#rpBody th.rp-jump-head').forEach(function(th){
+   if(th.textContent!=='진행/이동') th.textContent='진행/이동';
+  });
+ }
+ function ensureSepLines(){
+  var fbox=$('rpFileBox'), body=$('rpBody');
+  if(!fbox || !body) return;
+  if(!$('b121RpLineTop')){
+   var top=document.createElement('div');
+   top.id='b121RpLineTop'; top.className='b121-rp-sep'; top.setAttribute('aria-hidden','true');
+   fbox.parentNode.insertBefore(top,fbox);
+  }
+  if(!$('b121RpLineMid')){
+   var mid=document.createElement('div');
+   mid.id='b121RpLineMid'; mid.className='b121-rp-sep'; mid.setAttribute('aria-hidden','true');
+   body.parentNode.insertBefore(mid,body);
+  }
+ }
+ function wrapSizer(){
+  var orig=window.__b66SizeDialog;
+  if(typeof orig!=='function' || orig.__b121Wrapped) return;
+  var wrapped=function(){
+   var r=orig.apply(this,arguments);
+   try{
+    var dlg=$('readingPlanDialog');
+    if(dlg && dlg.open){
+     var add=0;
+     qsa('.b121-rp-sep',dlg).forEach(function(el){
+      var cs=getComputedStyle(el);
+      add += el.offsetHeight + (parseFloat(cs.marginTop)||0) + (parseFloat(cs.marginBottom)||0);
+     });
+     if(add>0){
+      var cur=parseFloat(dlg.style.height)||dlg.getBoundingClientRect().height||0;
+      var vh=Math.max(320,window.innerHeight||document.documentElement.clientHeight||0);
+      var maxH=Math.round(vh*0.88);
+      var h=Math.max(300,Math.min(maxH,Math.round(cur+add)));
+      dlg.style.setProperty('--rp-locked-h',h+'px');
+      dlg.style.height=h+'px';
+      dlg.style.maxHeight=h+'px';
+     }
+    }
+   }catch(e){}
+   return r;
+  };
+  wrapped.__b121Wrapped=true;
+  window.__b66SizeDialog=wrapped;
+ }
+
+ function decorateFileBox(){
+  var box=$('rpFileBox'), list=$('fpFileList');
+  if(!box||!list) return;
+  busyDecorate=true;
+  try{
+   var view=viewYM(), y=view.year, m=view.month;
+   var dim=new Date(y,m,0).getDate();
+   var payload=loadPayload(y,m);
+   var unres=(payload && Array.isArray(payload.unresolved))?payload.unresolved:[];
+   var cleanUnres=unres.map(normLine).filter(Boolean);
+   /* 요일 클래스 — 토요일 b121-sat · 일요일 b121-sun (경건의 시간 박스 날짜만) */
+   qsa('.fp-row[data-fp-day]',list).forEach(function(row){
+    var day=+row.getAttribute('data-fp-day');
+    var dow=(day>=1&&day<=dim)?new Date(y,m-1,day).getDay():-1;
+    if(dow===6){ if(!row.classList.contains('b121-sat')) row.classList.add('b121-sat'); if(row.classList.contains('b121-sun')) row.classList.remove('b121-sun'); }
+    else if(dow===0){ if(!row.classList.contains('b121-sun')) row.classList.add('b121-sun'); if(row.classList.contains('b121-sat')) row.classList.remove('b121-sat'); }
+    else { if(row.classList.contains('b121-sat')) row.classList.remove('b121-sat'); if(row.classList.contains('b121-sun')) row.classList.remove('b121-sun'); }
+   });
+   /* 확인 필요 줄 — 이미 같은 내용이 붙어 있으면 그대로 둠(관찰자 무한 반복 방지) */
+   var sig=ymOf(y,m)+'|'+cleanUnres.join('\u0001');
+   var domUnres=qsa('.fp-row.b121-unres',list);
+   if(domUnres.length===cleanUnres.length && list.getAttribute('data-b121-sig')===sig) return;
+   domUnres.forEach(function(r){ if(r.parentNode) r.parentNode.removeChild(r); });
+   if(cleanUnres.length){
+    var frag=document.createDocumentFragment();
+    cleanUnres.forEach(function(t,idx){
+     var d=lineDay(t); var day=d?d.day:0;
+     var valid=(day>=1&&day<=dim);
+     var dow=valid?new Date(y,m-1,day).getDay():-1;
+     var row=document.createElement('div');
+     row.className='fp-row b121-unres';
+     if(dow===6) row.classList.add('b121-sat');
+     else if(dow===0) row.classList.add('b121-sun');
+     row.setAttribute('data-b121-unres',String(idx));
+     row.setAttribute('role','button');
+     row.setAttribute('tabindex','0');
+     row.setAttribute('title',t);
+     var dateTxt=valid?(m+'/'+day+'('+WEEK[dow]+')'):'날짜 없음';
+     var rest=valid?((d&&d.rest)?d.rest:t):t;
+     row.innerHTML='<span class="fp-date">'+esc(dateTxt)+'</span>'+
+      '<span class="fp-range"><em class="b121-badge">확인 필요</em>'+esc(rest)+'</span>'+
+      '<span class="b121-fix">수정</span>';
+     frag.appendChild(row);
+    });
+    list.appendChild(frag);
+   }
+   list.setAttribute('data-b121-sig',sig);
+  }catch(e){}finally{ busyDecorate=false; }
+ }
+
+ /* ════════════════════════════════════════════════════════════════════════════
+    ② 확인·수정 창 — 확인 필요 줄을 목록에 넣고, 고침·보존·재수정
+    ════════════════════════════════════════════════════════════════════════════ */
+ function ensureFlagBox(){
+  var ta=$('fpPreviewText'); if(!ta) return null;
+  var box=$('b121FpFlag');
+  if(!box){
+   box=document.createElement('div');
+   box.id='b121FpFlag';
+   box.hidden=true;
+   box.setAttribute('aria-live','polite');
+   ta.parentNode.insertBefore(box,ta.nextSibling);
+  }
+  return box;
+ }
+
+ function updateFlags(){
+  var dlg=$('fpPreviewDialog'), ta=$('fpPreviewText'), box=ensureFlagBox();
+  if(!dlg||!ta||!box) return;
+  if(!dlg.open){
+   box.hidden=true; box.innerHTML=''; dlg.classList.remove('b121-hasflag'); window.__b121FlagList=[];
+   return;
+  }
+  var ym=viewYM();
+  var cl=classifyLines(ta.value, ym.year, ym.month);
+  var list=cl.unresolved;
+  window.__b121FlagList=list;
+  if(!list.length){ box.hidden=true; box.innerHTML=''; dlg.classList.remove('b121-hasflag'); try{ if(window.__b75FpDiag && typeof window.__b75FpDiag.fitDialog==='function') window.__b75FpDiag.fitDialog(); }catch(e){} return; }
+  var rawLines=String(ta.value||'').replace(/\r\n?/g,'\n').split('\n');
+  var used={};
+  var html='<div class="b121-flag-head"><span class="b121-flag-title">확인 필요 '+list.length+'줄</span> — 위 목록에서 고치거나 지우면 바로 반영됩니다</div>';
+  list.forEach(function(t){
+   var li=-1;
+   for(var i=0;i<rawLines.length;i++){ if(!used[i] && normLine(rawLines[i])===t){ li=i; used[i]=true; break; } }
+   html+='<button type="button" class="b121-flag-row" data-b121-line="'+li+'"><span class="b121-flag-badge">확인 필요</span><span class="b121-flag-text">'+esc(t)+'</span></button>';
+  });
+  box.innerHTML=html;
+  dlg.classList.add('b121-hasflag');
+  box.hidden=false;
+ }
+ function selectFlagLine(li){
+  var ta=$('fpPreviewText'); if(!ta||li<0) return;
+  var lines=String(ta.value||'').replace(/\r\n?/g,'\n').split('\n');
+  var start=0; for(var i=0;i<li && i<lines.length;i++) start+=lines[i].length+1;
+  var end=start+((lines[li]||'').length);
+  try{
+   ta.focus();
+   ta.setSelectionRange(start,end);
+   var lh=parseFloat(getComputedStyle(ta).lineHeight)||20;
+   ta.scrollTop=Math.max(0, li*lh-12);
+  }catch(e){}
+ }
+
+ /* OCR 이 알려 준 확인 필요 줄을 textarea 목록에 날짜 순서대로 끼워 넣음 */
+ function insertSuspicious(initialText, suspicious, y, m){
+  var ta=$('fpPreviewText'); if(!ta) return false;
+  var base=String(ta.value||'');
+  if(!base && initialText!=null) base=String(initialText);
+  var lines=base.replace(/\r\n?/g,'\n').split('\n').filter(function(l){return normLine(l);});
+  var seenLines={}; lines.forEach(function(l){ seenLines[normLine(l)]=true; });
+  var parse=(window.__b66FilePlan&&window.__b66FilePlan.parseSermonText)||null;
+  var adds=[];
+  (suspicious||[]).forEach(function(s){
+   var t=normLine(s); if(!t||seenLines[t]) return;
+   var d=lineDay(t);
+   var day=999;
+   if(d && d.day>=1 && d.day<=31){
+    day=d.day;
+    /* 같은 날 같은 범위가 이미 정상 줄로 있으면(요일만 틀렸던 줄) 겹쳐 넣지 않음 */
+    var one=null; try{ if(typeof parse==='function') one=parse(t,y,m); }catch(e){}
+    var keys=(one&&one.days)?Object.keys(one.days):[];
+    if(keys.length===1 && +keys[0]===d.day){
+     var txt=one.days[keys[0]].text||'';
+     var sameDay=false;
+     lines.forEach(function(l){
+      var ld=lineDay(l); if(!ld||ld.day!==d.day) return;
+      var lo=null; try{ if(typeof parse==='function') lo=parse(l,y,m); }catch(e){}
+      if(lo&&lo.days&&lo.days[String(d.day)] && (lo.days[String(d.day)].text||'')===txt) sameDay=true;
+     });
+     if(sameDay) return;
+    }
+   }
+   seenLines[t]=true;
+   adds.push({day:day, text:t});
+  });
+  if(!adds.length) return false;
+  var all=lines.map(function(l){ var d=lineDay(l); return {day:(d&&d.day)||999, add:0, text:l}; });
+  adds.forEach(function(a){ all.push({day:a.day, add:1, text:a.text}); });
+  all.sort(function(a,b){ return (a.day-b.day)||(a.add-b.add); });
+  ta.value=all.map(function(o){return o.text;}).join('\n');
+  return true;
+ }
+
+ function wrapOcr(){
+  var t=window.__b75TableOcr;
+  if(!t || typeof t.ocrSermonImageWithFallback!=='function' || t.__b121Wrapped) return;
+  var orig=t.ocrSermonImageWithFallback;
+  t.__b121Wrapped=true;
+  t.ocrSermonImageWithFallback=async function(file,onProgress,opts){
+   var out=await orig.apply(this,arguments);
+   try{
+    lastOcr={ out:out, text:(out&&out.text)||(typeof out==='string'?out:''), table:!!(out&&out.table),
+     suspicious:(out&&out.suspicious)||[], year:(opts&&opts.year)||0, month:(opts&&opts.month)||0, ts:Date.now() };
+   }catch(e){}
+   return out;
+  };
+ }
+ function wrapFpDiag(){
+  var d=window.__b75FpDiag;
+  if(!d || typeof d.setOcrInfo!=='function' || d.__b121Wrapped) return;
+  var orig=d.setOcrInfo;
+  d.__b121Wrapped=true;
+  d.setOcrInfo=function(initialText, list){
+   var r=orig.apply(this,arguments);
+   try{
+    var ym=viewYM(); var y=ym.year, m=ym.month;
+    var sus=(list||[]).filter(Boolean);
+    if(!sus.length && lastOcr && !lastOcr.table && lastOcr.text && (Date.now()-lastOcr.ts<60000)){
+     try{ var an=d.analyze(lastOcr.text, y, m); if(an&&an.suspicious&&an.suspicious.length) sus=an.suspicious.slice(); }catch(e){}
+    }
+    if(sus.length){
+     var changed=insertSuspicious(initialText, sus, y, m);
+     if(changed){
+      try{ $('fpPreviewText').dispatchEvent(new Event('input',{bubbles:true})); }catch(e){}
+      try{ if(typeof d.refresh==='function') d.refresh(); }catch(e){}
+      updateFlags();
+     }
+    }
+   }catch(e){}
+   return r;
+  };
+ }
+
+ /* 적용 뒤 — 저장본에 unresolved 를 남기고 파일 상자에 확인 필요 줄을 보여 줌 */
+ function finishApply(raw, y, m){
+  var mod=window.__b66FilePlan||{};
+  var res=null;
+  try{ if(typeof mod.parseSermonText==='function') res=mod.parseSermonText(raw,y,m); }catch(e){}
+  if(!res||!res.count) return;
+  var yy=res.year||y, mm=res.month||m;
+  var dim=new Date(yy,mm,0).getDate();
+  var cl=classifyLines(raw, yy, mm);
+  var payload=loadPayload(yy,mm);
+  if(payload){
+   if(cl.days && Object.keys(cl.days).length) payload.days=cl.days;
+   else if(!payload.days) payload.days={};
+   if(cl.unresolved.length) payload.unresolved=cl.unresolved.slice();
+   else delete payload.unresolved;
+   savePayload(yy,mm,payload);
+  }
+  try{ if(typeof window.__b66RenderFileBox==='function') window.__b66RenderFileBox(yy,mm); }catch(e){}
+  try{ decorateFileBox(); }catch(e){}
+  try{ if(typeof window.__b66SizeDialog==='function') window.__b66SizeDialog(); }catch(e){}
+  if(cl.unresolved.length){
+   try{
+    if(typeof window.__b66Toast==='function')
+     window.__b66Toast('확인 필요 '+cl.unresolved.length+'줄은 연주황 표시로 목록에 남겼어요 — 눌러서 수정할 수 있어요');
+   }catch(e){}
+  }
+ }
+
+ function buildEditText(payload, y, m){
+  var days=payload.days||{};
+  var dim=new Date(y,m,0).getDate();
+  var arr=[];
+  Object.keys(days).map(Number).filter(function(d){return d>=1&&d<=dim;}).sort(function(a,b){return a-b;}).forEach(function(d){
+   var it=days[String(d)]||{};
+   arr.push({day:d, add:0, text:d+'('+WEEK[new Date(y,m-1,d).getDay()]+') '+(it.text||'')});
+  });
+  (payload.unresolved||[]).forEach(function(raw){
+   var t=normLine(raw); if(!t) return;
+   var ld=lineDay(t);
+   arr.push({day:(ld&&ld.day>=1&&ld.day<=31)?ld.day:999, add:1, text:t});
+  });
+  arr.sort(function(a,b){ return (a.day-b.day)||(a.add-b.add); });
+  var out=[], seen={};
+  arr.forEach(function(o){ if(seen[o.text]) return; seen[o.text]=1; out.push(o.text); });
+  return out.join('\n');
+ }
+
+ function openRepair(){
+  var ym=viewYM();
+  var payload=loadPayload(ym.year,ym.month);
+  if(!payload) return;
+  var dlg=$('fpPreviewDialog'), ta=$('fpPreviewText');
+  if(!dlg||!ta) return;
+  repairCtx={year:ym.year, month:ym.month, source:payload.source||''};
+  window.__b121Repair=repairCtx;
+  var msg=$('fpPreviewMsg');
+  if(msg) msg.textContent='확인 필요 항목을 고친 뒤 [적용]을 눌러 주세요. 고치지 않은 줄은 확인 필요 표시로 남습니다.';
+  ta.value=buildEditText(payload, ym.year, ym.month);
+  try{ var d=window.__b75FpDiag; if(d&&typeof d.clearOcrInfo==='function') d.clearOcrInfo(); }catch(e){}
+  if(!dlg.open) dlg.showModal();
+  setTimeout(function(){
+   try{ ta.focus(); ta.scrollTop=0; ta.setSelectionRange(0,0); }catch(e){}
+   updateFlags();
+   try{ if(window.__b75FpDiag && typeof window.__b75FpDiag.refresh==='function') window.__b75FpDiag.refresh(); }catch(e){}
+  },60);
+ }
+
+ function applyRepair(){
+  var ctx=repairCtx; if(!ctx) return false;
+  var dlg=$('fpPreviewDialog'), ta=$('fpPreviewText');
+  if(!ta) return false;
+  var raw=ta.value||'';
+  var mod=window.__b66FilePlan||{};
+  var res=null;
+  try{ res=mod.parseSermonText(raw, ctx.year, ctx.month); }catch(e){}
+  if(!res||!res.count){
+   var msg=$('fpPreviewMsg');
+   if(msg) msg.textContent='날짜와 말씀 범위를 찾지 못했습니다. 예: 19(토) 민 29:12-40 — 한 줄에 하나씩 적어 주세요.';
+   return false;
+  }
+  try{ mod.applyParsed(res, ctx.source||''); }catch(e){}
+  repairCtx=null; window.__b121Repair=null;
+  try{ if(dlg&&dlg.open) dlg.close(); else if(dlg) dlg.removeAttribute('open'); }catch(e){}
+  finishApply(raw, ctx.year, ctx.month);
+  return true;
+ }
+
+ function onPvToggle(){
+  var dlg=$('fpPreviewDialog');
+  if(!dlg) return;
+  if(dlg.open){
+   setTimeout(function(){ try{ updateFlags(); }catch(e){} },0);
+  }else{
+   repairCtx=null; window.__b121Repair=null;
+   var box=$('b121FpFlag'); if(box){ box.hidden=true; box.innerHTML=''; }
+   dlg.classList.remove('b121-hasflag');
+   try{ var d=window.__b75FpDiag; if(d&&typeof d.clearOcrInfo==='function') d.clearOcrInfo(); }catch(e){}
+  }
+ }
+
+ function bindEvents(){
+  if(bindEvents.done) return; bindEvents.done=true;
+
+  var ta=$('fpPreviewText');
+  if(ta) ta.addEventListener('input', function(){ try{ updateFlags(); }catch(e){} });
+
+  var box=ensureFlagBox();
+  if(box) box.addEventListener('click', function(e){
+   var b=e.target&&e.target.closest?e.target.closest('.b121-flag-row'):null;
+   if(!b) return;
+   e.preventDefault();
+   selectFlagLine(+b.getAttribute('data-b121-line'));
+  });
+
+  var dlg=$('fpPreviewDialog');
+  if(dlg) dlg.addEventListener('toggle', onPvToggle);
+
+  var list=$('fpFileList');
+  if(list){
+   var openFromRow=function(e){
+    var row=e.target&&e.target.closest?e.target.closest('.b121-unres'):null;
+    if(!row) return;
+    e.preventDefault();
+    try{ openRepair(); }catch(err){}
+   };
+   list.addEventListener('click', openFromRow);
+   list.addEventListener('keydown', function(e){
+    if(e.key==='Enter'||e.key===' '){ openFromRow(e); }
+   });
+  }
+
+  /* [적용] — 캡처 단계에서 먼저 봄 */
+  document.addEventListener('click', function(e){
+   var t=e.target;
+   var btn=(t&&t.closest)?t.closest('#fpPreviewApply'):null;
+   if(!btn) return;
+   var d=$('fpPreviewDialog'); if(!d||!d.open) return;
+   if(btn.disabled) return;
+   if(repairCtx){
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    try{ applyRepair(); }catch(err){}
+    return;
+   }
+   var taEl=$('fpPreviewText');
+   var pending=window.__b89FpPending||null;
+   var ym=viewYM();
+   var y=(window.__b89FpYearChoice)||(pending&&pending.year)||ym.year;
+   var m=(pending&&pending.month)||ym.month;
+   lastApply={raw:(taEl&&taEl.value)||'', year:y, month:m, ts:Date.now()};
+  }, true);
+
+  /* book66 의 [적용] 처리가 끝난 뒤(버블) — 창이 닫혔으면 반영 성공 */
+  document.addEventListener('click', function(e){
+   var t=e.target;
+   var btn=(t&&t.closest)?t.closest('#fpPreviewApply'):null;
+   if(!btn||!lastApply||(Date.now()-lastApply.ts)>1500) return;
+   var la=lastApply; lastApply=null;
+   var d=$('fpPreviewDialog');
+   if(d&&d.open) return;
+   try{ finishApply(la.raw, la.year, la.month); }catch(err){}
+  }, false);
+ }
+
+ function observe(){
+  if(!window.MutationObserver) return;
+  var body=$('rpBody'), list=$('fpFileList');
+  if(body) new MutationObserver(function(){ try{ fixJumpHead(); }catch(e){} }).observe(body,{childList:true,subtree:true});
+  if(list) new MutationObserver(function(){ if(!busyDecorate){ try{ decorateFileBox(); }catch(e){} } }).observe(list,{childList:true});
+ }
+
+ function init(){
+  if(initialized) return; initialized=true;
+  fixTitle();
+  ensureSepLines();
+  fixJumpHead();
+  wrapSizer();
+  wrapOcr();
+  wrapFpDiag();
+  ensureFlagBox();
+  bindEvents();
+  decorateFileBox();
+  observe();
+  window.addEventListener('resize', function(){
+   var d=$('readingPlanDialog');
+   if(d&&d.open) setTimeout(function(){ try{ if(typeof window.__b66SizeDialog==='function') window.__b66SizeDialog(); }catch(e){} },0);
+  });
+ }
+
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+ else init();
+ setTimeout(function(){ try{ init(); fixTitle(); fixJumpHead(); decorateFileBox(); }catch(e){} },500);
+
+ window.__b121={
+  installed:true,
+  version:'121판 (v93)',
+  classifyLines:classifyLines,
+  insertSuspicious:insertSuspicious,
+  updateFlags:updateFlags,
+  openRepair:openRepair,
+  decorateFileBox:decorateFileBox,
+  finishApply:finishApply,
+  getRepair:function(){return repairCtx;}
  };
 })();
 </script>
