@@ -6066,7 +6066,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
  <div class="sg-head"><h3>글자, 문단 모양</h3><p class="setting-help sg-desc">크기 · 색 · 줄 간격 · 대조</p></div>
  <div class="setting-row"><label for="fontSize">본문 글자 크기 <strong id="fontSizeValue">16px</strong></label><input id="fontSize" type="range" min="12" max="40" value="16"></div>
  <div class="setting-row"><label for="textColor">글자 색</label><input id="textColor" type="color" value="#20312d"></div>
- <div class="setting-row"><label for="lineSpacing">줄 간격 <strong id="lineSpacingValue">1.9</strong></label><input id="lineSpacing" type="range" min="1.2" max="2.8" step="0.1" value="1.9"></div>
+ <div class="setting-row"><label for="lineSpacing">줄 간격 <strong id="lineSpacingValue">1.9</strong></label><input id="lineSpacing" type="range" min="1.0" max="2.8" step="0.1" value="1.9"></div>
 
 
  <div class="setting-divider setting-divider-thin" aria-hidden="true"></div>
@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 124판 (v96)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 125판 (v97)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -23689,8 +23689,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='124판';
- var SW_VERSION='v96';
+ var APP_VERSION='125판';
+ var SW_VERSION='v97';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -26878,6 +26878,9 @@ function cancelGesture(){
  var TAP_PX=7;
  var HOLD_MS=300;            /* 55판 — 이만큼 움직이지 않고 누르고 있으면 스크롤 */
  var MOVE_PX=5;              /* 55판 — 이만큼 움직이면 그리기 시작(길게 누르기 취소) */
+ var SCROLL_TOL=4;           /* 125판 — 그리는 동안 스크롤이 이만큼 움직이면 그 획을 버림 */
+ var JUMP_PENDING=60;        /* 125판 — 누른 자리에서 이보다 멀리 튀면 직선을 긋지 않고 버림 */
+ var MAX_JUMP=120;           /* 125판 — 그리는 도중 이웃 점과 이보다 멀면(급점프) 잇지 않고 버림 */
 
  var on=false;
  var store=load();
@@ -26922,7 +26925,108 @@ function cancelGesture(){
   var n=parseInt(hex.slice(1),16);
   return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+ALPHA+')';
  }
+
  function num(v){return Math.round(v*10)/10;}
+
+ /* ── 125판 — 좌표 기준을 #verses 전체 높이가 아니라 '그은 자리의 절(.verse)'에 둡니다.
+   · 55~124판: 획의 점을 #verses 안 좌표로 저장하고 그릴 때 (지금 높이 / 그을 때 높이)로
+     세로로 늘려 그렸습니다. 그런데 스크롤하다 다음 장을 이어 붙이거나(.contin-chapter)
+     이전 장을 당겨 붙이면(.pull-prev-chapter) #verses 높이가 커지고, 그 비율만큼 이미 그은
+     획들이 늘어나/밀려 — 그리지 않은 자리에 선이 나타났습니다.
+   · 이제 획마다 기준 절(k: data-verse-key · ax,ay: 그때 #verses 안 절 위치 · vw,vh: 그때 절 크기)을
+     함께 저장하고, 그릴 때는 지금 그 절의 자리와 크기를 기준으로 옮겨 그립니다.
+     옆 장이 붙어도 절이 제자리·제 크기면 획은 그대로 있고, 글씨 크기를 바꾸면 절을 따라 늘어납니다.
+   · 기준 절이 없는 예전 획은 그 장이 홀로 있을 때 한 번만 절 기준으로 옮겨 저장합니다. */
+ function scrollYNow(){try{var y=window.scrollY;return typeof y==='number'?y:0;}catch(e){return 0;}}
+ function anchorCtx(){
+  var v=verses();
+  if(!v)return null;
+  var r=v.getBoundingClientRect();
+  var W=Math.max(1,Math.round(r.width)),H=Math.max(1,Math.round(r.height));
+  var els=v.querySelectorAll('.verse[data-verse-key]');
+  var map={};
+  for(var i=0;i<els.length;i++){
+   var k=els[i].getAttribute('data-verse-key');
+   if(k&&!map[k])map[k]=els[i];
+  }
+  return {v:v,r:r,W:W,H:H,map:map};
+ }
+ function anchorAt(e){
+  var v=verses();
+  if(!v)return null;
+  var el=e&&e.target&&e.target.closest?e.target.closest('.verse'):null;
+  if(!el||!v.contains(el)){
+   el=null;
+   var els=v.querySelectorAll('.verse[data-verse-key]');
+   var best=null,bestD=1e9;
+   for(var i=0;i<els.length;i++){
+    var rr=els[i].getBoundingClientRect();
+    if(e.clientY>=rr.top&&e.clientY<=rr.bottom&&e.clientX>=rr.left&&e.clientX<=rr.right){el=els[i];break;}
+    var dd=Math.min(Math.abs(e.clientY-rr.top),Math.abs(e.clientY-rr.bottom));
+    if(dd<bestD){bestD=dd;best=els[i];}
+   }
+   if(!el)el=best;
+  }
+  if(!el)return null;
+  var key=el.getAttribute('data-verse-key');
+  if(!key)return null;
+  var vr=el.getBoundingClientRect(),vR=v.getBoundingClientRect();
+  return {k:key,el:el,ax:num(vr.left-vR.left),ay:num(vr.top-vR.top),vw:num(vr.width),vh:num(vr.height)};
+ }
+ /* 손가락 좌표 → '누른 순간의 #verses 좌표'(기준 절로 환산). 그리는 동안 판이 바뀌어도 점이 튀지 않습니다. */
+ function anchorPoint(e,anc){
+  if(anc&&anc.el&&anc.el.isConnected){
+   var ar=anc.el.getBoundingClientRect();
+   var kx=(ar.width>0&&anc.vw>0)?anc.vw/ar.width:1;
+   var ky=(ar.height>0&&anc.vh>0)?anc.vh/ar.height:1;
+   return [num(anc.ax+(e.clientX-ar.left)*kx),num(anc.ay+(e.clientY-ar.top)*ky)];
+  }
+  return localPoint(e);
+ }
+ /* 저장한(누른 순간의 #verses) 좌표 → 지금 #verses 좌표. 기준 절의 지금 자리·크기를 따릅니다. */
+ function anchorFn(anc,el,vr){
+  var ar=el.getBoundingClientRect();
+  var cx=ar.left-vr.left,cy=ar.top-vr.top;
+  var kx=(ar.width>0&&anc.vw>0)?ar.width/anc.vw:1;
+  var ky=(ar.height>0&&anc.vh>0)?ar.height/anc.vh:1;
+  return function(x,y){return [num(cx+(x-anc.ax)*kx),num(cy+(y-anc.ay)*ky)];};
+ }
+ function legacyFn(st,W,H){
+  var sx=(st&&st.w>0?st.w:W)||W,sy=(st&&st.h>0?st.h:H)||H;
+  var kx=W/sx,ky=H/sy;
+  return function(x,y){return [num(x*kx),num(y*ky)];};
+ }
+ function mapperFor(st,ctx){
+  if(st&&st.k){
+   var el=ctx&&ctx.map?ctx.map[st.k]:null;
+   if(!el)return null;          /* 기준 절이 없으면(다른 곳에 붙은 절 등) 엉뚱한 자리에 그리지 않습니다 */
+   return anchorFn(st,el,ctx.r);
+  }
+  return legacyFn(st,ctx.W,ctx.H);
+ }
+ function pathD(pts,f){
+  if(!pts||!pts.length||!f)return '';
+  var q0=f(pts[0][0],pts[0][1]);
+  var d='M'+q0[0]+' '+q0[1];
+  if(pts.length<2)return d;
+  for(var i=1;i<pts.length-1;i++){
+   var a=f(pts[i][0],pts[i][1]),b=f(pts[i+1][0],pts[i+1][1]);
+   d+=' Q'+a[0]+' '+a[1]+' '+num((a[0]+b[0])/2)+' '+num((a[1]+b[1])/2);
+  }
+  var lp=f(pts[pts.length-1][0],pts[pts.length-1][1]);
+  d+=' L'+lp[0]+' '+lp[1];
+  return d;
+ }
+ function liveD(){
+  if(!g)return '';
+  var v=verses();
+  if(!v)return '';
+  var r=v.getBoundingClientRect();
+  var f=null;
+  if(g.anchor&&g.anchorEl&&g.anchorEl.isConnected)f=anchorFn(g.anchor,g.anchorEl,r);
+  else f=legacyFn({w:g.w,h:g.h},Math.max(1,Math.round(r.width)),Math.max(1,Math.round(r.height)));
+  return pathD(g.pts,f);
+ }
 
  /* ── 저장소 ──────────────────────────────────────────────────────────────── */
  function load(){
@@ -26968,34 +27072,57 @@ function cancelGesture(){
   v.appendChild(s);
   return s;
  }
- function pathFrom(st,W,H){
+ function pathFrom(st,ctx){
   var p=st&&st.p;
   if(!p||p.length<2)return '';
-  var sw=(st.w>0?st.w:W)||W,sh=(st.h>0?st.h:H)||H;
-  var kx=W/sw,ky=H/sh;
-  function X(q){return num(q[0]*kx);}
-  function Y(q){return num(q[1]*ky);}
-  var d='M'+X(p[0])+' '+Y(p[0]);
-  for(var i=1;i<p.length-1;i++){
-   var mx=(X(p[i])+X(p[i+1]))/2,my=(Y(p[i])+Y(p[i+1]))/2;
-   d+=' Q'+X(p[i])+' '+Y(p[i])+' '+num(mx)+' '+num(my);
+  var f=mapperFor(st,ctx);
+  if(!f)return '';
+  return pathD(p,f);
+ }
+ /* 125판 — 기준 절 없는 예전 획을, 그 장이 홀로 보일 때 한 번만 절 기준으로 옮겨 저장합니다. */
+ function migrateLegacy(ctx){
+  var v=ctx.v;
+  if(!v||v.querySelector(':scope > .contin-chapter, :scope > .pull-prev-chapter'))return 0;
+  var items=list();
+  var changed=0;
+  for(var i=0;i<items.length;i++){
+   var st=items[i];
+   if(!st||st.k||!st.p||!st.p.length)continue;
+   var kx=ctx.W/((st.w>0?st.w:ctx.W)||ctx.W),ky=ctx.H/((st.h>0?st.h:ctx.H)||ctx.H);
+   var px=st.p[0][0]*kx,py=st.p[0][1]*ky;
+   var els=v.querySelectorAll('.verse[data-verse-key]');
+   var hit=null;
+   for(var j=0;j<els.length;j++){
+    var er=els[j].getBoundingClientRect();
+    var ex=er.left-ctx.r.left,ey=er.top-ctx.r.top;
+    if(py>=ey&&py<=ey+er.height&&px>=ex&&px<=ex+er.width){hit=els[j];break;}
+   }
+   if(!hit)continue;
+   var np=[];
+   for(var k=0;k<st.p.length;k++)np.push([num(st.p[k][0]*kx),num(st.p[k][1]*ky)]);
+   var hr=hit.getBoundingClientRect();
+   st.p=np;st.w=ctx.W;st.h=ctx.H;
+   st.k=hit.getAttribute('data-verse-key');
+   st.ax=num(hr.left-ctx.r.left);st.ay=num(hr.top-ctx.r.top);
+   st.vw=num(hr.width);st.vh=num(hr.height);
+   changed++;
   }
-  var lastp=p[p.length-1];
-  d+=' L'+X(lastp)+' '+Y(lastp);
-  return d;
+  if(changed)setList(chapterKey(),items);
+  return changed;
  }
  function paint(){
-  var v=verses();
-  if(!v)return 0;
-  var r=v.getBoundingClientRect();
-  var W=Math.max(1,Math.round(r.width)),H=Math.max(1,Math.round(r.height));
+  if(g&&g.mode==='draw')cancelGesture();   /* 125판 — 그리는 도중 판이 바뀌면(다음 장 붙음 등) 반쯤 그은 획을 버립니다 */
+  var ctx=anchorCtx();
+  if(!ctx)return 0;
+  var W=ctx.W,H=ctx.H;
   var s=layer();
   if(!s)return 0;
+  try{ migrateLegacy(ctx); }catch(_){}
   s.setAttribute('viewBox','0 0 '+W+' '+H);
   while(s.firstChild)s.removeChild(s.firstChild);
   var items=list();
   for(var i=0;i<items.length;i++){
-   var d=pathFrom(items[i],W,H);
+   var d=pathFrom(items[i],ctx);
    if(!d)continue;
    var p=svgEl('path');
    p.setAttribute('d',d);
@@ -27059,6 +27186,19 @@ function cancelGesture(){
   if(g.live&&g.live.parentNode)g.live.parentNode.removeChild(g.live);
   g=null;
  }
+ function cleanupLive(){
+  try{
+   var v=verses();
+   if(!v)return;
+   var ls=v.querySelectorAll(':scope > .b54-fh-layer .b54-fh-live');
+   for(var i=0;i<ls.length;i++){ if(ls[i].parentNode)ls[i].parentNode.removeChild(ls[i]); }
+  }catch(_){}
+ }
+ function resetHands(){
+  twoFinger=false;twoY=0;
+  cancelGesture();
+  cleanupLive();
+ }
  function livePath(){
   var s=layer();
   if(!s)return null;
@@ -27090,9 +27230,13 @@ function cancelGesture(){
  function beginStroke(){
   if(!g||g.mode!=='pending')return false;
   stopHold();
+  if(g.pts.length<2)return false;
+  var a=g.pts[0],b=g.pts[g.pts.length-1];
+  var gap=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1]));
+  if(gap>JUMP_PENDING){cancelGesture();return false;}   /* 125판 — 누른 자리에서 60px 넘게 뜸: 직선을 긋지 않고 버림 */
   g.mode='draw';
   g.live=livePath();
-  if(g.live)g.live.setAttribute('d','M'+g.pts[0][0]+' '+g.pts[0][1]+' L'+g.pts[g.pts.length-1][0]+' '+g.pts[g.pts.length-1][1]);
+  if(g.live)g.live.setAttribute('d',liveD());
   return true;
  }
 
@@ -27102,14 +27246,18 @@ function cancelGesture(){
   if(twoFinger)return;
   if(!drawable(e.target,e.clientX,e.clientY))return;
   if(g)return;                          /* 둘째 손가락 — 그리던 획은 두 손가락 손짓이 거둡니다 */
-  var pt=localPoint(e);
+  var anc=anchorAt(e);
+  var pt=anchorPoint(e,anc);
   if(!pt)return;
   var v=verses();
   var r=v.getBoundingClientRect();
   g={ptr:e.pointerId,pts:[pt],t0:Date.now(),x0:pt[0],y0:pt[1],
      w:Math.max(1,Math.round(r.width)),h:Math.max(1,Math.round(r.height)),
      moved:0,live:null,mode:'pending',holdTimer:0,
-     lastY:e.clientY,lastClientY:e.clientY};
+     lastY:e.clientY,lastClientY:e.clientY,
+     scrollY0:scrollYNow(),
+     anchor:anc?{k:anc.k,ax:anc.ax,ay:anc.ay,vw:anc.vw,vh:anc.vh}:null,
+     anchorEl:anc?anc.el:null};
   g.holdTimer=setTimeout(holdDone,HOLD_MS);
   try{e.preventDefault();}catch(err){}
  }
@@ -27126,26 +27274,32 @@ function cancelGesture(){
    try{e.preventDefault();}catch(err){}
    return;
   }
-  var pt=localPoint(e);
+  /* 125판 — 그리는 중에 스크롤이 움직였으면(브라우저 스크롤·관성 등) 그 획을 버립니다.
+     스크롤로 좌표가 점프해 그리지 않은 직선이 남던 문제를 막습니다. */
+  if(Math.abs(scrollYNow()-g.scrollY0)>SCROLL_TOL){cancelGesture();return;}
+  var pt=anchorPoint(e,g.anchor?{el:g.anchorEl,ax:g.anchor.ax,ay:g.anchor.ay,vw:g.anchor.vw,vh:g.anchor.vh}:null);
   if(!pt)return;
   if(g.mode==='pending'){
    var ddx=pt[0]-g.x0,ddy=pt[1]-g.y0;
    var d=Math.sqrt(ddx*ddx+ddy*ddy);
    if(d<MOVE_PX)return;               /* 아직 길게 누르기 대기 — 점도 획도 없습니다 */
+   if(d>JUMP_PENDING){cancelGesture();return;}   /* 125판 — 한 번에 60px 넘게 뜀: 직선을 긋지 않고 버림 */
    g.pts.push(pt);
-   g.moved=Math.max(g.moved,Math.sqrt(ddx*ddx+ddy*ddy));
-   beginStroke();
+   g.moved=Math.max(g.moved,d);
+   if(!beginStroke())return;
    try{e.preventDefault();}catch(err){}
    return;
   }
   var lastp=g.pts[g.pts.length-1];
   var dx=pt[0]-lastp[0],dy2=pt[1]-lastp[1];
-  if((dx*dx+dy2*dy2)<4)return;         /* 2px 보다 작은 떨림은 버립니다 */
+  var dist2=dx*dx+dy2*dy2;
+  if(dist2<4)return;                   /* 2px 보다 작은 떨림은 버립니다 */
+  if(dist2>MAX_JUMP*MAX_JUMP){cancelGesture();return;}  /* 125판 — 한 프레임에 120px 넘게 튀면 잇지 않고 버림 */
   g.pts.push(pt);
   var mx=Math.abs(pt[0]-g.x0),my=Math.abs(pt[1]-g.y0);
   if(mx>g.moved)g.moved=mx;
   if(my>g.moved)g.moved=my;
-  if(g.live)g.live.setAttribute('d',pathFrom({p:g.pts,w:g.w,h:g.h},g.w,g.h));
+  if(g.live)g.live.setAttribute('d',liveD());
   try{e.preventDefault();}catch(err){}
  }
 
@@ -27165,13 +27319,17 @@ function cancelGesture(){
   if(gg.mode!=='draw')return;
   if(gg.pts.length<2)return;
   var items=list().slice();
-  items.push({c:colorId(),s:widthNow(),w:gg.w,h:gg.h,p:gg.pts});   /* 62판 — 그을 때의 굵기 */
+  var st={c:colorId(),s:widthNow(),w:gg.w,h:gg.h,p:gg.pts};   /* 62판 — 그을 때의 굵기 */
+  if(gg.anchor){st.k=gg.anchor.k;st.ax=gg.anchor.ax;st.ay=gg.anchor.ay;st.vw=gg.anchor.vw;st.vh=gg.anchor.vh;}   /* 125판 — 기준 절 */
+  items.push(st);
   setList(chapterKey(),items);
   paint();
  }
 
- function onCancel(){
+ function onCancel(e){
+  if(g&&e&&e.pointerId!==undefined&&e.pointerId!==g.ptr)return;
   cancelGesture();
+  cleanupLive();
  }
 
  /* ── 톡 눌러 한 획 지우기 ─────────────────────────────────────────────────── */
@@ -27193,19 +27351,17 @@ function cancelGesture(){
   return best;
  }
  function eraseAt(x,y){
-  var v=verses();
-  if(!v)return false;
-  var r=v.getBoundingClientRect();
-  var W=Math.max(1,r.width),H=Math.max(1,r.height);
+  var ctx=anchorCtx();
+  if(!ctx)return false;
   var items=list();
   var best=-1,bestD=ERASE_R;
   for(var i=0;i<items.length;i++){
    var st=items[i],p=st.p;
    if(!p||!p.length)continue;
-   var sw=(st.w>0?st.w:W)||W,sh=(st.h>0?st.h:H)||H;
-   var kx=W/sw,ky=H/sh;
+   var f=mapperFor(st,ctx);
+   if(!f)continue;
    var pts=[];
-   for(var j=0;j<p.length;j++)pts.push([p[j][0]*kx,p[j][1]*ky]);
+   for(var j=0;j<p.length;j++)pts.push(f(p[j][0],p[j][1]));
    var d=distToStroke(x,y,pts);
    if(d<bestD){bestD=d;best=i;}
   }
@@ -27242,7 +27398,14 @@ function cancelGesture(){
   try{e.preventDefault();}catch(err){}
  }
  function onTouchEnd(e){
-  if(!e.touches||e.touches.length<2)twoFinger=false;
+  /* 125판 — 두 손가락 중 한 손가락만 떼어도 남은 손가락이 그리기로 오인되지 않게,
+     모든 손가락을 완전히 뗄 때(e.touches.length === 0)에만 잠금을 풉니다. */
+  if(!e.touches||e.touches.length===0)twoFinger=false;
+ }
+ function onTouchCancel(e){
+  if(!e.touches||e.touches.length===0)twoFinger=false;
+  cancelGesture();
+  cleanupLive();
  }
 
  /* ── 모드 ────────────────────────────────────────────────────────────────── */
@@ -27317,7 +27480,14 @@ function cancelGesture(){
   document.addEventListener('touchstart',onTouchStart,{capture:true,passive:false});
   document.addEventListener('touchmove',onTouchMove,{capture:true,passive:false});
   document.addEventListener('touchend',onTouchEnd,{capture:true,passive:true});
-  document.addEventListener('touchcancel',onTouchEnd,{capture:true,passive:true});
+  document.addEventListener('touchcancel',onTouchCancel,{capture:true,passive:true});
+  /* 125판 — 창을 벗어나거나 숨을 때 남은 손가락 잠금·그리던 획을 정리 */
+  window.addEventListener('blur',resetHands);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden)resetHands(); });
+  /* 125판 — #verses 높이가 바뀌면(다음 장 붙음·글씨체 로딩 등) 기준 절 좌표로 다시 그립니다 */
+  if(typeof ResizeObserver==='function'){
+   try{ new ResizeObserver(function(){ if(on)schedulePaint(); }).observe(verses()); }catch(e){}
+  }
   document.addEventListener('click',function(e){
    var t=e.target;
    if(!t||!t.closest)return;
@@ -27359,10 +27529,15 @@ function cancelGesture(){
   size:sizeId,
   holdMs:HOLD_MS,
   movePx:MOVE_PX,
+  version:'125판',
+  scrollTol:SCROLL_TOL,
+  jumpPending:JUMP_PENDING,
+  jumpMax:MAX_JUMP,
+  twoFinger:function(){return twoFinger;},
   key:chapterKey,
   trans:transId,
   all:function(){ return JSON.parse(JSON.stringify(store)); },
-  strokes:function(key){ return list(key).map(function(s){return {c:s.c,s:s.s||STROKE,w:s.w,h:s.h,n:s.p.length};}); },
+  strokes:function(key){ return list(key).map(function(s){return {c:s.c,s:s.s||STROKE,w:s.w,h:s.h,n:s.p.length,k:s.k||'',ax:s.ax,ay:s.ay,vw:s.vw,vh:s.vh};}); },
   count:function(key){ var n=0,ks=key?[key]:Object.keys(store[transId()]||{});
    for(var i=0;i<ks.length;i++)n+=list(ks[i]).length; return n; },
   clearAll:function(){ store={};save();paint();return 0; },
@@ -46928,6 +47103,8 @@ header .brand .logo img{
           - 오늘(D) 시작 절이 1보다 뒤면 그 직전 절 아래(= 어제 끝 경계)
           - 어제(D-1) 끝 절이 장 중간이면 그 절 아래
         같은 자리는 한 줄만. D+2 가 되면(어제 끝도 오늘 시작 직전도 아니면) 사라집니다.
+      · 125판 — 내일(D+1)의 경건의 시간 끝 절도 오늘 미리 같은 노란 선으로 보입니다
+        (장 중간에서 끝날 때만 · 같은 자리는 한 줄만).
       · 자정·탭 복귀(visibilitychange)·읽기표 파일 변경·장을 새로 그릴 때마다 다시 맞춥니다.
    ══════════════════════════════════════════════════════════════════════════════ */
 (function(){
@@ -47168,6 +47345,14 @@ header .brand .logo img{
     var yC=(ys.c2&&ys.c2!==ys.c)?ys.c2:ys.c;
     var yV=ys.v2||0;
     if(yV>0)add(ys.b,yC,yV);                          /* 어제 끝 절 — 이틀 유지 */
+   }
+   /* 125판 — 내일(D+1)의 경건의 시간 끝 절도 오늘 미리 보여 줍니다.
+      장 중간에서 끝날 때만(add 가 v>=total 을 거름) · 같은 자리는 seen 으로 한 줄만. */
+   var tm=dayAt(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1));
+   if(tm){
+    var tC=(tm.c2&&tm.c2!==tm.c)?tm.c2:tm.c;
+    var tV=tm.v2||0;
+    if(tV>0)add(tm.b,tC,tV);
    }
    return out;
   }
@@ -53563,6 +53748,87 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   items: function(){ return list ? list.querySelectorAll('.b124-font-item').length : 0; }
  };
 })();
+</script>
+<script id="book125-js">
+/* ── 125판 (v97) — 앱 설정 > 글씨체 펼침 목록을 `앱 설정` 창 크기만큼 크게 ──────────────
+   사용자(2026-12-23): "성경 앱에서 글씨체 스크롤 창이 뜰 때 처음 창과 같은 크기로 스크롤 창이 뜨게 해주고"
+   · 124판은 목록(#b124FontList)의 max-height 가 266px(360px 폭 252px)로 고정이라 16개 중
+     여섯 개쯤만 보였습니다.
+   · 목록이 펼쳐질 때(#b124FontList.hidden 이 false 가 되는 순간) 지금 화면에서 높이를 재어
+     `앱 설정` 패널(#settings)의 아랫 패딩 바로 위까지 — 곧 주황 고정선 아래의 보이는 영역 —
+     시원하게 펼칩니다:  높이 = [settings 아랫끝 − 아랫 패딩] − [목록 윗끝(버튼 아래 3px)].
+     (390×844 → 587px, 360×780 → 526px · 124판 266 / 252px)
+   · 최소 260px, 화면 높이(innerHeight) 밖으로는 넘치지 않습니다.
+   · 주소창이 접히는 등 창 크기가 바뀌면 펼친 채로도 다시 잽니다.
+   · 닫힘 상태(한 줄 버튼) · 16개 목록 · 미리보기 · 선택/바깥 탭 동작은 124판 그대로입니다. */
+(function(){
+ 'use strict';
+ if(window.__b125) return;
+
+ var MIN_H=260;
+ var list=null, btn=null, lastHidden=true;
+
+ function settingsEl(){ return document.getElementById('settings'); }
+
+ function fit(){
+  if(!list||!btn||list.hidden) return null;
+  var s=settingsEl();
+  if(!s) return null;
+  var sr=s.getBoundingClientRect();
+  var lr=list.getBoundingClientRect();
+  var cs=getComputedStyle(s);
+  var padB=parseFloat(cs.paddingBottom)||0;
+  var vh=window.innerHeight||document.documentElement.clientHeight||0;
+  var bottom=Math.min(sr.bottom, vh)-padB;
+  var avail=Math.floor(bottom-lr.top);
+  if(!(avail>0)) avail=MIN_H;
+  var h=Math.max(MIN_H, avail);
+  var viewMax=Math.max(MIN_H, Math.floor(vh-lr.top-4));
+  if(h>viewMax) h=viewMax;
+  list.style.setProperty('max-height', h+'px', 'important');
+  return h;
+ }
+
+ function check(){
+  var l=document.getElementById('b124FontList');
+  var b=document.getElementById('b124FontBtn');
+  if(!l||!b) return;
+  list=l; btn=b;
+  if(lastHidden && !l.hidden) fit();
+  lastHidden=l.hidden;
+ }
+
+ function observe(){
+  if(!window.MutationObserver) return;
+  var s=settingsEl();
+  if(!s) return;
+  try{
+   var mo=new MutationObserver(check);
+   mo.observe(s,{attributes:true,attributeFilter:['hidden','class'],subtree:true,childList:true});
+  }catch(e){}
+ }
+
+ function init(){
+  check();
+  observe();
+  window.addEventListener('resize',function(){ if(list&&!list.hidden) fit(); },{passive:true});
+  window.addEventListener('orientationchange',function(){ if(list&&!list.hidden) setTimeout(fit,150); },{passive:true});
+  setTimeout(check,300);
+ }
+
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+ else init();
+
+ window.__b125 = {
+  installed: true,
+  version: '125판 (v97)',
+  minHeight: MIN_H,
+  fit: fit,
+  check: check,
+  currentMaxHeight: function(){ return list ? (list.style.getPropertyValue('max-height')||getComputedStyle(list).maxHeight) : null; }
+ };
+})();
+
 </script>
 </html>
 
