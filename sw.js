@@ -649,11 +649,14 @@
  * v93 → v94 로 올렸습니다 — 122판 껍데기(index.html)가 바뀌었으니
  * 123판(아래 「성경 읽기」 표 머리줄 좌·우·상 0px 밀착 · #16565 · #16579)에서
  * v94 → v95 로 올렸습니다 — 123판 껍데기(index.html)가 바뀌었으니
+ * 124판(글씨체 16개 — 새 글씨체 10개는 눈누 jsDelivr CDN · 1안 한 줄 펼침 드롭다운)에서
+ * v95 → v96 으로 올렸습니다 — 124판 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
- * 글꼴 미리 받기는 v12 그대로입니다.
+ * 글꼴 미리 받기(로컬 글꼴 9개)는 v12 그대로이고, 새 글씨체 10개는 처음 쓸 때 CDN 에서
+ * 받아 이 캐시에 함께 넣어 두어 다음부터는 망이 없어도 그대로 보입니다.
  */
 
-const CACHE = 'global-bible-pwa-v95';
+const CACHE = 'global-bible-pwa-v96';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
@@ -671,6 +674,16 @@ const FONTS = [
 ];
 const FONT_NAMES = new Set(FONTS);
 const FONT_PATHS = FONTS.map((name) => ({ folder: './fonts/' + name, root: './' + name }));
+
+/* ── 124판 — 새 글씨체 10개(눈누 공식 jsDelivr CDN) ───────────────────────────
+   처음 한 번 받으면 이 캐시에 넣어 두어 다음부터는 망이 없어도 그대로 내줍니다.
+   (로컬 글꼴 9개 미리 받기는 위 FONT_PATHS 그대로 — 오프라인에서도 기존 6개 글씨체 OK) */
+const CDN_FONT_HOSTS = new Set(['cdn.jsdelivr.net', 'fastly.jsdelivr.net']);
+function isCdnFont(url) {
+  return CDN_FONT_HOSTS.has(url.hostname) &&
+         /^\/gh\/(?:projectnoonnu|Project-Noonnu)\//.test(url.pathname) &&
+         /\.woff2?$/i.test(url.pathname);
+}
 
 const PRECACHE = [
   './',
@@ -791,7 +804,24 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;                       // 저장·전송 요청은 그대로
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;         // 바깥 주소는 손대지 않음
+  if (url.origin !== self.location.origin) {               // 바깥 주소는 손대지 않음
+    if (!isCdnFont(url)) return;                           // 124판 — 새 글씨체 CDN 만 캐시
+    event.respondWith((async () => {
+      try {
+        const cache = await caches.open(CACHE);
+        const hit = await cache.match(req.url, { ignoreSearch: true });
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res && res.ok) {
+          try { await cache.put(req.url, res.clone()); } catch (err) { /* 저장 실패는 무시 */ }
+        }
+        return res;
+      } catch (err) {
+        return new Response('', { status: 504, statusText: 'Offline' });
+      }
+    })());
+    return;
+  }
   if (req.headers.has('Range')) return;                    // 미디어 부분 요청은 그대로
 
   const isNavigation = req.mode === 'navigate';

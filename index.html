@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 123판 (v95)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 124판 (v96)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20434,6 +20434,36 @@ html.b34-dragging body{
    w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
   {id:'bareun',label:'바른돋움',
    stack:"'Hakgyoansim Bareondotum','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'ownglyph-pdh',label:'온글잎 박다현체',
+   stack:"'Ownglyph ParkDaHyun','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'gangwon-modu',label:'강원교육모두체',
+   stack:"'Gangwon Modu','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'omyu-pretty',label:'오뮤 다예쁨체',
+   stack:"'Omyu Pretty','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'kyobo-2019',label:'교보손글씨 2019',
+   stack:"'Kyobo Hand 2019','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'griun-fromsol',label:'그리운 프롬솔',
+   stack:"'Griun Fromsol','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'ownglyph-uiyeun',label:'온글잎 의연체',
+   stack:"'Ownglyph Uiyeun','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'maplestory',label:'넥슨 메이플스토리',
+   stack:"'Maplestory','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'ownglyph-concon',label:'온글잎 콘콘체',
+   stack:"'Ownglyph Corncorn','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'gangwon-saeeum',label:'강원교육새음체',
+   stack:"'Gangwon Saeeum','Pretendard',sans-serif",
+   w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}},
+  {id:'meetme',label:'밑미폰트',
+   stack:"'Ownglyph Meetme','Pretendard',sans-serif",
    w:{normal:[400,0],medium:[400,0.28],bold:[700,0]}}
  ];
 
@@ -23659,8 +23689,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='123판';
- var SW_VERSION='v95';
+ var APP_VERSION='124판';
+ var SW_VERSION='v96';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -53103,6 +53133,434 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   headerFlush:true,
   headerBandPx:32,
   headerLinePx:1
+ };
+})();
+</script>
+<style id="book124-fonts">
+/* ── 124판 (v96) — 무료 한글 글씨체 10개 추가 (CDN @font-face, 눈누 공식 CDN) ──────────
+   2026-12-23 모두 cdn.jsdelivr.net / fastly.jsdelivr.net 에서 HTTP 200 · CORS(*) 확인.
+   기존 6개(프리텐다드 · 본고딕 · 리디바탕 · 고운바탕 · 마루 부리 · 바른돋움)는
+   book40-font-faces 의 로컬 ./fonts/ @font-face 를 그대로 쓰고, 여기서는 새 10개만 더합니다.
+   (이 블록은 단일 HTML 과 설치형 PWA(index.html) 양쪽에 그대로 남습니다 — 온라인일 때
+    jsDelivr 에서 받고, 서비스 워커 v96 이 받은 것을 caches 에 함께 넣어 다음부터는
+    망이 없어도 그대로 씁니다.) */
+
+/* 1. 온글잎 박다현체 — 프로젝트눈누 2411-3 (noonnu.cc/font_page/1541) */
+@font-face{
+  font-family:'Ownglyph ParkDaHyun';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2411-3@1.0/Ownglyph_ParkDaHyun.woff2') format('woff2'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/2411-3@1.0/Ownglyph_ParkDaHyun.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+/* 2. 강원교육모두체 — 프로젝트눈누 noonfonts_2201-2 (noonnu.cc/font_page/802) · Light 300 / Bold 700 */
+@font-face{
+  font-family:'Gangwon Modu';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFLightA.woff') format('woff'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFLightA.woff') format('woff');
+  font-weight:300;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'Gangwon Modu';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFBoldA.woff') format('woff'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFBoldA.woff') format('woff');
+  font-weight:700;font-style:normal;font-display:swap;
+}
+
+/* 3. 오뮤 다예쁨체 — 프로젝트눈누 noonfonts_2304-01 (noonnu.cc/font_page/1136) */
+@font-face{
+  font-family:'Omyu Pretty';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-01@1.0/omyu_pretty.woff2') format('woff2'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-01@1.0/omyu_pretty.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+/* 4. 교보손글씨 2019 — 프로젝트눈누 noonfonts_20-04 (noonnu.cc/font_page/419) */
+@font-face{
+  font-family:'Kyobo Hand 2019';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/KyoboHand.woff') format('woff'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/KyoboHand.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+/* 5. 그리운 프롬솔 — Project-Noonnu 2607161334@griun-fromsol-rg (noonnu.cc/font_page/1886)
+      한글 2,780자만 들어 있어 성경의 드문 글자는 뒤의 'Pretendard', sans-serif 가 대신 그립니다. */
+@font-face{
+  font-family:'Griun Fromsol';
+  src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2607161334@griun-fromsol-rg/griun-fromsol-rg/Griun_Fromsol-Rg.woff2') format('woff2'),
+      url('https://fastly.jsdelivr.net/gh/Project-Noonnu/2607161334@griun-fromsol-rg/griun-fromsol-rg/Griun_Fromsol-Rg.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+/* 6. 온글잎 의연체 — 프로젝트눈누 noonfonts_2105 (noonnu.cc/font_page/667) */
+@font-face{
+  font-family:'Ownglyph Uiyeun';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105@1.1/Uiyeun.woff') format('woff'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2105@1.1/Uiyeun.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+/* 7. 넥슨 메이플스토리 — 프로젝트눈누 noonfonts_20-04@2.1 (noonnu.cc/font_page/427) · Light 300 / Bold 700 */
+@font-face{
+  font-family:'Maplestory';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFLight.woff') format('woff'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFLight.woff') format('woff');
+  font-weight:300;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'Maplestory';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff') format('woff'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff') format('woff');
+  font-weight:700;font-style:normal;font-display:swap;
+}
+
+/* 8. 온글잎 콘콘체 — 프로젝트눈누 2412-1 (noonnu.cc/font_page/1546) */
+@font-face{
+  font-family:'Ownglyph Corncorn';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2412-1@1.0/Ownglyph_corncorn-Rg.woff2') format('woff2'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/2412-1@1.0/Ownglyph_corncorn-Rg.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+/* 9. 강원교육새음체 — 프로젝트눈누 noonfonts_2201-2 (noonnu.cc/font_page/806) */
+@font-face{
+  font-family:'Gangwon Saeeum';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEduSaeeum_OTFMediumA.woff') format('woff'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEduSaeeum_OTFMediumA.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+/* 10. 밑미폰트 — 프로젝트눈누 noonfonts_2402_1 (noonnu.cc/font_page/1335) */
+@font-face{
+  font-family:'Ownglyph Meetme';
+  src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_1@1.0/Ownglyph_meetme-Rg.woff2') format('woff2'),
+      url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_1@1.0/Ownglyph_meetme-Rg.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+</style>
+<style id="book124-style">
+/* ── 124판 (v96) — 앱 설정 > 글씨체: 1안 한 줄 펼침 드롭다운 (총 16개) ─────────────────
+   사용자 확정(2026-12-23):
+     "1안에서 밑에 박스가 있는 게 아니라 창 화살표를 누르면 쭉 펼쳐지는 거지?" → "그래."
+   · 평소(닫힘): `글씨체` 라벨 옆에 `[현재선택이름 (총 16개) ▾]` 딱 1줄 버튼만.
+     (40~123판의 2×3 여섯 칸 격자 #fontFamilyChoices 는 DOM 에 그대로 두고 여기서 감춥니다 —
+      옛 검증 스크립트·기존 단추 동작은 그대로 살아 있고 화면에만 보이지 않습니다.)
+   · 버튼을 누르면 바로 아래로 16개 목록(#b124FontList)이 펼쳐짐 — 최대 높이 266px(360px 폭
+     252px), 안쪽 스크롤. 항목마다 이름 + 미리보기 `태초에 하나님이…` 가 제 글씨체로 그려집니다.
+   · 고른 항목: 연초록 바탕 #e9f2ec + 진녹색 테두리 #226044.
+   · 버튼(열림 상태)은 시안 1안 그대로 연초록 바탕 #e9f2ec · 진녹색 테두리 #226044 ·
+     글씨는 진녹색 #226044.
+   · 다른 설정 줄(글씨 굵기 · 본문 바탕색 …)과 `앱 설정` 3px 주황 고정선은 손대지 않습니다. */
+
+/* ① 40~123판 여섯 칸 격자와 작은 안내 문구는 화면에서 감춤 (DOM 은 그대로) */
+#settings #fontFamilyChoices{display:none!important}
+#settings #b117FontNote{display:none!important}
+
+/* ② 글씨체 줄 — 라벨 + 한 줄 버튼 */
+#settings .setting-row.font-family-row{padding:6px 0 6px!important}
+#settings .font-family-row .font-family-head{
+  align-items:center!important;justify-content:flex-start!important;gap:8px!important;
+  margin:0!important;min-width:0!important;
+}
+#settings .font-family-row .font-family-head .b117-title-wrap{
+  flex:0 0 auto!important;min-width:0!important;
+}
+#settings .font-family-row .font-family-block{
+  display:block!important;position:relative!important;
+  width:100%!important;min-width:0!important;
+}
+
+/* ③ 한 줄 버튼 `[현재선택이름 (총 16개) ▾]` */
+#settings .b124-font-btn{
+  display:flex!important;align-items:center!important;gap:5px!important;
+  flex:1 1 auto!important;min-width:0!important;width:auto!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  margin:0!important;padding:0 10px 0 11px!important;
+  box-sizing:border-box!important;
+  border:1.5px solid #226044!important;border-radius:10px!important;
+  background:#e9f2ec!important;color:#226044!important;
+  box-shadow:none!important;
+  font-family:inherit;text-align:left!important;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .14s ease,border-color .14s ease;
+}
+#settings .b124-font-btn:active{background:#dcebe1!important}
+#settings .b124-font-btn:focus-visible{outline:2px solid #226044;outline-offset:2px}
+#settings .b124-font-btn .font-family-current{
+  flex:0 1 auto!important;min-width:0!important;
+  font-size:13px!important;font-weight:800!important;line-height:1.2!important;
+  letter-spacing:-.25px!important;color:#1b543c!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  padding:0!important;
+}
+#settings .b124-font-btn .b124-font-count{
+  flex:0 0 auto!important;font-size:11px!important;font-weight:700!important;line-height:1.2!important;
+  letter-spacing:-.2px!important;color:#4e7d66!important;white-space:nowrap!important;
+}
+#settings .b124-font-btn .b124-font-caret{
+  flex:0 0 auto!important;margin-left:auto!important;
+  font-size:11px!important;line-height:1!important;color:#226044!important;
+  transition:transform .16s ease;transform-origin:50% 50%;
+}
+#settings .b124-font-btn[aria-expanded="true"] .b124-font-caret{transform:rotate(180deg)}
+
+/* ④ 펼친 목록 — 바로 아래 오버레이(다른 설정 줄을 밀지 않음) · 최대 266px 안쪽 스크롤 */
+#settings .b124-font-list{
+  position:absolute!important;left:0!important;right:0!important;top:calc(100% + 3px)!important;
+  z-index:60!important;
+  display:flex!important;flex-direction:column!important;gap:5px!important;
+  margin:0!important;padding:5px!important;box-sizing:border-box!important;
+  max-height:266px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  background:#fcfdfb!important;
+  border:1.5px solid #c0d4c6!important;border-radius:14px!important;
+  box-shadow:0 12px 26px rgba(23,61,53,.20),0 2px 6px rgba(23,61,53,.08)!important;
+}
+#settings .b124-font-list[hidden]{display:none!important}
+
+/* ⑤ 항목 — 이름(왼쪽) + 미리보기 `태초에 하나님이…`(오른쪽), 항목마다 제 글씨체 */
+#settings .b124-font-item{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  flex:0 0 auto!important;width:100%!important;min-width:0!important;min-height:38px!important;
+  margin:0!important;padding:6px 10px!important;box-sizing:border-box!important;
+  border:1px solid #dfe8e1!important;border-radius:9px!important;background:#ffffff!important;
+  color:#20312d!important;text-align:left!important;cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .12s ease,border-color .12s ease;
+}
+#settings .b124-font-item:active{background:#eff5f0!important}
+#settings .b124-font-item:focus-visible{outline:2px solid #226044;outline-offset:1px}
+#settings .b124-font-item .b124-font-item-name{
+  flex:0 0 auto!important;
+  font-size:13.5px!important;font-weight:700!important;line-height:1.25!important;
+  letter-spacing:-.2px!important;color:#20312d!important;white-space:nowrap!important;
+}
+#settings .b124-font-item .b124-font-item-sample{
+  flex:0 1 auto!important;min-width:0!important;
+  font-size:12px!important;font-weight:400!important;line-height:1.25!important;
+  color:#71827a!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  text-align:right!important;
+}
+#settings .b124-font-item[aria-selected="true"]{
+  background:#e9f2ec!important;
+  border:1.5px solid #226044!important;
+  padding:5.5px 9.5px!important;
+}
+#settings .b124-font-item[aria-selected="true"] .b124-font-item-name{color:#1b4f39!important}
+#settings .b124-font-item[aria-selected="true"] .b124-font-item-sample{color:#3f6e57!important}
+
+@media(max-width:360px){
+  #settings .b124-font-list{max-height:252px!important}
+  #settings .b124-font-item{min-height:36px!important;padding:5px 8px!important}
+  #settings .b124-font-item .b124-font-item-name{font-size:13px!important}
+  #settings .b124-font-item .b124-font-item-sample{font-size:11.5px!important}
+  #settings .b124-font-item[aria-selected="true"]{padding:4.5px 7.5px!important}
+}
+</style>
+<script id="book124-js">
+/* ── 124판 (v96) — 앱 설정 > 글씨체 1안 한 줄 펼침 드롭다운 (총 16개) ─────────────────
+   사용자 확정(2026-12-23): "1안에서 밑에 박스가 있는 게 아니라 창 화살표를 누르면 쭉
+   펼쳐지는 거지?" → "그래."
+
+   · 40판 book40-font-family-js 의 FONTS 표에 새 글씨체 10개가 더해져 모두 16개입니다
+     (build124.py 가 FONTS 배열에 10항목을 넣고, 그 스택·굵기표는 40판 규칙 그대로 씁니다).
+   · 이 스크립트는 `글씨체` 라벨 옆의 작은 알약(#fontFamilyValue)을 한 줄 버튼
+     `[현재선택이름 (총 16개) ▾]`(#b124FontBtn) 안으로 옮기고, 누르면 바로 아래에
+     16개 목록(#b124FontList)을 펼칩니다. 항목마다 이름 + `태초에 하나님이…` 미리보기가
+     제 글씨체로 그려집니다(목록은 처음 열 때 만듭니다 — 평소에는 CDN 글꼴을 받지 않음).
+   · 항목을 누르면 window.__b40FontStyleState.setFont(id) → 본문 --reader-font-family
+     즉시 적용 · localStorage 'globalBibleFontFamilyV1' 저장(paint(true)) → 목록이 쏙 접힘.
+   · 목록이 열린 채 바깥을 탭하거나 버튼을 다시 탭하면 '목록만' 접힙니다.
+     바깥 탭은 pointerdown 에서 닫고 그 뒤 따라오는 click 을 한 번 삼켜서, 그 탭이
+     다른 탭 전환·설정 닫기로 이어지지 않게 합니다(첫 탭 = 목록만 접힘).
+   · 40~123판의 여섯 칸 격자(#fontFamilyChoices)·글씨 굵기·본문 바탕색 등 다른 설정 줄은
+     DOM·동작 그대로이고, 격자는 style124.css 가 화면에서만 감춥니다. */
+(function(){
+ 'use strict';
+ if(window.__b124) return;
+
+ var PREVIEW = '태초에 하나님이…';
+ var NEW_IDS = ['ownglyph-pdh','gangwon-modu','omyu-pretty','kyobo-2019','griun-fromsol',
+                'ownglyph-uiyeun','maplestory','ownglyph-concon','gangwon-saeeum','meetme'];
+ var isOpen = false;
+ var btn = null, list = null, block = null;
+ var swallowAt = 0;
+
+ function state(){ return window.__b40FontStyleState || null; }
+ function total(){
+  var st = state();
+  return st && typeof st.fonts === 'function' ? st.fonts().length : 0;
+ }
+
+ function buildButton(){
+  if(btn) return;
+  var head = document.querySelector('#settings .font-family-row .font-family-head');
+  var val = document.getElementById('fontFamilyValue');
+  if(!head || !val) return;
+  block = head.parentNode;
+  btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'b124FontBtn';
+  btn.className = 'b124-font-btn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'b124FontList');
+  btn.setAttribute('aria-label', '글씨체 고르기');
+  head.insertBefore(btn, val);
+  btn.appendChild(val);
+  var count = document.createElement('span');
+  count.className = 'b124-font-count';
+  count.textContent = '(총 ' + total() + '개)';
+  var caret = document.createElement('span');
+  caret.className = 'b124-font-caret';
+  caret.setAttribute('aria-hidden', 'true');
+  caret.textContent = '▾';
+  btn.appendChild(count);
+  btn.appendChild(caret);
+  btn.addEventListener('click', function(e){
+   try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+   toggle();
+  });
+ }
+
+ function markSelected(){
+  if(!list) return;
+  var st = state();
+  var cur = st ? st.current : '';
+  var items = list.querySelectorAll('.b124-font-item');
+  for(var i = 0; i < items.length; i++){
+   var on = items[i].getAttribute('data-font') === cur;
+   items[i].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+ }
+
+ function buildList(){
+  if(list || !block) return;
+  var st = state();
+  if(!st || typeof st.fonts !== 'function') return;
+  list = document.createElement('div');
+  list.id = 'b124FontList';
+  list.className = 'b124-font-list';
+  list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', '글씨체 목록');
+  list.hidden = true;
+  var ids = st.fonts(), labels = st.labels();
+  for(var i = 0; i < ids.length; i++){
+   (function(id, label){
+    var item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'b124-font-item';
+    item.setAttribute('role', 'option');
+    item.setAttribute('data-font', id);
+    item.setAttribute('aria-selected', 'false');
+    var stack = st.stackOf(id);
+    if(stack) item.style.fontFamily = stack;
+    var nm = document.createElement('span');
+    nm.className = 'b124-font-item-name';
+    nm.textContent = label;
+    var sm = document.createElement('span');
+    sm.className = 'b124-font-item-sample';
+    sm.setAttribute('aria-hidden', 'true');
+    sm.textContent = PREVIEW;
+    item.appendChild(nm);
+    item.appendChild(sm);
+    item.addEventListener('click', function(ev){
+     try{ ev.preventDefault(); ev.stopPropagation(); }catch(_){}
+     var stt = state();
+     if(stt && stt.setFont(id)){ markSelected(); }
+     close();
+    });
+    list.appendChild(item);
+   })(ids[i], labels[i]);
+  }
+  block.appendChild(list);
+  markSelected();
+ }
+
+ function revealSelected(){
+  if(!list) return;
+  var sel = list.querySelector('.b124-font-item[aria-selected="true"]');
+  if(!sel) return;
+  var top = sel.offsetTop, bottom = top + sel.offsetHeight;
+  if(top < list.scrollTop) list.scrollTop = Math.max(0, top - 5);
+  else if(bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight + 5;
+ }
+
+ function open(){
+  buildButton();
+  if(!btn) return false;
+  buildList();
+  if(!list) return false;
+  markSelected();
+  list.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  isOpen = true;
+  try{ requestAnimationFrame(revealSelected); }catch(_){}
+  return true;
+ }
+
+ function close(){
+  if(!isOpen && (!list || list.hidden)) return;
+  isOpen = false;
+  if(list) list.hidden = true;
+  if(btn) btn.setAttribute('aria-expanded', 'false');
+ }
+
+ function toggle(){ return isOpen ? (close(), false) : open(); }
+
+ /* 목록이 열린 채 바깥(다른 탭·닫기 단추·빈 곳)을 탭하면 목록만 먼저 접힘.
+    pointerdown 에서 접고, 그 탭이 따라 보내는 click 한 번을 삼킵니다. */
+ document.addEventListener('pointerdown', function(e){
+  if(!isOpen) return;
+  var t = e.target;
+  if((list && list.contains(t)) || (btn && btn.contains(t))) return;
+  swallowAt = Date.now();
+  close();
+  try{ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }catch(_){}
+ }, true);
+
+ document.addEventListener('click', function(e){
+  if(!swallowAt) return;
+  var fresh = (Date.now() - swallowAt) < 900;
+  swallowAt = 0;
+  if(!fresh) return;
+  try{ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }catch(_){}
+ }, true);
+
+ /* 설정 화면을 벗어나면(다른 탭·뒤로 가기·닫기) 목록은 저절로 접힘 */
+ function watchSettings(){
+  var s = document.getElementById('settings');
+  if(!s || s.__b124Obs || !window.MutationObserver) return;
+  s.__b124Obs = true;
+  new MutationObserver(function(){
+   if(s.classList.contains('hidden') && isOpen) close();
+  }).observe(s, {attributes: true, attributeFilter: ['class']});
+ }
+
+ function init(){
+  buildButton();
+  watchSettings();
+  if(!btn) setTimeout(init, 250);
+ }
+
+ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+ else init();
+ setTimeout(init, 300);
+
+ window.__b124 = {
+  installed: true,
+  version: '124판 (v96)',
+  fontTotal: total(),
+  newFonts: NEW_IDS.slice(),
+  preview: PREVIEW,
+  btnId: 'b124FontBtn',
+  listId: 'b124FontList',
+  isOpen: function(){ return isOpen; },
+  open: open,
+  close: close,
+  toggle: toggle,
+  items: function(){ return list ? list.querySelectorAll('.b124-font-item').length : 0; }
  };
 })();
 </script>
