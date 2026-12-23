@@ -657,11 +657,16 @@
  * 듣기 창 상단 5버튼 글씨 12px 통일 · book126 4블록)에서
  * v97 → v98 로 올렸습니다 — 126판 껍데기(index.html)가 바뀌었으니
  * 이미 설치해 둔 기기도 새 판을 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 127판(글씨체 첫 프레임 깜빡임(FOUT) 근본 수정 — <head> 맨 앞 book127-boot-js · 선택한
+ * 1종만 글꼴 preload · book124-fonts(@font-face 10종)를 <head> 로 이동 · @font-face 23개
+ * font-display block · book127-fontwait-js · 밑줄 모드 동안 두 손가락 핀치 글씨 크기 조절
+ * 차단(#18383))에서 v98 → v99 로 올렸습니다 — 127판 껍데기(index.html)가 바뀌었으니
+ * 이미 앱을 설치해 둔 기기도 새 껍데기를 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  * 글꼴 미리 받기(로컬 글꼴 9개)는 v12 그대로이고, 새 글씨체 10개는 처음 쓸 때 CDN 에서
  * 받아 이 캐시에 함께 넣어 두어 다음부터는 망이 없어도 그대로 보입니다.
  */
 
-const CACHE = 'global-bible-pwa-v98';
+const CACHE = 'global-bible-pwa-v99';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
