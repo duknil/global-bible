@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 122판 (v94)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 123판 (v95)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -23659,8 +23659,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='122판';
- var SW_VERSION='v94';
+ var APP_VERSION='123판';
+ var SW_VERSION='v95';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -53041,6 +53041,68 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   headPx:32,
   lineGapPx:8,
   fixTodayScroll:fixTodayScroll
+ };
+})();
+</script>
+<style id="book123-style">
+/* ── 123판 (v95) — 성경읽기표 아래 「성경 읽기」 표 머리줄: 좌·우·상 0px 밀착 (#16565 · #16579) ──
+   122판 실측: 위 「경건의 시간」 박스(#rpFileBox)의 연초록 바(#e9f2ec)는 2px 테두리(#c0d4c6)에
+   좌·우·상 0px 로 붙어 있는데, 아래 「성경 읽기」 표 박스(#rpBody)의 머리줄(#e9f2ec)은
+   #rpBody 의 좌우 안쪽 여백(padding:0 6px 6px) 때문에 2px 테두리 안쪽에서 좌우 6px 씩 떠
+   흰 틈이 보였습니다.
+
+   123판 고침:
+   · #rpBody 의 padding(0 6px 6px) 은 그대로 둡니다 — 아래 날짜 카드 행들이 122판처럼
+     2px 테두리 안쪽에서 좌우 6px 떨어진 둥근 카드로 남습니다.
+   · 그 대신 #rpBody 의 바탕 위에 머리줄과 똑같은 높이(32px)의 연초록 띠(#e9f2ec)와 그 아래
+     구분선(#c0d4c6 1px · 그 밑 3px 흰색)을 칠합니다. background-origin 기본값(padding-box)이라
+     0px 위치가 테두리 안쪽 첫 픽셀이고, 띠가 좌우로 6px 여백 자리까지 차올라 2px 테두리
+     안쪽 모서리 곡선(반지름 13px - 2px = 11px)까지 흰 틈 없이 #e9f2ec 로 이어집니다.
+   · background-attachment:scroll(기본값) → #rpBody 를 스크롤해도 이 띠는 박스 위쪽에 그대로
+     남아, sticky 로 고정된 표 머리줄(thead, top:0 · 32px)과 언제나 같은 자리에 겹칩니다.
+     (아래 날짜 카드 행은 표 폭 그대로라 양옆으로 비져나오지 않습니다.)
+   · 표 머리줄 글자·정렬·높이·연주황 선 간격·날짜 카드 행·주말 색 등 122판 규칙은 손대지 않습니다.
+   · 122판 머리글 th:first-child·last-child 의 둥근 모서리(11px)는 머리줄이 안쪽 6px 에서
+     시작하던 때 제자리 곡선이었습니다. 123판은 6px 바깥까지 띠가 차올라 그 곡선 자리가
+     비켜났고, th 의 아래 흰 그림자(box-shadow 0 3px 0 #fff)가 모서리 안쪽에 흰 실처럼
+     비쳐 보입니다. → th 의 둥근 모서리를 0 으로 두면 곡선은 #rpBody 바깥 테두리
+     (반지름 13px - 2px = 안쪽 11px, overflow 클리핑)가 위 박스 .fp-head 과 똑같이 그립니다. */
+
+#readingPlanDialog .rp-table thead th:first-child,
+#readingPlanDialog .rp-table thead th:last-child{
+  border-radius:0!important;
+}
+
+#readingPlanDialog[open] > #rpBody,
+#readingPlanDialog #rpBody{
+  background-color:#ffffff!important;
+  background-image:linear-gradient(to bottom,
+    #e9f2ec 0px, #e9f2ec 32px,
+    #c0d4c6 32px, #c0d4c6 33px,
+    #ffffff 33px, #ffffff 100%)!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+  background-position:0 0!important;
+  background-origin:padding-box!important;
+  background-attachment:scroll!important;
+}
+</style>
+<script id="book123-js">
+/* ── 123판 (v95) — 스크립트 덧붙임 ──────────────────────────────────────────────
+   123판의 화면 변경은 book123-style 스타일(CSS) 하나뿐입니다.
+   · #rpBody 바탕에 표 머리줄 높이(32px)만큼의 #e9f2ec 띠(아래 #c0d4c6 1px 구분선)를 칠해
+     머리줄이 2px 테두리 안쪽 좌·우·상 0px 로 붙어 보이게 합니다.
+   · 122판의 스크립트(오늘 줄 자동 스크롤 보정)와 121·120·119판 기능은 그대로입니다.
+   여기서는 판 표식만 남깁니다. */
+(function(){
+ "use strict";
+ if(window.__b123) return;
+ window.__b123={
+  installed:true,
+  version:'123판 (v95)',
+  headerFlush:true,
+  headerBandPx:32,
+  headerLinePx:1
  };
 })();
 </script>
