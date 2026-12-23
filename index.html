@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 119판 (v91)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 120판 (v92)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -23659,8 +23659,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='119판';
- var SW_VERSION='v91';
+ var APP_VERSION='120판';
+ var SW_VERSION='v92';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -51790,6 +51790,215 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
  "use strict";
  if(window.__b119)return;
  window.__b119={installed:true,version:"119판 (v91)",restore:"markLastSel-anchor"};
+})();
+</script>
+<script id="book120-js">
+/* ── 120판 (v92) — 모달 창 바깥쪽(어두운 backdrop)을 짧게 탭하면 닫기 (#15993) ──────────
+   사용자: "글구 성경앱에서 보통 창이 뜬 후 바깥쪽을 터치하면 창이 닫히게 해줘."
+
+   ① 일반 조회·선택용 창은 바깥쪽을 짧게 탭하면 그 창의 기존 `닫기`/`완료`/`취소` 단추를
+      누른 것과 똑같이 닫힙니다(기존 단추의 클릭 처리를 그대로 태워 정리·상태 동기화 유지).
+      · backdrop 판정: e.target === dialog 이고 손가락 좌표가 dialog 사각형 바깥일 때만.
+      · pointerdown 이 창 안에서 시작했으면(드래그로 바깥에서 손을 뗀 경우) 닫지 않음.
+      · 길게 누르기(700ms 초과)·14px 넘는 이동·스크립트 클릭은 무시.
+      · 읽기표 창 안의 월 선택·예외일 판이 열려 있으면 첫 탭은 그 판만 닫기.
+      · 이전 묵상 보기 창의 연·월 선택 팝오버가 열려 있으면 첫 탭은 드롭다운만 닫기.
+   ② 데이터 보호 예외
+      · 확인/삭제 확인 창(#b52ResetDialog · #b60ConfirmDialog)은 바깥 탭으로 닫지 않음.
+      · 입력 칸이 있는 편집 창(#b92NoteDialog · #b34RenameDialog · #fpPreviewDialog ·
+        #ypPreviewDialog · #bibleEditDialog · #b60ImportDialog)은 열린 순간의 입력값과
+        달라진 칸이 하나라도 있으면 바깥 탭으로 닫지 않음(변경 없을 때만 닫힘).
+      · #ypClearDialog(1년 읽기표 해제 확인)는 119판처럼 바깥 탭 = 취소(해제 실행 없음).
+      · #b58RefDialog · #savedColorDialog(33판 색상 창)의 기존 바깥 클릭 처리는 그대로 두고,
+        드래그·작성 중일 때만 전파를 막아 닫히지 않게 함.
+   ③ 119판의 나머지는 그대로.
+   버전: APP_VERSION='120판', SW_VERSION='v92', CACHE='global-bible-pwa-v92' */
+(function(){
+ "use strict";
+ if(window.__b120)return;
+
+ /* 창 id → 누를 기존 닫기/완료/취소 단추(들). 앞의 것부터 찾습니다. */
+ var CLOSE={
+  translationDialog:"#closeTranslationDialog",     /* 완료 */
+  compareDialog:"#closeCompareDialog",             /* 닫기 */
+  bookDialog:"#closeBookDialog",                   /* 완료 */
+  chapterDialog:"#closeChapterDialog",             /* 닫기 */
+  readingPlanDialog:"#readingPlanCloseBtn",        /* 닫기 */
+  qtHistoryDialog:"#qtHistClose",                  /* 닫기 */
+  b59PeopleDialog:"#b59PeopleClose",               /* 닫기 */
+  b36IntroDialog:"#b36IntroClose",                 /* 닫기 */
+  b58RefDialog:"#b58RefClose",                     /* 닫기 */
+  savedColorDialog:["#b33Cancel","#savedColorClose"], /* 취소(33판 색상 창) / 옛 닫기 */
+  hsvColorDialog:"#hsvCancel",                     /* 취소 */
+  verseCopyDialog:"#verseCopyClose",               /* 닫기 */
+  memoryDialog:"#memoryClose",                     /* 닫기 */
+  qtVersePickDialog:"#qtVersePickClose",           /* 닫기 */
+  b60ExportDialog:"#b60ExportClose",               /* 닫기 */
+  b60ImportDialog:"#b60ImportClose",               /* 닫기 */
+  ypClearDialog:"#ypClearCancel",                  /* 취소(해제 확인) */
+  b92VerseHistoryDialog:"#b92VHistClose",          /* 닫기 */
+  b92NoteDialog:"#b92NoteClose",                   /* 닫기 */
+  b34RenameDialog:"#b34RenameCancel",              /* 취소 */
+  fpPreviewDialog:"#fpPreviewClose",               /* 닫기 */
+  ypPreviewDialog:"#ypPreviewClose",               /* 닫기 */
+  bibleEditDialog:"#bibleEditClose"                /* 닫기 */
+ };
+ /* 열릴 때 입력값을 기억해 두고, 바뀐 칸이 있으면 바깥 탭으로 닫지 않는 창 */
+ var DIRTY_CHECK={
+  b92NoteDialog:1, b34RenameDialog:1, fpPreviewDialog:1, ypPreviewDialog:1,
+  bibleEditDialog:1, b60ImportDialog:1
+ };
+ /* 확인/삭제 성격 — 바깥 탭으로 닫지 않는 창 */
+ var EXCLUDED={ b52ResetDialog:1, b60ConfirmDialog:1 };
+ /* 읽기표 창 안에 겹쳐 뜨는 판(월 선택·예외일) — 첫 탭은 이 판만 닫기 */
+ var SHEETS=[["rpMonthPanel","rpMonthClose"],["rpExceptionPanel","rpExceptionClose"]];
+ /* 이전 묵상 보기 창 안의 연·월 선택 팝오버 — 첫 탭은 드롭다운만 닫기(기존 처리) */
+ var HIST_POP=".b116-hist-pop,.b117-hist-pop";
+
+ var MOVE_MAX=14, TAP_MS=700;
+
+ function btnOf(d,id){
+  var sel=CLOSE[id]; if(!sel)return null;
+  var list=(typeof sel==="string")?[sel]:sel;
+  for(var i=0;i<list.length;i++){
+   var el=d.querySelector(list[i]);
+   if(el)return el;
+  }
+  return null;
+ }
+ function openSheetOf(d){
+  if(!d||d.id!=="readingPlanDialog")return null;
+  for(var i=0;i<SHEETS.length;i++){
+   var p=d.querySelector("#"+SHEETS[i][0]);
+   if(p&&p.classList.contains("open"))return SHEETS[i][1];
+  }
+  return null;
+ }
+ function popOpen(d){
+  try{ var p=d.querySelector(HIST_POP); return !!(p&&!p.hidden); }catch(e){ return false; }
+ }
+
+ /* ── 열린 순간의 입력값 스냅샷 ─────────────────────────────────────────────────── */
+ function snapOf(d){
+  if(!d||d.tagName!=="DIALOG"||!d.open)return;
+  if(d.__b120Snap)return;
+  var arr=[], els=d.querySelectorAll("textarea,input");
+  for(var i=0;i<els.length;i++){
+   var el=els[i], t=String(el.type||"text").toLowerCase();
+   if("checkbox radio range color button submit reset file hidden image".indexOf(t)>=0)continue;
+   arr.push([el,String(el.value)]);
+  }
+  d.__b120Snap=arr;
+ }
+ function dropSnap(d){ if(d&&d.__b120Snap)d.__b120Snap=null; }
+ function dirty(d){
+  var s=d.__b120Snap;
+  if(!s)return true;                 /* 스냅샷을 모르면 닫지 않습니다 */
+  for(var i=0;i<s.length;i++){
+   if(String(s[i][0].value)!==s[i][1])return true;
+  }
+  return false;
+ }
+ function scanOpen(){
+  var l=document.querySelectorAll("dialog[open]");
+  for(var i=0;i<l.length;i++)snapOf(l[i]);
+ }
+ try{
+  if(window.MutationObserver){
+   new MutationObserver(function(){
+    scanOpen();
+    var l=document.querySelectorAll("dialog:not([open])");
+    for(var i=0;i<l.length;i++)dropSnap(l[i]);
+   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["open"]});
+  }
+ }catch(e){}
+ document.addEventListener("close",function(e){
+  var t=e.target; if(t&&t.tagName==="DIALOG")dropSnap(t);
+ },true);
+ document.addEventListener("toggle",function(e){
+  var t=e.target; if(t&&t.tagName==="DIALOG"){ if(t.open)snapOf(t); else dropSnap(t); }
+ },true);
+ scanOpen();
+
+ /* ── 바깥쪽 탭 추적 ───────────────────────────────────────────────────────────── */
+ var down=null;
+ function onDown(e){
+  if(!e||e.isPrimary===false)return;
+  var t=e.target;
+  if(!t||t.nodeType!==1)return;
+  var d=(t.tagName==="DIALOG")?t:(t.closest?t.closest("dialog"):null);
+  if(!d||!d.open)return;
+  var x=0,y=0;
+  if(typeof e.clientX==="number"&&(e.clientX||e.clientY)){ x=e.clientX; y=e.clientY; }
+  else if(e.touches&&e.touches[0]){ x=e.touches[0].clientX; y=e.touches[0].clientY; }
+  var r=d.getBoundingClientRect();
+  var inRect=(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom);
+  var inside=inRect||(t!==d&&d.contains(t));
+  snapOf(d);
+  down={el:d,id:d.id||"",inside:inside,x:x,y:y,t:Date.now(),pop:popOpen(d),sheet:openSheetOf(d)};
+ }
+ function clearDown(){ down=null; }
+ document.addEventListener("pointerdown",onDown,true);
+ if(!("onpointerdown" in window)){
+  document.addEventListener("touchstart",onDown,{capture:true,passive:true});
+  document.addEventListener("mousedown",onDown,true);
+ }
+ document.addEventListener("pointercancel",clearDown,true);
+ document.addEventListener("touchcancel",clearDown,true);
+
+ /* 58판 참고 구절 · 33판 색상 창 · 72판 해제 확인 창의 기존 바깥 클릭 처리가
+    드래그·작성 중에도 닫아 버리지 않도록, 그 경우에만 창까지의 전파를 막습니다. */
+ document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||t.tagName!=="DIALOG"||!t.open)return;
+  if(!down||down.el!==t)return;
+  var moved=Math.abs((e.clientX||0)-down.x)>MOVE_MAX||Math.abs((e.clientY||0)-down.y)>MOVE_MAX;
+  var held=(Date.now()-down.t)>TAP_MS;
+  var dragIn=down.inside;
+  var dirtyHit=!!DIRTY_CHECK[t.id]&&dirty(t);
+  if(dragIn||dirtyHit||moved||held){
+   try{ e.stopPropagation(); }catch(_){}
+  }
+ },true);
+
+ document.addEventListener("click",function(e){
+  var d=e.target;
+  if(!d||d.tagName!=="DIALOG"||!d.open)return;
+  if(e.isTrusted===false)return;
+  if(!down||down.el!==d)return;
+  var info=down; down=null;
+  if(info.inside)return;                                   /* 창 안에서 시작한 손짓(드래그 포함) */
+  if(Date.now()-info.t>TAP_MS)return;                      /* 길게 누르기 */
+  var x=(typeof e.clientX==="number")?e.clientX:info.x, y=(typeof e.clientY==="number")?e.clientY:info.y;
+  var r=d.getBoundingClientRect();
+  if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return;  /* 창 안쪽 좌표 */
+  if(Math.abs(x-info.x)>MOVE_MAX||Math.abs(y-info.y)>MOVE_MAX)return; /* 미는 손짓 */
+
+  var id=d.id||"";
+  if(EXCLUDED[id])return;
+
+  /* ① 읽기표 창 안의 판(월 선택·예외일)이 열려 있으면 그 판만 먼저 닫기 */
+  if(info.sheet){
+   var sb=document.getElementById(info.sheet);
+   if(sb){ try{ sb.click(); }catch(_){} }
+   return;
+  }
+  /* ② 연·월 선택 팝오버가 열려 있으면 드롭다운만 닫기 — 기존 문서 처리가 닫습니다 */
+  if(info.pop)return;
+
+  if(DIRTY_CHECK[id]&&dirty(d))return;                     /* 작성/수정 중이면 닫지 않음 */
+  var btn=btnOf(d,id);
+  if(!btn)return;                                          /* 맵에 없는 창은 건드리지 않음 */
+  try{ btn.click(); }catch(_){
+   try{ if(typeof d.close==="function")d.close(); else d.removeAttribute("open"); }catch(__){}
+  }
+ },false);
+
+ window.__b120={installed:true,version:"120판 (v92)",mode:"backdrop-close",
+  rules:{close:Object.keys(CLOSE),dirtyCheck:Object.keys(DIRTY_CHECK),excluded:Object.keys(EXCLUDED)},
+  isDirty:function(id){var d=document.getElementById(id);return !!(d&&d.__b120Snap&&dirty(d));},
+  snapCount:function(id){var d=document.getElementById(id);return d&&d.__b120Snap?d.__b120Snap.length:-1;}
+ };
 })();
 </script>
 </html>
