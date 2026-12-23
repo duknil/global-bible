@@ -619,6 +619,8 @@
  *
  * 118판(절 선택 뒤 위로 스크롤 막힘 수정 · pull-down 상단 바 페이드-슬라이드 480ms ·
  *        #15789 · #15792 · #15820)에서
+ * v90 → v91 로 올렸습니다 — 119판 껍데기(index.html)가 바뀌었으니
+ * (119판: 2줄→1줄 선택 해제 시 빈 동그라미 유지 · 읽기표 경건의 시간 박스 위·아래 연주황 3px 선)
  * v89 → v90 로 올렸습니다 — 118판 껍데기(index.html)가 바뀌었으니
  * (118판: 선택 상자 보정 선택 직후 1회 · 사용자 스크롤 입력 시 예약 취소 · 선택/듣기 절 키 변화에만 반응 ·
  *  #readTodayBar hidden 실제 변화에만 반응 · #b112BoxPush 정리 ·
@@ -641,7 +643,7 @@
  * 글꼴 미리 받기는 v12 그대로입니다.
  */
 
-const CACHE = 'global-bible-pwa-v90';
+const CACHE = 'global-bible-pwa-v91';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 

@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 118판 (v90)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 119판 (v91)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -23659,8 +23659,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='118판';
- var SW_VERSION='v90';
+ var APP_VERSION='119판';
+ var SW_VERSION='v91';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -47632,15 +47632,21 @@ body:has(#settings:not(.hidden)) #settings .b35-panel-head{
   try{window.dispatchEvent(new Event("scroll"));STAT.synth++;}catch(e){}
  },{passive:true});
 
- /* ⑤ 우측 빈 동그라미 — 마지막으로 터치 선택한 절에서만 표시 (#13392)
+ /* ⑤ 우측 빈 동그라미 — 선택된 절이 남아 있는 동안 복사 단추가 붙은 맨 아래 선택 절에 표시 (#13392)
     본문 절 클릭(선택 토글)은 #verses 의 click 리스너가 먼저 처리합니다. 그 뒤에 도달하는
-    document 버블 리스너에서 상태를 읽어, 선택된 절이면 그 절만 b106-last-sel 로 표시합니다. */
+    document 버블 리스너에서 상태를 읽어, 119판(#15854 · #15872)부터는 남은 선택 절 가운데
+    문서 차례 맨 마지막 절(복사 단추가 붙는 절)에 b106-last-sel 로 표시합니다. */
  function markLastSel(row){
+  /* 119판 (#15854 · #15872) — 2줄 → 1줄로 한 절을 풀어도 남은 선택 절이 있으면
+     빈 동그라미(○)를 그대로 보여 줍니다. 기준은 복사 단추(placeButton)와 같은 자리 —
+     #verses 안에서 강조된 절(.verse-highlighted) 가운데 문서 차례 맨 마지막 절 — 입니다.
+     남은 선택 절이 하나도 없을 때만 b106-last-sel 이 모두 사라져 빈 동그라미가 숨겨집니다. */
   try{
    var all=document.querySelectorAll("#verses .verse.b106-last-sel");
-   for(var i=0;i<all.length;i++){ if(all[i]!==row) all[i].classList.remove("b106-last-sel"); }
-   if(row&&row.classList.contains("verse-highlighted")) row.classList.add("b106-last-sel");
-   else if(row) row.classList.remove("b106-last-sel");
+   for(var i=0;i<all.length;i++) all[i].classList.remove("b106-last-sel");
+   var hl=document.querySelectorAll("#verses .verse[data-verse-key].verse-highlighted");
+   var keep=hl.length?hl[hl.length-1]:null;
+   if(keep) keep.classList.add("b106-last-sel");
   }catch(e){}
  }
  document.addEventListener("click",function(e){
@@ -51754,6 +51760,36 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
  window.__b118={installed:true,version:"118판 (v90)",
   scroll:function(){return window.__b111BoxState?window.__b111BoxState():null;},
   pullDown:{dur:b116.dur||0,op:b116.op||0,ease:b116.ease||"",tr:b116.tr||""}};
+})();
+</script>
+<style id="book119-style">
+/* ── 119판 (v91) ② 성경읽기표 — 경건의 시간 박스 위·아래 연주황 3px 구분선 (#15892 · #15903) ──
+   · 경건의 시간 말씀 박스(#rpFileBox)의 위·아래 경계를 3px 연한 주황(#F3BE7E) 선으로 구분.
+   · 바로 위·아래에 있던 얇은 회색 선(.rp-head border-bottom · #rpBody border-top)은 걷어
+     두 줄로 겹쳐 보이지 않게 합니다. 둥근 모서리·좌우 테두리·배경은 그대로. */
+#readingPlanDialog #rpFileBox{
+  border-top:3px solid #F3BE7E!important;
+  border-bottom:3px solid #F3BE7E!important;
+}
+#readingPlanDialog .rp-head{
+  border-bottom:0!important;
+}
+#readingPlanDialog #rpBody{
+  border-top:0!important;
+}
+</style>
+<script id="book119-js">
+/* ── 119판 (v91) ───────────────────────────────────────────────────────────────
+   ① 2줄 → 1줄 선택 해제 시 빈 동그라미(○) 유지 (#15854)
+      book106-js 의 markLastSel(row) 이 선택을 푼 절에서 b106-last-sel 을 떼더라도,
+      #verses 안에 선택된 절(.verse-highlighted)이 남아 있으면 그중 문서 차례 맨 마지막 절
+      (= 복사 단추가 붙는 절)에 b106-last-sel 을 다시 세웁니다. 남은 선택 절이 없을 때만 숨김.
+   ② 118판의 모든 기능 그대로.
+   버전: APP_VERSION='119판', SW_VERSION='v91', CACHE='global-bible-pwa-v91' */
+(function(){
+ "use strict";
+ if(window.__b119)return;
+ window.__b119={installed:true,version:"119판 (v91)",restore:"markLastSel-anchor"};
 })();
 </script>
 </html>
