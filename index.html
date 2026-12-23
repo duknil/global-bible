@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 117판 (v89)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 118판 (v90)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -23659,8 +23659,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='117판';
- var SW_VERSION='v89';
+ var APP_VERSION='118판';
+ var SW_VERSION='v90';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -48938,8 +48938,42 @@ dialog#memoryDialog .mem-head .mem-ref{min-width:0!important;}
  /* ── ⑤ 듣기 노란 상자(.tts-speaking) · 터치 선택 상자 — 위·아래·좌·우 테두리 잘림 0 (#14396 · #14407 · #14418) ──
    노란 테두리(outline 2px) · 선택 테두리(box-shadow 0 0 0 2px)는 절 상자 밖으로 2px 나갑니다.
    위 고정 줄 아래 9px 순백 띠(::after) 아래끝 / 아래 듣기 바·하단 고정 줄 위끝 / 카드 좌우 안쪽 안에
-   상자(±2px)가 온전히 들어오도록, 가려진 만큼만 최소로 스크롤해 맞춥니다. */
+   상자(±2px)가 온전히 들어오도록, 가려진 만큼만 최소로 스크롤해 맞춥니다.
+   118판 (#15789 · #15792) — 절을 선택한 뒤 위로 스크롤이 막히던 문제 수정:
+    · 선택 상자 보정은 '새로 선택한 순간'(선택 절 .b106-last-sel 키가 바뀔 때)에만 딱 1회.
+    · 사용자가 스크롤을 시작하면(wheel · touchstart/touchmove · pointermove · 키 스크롤)
+      예약된 boxTimers 를 즉시 취소하고, 새 선택·새 듣기 절이 바뀌기 전까지 다시 보정하지 않습니다.
+    · #verses MutationObserver 는 선택 절·듣기 절의 키가 실제로 바뀔 때만 queueBoxRoom 을 부릅니다.
+    · #readTodayBar observer 는 hidden 값이 실제로 바뀐 때만 반응합니다(같은 값 재대입 무시) —
+      #read 의 class(b45-pinned)가 스크롤 중 다시 쓰여도 queueBoxRoom 이 무한 재예약되지 않습니다. */
  var boxTimers=[];
+ var boxLock=false;          /* 사용자가 스크롤을 시작 — 새 선택·새 듣기 절 전까지 보정 금지 */
+ var boxDoneSel="";          /* 이 선택 절은 이미 1회 보정함 */
+ var boxPushFor="";          /* 빈 칸(#b112BoxPush)이 어느 선택을 위한 것인지 */
+ var boxLastSel="", boxLastTts="";   /* 마지막으로 본 선택·듣기 절 키 */
+ var boxSelfScrollAt=0;      /* 이 스크립트가 방금 scrollTo 한 시각 */
+ var boxSelFixN=0;           /* 선택 절 보정을 실제로 시도한 횟수 (검증용) */
+ var boxQueueN=0;            /* queueBoxRoom 이 불린 횟수 (검증용) */
+ function boxNow(){try{return (window.performance&&performance.now)?performance.now():Date.now();}catch(_){return Date.now();}}
+ function boxKeyOf(row){
+  try{
+   if(!row)return "";
+   var k=row.getAttribute&&row.getAttribute("data-verse-key");
+   return k||String(row.textContent||"").slice(0,24);
+  }catch(_){return "";}
+ }
+ function boxTtsRow(){
+  var tts=document.querySelector("#verses .verse.tts-speaking");
+  return (tts&&tts.getBoundingClientRect().height>0)?tts:null;
+ }
+ function boxSelRow(){
+  var sel=document.querySelector("#verses .verse.b106-last-sel");
+  return (sel&&sel.classList.contains("verse-highlighted"))?sel:null;
+ }
+ function boxKeys(){
+  var t=boxTtsRow(), s=boxSelRow();
+  return {tts:t?boxKeyOf(t):"", sel:s?boxKeyOf(s):""};
+ }
  function boxCovers(){
   var top=0, bot=window.innerHeight||document.documentElement.clientHeight||0;
   try{
@@ -49012,6 +49046,7 @@ dialog#memoryDialog .mem-head .mem-ref{min-width:0!important;}
    if(Math.abs(delta)<0.5)return false;
    var y=Math.max(0,window.pageYOffset||0);
    var ny=y+delta;
+   boxSelfScrollAt=boxNow();
    if(ny<0){
     /* 맨 위라 더 내릴 수 없음 — 스크롤은 0 으로 두고 모자란 만큼 빈 칸으로 내린다 */
     setBoxPush(boxPushH()+(-ny));
@@ -49025,31 +49060,107 @@ dialog#memoryDialog .mem-head .mem-ref{min-width:0!important;}
  function checkBoxRoom(){
   try{
    if(!root.classList.contains("b111-read"))return;
-   var tts=document.querySelector("#verses .verse.tts-speaking");
-   if(tts&&tts.getBoundingClientRect().height>0){ fixBoxRow(tts); return; }
-   var sel=document.querySelector("#verses .verse.b106-last-sel");
-   if(sel&&sel.classList.contains("verse-highlighted")){ fixBoxRow(sel); return; }
-   setBoxPush(0);
+   if(boxLock)return;
+   var tts=boxTtsRow();
+   if(tts){ fixBoxRow(tts); return; }         /* 듣기: 새 듣기 절이 될 때 예약된 시점마다(사용자가 스크롤하면 중단) */
+   var sel=boxSelRow();
+   if(sel){
+    var sk=boxKeyOf(sel);
+    if(boxDoneSel===sk)return;                /* 118판 — 새로 선택한 절은 딱 1회만 보정 */
+    boxDoneSel=sk;
+    boxPushFor=sk;
+    boxSelFixN++;
+    fixBoxRow(sel);
+    return;
+   }
+   setBoxPush(0); boxPushFor=""; boxDoneSel="";
   }catch(_){}
  }
  function queueBoxRoom(){
+  boxQueueN++;
   boxTimers.forEach(function(id){clearTimeout(id);});
   boxTimers=[];
   checkBoxRoom();
   [40,150,340,700].forEach(function(ms){ boxTimers.push(setTimeout(checkBoxRoom,ms)); });
  }
+ function boxCancelTimers(){
+  boxTimers.forEach(function(id){clearTimeout(id);});
+  boxTimers=[];
+ }
+ /* 118판 — 사용자가 스크롤을 시작한 순간: 예약된 보정 취소 + 새 선택 전까지 잠금 */
+ function boxUserScroll(){
+  boxLock=true;
+  boxCancelTimers();
+ }
+ /* 118판 — #verses 의 class 변화 중 실제로 선택 절(.b106-last-sel)이나 듣기 절(.tts-speaking)이
+    새로 바뀐 경우에만 반응합니다. */
+ function boxOnVerseClass(){
+  var k=boxKeys();
+  var selChanged=(k.sel!==boxLastSel), ttsChanged=(k.tts!==boxLastTts);
+  if(!selChanged&&!ttsChanged)return;
+  boxLastSel=k.sel; boxLastTts=k.tts;
+  if(selChanged){
+   boxDoneSel="";
+   if(boxPush&&k.sel!==boxPushFor){ setBoxPush(0); boxPushFor=""; }
+  }
+  boxLock=false;
+  queueBoxRoom();
+ }
  window.__b111BoxRoom=checkBoxRoom;
  window.__b111BoxCovers=boxCovers;
+ window.__b111BoxState=function(){
+  return {lock:boxLock, doneSel:boxDoneSel, pushFor:boxPushFor, lastSel:boxLastSel, lastTts:boxLastTts,
+   pushH:boxPushH(), timers:boxTimers.length, selfScrollAt:boxSelfScrollAt, selFixN:boxSelFixN, queueN:boxQueueN};
+ };
  try{
   var vs111=document.getElementById("verses");
   if(vs111&&window.MutationObserver){
    new MutationObserver(function(muts){
-    for(var i=0;i<muts.length;i++){ if(muts[i].attributeName==="class"){ queueBoxRoom(); break; } }
+    for(var i=0;i<muts.length;i++){ if(muts[i].attributeName==="class"){ boxOnVerseClass(); break; } }
    }).observe(vs111,{subtree:true,attributes:true,attributeFilter:["class"]});
   }
   var sm111=document.getElementById("readTodayBar");
-  if(sm111&&window.MutationObserver){ new MutationObserver(function(){queueBoxRoom();}).observe(sm111,{attributes:true,attributeFilter:["hidden"]}); }
-  window.addEventListener("resize",function(){ if(root.classList.contains("b111-read"))setTimeout(queueBoxRoom,80); },{passive:true});
+  if(sm111&&window.MutationObserver){
+   var barHiddenLast=!!sm111.hidden;
+   new MutationObserver(function(){
+    var h=!!sm111.hidden;
+    if(h===barHiddenLast)return;          /* 118판 — 같은 값(hidden=true) 재대입은 무시 */
+    barHiddenLast=h;
+    if(boxLock)return;
+    queueBoxRoom();
+   }).observe(sm111,{attributes:true,attributeFilter:["hidden"]});
+  }
+  window.addEventListener("resize",function(){
+   if(!root.classList.contains("b111-read")||boxLock)return;
+   setTimeout(queueBoxRoom,80);
+  },{passive:true});
+  /* 118판 — 사용자 스크롤 입력은 언제나 예약된 보정보다 우선 */
+  window.addEventListener("wheel",boxUserScroll,{capture:true,passive:true});
+  window.addEventListener("touchstart",boxUserScroll,{capture:true,passive:true});
+  window.addEventListener("touchmove",boxUserScroll,{capture:true,passive:true});
+  window.addEventListener("pointerdown",boxUserScroll,{capture:true,passive:true});
+  window.addEventListener("pointermove",function(e){
+   if(e&&(e.pointerType==="touch"||e.buttons))boxUserScroll();
+  },{capture:true,passive:true});
+  window.addEventListener("keydown",function(e){
+   var k=e&&e.key;
+   if(k==="ArrowUp"||k==="ArrowDown"||k==="PageUp"||k==="PageDown"||k==="Home"||k==="End"||k===" "||k==="Spacebar")boxUserScroll();
+  },{capture:true,passive:true});
+  /* 118판 — 빈 칸(#b112BoxPush)이 화면 위로 완전히 지나갔으면 높이만큼 scrollY 도 함께 빼서
+     보이는 화면 위치는 그대로 두고 빈 칸만 치웁니다. 맨 위로 돌아올 때 여백이 남지 않습니다. */
+  window.addEventListener("scroll",function(){
+   try{
+    if(!boxPush||!boxPush.isConnected)return;
+    if(boxNow()-boxSelfScrollAt<140)return;
+    var h=boxPushH(); if(!(h>0))return;
+    var y=Math.max(0,window.pageYOffset||0);
+    if(y<h+2)return;
+    setBoxPush(0); boxPushFor="";
+    boxSelfScrollAt=boxNow();
+    try{ window.scrollTo(0,Math.round(y-h)); }catch(_){}
+   }catch(_){}
+  },{passive:true});
+  var bk0=boxKeys(); boxLastSel=bk0.sel; boxLastTts=bk0.tts;
  }catch(_){}
 
 })();
@@ -50297,8 +50408,8 @@ html:root.b116-boot #verses .verse:not(#b116-a):not(#b116-b):not(#b116-c):not(#b
 (function(){
  "use strict";
  var root=document.documentElement;
- var DUR=300, EASE="cubic-bezier(0.22,1,0.36,1)", OP=300;
- var TR="transform "+DUR+"ms "+EASE+", opacity "+OP+"ms ease";
+ var DUR=480, EASE="cubic-bezier(0.22,0.61,0.36,1)", OP=480;
+ var TR="transform "+DUR+"ms "+EASE+", opacity "+OP+"ms "+EASE;
  window.__b116={installed:true,version:"116판 (v88)",dur:DUR,op:OP,ease:EASE,tr:TR};
 
  function controlsEl(){return document.querySelector("#read > .controls");}
@@ -51623,6 +51734,26 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
    hidePop();
   }
  },true);
+})();
+</script>
+<script id="book118-js">
+/* ── 118판 (v90) ───────────────────────────────────────────────────────────────
+   ① 절 선택 뒤 위로 스크롤 막힘 수정 (#15789 · #15792) — book111 ⑤ 선택/듣기 상자 보정을
+      '새로 선택한 순간 딱 1회'로 줄이고, 사용자 스크롤 입력(wheel·touchmove·pointermove·키)이
+      오면 예약된 boxTimers 를 즉시 취소하며, 선택 절(.b106-last-sel)·듣기 절(.tts-speaking)의
+      키가 실제로 바뀔 때만 반응합니다. #readTodayBar observer 는 hidden 이 실제로 바뀔 때만.
+      #b112BoxPush 빈 칸은 화면 위로 지나간 뒤 scrollY 보정과 함께 조용히 치웁니다.
+   ② pull-down 상단 바(header · nav.tabs · #readTodayBar) 겹침 투명 페이드-슬라이드 전환을
+      조금 더 여유롭게 — 300ms cubic-bezier(0.22,1,0.36,1) → 480ms cubic-bezier(0.22,0.61,0.36,1)
+      (book116 DUR/OP/EASE/TR · exit 하강도 같은 TR).
+   버전: APP_VERSION='118판', SW_VERSION='v90', CACHE='global-bible-pwa-v90' */
+(function(){
+ "use strict";
+ if(window.__b118)return;
+ var b116=window.__b116||{};
+ window.__b118={installed:true,version:"118판 (v90)",
+  scroll:function(){return window.__b111BoxState?window.__b111BoxState():null;},
+  pullDown:{dur:b116.dur||0,op:b116.op||0,ease:b116.ease||"",tr:b116.tr||""}};
 })();
 </script>
 </html>
