@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 125판 (v97)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 126판 (v98)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -23689,8 +23689,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='125판';
- var SW_VERSION='v97';
+ var APP_VERSION='126판';
+ var SW_VERSION='v98';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -53826,6 +53826,572 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   fit: fit,
   check: check,
   currentMaxHeight: function(){ return list ? (list.style.getPropertyValue('max-height')||getComputedStyle(list).maxHeight) : null; }
+ };
+})();
+
+</script>
+<style id="book126-style">
+/* ── 126판 (v98) — 앱 설정 > 글씨체 펼침 목록의 가로 폭을 글씨체 선택 버튼과 0px 일치 ──
+   사용자 확정(2026-12-23): 목록 왼쪽 끝이 `글씨체` 라벨 쪽으로 튀어나와 버튼과 어긋나던 것을
+   버튼의 실제 left · width(right) 와 0.00px 일치시킵니다(book126-js 가 펼칠 때마다 측정).
+   · 세로 높이는 125판의 동적 계산(앱 설정 아랫 패딩 바로 위까지)을 그대로 씁니다.
+   · 좁아진 폭(390·360)에서도 이름이 미리보기를 밀어내지 않도록 이름에 안전한 말줄임 한도를 둡니다.
+     (390·360 실측 너비에서는 말줄임이 걸리지 않아 125판과 같은 온전한 이름이 보입니다.)
+   · 목록 테두리 1.5px 가로 폭 안에 들어오도록 box-sizing:border-box 그대로입니다. */
+#settings .b124-font-list{
+  box-sizing:border-box!important;
+}
+#settings .b124-font-item .b124-font-item-name{
+  max-width:58%!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+</style>
+<style id="book126-tts-style">
+/* ── 126판 (v98) — 듣기(TTS) 창: 누적 취침 타이머 · 5버튼 글씨 크기 통일 ─────────────
+   ① 취침 타이머 [타이머] 버튼 — 하단 줄 [1절부터] 바로 왼쪽, 같은 둥근 알약(높이 24px).
+      꺼짐: #eef5ef / #c8d6cc / #2e5b47 · 켜짐: #fff1e3 / #e8ad76 / #8a4b12 + 남은 시간.
+      팝업(#bibleTtsTimerPop)은 듣기 창(position:fixed) 바로 위(absolute bottom:100%+8px).
+      연주황 추가 버튼 [+10분] [+30분] [+1시간] · 우측 [해제].
+   ② 듣기 창 상단 5버튼(▶ 장 듣기 · Ⅱ 일시정지 · ■ 정지 · 장반복 · 연속듣기)의 글씨 크기를
+      390·360 모두에서 정확히 같은 12px 로 통일합니다(연속듣기만 15px 로 크던 것을 고침).
+      모두 같은 flex:1 폭 · 1줄 유지 · 잘림/줄바꿈 0. */
+
+/* ① 타이머 버튼 */
+#bibleTtsPanel #bibleTtsTimer{
+  flex:0 0 auto!important;
+  min-width:0!important;
+  height:24px!important;
+  min-height:0!important;
+  max-height:24px!important;
+  padding:0 9px!important;
+  margin:0!important;
+  border:1px solid #c8d6cc!important;
+  border-radius:999px!important;
+  background:#eef5ef!important;
+  color:#2e5b47!important;
+  font-family:inherit!important;
+  font-size:11px!important;
+  font-weight:750!important;
+  line-height:1!important;
+  letter-spacing:-.2px!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+  cursor:pointer!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+  touch-action:manipulation!important;
+}
+#bibleTtsPanel #bibleTtsTimer:active{background:#dceadf!important;}
+#bibleTtsPanel #bibleTtsTimer.is-on{
+  background:#fff1e3!important;
+  border-color:#e8ad76!important;
+  color:#8a4b12!important;
+}
+#bibleTtsPanel #bibleTtsTimer.is-on:active{background:#ffe4cc!important;}
+
+/* 타이머 팝업 — 듣기 창 바로 위, 듣기 창 높이에는 영향 없음(absolute) */
+#bibleTtsTimerPop{
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  bottom:calc(100% + 8px)!important;
+  z-index:2005!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:10px!important;
+  background:#fffaf4!important;
+  border:1.5px solid #e8ad76!important;
+  border-radius:14px!important;
+  box-shadow:0 10px 24px rgba(23,61,53,.18),0 2px 6px rgba(23,61,53,.08)!important;
+  min-width:0!important;
+}
+#bibleTtsTimerPop[hidden]{display:none!important;}
+#bibleTtsTimerPop .b126-tts-timer-head{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  margin:0 0 8px!important;min-width:0!important;
+}
+#bibleTtsTimerPop .b126-tts-timer-title{
+  flex:0 0 auto!important;
+  font-size:14px!important;font-weight:800!important;letter-spacing:-.2px!important;
+  line-height:1.2!important;color:#20312d!important;white-space:nowrap!important;
+}
+#bibleTtsTimerPop #bibleTtsTimerRemain{
+  flex:1 1 auto!important;min-width:0!important;
+  font-size:11.5px!important;font-weight:750!important;letter-spacing:-.2px!important;
+  line-height:1.2!important;color:#8a4b12!important;white-space:nowrap!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#bibleTtsTimerPop #bibleTtsTimerClear{
+  flex:0 0 auto!important;margin-left:auto!important;
+  height:26px!important;min-height:0!important;max-height:26px!important;
+  padding:0 10px!important;margin:0!important;
+  border:1px solid #c8d6cc!important;border-radius:999px!important;
+  background:#eef5ef!important;color:#2e5b47!important;
+  font-family:inherit!important;font-size:11px!important;font-weight:750!important;
+  line-height:1!important;letter-spacing:-.2px!important;white-space:nowrap!important;
+  cursor:pointer!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+}
+#bibleTtsTimerPop #bibleTtsTimerClear:active{background:#dceadf!important;}
+#bibleTtsTimerPop .b126-tts-timer-adds{
+  display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;
+}
+#bibleTtsTimerPop .b126-tts-timer-add{
+  flex:1 1 0!important;min-width:0!important;
+  height:34px!important;min-height:0!important;max-height:34px!important;
+  padding:0 4px!important;margin:0!important;
+  border:1.5px solid #e8ad76!important;border-radius:10px!important;
+  background:#fff1e3!important;color:#8a4b12!important;
+  font-family:inherit!important;font-size:13px!important;font-weight:800!important;
+  line-height:1!important;letter-spacing:-.2px!important;white-space:nowrap!important;
+  cursor:pointer!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;box-shadow:none!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+}
+#bibleTtsTimerPop .b126-tts-timer-add:active{background:#ffe4cc!important;}
+
+/* 타이머 종료 안내 토스트 */
+#bibleTtsTimerToast{
+  position:fixed!important;left:50%!important;bottom:calc(112px + env(safe-area-inset-bottom,0px))!important;
+  transform:translateX(-50%)!important;z-index:2100!important;
+  max-width:calc(100% - 24px)!important;box-sizing:border-box!important;
+  padding:9px 14px!important;border-radius:999px!important;
+  background:#173d35!important;color:#ffffff!important;
+  font-size:12.5px!important;font-weight:700!important;line-height:1.25!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  box-shadow:0 8px 20px rgba(15,40,32,.28)!important;pointer-events:none!important;
+}
+#bibleTtsTimerToast[hidden]{display:none!important;}
+
+/* ② 듣기 창 상단 5버튼 — 글씨 크기 12px 완전 통일 · 같은 폭 · 1줄 */
+#bibleTtsPanel .bible-tts-actions #bibleTtsPlay,
+#bibleTtsPanel .bible-tts-actions #bibleTtsPause,
+#bibleTtsPanel .bible-tts-actions #bibleTtsStop,
+#bibleTtsPanel .bible-tts-actions #bibleTtsRepeat,
+#bibleTtsPanel .bible-tts-actions #bibleTtsContinuous{
+  flex:1 1 0!important;
+  min-width:0!important;
+  width:auto!important;
+  font-size:12px!important;
+  line-height:1.25!important;
+  letter-spacing:-.25px!important;
+  white-space:nowrap!important;
+  padding:7px 1px!important;
+}
+</style>
+<script id="book126-js">
+/* ── 126판 (v98) — 글씨체 펼침 목록(#b124FontList) 가로 폭을 선택 버튼(#b124FontBtn)과 0px 일치 ──
+   사용자 확정(2026-12-23): "목록이 버튼보다 왼쪽으로 튀어나와 어긋난다"
+   · 125판: 목록은 .font-family-block 기준 left:0 / right:0 이라 `글씨체` 라벨 몫(≈49px)만큼
+     왼쪽으로 튀어나와 있었습니다.
+   · 126판: 목록이 펼쳐질 때(#b124FontList.hidden === false) 선택 버튼의 실제 화면 좌표
+     (getBoundingClientRect)를 재어, 목록을 담는 .font-family-block 의 padding-box 기준으로
+     left = 버튼.left − 블록.left, width = 버튼.width 를 인라인 !important 로 넣습니다.
+     (목록 CSS 는 box-sizing:border-box 이므로 테두리 1.5px 도 버튼 폭 안에 들어갑니다.)
+   · 세로 높이(max-height)는 125판 book125-js 의 동적 계산을 그대로 둡니다(건드리지 않음).
+   · 창 크기·회전·글씨체 버튼 폭 변화(ResizeObserver) 때도 다시 맞춥니다.
+   · 항목 선택 · 바깥 탭 닫기 · 스크롤 · localStorage 저장은 125판 그대로입니다. */
+(function(){
+ 'use strict';
+ if(window.__b126) return;
+
+ var list=null, btn=null, ro=null, lastHidden=true;
+ var state={left:null, width:null, dLeft:null, dRight:null};
+
+ function settingsEl(){ return document.getElementById('settings'); }
+
+ function blockOf(){
+  if(list && list.parentNode && list.parentNode.nodeType===1) return list.parentNode;
+  if(btn && btn.closest) return btn.closest('.font-family-block');
+  return btn ? btn.parentNode : null;
+ }
+
+ function apply(){
+  var l=document.getElementById('b124FontList');
+  var b=document.getElementById('b124FontBtn');
+  if(l) list=l;
+  if(b) btn=b;
+  if(!list||!btn||list.hidden) return null;
+  var block=blockOf();
+  if(!block) return null;
+  var br=btn.getBoundingClientRect();
+  var kr=block.getBoundingClientRect();
+  var origin=kr.left+(block.clientLeft||0);   /* position:absolute 의 기준 = padding-box 왼쪽 */
+  var left=br.left-origin;
+  var width=br.width;
+  if(!(width>0)) return null;
+  list.style.setProperty('left', left+'px', 'important');
+  list.style.setProperty('right', 'auto', 'important');
+  list.style.setProperty('width', width+'px', 'important');
+  list.style.setProperty('box-sizing', 'border-box', 'important');
+  var lr=list.getBoundingClientRect();
+  state={left:left, width:width,
+         dLeft:+(lr.left-br.left).toFixed(3), dRight:+(lr.right-br.right).toFixed(3)};
+  return state;
+ }
+
+ function schedule(){
+  if(list && !list.hidden) apply();
+ }
+
+ function watch(){
+  var l=document.getElementById('b124FontList');
+  var b=document.getElementById('b124FontBtn');
+  if(l && l!==list){
+   list=l;
+   lastHidden=l.hidden;
+   if(window.MutationObserver){
+    try{
+     new MutationObserver(function(){ schedule(); }).observe(l,{attributes:true,attributeFilter:['hidden']});
+    }catch(e){}
+   }
+  }
+  if(b && b!==btn){
+   btn=b;
+   if(window.ResizeObserver){
+    try{
+     ro=new ResizeObserver(function(){ schedule(); });
+     ro.observe(btn);
+     var blk=document.querySelector('#settings .font-family-block');
+     if(blk) ro.observe(blk);
+    }catch(e){}
+   }
+  }
+  if(list && !list.hidden) apply();
+ }
+
+ function init(){
+  var s=settingsEl();
+  if(s && !s.__b126Obs && window.MutationObserver){
+   s.__b126Obs=true;
+   try{
+    new MutationObserver(function(){ watch(); }).observe(s,{attributes:true,attributeFilter:['hidden','class'],subtree:true,childList:true});
+   }catch(e){}
+  }
+  watch();
+  window.addEventListener('resize', schedule, {passive:true});
+  window.addEventListener('orientationchange', function(){ setTimeout(schedule,150); }, {passive:true});
+  setTimeout(watch, 300);
+ }
+
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+ else init();
+
+ window.__b126 = {
+  installed: true,
+  version: '126판 (v98)',
+  apply: apply,
+  watch: watch,
+  state: function(){ return {left:state.left, width:state.width, dLeft:state.dLeft, dRight:state.dRight}; },
+  isAligned: function(){
+   if(!list||!btn||list.hidden) return null;
+   var lr=list.getBoundingClientRect(), br=btn.getBoundingClientRect();
+   return {left:+(lr.left-br.left).toFixed(3), right:+(lr.right-br.right).toFixed(3),
+           width:+(lr.width-br.width).toFixed(3),
+           ok:Math.abs(lr.left-br.left)<=0.5 && Math.abs(lr.right-br.right)<=0.5};
+  }
+ };
+})();
+
+</script>
+<script id="book126-tts-js">
+/* ── 126판 (v98) — 듣기(TTS) 창 누적 취침 타이머 ─────────────────────────────────
+   사용자 확정(2026-12-23 #18196 · #18207 · #18231):
+     · 듣기 창 하단 줄 [1절부터] 바로 왼쪽에 [타이머] — 듣기 창 높이는 0px 증가.
+     · [타이머]를 누르면 듣기 창 바로 위에 팝업(바깥 탭·재탭 닫힘):
+       상단 `취침 타이머` + 남은 시간(예: `1시간 10분 00초 정지` / `꺼짐`) + [해제],
+       하단 [+10분] [+30분] [+1시간] — 누를 때마다 누적 추가(연주황).
+     · 듣기 재생 중(머리말 [■ 듣는 중] aria-pressed=true)일 때만 카운트다운.
+       일시정지하면 같이 멈추고, 이어 듣기/재생하면 남은 시간부터 이어서 감소.
+       [■ 정지]·재생 중 머리말 정지로 완전히 멈추면 타이머를 해제합니다.
+     · 00:00 도달 → 듣기 정지(엔진 [■ 정지]) + 타이머 해제 + 짧은 상태 안내(토스트·상태 줄).
+     · 버튼 표시: 꺼짐 `타이머`(연한 세이지) · 켜짐 남은 시간 `29:40` / 1시간 이상 `1:10:00`
+       (연주황 #fff1e3 · #e8ad76 · #8a4b12). */
+(function(){
+ 'use strict';
+ if(window.__b126Timer) return;
+
+ var panel=document.getElementById('bibleTtsPanel');
+ var status=document.getElementById('bibleTtsStatus');
+ var header=document.getElementById('headerReadButton');
+ var play=document.getElementById('bibleTtsPlay');
+ var pause=document.getElementById('bibleTtsPause');
+ var stop=document.getElementById('bibleTtsStop');
+ var foot=document.getElementById('bibleTtsFoot');
+ if(!panel||!status||!header||!play||!pause||!stop) return;
+
+ var STEP_MS=200;
+ var remainingMs=0;
+ var lastTs=Date.now();
+ var popOpen=false;
+ var swallowAt=0;
+ var toastTimer=null;
+ var lastPaintKey='';
+ var expires=0, lastClear=null, lastAdd=null, clears=0, adds=0;
+
+ function pad(n){ return (n<10?'0':'')+n; }
+ function totalSec(ms){ return Math.max(0, Math.ceil(ms/1000)); }
+
+ /* 버튼용 짧은 시간: 29:40 · 1시간 이상 1:10:00 */
+ function fmtShort(ms){
+  var t=totalSec(ms), h=Math.floor(t/3600), m=Math.floor((t%3600)/60), s=t%60;
+  if(h>0) return h+':'+pad(m)+':'+pad(s);
+  return pad(Math.floor(t/60))+':'+pad(s);
+ }
+
+ /* 팝업 상단용: 1시간 10분 00초 · 29분 40초 */
+ function fmtKo(ms){
+  var t=totalSec(ms), h=Math.floor(t/3600), m=Math.floor((t%3600)/60), s=t%60;
+  if(h>0) return h+'시간 '+pad(m)+'분 '+pad(s)+'초';
+  return m+'분 '+pad(s)+'초';
+ }
+
+ /* ── 버튼 (하단 줄, [1절부터] 바로 왼쪽) ───────────────────────────── */
+ var timerBtn=document.getElementById('bibleTtsTimer');
+ if(!timerBtn){
+  timerBtn=document.createElement('button');
+  timerBtn.type='button';
+  timerBtn.id='bibleTtsTimer';
+  timerBtn.className='bible-tts-timer';
+  timerBtn.textContent='타이머';
+  timerBtn.setAttribute('aria-pressed','false');
+  timerBtn.setAttribute('aria-expanded','false');
+  timerBtn.setAttribute('aria-controls','bibleTtsTimerPop');
+  timerBtn.setAttribute('aria-label','취침 타이머');
+ }
+ if(!foot){
+  foot=document.createElement('div');
+  foot.id='bibleTtsFoot';
+  foot.className='bible-tts-foot';
+  status.parentNode.insertBefore(foot,status);
+  foot.appendChild(status);
+ }
+ var restart=document.getElementById('bibleTtsRestart');
+ if(!timerBtn.isConnected){
+  if(restart&&restart.parentNode===foot) foot.insertBefore(timerBtn,restart);
+  else foot.appendChild(timerBtn);
+ }
+
+ /* ── 팝업 ─────────────────────────────────────────────────────────── */
+ var pop=document.getElementById('bibleTtsTimerPop');
+ if(!pop){
+  pop=document.createElement('div');
+  pop.id='bibleTtsTimerPop';
+  pop.className='b126-tts-timer-pop';
+  pop.setAttribute('role','dialog');
+  pop.setAttribute('aria-label','취침 타이머');
+  pop.hidden=true;
+  pop.innerHTML=''+
+   '<div class="b126-tts-timer-head">'+
+    '<span class="b126-tts-timer-title">취침 타이머</span>'+
+    '<span id="bibleTtsTimerRemain" aria-live="polite">꺼짐</span>'+
+    '<button type="button" id="bibleTtsTimerClear">해제</button>'+
+   '</div>'+
+   '<div class="b126-tts-timer-adds">'+
+    '<button type="button" class="b126-tts-timer-add" data-min="10">+10분</button>'+
+    '<button type="button" class="b126-tts-timer-add" data-min="30">+30분</button>'+
+    '<button type="button" class="b126-tts-timer-add" data-min="60">+1시간</button>'+
+   '</div>';
+ }
+ if(!pop.isConnected) panel.appendChild(pop);
+ var remainEl=document.getElementById('bibleTtsTimerRemain');
+ var clearBtn=document.getElementById('bibleTtsTimerClear');
+
+ /* ── 종료 안내 토스트 ──────────────────────────────────────────────── */
+ var toast=document.getElementById('bibleTtsTimerToast');
+ if(!toast){
+  toast=document.createElement('div');
+  toast.id='bibleTtsTimerToast';
+  toast.setAttribute('role','status');
+  toast.setAttribute('aria-live','polite');
+  toast.hidden=true;
+ }
+ if(!toast.isConnected) document.body.appendChild(toast);
+
+ function showToast(msg){
+  toast.textContent=msg;
+  toast.hidden=false;
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ toast.hidden=true; toastTimer=null; }, 2800);
+ }
+
+ function paint(force){
+  var active=remainingMs>0;
+  var shortTxt=active?fmtShort(remainingMs):'타이머';
+  var remTxt=active?(fmtKo(remainingMs)+' 정지'):'꺼짐';
+  var key=(active?'1':'0')+'|'+shortTxt+'|'+remTxt+'|'+(popOpen?'1':'0');
+  timerBtn.classList.toggle('is-on',active);
+  timerBtn.setAttribute('aria-pressed',active?'true':'false');
+  timerBtn.setAttribute('aria-expanded',popOpen?'true':'false');
+  timerBtn.setAttribute('aria-label',active?('취침 타이머 '+fmtKo(remainingMs)+' 남음'):'취침 타이머');
+  if(pop) pop.hidden=!popOpen;
+  if(force||key!==lastPaintKey){
+   lastPaintKey=key;
+   if(timerBtn.textContent!==shortTxt) timerBtn.textContent=shortTxt;
+   if(remainEl&&remainEl.textContent!==remTxt) remainEl.textContent=remTxt;
+  }
+ }
+
+ function isPlaying(){
+  return panel && !panel.hidden && header.getAttribute('aria-pressed')==='true';
+ }
+
+ function addMinutes(min){
+  var ms=Number(min)*60000;
+  if(!(ms>0)) return;
+  remainingMs+=ms;
+  lastTs=Date.now();
+  adds++;
+  lastAdd=min;
+  paint(true);
+  window.__b126Timer.adds=adds;
+  window.__b126Timer.lastAdd=lastAdd;
+  window.__b126Timer.remainingMs=remainingMs;
+ }
+
+ function clear(why,keepOpen){
+  var had=remainingMs>0;
+  remainingMs=0;
+  if(!keepOpen) popOpen=false;
+  lastTs=Date.now();
+  if(had){ clears++; lastClear=why||'clear'; }
+  paint(true);
+  window.__b126Timer.remainingMs=remainingMs;
+  if(had){ window.__b126Timer.clears=clears; window.__b126Timer.lastClear=lastClear; }
+  return had;
+ }
+
+ function closePop(){
+  if(!popOpen) return;
+  popOpen=false;
+  paint(true);
+ }
+
+ function expire(){
+  remainingMs=0;
+  popOpen=false;
+  paint(true);
+  window.__b126Timer.remainingMs=0;
+  expires++;
+  window.__b126Timer.expires=expires;
+  /* 듣기 정지 — 엔진 [■ 정지] (TTS cancel · 패널 닫힘 · 이어듣기 저장 삭제) */
+  try{ stop.click(); }catch(e){}
+  try{ status.textContent='취침 타이머가 끝나 듣기를 정지했습니다.'; }catch(e){}
+  showToast('취침 타이머가 끝나 듣기를 정지했습니다.');
+}
+
+ function tick(){
+  var now=Date.now();
+  var dt=now-lastTs;
+  lastTs=now;
+  if(remainingMs>0){
+   if(isPlaying() && dt>0){
+    if(dt>2000) dt=2000;      /* 타이머가 오래 멈췄다 돌아온 경우 한꺼번에 깎지 않음 */
+    remainingMs-=dt;
+    if(remainingMs<=0){
+     expire();
+     return;
+    }
+    window.__b126Timer.remainingMs=remainingMs;
+   }
+   paint(false);
+  } else if(lastPaintKey!=='0|타이머|꺼짐|'+(popOpen?'1':'0')){
+   paint(false);
+  }
+ }
+
+ /* ── 동작 ─────────────────────────────────────────────────────────── */
+ timerBtn.addEventListener('click', function(ev){
+  try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+  popOpen=!popOpen;
+  paint(true);
+ });
+
+ pop.addEventListener('click', function(ev){
+  var t=ev.target;
+  if(!t||!t.closest) return;
+  var addBtn=t.closest('.b126-tts-timer-add');
+  if(addBtn){
+   try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+   addMinutes(addBtn.getAttribute('data-min'));
+   return;
+  }
+  if(t.closest('#bibleTtsTimerClear')){
+   try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+   clear('release',true);    /* 팝업은 열어 둔 채 꺼짐 표시 */
+   return;
+  }
+ });
+
+ /* 바깥 탭 → 팝업만 닫고, 그 탭이 따라 보내는 click 한 번은 삼킴 */
+ document.addEventListener('pointerdown', function(e){
+  if(!popOpen) return;
+  var t=e.target;
+  if((pop&&pop.contains(t))||(timerBtn&&timerBtn.contains(t))) return;
+  swallowAt=Date.now();
+  popOpen=false;
+  paint(true);
+  try{ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }catch(_){}
+ }, true);
+ document.addEventListener('click', function(e){
+  if(!swallowAt) return;
+  var fresh=(Date.now()-swallowAt)<900;
+  swallowAt=0;
+  if(!fresh) return;
+  try{ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }catch(_){}
+ }, true);
+
+ /* [■ 정지] · 재생 중 머리말 정지 → 듣기를 완전히 멈추므로 타이머 해제 */
+ if(stop) stop.addEventListener('click', function(){
+  if(remainingMs>0){ clear('stop',false); }
+ }, true);
+ if(header) header.addEventListener('click', function(){
+  if(header.getAttribute('aria-pressed')==='true' && remainingMs>0){ clear('stop',false); }
+ }, true);
+
+ /* 듣기 창이 닫히면 팝업도 닫힘 */
+ if(window.MutationObserver){
+  try{
+   new MutationObserver(function(){
+    if(panel.hidden){
+     if(popOpen){ popOpen=false; paint(true); }
+    } else if(!timerBtn.isConnected){
+     if(restart&&restart.parentNode===foot) foot.insertBefore(timerBtn,restart); else foot.appendChild(timerBtn);
+     paint(true);
+    }
+   }).observe(panel,{attributes:true,attributeFilter:['hidden']});
+  }catch(e){}
+ }
+
+ setInterval(tick, STEP_MS);
+
+ paint(true);
+
+ window.__b126Timer={
+  installed:true,
+  version:'126판 (v98)',
+  stepMs:STEP_MS,
+  buttonId:'bibleTtsTimer',
+  popId:'bibleTtsTimerPop',
+  remainingMs:0,
+  expires:0,
+  adds:0,
+  clears:0,
+  lastAdd:null,
+  lastClear:null,
+  addMinutes:addMinutes,
+  clear:function(why){ return clear(why||'api',false); },
+  open:function(){ popOpen=true; paint(true); return popOpen; },
+  close:closePop,
+  isOpen:function(){ return popOpen; },
+  isOn:function(){ return remainingMs>0; },
+  shortText:function(){ return remainingMs>0?fmtShort(remainingMs):'타이머'; },
+  remainText:function(){ return remainingMs>0?(fmtKo(remainingMs)+' 정지'):'꺼짐'; },
+  /* 검증용: 남은 시간을 직접 맞춥니다(제품 동작에는 쓰지 않음). */
+  _setRemainingMs:function(ms){ remainingMs=Math.max(0,Number(ms)||0); lastTs=Date.now(); paint(true); return remainingMs; }
  };
 })();
 
