@@ -6162,7 +6162,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 121판 (v93)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 122판 (v94)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -23659,8 +23659,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='121판';
- var SW_VERSION='v93';
+ var APP_VERSION='122판';
+ var SW_VERSION='v94';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -52828,6 +52828,219 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   decorateFileBox:decorateFileBox,
   finishApply:finishApply,
   getRepair:function(){return repairCtx;}
+ };
+})();
+</script>
+<style id="book122-style">
+/* ── 122판 (v94) — 성경읽기표 두 박스: 시안(v4) 픽셀 일치 · 날짜 카드 행 · 2px 테두리 · 슬림 제목바 ──
+   사용자 요청 (#16295 · #16303 · #16331)
+     · 「경건의 시간」 박스(#rpFileBox) 안의 날짜 줄을 아래 「성경 읽기」 표의 날짜 카드와 같은
+       둥근 카드 행으로: 바깥 테두리에서 떨어진 흰 카드(#e0e2de 1px · 반지름 9px · 아래 여백 5px).
+       오늘 강조 줄은 노란 카드(#fff5b2 · #e8c454), 「확인 필요」 줄은 연주황 카드(#fff6e6 · #f0d3a0).
+     · 두 박스(#rpFileBox · #rpBody) 바깥 테두리를 1.5px(브라우저가 1px 로 반올림) → 2px solid #c0d4c6.
+     · 두 제목바 높이를 39.4px → 32px 로 슬림하게(같은 높이) · [묵상기록] · [업로드] 버튼 24px.
+     · 연주황 3px 구분선(#b121RpLineTop · #b121RpLineMid) 위·아래 네 군데 흰 여백을 모두 8px 로 대칭.
+     · 주말 색(#d96b1f · #d12f2f) · 아래 표 색 · 121판의 기능·블록은 그대로 손대지 않습니다. */
+
+/* ══ ① 연주황 3px 구분선 — 위·아래 네 군데 흰 여백 모두 8px ═══════════════════
+   121판은 .rp-head 의 padding-bottom(8px) + margin-top(9px) = 17px 이 위쪽에,
+   아래쪽엔 7px 이 있어 위쪽이 훨씬 벌어져 있었습니다.
+   · 위 선: head padding-bottom 8px + margin-top 0 = 8px · 아래 margin-bottom 8px
+   · 사이 선: 위 8px · 아래 8px                                            */
+#readingPlanDialog #b121RpLineTop{
+  margin-top:0!important;
+  margin-bottom:8px!important;
+}
+#readingPlanDialog #b121RpLineMid{
+  margin-top:8px!important;
+  margin-bottom:8px!important;
+}
+
+/* ══ ② 두 박스 바깥 연초록 테두리 — 2px solid #c0d4c6 ═══════════════════════ */
+#readingPlanDialog #rpFileBox{
+  border:2px solid #c0d4c6!important;
+  border-top:2px solid #c0d4c6!important;
+  border-bottom:2px solid #c0d4c6!important;
+  border-radius:13px!important;
+}
+#readingPlanDialog[open] > #rpBody,
+#readingPlanDialog #rpBody{
+  border:2px solid #c0d4c6!important;
+  border-top:2px solid #c0d4c6!important;
+  border-bottom:2px solid #c0d4c6!important;
+  border-radius:13px!important;
+}
+
+/* ══ ③ 슬림 제목바 32px — 경건의 시간 · [묵상기록] · [업로드] ═════════════════ */
+#readingPlanDialog #rpFileBox .fp-head{
+  height:32px!important;
+  min-height:32px!important;
+  padding:0 7px 0 10px!important;
+  box-sizing:border-box!important;
+  background:#e9f2ec!important;
+  border-bottom:1px solid #c0d4c6!important;
+}
+#readingPlanDialog #rpFileBox .fp-title{
+  font-size:14px!important;
+  font-weight:800!important;
+  line-height:1.35!important;
+}
+#readingPlanDialog #rpFileBox #fpJournalBtn.fp-journal-head{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  height:24px!important;
+  min-height:24px!important;
+  padding:0 10px!important;
+  font-size:11.5px!important;
+  line-height:1.3!important;
+}
+#readingPlanDialog #rpFileBox #fpUploadBtn.fp-upload-btn{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  height:24px!important;
+  min-height:24px!important;
+  padding:0 10px!important;
+  font-size:11.5px!important;
+  font-weight:800!important;
+  line-height:1.3!important;
+  border-radius:9px!important;
+  white-space:nowrap!important;
+}
+
+/* ══ ④ 경건의 시간 날짜 줄 — 바깥 테두리에서 떨어진 둥근 카드 행 ═══════════════ */
+#readingPlanDialog #rpFileBox .fp-list{
+  height:93px!important;
+  padding:7px 7px!important;
+  box-sizing:border-box!important;
+  background:#fff!important;
+}
+#readingPlanDialog #rpFileBox .fp-row{
+  height:31px!important;
+  min-height:31px!important;
+  margin:0 0 5px 0!important;
+  padding:0 5px 0 9px!important;
+  border:1px solid #e0e2de!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  box-sizing:border-box!important;
+}
+#readingPlanDialog #rpFileBox .fp-row:last-child{
+  margin-bottom:0!important;
+}
+/* 오늘 강조 행 — 아래 표 오늘 노란 카드와 같은 느낌 */
+#readingPlanDialog #rpFileBox .fp-row.fp-today{
+  background:#fff5b2!important;
+  border:1px solid #e8c454!important;
+  border-radius:9px!important;
+  margin-bottom:5px!important;
+}
+#readingPlanDialog #rpFileBox .fp-row.fp-today:last-child{
+  margin-bottom:0!important;
+}
+/* 확인 필요 행 — 기존 연주황 강조색 유지 + 같은 둥근 카드 행 */
+#readingPlanDialog #rpFileBox .fp-row.b121-unres{
+  height:auto!important;
+  min-height:31px!important;
+  margin:0 0 5px 0!important;
+  padding:4px 5px 4px 9px!important;
+  background:#fff6e6!important;
+  border:1px solid #f0d3a0!important;
+  border-radius:9px!important;
+  box-sizing:border-box!important;
+}
+#readingPlanDialog #rpFileBox .fp-row.b121-unres:last-child{
+  margin-bottom:0!important;
+}
+#readingPlanDialog #rpFileBox .fp-row.b121-unres + .fp-row.b121-unres{
+  border-top:1px solid #f0d3a0!important;
+}
+
+/* ══ ⑤ 아래 성경 읽기 표 머리줄 — 같은 32px 슬림 높이 ═════════════════════════ */
+#readingPlanDialog .rp-table thead th{
+  height:32px!important;
+  padding-top:6.3px!important;
+  padding-bottom:6.3px!important;
+  line-height:19px!important;
+  box-sizing:border-box!important;
+  vertical-align:middle!important;
+  background:#e9f2ec!important;
+  box-shadow:0 1px 0 #c0d4c6, 0 3px 0 0 #ffffff!important;
+}
+#readingPlanDialog .rp-table thead th:first-child{
+  border-radius:11px 0 0 0!important;
+}
+#readingPlanDialog .rp-table thead th:last-child{
+  border-radius:0 11px 0 0!important;
+}
+</style>
+<script id="book122-js">
+/* ── 122판 (v94) — 스크립트 덧붙임 ──────────────────────────────────────────────
+   122판의 화면 변경은 모두 book122-style 스타일(CSS)로만 합니다.
+   · 슬림 제목바(32px) · [묵상기록]·[업로드] 24px · 날짜 카드 행 · 두 박스 2px 테두리 ·
+     연주황 선 위·아래 간격 8px 대칭.
+   · 121판의 스크립트(독립 선 삽입 · 창 높이 계산 · 확인 필요 줄 · 주말 색)는 그대로 동작하며
+     그 선 높이·여백은 CSS(book122-style)가 정합니다.
+   여기서는 하나만 더합니다:
+   · 경건의 시간 목록(#fpFileList)에 위·아래 여백(7px)이 생기면서, 오늘 줄로 자동 스크롤할 때
+     목록의 위 여백만큼 덜 올려 오늘 카드 윗 테두리가 여백 안에 딱 들어오게 합니다
+     (book66 renderFileBox 는 -1px 로 올려 카드가 목록 맨 위에 붙었음). */
+(function(){
+ "use strict";
+ if(window.__b122) return;
+
+ function fixTodayScroll(){
+  try{
+   var list=document.getElementById('fpFileList'); if(!list) return;
+   var row=list.querySelector('.fp-today'); if(!row) return;
+   var lr=list.getBoundingClientRect(), tr=row.getBoundingClientRect();
+   var pad=parseFloat(getComputedStyle(list).paddingTop)||0;
+   var want=list.scrollTop + (tr.top - lr.top) - pad;
+   if(want<0) want=0;
+   if(Math.abs(want-list.scrollTop)>0.5) list.scrollTop=want;
+  }catch(e){}
+ }
+ function wrapRender(){
+  var orig=window.__b66RenderFileBox;
+  if(typeof orig!=='function' || orig.__b122Wrapped) return;
+  var wrapped=function(){
+   var r=orig.apply(this,arguments);
+   try{ requestAnimationFrame(fixTodayScroll); }catch(e){}
+   return r;
+  };
+  wrapped.__b122Wrapped=true;
+  window.__b66RenderFileBox=wrapped;
+ }
+ function observeList(){
+  var list=document.getElementById('fpFileList');
+  if(!list || list.__b122Observed || !window.MutationObserver) return;
+  list.__b122Observed=true;
+  new MutationObserver(function(){ try{ requestAnimationFrame(fixTodayScroll); }catch(e){} }).observe(list,{childList:true});
+ }
+ function init(){
+  wrapRender();
+  observeList();
+  try{ requestAnimationFrame(fixTodayScroll); }catch(e){}
+ }
+
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+ else init();
+ setTimeout(function(){ try{ init(); wrapRender(); fixTodayScroll(); }catch(e){} },300);
+ setTimeout(function(){ try{ wrapRender(); fixTodayScroll(); }catch(e){} },900);
+
+ window.__b122={
+  installed:true,
+  version:'122판 (v94)',
+  cards:true,
+  borderPx:2,
+  headPx:32,
+  lineGapPx:8,
+  fixTodayScroll:fixTodayScroll
  };
 })();
 </script>
