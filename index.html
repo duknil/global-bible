@@ -6992,12 +6992,19 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
    <p class="setting-help audio-analysis-note">권 전체 MP3라 고른 권을 처음부터 재생합니다. 이름에서 권을 못 찾은 파일은 연결되지 않습니다.</p>
   </div>
  </div>
-<div class="setting-group">
- <div class="sg-head"><h3>성경 폴더 연결</h3><p class="setting-help sg-desc">BDB · LFA 파일을 번역본으로 등록</p></div>
- <button class="upload-label" id="folderPickerBtn" type="button">＋ 성경 폴더 연결</button>
+<div class="setting-group b136-connect-group" id="b136ConnectGroup">
+ <div class="sg-head"><h3>성경 폴더 · 파일 연결</h3><p class="setting-help sg-desc">BDB · LFA 파일을 등록하거나 덮어쓰기</p></div>
+ <div class="b136-add-row">
+  <button class="upload-label b136-add-btn" id="folderPickerBtn" type="button">＋ 성경 폴더 연결</button>
+  <button class="upload-label b136-add-btn b136-add-file" id="bibleSingleAddBtn" type="button">＋ 파일 추가 (1개씩)</button>
+ </div>
  <input id="bibleFolderInput" type="file" webkitdirectory directory multiple accept=".bdb,.lfa" class="hidden">
+ <input id="bibleSingleFileInput" type="file" accept=".bdb,.lfa" multiple hidden>
  <div id="uploadStatus" class="setting-help">폴더를 고르면 BDB · LFA 파일을 자동으로 읽습니다.</div>
- <div id="customTranslationList" class="setting-help"></div>
+ <div class="b136-sec-title">기본 번역본</div>
+ <div id="b136BuiltinList" class="b136-list"></div>
+ <div class="b136-sec-title">추가 번역본</div>
+ <div id="customTranslationList" class="setting-help b136-list"></div>
 </div>
 <div class="setting-group b60-backup-group" id="b60BackupGroup">
  <div class="sg-head"><h3>설정 백업 · 옮기기</h3><p class="setting-help sg-desc">폰 ↔ PC 설정 그대로 옮기기</p></div>
@@ -7011,7 +7018,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 135판 (v107)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 136판 (v108)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -8012,6 +8019,154 @@ dialog#memoryDialog .mem-ref .mem-tr{
  window.__b99NoteCount=noteCount;
  window.__b99CircleButton=circleButton;
  window.__b99={noteCount:noteCount,circleButton:circleButton};
+})();
+</script>
+
+<script id="book136-store-js">
+/* ── 136판 (v108 · 2026-12-25) — 기본 번역본(개역개정·개역한글) 덮어쓴 본문 저장소 ─────────
+   · IndexedDB 'globalBibleBuiltinOverwritesV1' (store 'overwrites', keyPath 'id')에
+     덮어쓴 본문 전체({id:'KRV'|'KRV_OLD', verses, sourceName, count, updatedAt})를 넣어 둡니다.
+     (앱의 추가 번역본 DB 'globalBibleCustomTranslationsV1' 과 분리 — 버전 충돌 없음)
+   · 앱을 열 때 본문 메인 스크립트의 복원 사슬이 window.__b136RestoreBuiltins() 를 불러
+     내장 배열(BIBLE_KRV · BIBLE_KRV_OLD)에 덮어쓴 본문을 그대로 다시 채웁니다.
+     그래서 앱을 다시 열어도 기본 번역본은 덮어쓴 본문으로 열립니다.
+   · 덮어쓰기 직전의 배열은 orig[id] 에 깊은 복사로 백업해 두었다가 [원래대로] 때
+     100% 그대로 되돌립니다(restore).
+   · 수정 N회 카운트는 localStorage 'globalBibleOverwriteCountV1' 에 id 별로 쌓이며,
+     저장소에 남은 count 와 어긋나면 더 큰 쪽으로 맞춥니다. */
+(function(){
+ 'use strict';
+ if(window.__b136BuiltinStore)return;
+ var DB_NAME='globalBibleBuiltinOverwritesV1';
+ var STORE='overwrites';
+ var COUNT_KEY='globalBibleOverwriteCountV1';
+ var orig={}, loaded={}, pending=null;
+
+ function openDB(){
+  return new Promise(function(resolve,reject){
+   var req=indexedDB.open(DB_NAME,1);
+   req.onupgradeneeded=function(){ if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'id'}); };
+   req.onsuccess=function(){resolve(req.result);};
+   req.onerror=function(){reject(req.error||new Error('IndexedDB 오류'));};
+  });
+ }
+ function loadAll(){
+  return openDB().then(function(db){
+   return new Promise(function(resolve,reject){
+    var rq=db.transaction(STORE,'readonly').objectStore(STORE).getAll();
+    rq.onsuccess=function(){resolve(rq.result||[]);};
+    rq.onerror=function(){reject(rq.error);};
+   });
+  });
+ }
+ function put(rec){
+  return openDB().then(function(db){
+   return new Promise(function(resolve,reject){
+    var tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put(rec);
+    tx.oncomplete=function(){resolve();};
+    tx.onerror=function(){reject(tx.error);};
+   });
+  });
+ }
+ function del(id){
+  return openDB().then(function(db){
+   return new Promise(function(resolve,reject){
+    var tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete=function(){resolve();};
+    tx.onerror=function(){reject(tx.error);};
+   });
+  });
+ }
+ function arrOf(id){
+  try{
+   if(id==='KRV')return BIBLE_KRV;
+   if(id==='KRV_OLD')return BIBLE_KRV_OLD;
+  }catch(e){}
+  return null;
+ }
+ function copy(list){
+  var out=new Array(list.length);
+  for(var i=0;i<list.length;i++){var r=list[i];out[i]={b:r.b,c:r.c,v:r.v,t:r.t};}
+  return out;
+ }
+ function snapshot(id){
+  var a=arrOf(id);
+  if(a&&!orig[id])orig[id]=copy(a);
+  return !!a;
+ }
+ function fill(arr,verses){
+  arr.length=0;
+  for(var i=0;i<verses.length;i++){
+   var r=verses[i];
+   arr.push({b:Number(r.b),c:Number(r.c),v:Number(r.v),t:String(r.t==null?'':r.t)});
+  }
+ }
+ function syncCount(id,recCount){
+  try{
+   var c=JSON.parse(localStorage.getItem(COUNT_KEY)||'{}');
+   if(!c||typeof c!=='object')c={};
+   var have=Number(c[id]||0), want=Number(recCount||1);
+   if(!isFinite(want)||want<1)want=1;
+   if(!(have>=want)){c[id]=want;localStorage.setItem(COUNT_KEY,JSON.stringify(c));}
+  }catch(e){}
+ }
+ function applyRec(rec){
+  var a=arrOf(rec&&rec.id);
+  if(!a||!rec||!Array.isArray(rec.verses)||!rec.verses.length)return false;
+  snapshot(rec.id);
+  fill(a,rec.verses);
+  loaded[rec.id]=rec;
+  syncCount(rec.id,rec.count);
+  return true;
+ }
+ function restore(id){
+  return del(id).then(function(){
+   var a=arrOf(id);
+   if(a&&orig[id])fill(a,orig[id]);
+   delete loaded[id];
+  });
+ }
+
+ window.__b136BuiltinStore={
+  snapshot:snapshot,
+  put:put,
+  del:del,
+  restore:restore,
+  original:function(id){return orig[id]?copy(orig[id]):null;},
+  loaded:function(id){return loaded[id]||null;}
+ };
+
+ window.__b136RestoreBuiltins=function(){
+  var p=pending||(pending=loadAll().catch(function(e){
+   try{console.warn('기본 번역본 덮어쓰기 저장소를 읽지 못했습니다',e);}catch(_){}
+   return [];
+  }));
+  return p.then(function(list){
+   var applied=[];
+   for(var i=0;i<list.length;i++){
+    try{ if(applyRec(list[i]))applied.push(list[i].id); }catch(e){}
+   }
+   if(applied.length){
+    try{
+     var cur=(document.getElementById('translation')||{}).value||'KRV';
+     if(applied.indexOf(cur)>=0){
+      if(typeof syncSelectedBibleData==='function')syncSelectedBibleData();
+      if(typeof rebuildBibleIndex==='function')rebuildBibleIndex();
+      if(typeof renderChapter==='function')renderChapter();
+      var vc=document.getElementById('verseCount');
+      if(vc&&typeof getBibleArrayForTranslation==='function'){
+       var arr=getBibleArrayForTranslation(cur)||[];
+       vc.textContent='66권 · '+arr.length.toLocaleString('ko-KR')+'절 준비 완료';
+      }
+     }
+    }catch(e){}
+    try{ if(typeof window.__b136OnRestored==='function')window.__b136OnRestored(applied); }catch(e){}
+   }
+   return applied;
+  });
+ };
 })();
 </script>
 
@@ -9408,7 +9563,7 @@ $("bibleEditClose").addEventListener("click",()=>$("bibleEditDialog").close());
 $("bibleEditSave").addEventListener("click",async()=>{try{await saveBibleEdits()}catch(e){$("bibleEditStatus").textContent="저장하지 못했습니다: "+koreanizeError(e)}});
 /* 34판 — 원본 .bdb 파일을 고르던 처리와 내보내기는 아래 34판 블록이 맡습니다. */
 
-initializeCustomTranslations().then(()=>applySavedBibleEdits()).then(function(){
+initializeCustomTranslations().then(()=>applySavedBibleEdits()).then(()=>window.__b136RestoreBuiltins?window.__b136RestoreBuiltins():null).then(function(){
  /* 131판 — 저장된 번역본 복원(추가 번역본 포함)·본문 수정 반영이 모두 끝난 뒤:
     추가 번역본이면 초기 KRV 화면에 맞춰 두었던 위치를 저장된 절 기준으로 다시 맞추고,
     '복원 완료'를 표시해 첫 본문 노출 문(__b131)을 엽니다. */
@@ -21205,7 +21360,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'135판 (v107)',
+  appVersion:'136판 (v108)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -25109,8 +25264,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='135판';
- var SW_VERSION='v107';
+ var APP_VERSION='136판';
+ var SW_VERSION='v108';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -55944,5 +56099,997 @@ html body .back-to-top-wrap.b83-dock #previousBodyBtn.previous-body-btn{
 /* 135판 — [수정본 저장] 버튼 바로 아래 저장 위치 안내 한 줄 (작고 차분한 회색 11.5px) */
 #bibleEditDialog .bible-edit-savewhere{font-size:11.5px;line-height:1.5;color:#78867e;margin-top:8px;overflow-wrap:anywhere}
 </style>
+<style id="book136-style">
+/* ── 136판 (v108 · 2026-12-25) — ＋ 파일 추가 (1개씩) · 번역본 덮어쓰기 한 창 · 수정 N회 배지 ──
+   승인 시안: downloads/글로벌바이블_136판_한창_시안.png · 글로벌바이블_136판_덮어쓰기창_시안.png
+   · 설정 > `성경 폴더 · 파일 연결` : [＋ 성경 폴더 연결] [＋ 파일 추가 (1개씩)] 두 버튼 한 줄
+     (연두 업로드 계열 · 같은 높이 36px · 390px/360px 에서 겹침·줄바꿈 없음)
+   · 기본 번역본 / 추가 번역본 목록 — 둥근 카드 줄 · 이름 옆 `수정 N회` 금빛 pill 배지(표시 전용)
+   · 한 창 `번역본 덮어쓰기` 모달 — 대상 · 파일 선택(연두) · 요약 카드 · 안내 박스 · [취소][덮어쓰기 적용] */
+
+/* ① 두 버튼 한 줄 — 연두 업로드 계열 */
+#settings .b136-add-row{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
+  max-width:430px!important;
+  margin:6px 0 2px!important;
+}
+#settings .b136-add-row .upload-label,
+#settings .b136-add-row .b136-add-btn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0!important;
+  width:100%!important;
+  min-width:0!important;
+  height:36px!important;
+  min-height:36px!important;
+  padding:0 6px!important;
+  box-sizing:border-box!important;
+  border-radius:9px!important;
+  background:#DFF0DA!important;
+  background-image:none!important;
+  border:1.5px solid #7DBB8D!important;
+  box-shadow:0 1px 1px rgba(47,107,69,.10)!important;
+  color:#2C6A43!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.1!important;
+  letter-spacing:-.2px!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+  text-shadow:none!important;
+}
+#settings .b136-add-row .upload-label.b136-add-file{
+  border-color:#5FA679!important;
+  background:#D9EED4!important;
+}
+#settings .b136-add-row .upload-label:active{background:#CFE8C8!important;border-color:#4E9870!important}
+#settings .b136-add-row .upload-label:focus-visible{outline:2px solid #2E7D54!important;outline-offset:1px}
+
+/* ② 목록 — 기본 번역본 · 추가 번역본 */
+#settings .b136-sec-title{
+  font-size:12px!important;font-weight:700!important;color:#3E5A50!important;
+  margin:11px 0 5px!important;line-height:1.2!important;letter-spacing:-.2px!important;
+}
+#settings .b136-list{margin:0!important}
+#settings #b136BuiltinList .b136-row,
+#settings #customTranslationList .b136-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:6px!important;box-sizing:border-box!important;width:100%!important;
+  margin:0 0 7px!important;padding:8px 10px!important;
+  border-radius:12px!important;background:#F4FBF6!important;
+  border:1px solid #DAE6DE!important;
+  box-shadow:none!important;
+}
+#settings #b136BuiltinList .b136-row.is-modified,
+#settings #customTranslationList .b136-row.is-modified{
+  background:#FFFAEC!important;border-color:#E4C36B!important;
+}
+#settings .b136-info{
+  min-width:0!important;flex:1 1 auto!important;display:flex!important;
+  flex-direction:column!important;gap:2px!important;
+}
+#settings .b136-name-line{
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  gap:4px!important;min-width:0!important;
+}
+#settings .b136-name{
+  font-size:13px!important;font-weight:800!important;color:#1F3B32!important;
+  line-height:1.25!important;letter-spacing:-.25px!important;
+  overflow-wrap:anywhere!important;white-space:normal!important;min-width:0!important;
+}
+#settings .b136-sub{
+  font-size:10.5px!important;color:#7B8A83!important;line-height:1.3!important;
+  letter-spacing:-.1px!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;max-width:100%!important;
+}
+#settings #b136BuiltinList .b136-row.is-modified .b136-sub,
+#settings #customTranslationList .b136-row.is-modified .b136-sub{color:#9A6A1E!important;font-weight:700!important}
+
+/* 수정 N회 배지 — 둥근 금빛 pill · 표시 전용(누를 수 없음) */
+#settings .b136-badge{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:999px!important;background:#FFF6DC!important;border:1px solid #DCBA5E!important;
+  color:#7A520C!important;font-size:10.5px!important;font-weight:700!important;
+  padding:1px 7px!important;line-height:1.35!important;letter-spacing:-.1px!important;
+  white-space:nowrap!important;pointer-events:none!important;user-select:none!important;
+  -webkit-user-select:none!important;flex:0 0 auto!important;
+}
+
+/* 줄 오른쪽 버튼 — [덮어쓰기] [원래대로] [이름] [삭제] */
+#settings .b136-actions{
+  display:flex!important;align-items:center!important;gap:4px!important;flex:0 0 auto!important;
+}
+#settings .b136-actions .b136-btn,
+#customTranslationList .b136-actions .btn.b136-btn{
+  min-height:28px!important;height:28px!important;padding:0 8px!important;margin:0!important;
+  font-size:11px!important;font-weight:700!important;line-height:1!important;
+  border-radius:8px!important;white-space:nowrap!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  letter-spacing:-.2px!important;
+}
+#settings .b136-actions .b136-overwrite{
+  background:#FFF4DA!important;border:1px solid #D8AE4E!important;color:#7A520C!important;
+  box-shadow:none!important;
+}
+#settings .b136-actions .b136-overwrite:active{background:#FBE8BF!important;border-color:#C99A3A!important}
+#settings .b136-actions .b136-restore{
+  background:#EEF4F2!important;border:1px solid #BFD2CB!important;color:#33594E!important;
+  box-shadow:none!important;
+}
+#settings .b136-actions .b136-restore:active{background:#DFEAE6!important;border-color:#9EBAB0!important}
+#settings .b136-actions .b34-rename{
+  padding:0 9px!important;border-radius:8px!important;
+}
+#settings .b136-actions .b136-delete{
+  background:#FDEEEC!important;border:1px solid #EBC0BA!important;color:#B4483F!important;
+  box-shadow:none!important;
+}
+#settings .b136-actions .b136-delete:active{background:#F8DDD9!important;border-color:#DFA29A!important}
+#settings .b136-actions .b136-btn:focus-visible{outline:2px solid #2E5B4A!important;outline-offset:1px}
+
+/* ③ 한 창 `번역본 덮어쓰기` 모달 */
+dialog#b136OverwriteDialog.b136-ow-dialog{
+  width:min(368px,calc(100vw - 20px))!important;
+  max-width:calc(100vw - 20px)!important;
+  box-sizing:border-box!important;
+  margin:auto!important;
+  padding:17px 15px 13px!important;
+  border:2px solid #D9B24C!important;
+  border-radius:20px!important;
+  background:#FFFFFF!important;
+  color:#20312d!important;
+  box-shadow:0 18px 50px rgba(10,30,45,.38)!important;
+  max-height:calc(100dvh - 24px)!important;
+  overflow-y:auto!important;
+}
+dialog#b136OverwriteDialog::backdrop{background:rgba(20,37,31,.62)!important}
+.b136-ow-title{
+  margin:0 0 3px!important;font-size:17px!important;font-weight:800!important;
+  color:#12403E!important;letter-spacing:-.4px!important;line-height:1.25!important;
+}
+.b136-ow-sub{margin:0 0 12px!important;font-size:11.5px!important;color:#7D8B84!important;line-height:1.45!important}
+.b136-ow-target{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  padding:12px 13px!important;border-radius:12px!important;
+  background:#F4F9F6!important;border:1px solid #DCE7DF!important;
+}
+.b136-ow-label{font-size:11.5px!important;color:#7A8881!important;font-weight:600!important;white-space:nowrap!important}
+.b136-ow-value{
+  font-size:13px!important;font-weight:800!important;color:#23443C!important;
+  text-align:right!important;overflow-wrap:anywhere!important;line-height:1.3!important;
+}
+.b136-ow-pick{
+  display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;
+  margin:10px 0 0!important;height:42px!important;box-sizing:border-box!important;
+  border-radius:11px!important;background:#DFF0DA!important;border:1.5px solid #7DBB8D!important;
+  color:#2C6A43!important;font-size:13px!important;font-weight:700!important;letter-spacing:-.2px!important;
+  cursor:pointer!important;white-space:nowrap!important;
+}
+.b136-ow-pick:active{background:#CFE8C8!important;border-color:#4E9870!important}
+.b136-ow-pick:disabled{opacity:.5!important;cursor:not-allowed!important}
+.b136-ow-summary{
+  margin:10px 0 0!important;padding:10px 13px!important;border-radius:12px!important;
+  background:#F7FAF8!important;border:1px solid #E1EAE4!important;
+  display:flex!important;flex-direction:column!important;gap:7px!important;
+}
+.b136-ow-line{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:10px!important}
+.b136-ow-k{font-size:11.5px!important;color:#7D8B84!important;font-weight:600!important;white-space:nowrap!important}
+.b136-ow-v{
+  font-size:12.5px!important;font-weight:700!important;color:#233A33!important;text-align:right!important;
+  overflow-wrap:anywhere!important;line-height:1.35!important;min-width:0!important;
+}
+.b136-ow-file.is-empty{color:#93A09A!important;font-weight:500!important}
+.b136-ow-changed{color:#12716A!important;font-weight:800!important}
+.b136-ow-safe{
+  margin:10px 0 0!important;padding:9px 12px!important;border-radius:12px!important;
+  background:#FFFAEA!important;border:1px solid #EAD9A0!important;
+  font-size:11.5px!important;line-height:1.5!important;color:#7A5A1E!important;font-weight:600!important;
+}
+.b136-ow-safe div+div{margin-top:1px!important}
+.b136-ow-safe [hidden]{display:none!important}
+.b136-ow-addnew{
+  display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;
+  margin:10px 0 0!important;height:36px!important;box-sizing:border-box!important;
+  border-radius:10px!important;background:#FFFFFF!important;border:1px dashed #7DBB8D!important;
+  color:#2C6A43!important;font-size:12.5px!important;font-weight:700!important;cursor:pointer!important;
+}
+.b136-ow-addnew[hidden]{display:none!important}
+.b136-ow-addnew:disabled{opacity:.5!important;cursor:not-allowed!important}
+.b136-ow-actions{display:flex!important;gap:8px!important;margin-top:12px!important}
+.b136-ow-cancel{
+  flex:0 0 86px!important;height:44px!important;box-sizing:border-box!important;border-radius:11px!important;
+  background:#F2F6F4!important;border:1px solid #CBD9D2!important;color:#2C4A41!important;
+  font-size:13.5px!important;font-weight:700!important;cursor:pointer!important;
+}
+.b136-ow-cancel:active{background:#E4ECE8!important}
+.b136-ow-cancel:disabled{opacity:.5!important;cursor:not-allowed!important}
+.b136-ow-apply{
+  flex:1 1 auto!important;height:44px!important;box-sizing:border-box!important;border-radius:11px!important;
+  background:linear-gradient(125deg,#0C2842 0%,#165668 52%,#248E88 100%)!important;
+  border:1.5px solid #E0B452!important;
+  box-shadow:inset 0 0 0 1px rgba(248,222,138,.35),0 1px 2px rgba(9,30,54,.18)!important;
+  color:#FCECB4!important;font-size:14px!important;font-weight:800!important;letter-spacing:-.2px!important;
+  cursor:pointer!important;
+}
+.b136-ow-apply:disabled{opacity:.38!important;cursor:not-allowed!important}
+.b136-ow-apply:not(:disabled):active{background:linear-gradient(125deg,#071C31 0%,#114957 52%,#1C7A75 100%)!important}
+.b136-ow-status{
+  min-height:0!important;margin:7px 0 0!important;font-size:11.5px!important;line-height:1.4!important;
+  color:#A35B1E!important;text-align:center!important;
+}
+.b136-ow-status:empty{display:none!important}
+
+@media (max-width:365px){
+  #settings .b136-add-row .upload-label,
+  #settings .b136-add-row .b136-add-btn{font-size:11.5px!important;padding:0 4px!important}
+  #settings .b136-actions .b136-btn,
+  #customTranslationList .b136-actions .btn.b136-btn{font-size:10.5px!important;padding:0 6px!important}
+  #settings #customTranslationList .b136-row,
+  #settings #b136BuiltinList .b136-row{padding:8px 8px!important}
+}
+</style>
+<script id="book136-js">
+/* ── 136판 (v108 · 2026-12-25) — ＋ 파일 추가 (1개씩) · 번역본 덮어쓰기 한 창 · 수정 N회 배지 ──────
+   사용자 확정 요청 (2026-12-25)
+     · "그럼 아까 말한 두가지 덮어 쓰는 것과 1개씩 추가하는 버튼 만들어줘. 시안부터"
+     · "기본 번역본은 어케 바꿔?" → 개역개정 · 개역한글 기본 번역본도 [덮어쓰기] + [원래대로] 복구
+     · "한창으로 시안줘" → 한 창 모달 안에 [＋ 덮어쓸 파일 선택] · 요약 · [취소] · [덮어쓰기 적용]
+     · "덮어쓰면 기존 이름은 그대로 인 건가?" → 예, 기존 번역본 이름 그대로 본문만 교체
+     · "덮어 쓴 후 그 이름 옆에 몇 번 덮어 썼는지도 표시되면 좋을 듯해." → `수정 N회` 금빛 배지
+
+   구성
+     ① 설정 > 성경 폴더 · 파일 연결 — [＋ 파일 추가 (1개씩)] 버튼 · #bibleSingleFileInput
+        · 고른 .bdb/.lfa 를 기존 폴더 파서(parseBdb · parseLfa)로 읽어 추가 번역본으로 등록
+        · 이미 있는 이름(또는 같은 파일)이면 바로 덮어쓰지 않고 한 창 덮어쓰기 모달을 열어
+          [덮어쓰기 적용] · [＋ 새 번역본으로 추가] · [취소] 중에 고르게 합니다.
+     ② 기본 번역본(KRV · KRV_OLD) · 추가 번역본(custom_) 목록
+        · 이름 옆 `수정 N회` 배지(N≥1 일 때만, 표시 전용) · [덮어쓰기] · (기본) [원래대로] ·
+          (추가) [이름] · [삭제]
+     ③ 한 창 `번역본 덮어쓰기` 모달 — 대상 번역본 · [＋ 덮어쓸 파일 선택 (.bdb · .lfa)] ·
+        선택한 파일 / 전체 절 수(전 → 후) / 바뀐 절 수 · 유지 안내 · [취소] · [덮어쓰기 적용]
+     ④ 덮어쓰기 적용 — 이름 유지 · IndexedDB + 메모리 본문 즉시 교체 · 현재 장 즉시 재렌더 ·
+        수정 N회 +1 · 읽던 장 · 밑줄 · 묵상 · 하이라이트 100% 보존
+     ⑤ 기본 번역본은 book136-store-js 의 IndexedDB 에 저장되어 다시 열어도 유지되고,
+        [원래대로] 는 덮어쓰기 전 메모리 백업으로 100% 원복 + 카운트 0 + 배지 제거 */
+(function(){
+ 'use strict';
+ if(window.__b136)return;
+ window.__b136=1;
+
+ var COUNT_KEY='globalBibleOverwriteCountV1';
+ var BUILTIN={KRV:'개역개정',KRV_OLD:'개역한글'};
+ var DIALOG_ID='b136OverwriteDialog';
+
+ function $(id){return document.getElementById(id);}
+ function tidy(s){return String(s==null?'':s).replace(/\s+/g,' ').trim();}
+ function keyOf(s){return tidy(s).toLocaleLowerCase('ko');}
+ function num(n){return Number(n||0).toLocaleString('ko-KR');}
+ function errText(e){
+  try{ if(typeof koreanizeError==='function')return koreanizeError(e); }catch(_){}
+  try{ return (e&&e.message)?e.message:String(e); }catch(_){ return '알 수 없는 오류'; }
+ }
+ function tsel(){return $('translation');}
+ function currentId(){var s=tsel();return (s&&s.value)||'KRV';}
+ function setUploadStatus(msg){var el=$('uploadStatus');if(el)el.textContent=msg;}
+
+ /* ── 수정 N회 카운트 (localStorage · 번역본 id 별) ─────────────────────────────── */
+ function readCounts(){
+  try{var o=JSON.parse(localStorage.getItem(COUNT_KEY)||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
+  catch(e){return {};}
+ }
+ function countOf(id){var n=Number(readCounts()[id]||0);if(!isFinite(n)||n<0)n=0;return Math.floor(n);}
+ function setCount(id,n){
+  var c=readCounts();
+  if(n>0)c[id]=n; else delete c[id];
+  try{localStorage.setItem(COUNT_KEY,JSON.stringify(c));}catch(e){}
+ }
+
+ /* ── 대상 번역본 ─────────────────────────────────────────────────────────────── */
+ function builtinArr(id){
+  try{
+   if(id==='KRV')return BIBLE_KRV;
+   if(id==='KRV_OLD')return BIBLE_KRV_OLD;
+  }catch(e){}
+  return null;
+ }
+ function customList(){
+  try{return (typeof customTranslations!=='undefined'&&customTranslations)?customTranslations:[];}catch(e){return [];}
+ }
+ function customItem(id){
+  var list=customList();
+  for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===id)return list[i];
+  return null;
+ }
+ function targetInfo(id){
+  if(id==='KRV'||id==='KRV_OLD'){
+   var a=builtinArr(id);
+   return a?{id:id,kind:'builtin',name:BUILTIN[id],verses:a}:null;
+  }
+  var it=customItem(id);
+  return (it&&Array.isArray(it.verses))?{id:id,kind:'custom',name:it.name||'',verses:it.verses,item:it}:null;
+ }
+ function targetLabel(id){
+  var t=targetInfo(id);
+  if(!t)return '';
+  return t.name+(t.kind==='builtin'?' (기본 번역본)':' (추가 번역본)');
+ }
+ function verseKey(r){return r.b+':'+r.c+':'+r.v;}
+ function textMap(arr){
+  var m=new Map();
+  if(Array.isArray(arr))for(var i=0;i<arr.length;i++){var r=arr[i];if(r)m.set(verseKey(r),tidy(r.t));}
+  return m;
+ }
+ function diffCount(oldArr,newVerses){
+  var m=textMap(oldArr),n=0;
+  if(!Array.isArray(newVerses))return 0;
+  for(var i=0;i<newVerses.length;i++){
+   var r=newVerses[i];if(!r)continue;
+   if(m.get(verseKey(r))!==tidy(r.t))n++;
+  }
+  return n;
+ }
+ function normalizeVerses(list){
+  var out=[];
+  if(!Array.isArray(list))return out;
+  for(var i=0;i<list.length;i++){
+   var r=list[i];
+   if(!r)continue;
+   out.push({b:Number(r.b),c:Number(r.c),v:Number(r.v),t:String(r.t==null?'':r.t)});
+  }
+  return out;
+ }
+ function replaceArray(arr,verses){arr.length=0;for(var i=0;i<verses.length;i++)arr.push(verses[i]);}
+
+ /* ── 파일 읽기 (기존 폴더 파서와 같은 로직) ────────────────────────────────────── */
+ function parseOne(file){
+  var name=(file&&file.name)||'';
+  if(/\.lfa$/i.test(name)){
+   if(typeof parseLfa!=='function')return Promise.reject(new Error('LFA 파일을 읽을 수 없습니다.'));
+   return parseLfa(file);
+  }
+  if(/\.bdb$/i.test(name)){
+   if(typeof parseBdb!=='function')return Promise.reject(new Error('BDB 파일을 읽을 수 없습니다.'));
+   return parseBdb(file);
+  }
+  return Promise.reject(new Error('BDB · LFA 파일만 선택할 수 있습니다.'));
+ }
+ function deriveName(file){
+  var n=(file&&file.name)||'';
+  return n.replace(/\.(?:bdb|lfa)$/i,'').replace(/^\d+[_ -]*/,'')||n;
+ }
+ function nameTaken(name,selfId){
+  var k=keyOf(name);
+  if(!k)return true;
+  for(var id in BUILTIN)if(Object.prototype.hasOwnProperty.call(BUILTIN,id)&&keyOf(BUILTIN[id])===k)return true;
+  var list=customList();
+  for(var i=0;i<list.length;i++){
+   var t=list[i];
+   if(!t||t.id===selfId)continue;
+   if(keyOf(t.name)===k)return true;
+  }
+  return false;
+ }
+ function uniqueName(base){
+  var name=tidy(base)||'새 번역본';
+  if(!nameTaken(name))return name;
+  for(var n=2;n<1000;n++){
+   var cand=name+' ('+n+')';
+   if(!nameTaken(cand))return cand;
+  }
+  return name+' ('+Date.now()+')';
+ }
+ function newCustomId(key){
+  var base=typeof b42BaseId==='function'?b42BaseId(key):('custom_'+Math.random().toString(36).slice(2));
+  var list=customList();
+  function holderOf(id){for(var i=0;i<list.length;i++)if(list[i]&&list[i].id===id)return list[i];return null;}
+  var id=base;
+  if(holderOf(id)){
+   id=typeof b42AltId==='function'?b42AltId(base,key):(base+'_'+Math.random().toString(36).slice(2,7));
+   var n=2;
+   while(holderOf(id)){id=typeof b42AltId==='function'?b42AltId(base,key+'#'+n):(base+'_'+n);n++;}
+  }
+  return id;
+ }
+
+ /* ── 새 추가 번역본 등록 ──────────────────────────────────────────────────────── */
+ async function addNewTranslation(file,verses,fileName,forcedName){
+  var fname=fileName||(file&&file.name)||'번역본';
+  var key=(file&&file.webkitRelativePath)?file.webkitRelativePath:fname;
+  var id=newCustomId(key);
+  var name=forcedName||uniqueName(deriveName(file||{name:fname}));
+  var item={id:id,name:name,sourceName:fname,sourcePath:key,verses:normalizeVerses(verses)};
+  await saveCustomTranslation(item);
+  var list=customList();
+  var kept=list.filter(function(x){return x.id!==id;});
+  kept.push(item);
+  try{customTranslations=kept;}catch(e){}
+  return item;
+ }
+ function buildOpenChoices(){
+  try{var td=$('translationDialog');if(td&&td.open&&typeof buildTranslationChoices==='function')buildTranslationChoices();}catch(e){}
+  try{if(typeof buildCompareTranslationChoices==='function')buildCompareTranslationChoices();}catch(e){}
+  try{if(typeof updateTranslationPicker==='function')updateTranslationPicker();}catch(e){}
+  try{if(typeof updateCompareButton==='function')updateCompareButton();}catch(e){}
+ }
+
+ /* ── 목록 그리기 — 기본 번역본 · 추가 번역본 ───────────────────────────────────── */
+ function makeBadge(n){
+  var s=document.createElement('span');
+  s.className='b136-badge';
+  s.textContent='수정 '+n+'회';
+  s.setAttribute('aria-label','수정 '+n+'회');
+  return s;
+ }
+ function makeBtn(cls,label){
+  var b=document.createElement('button');
+  b.type='button';b.className='b136-btn '+cls;b.textContent=label;
+  return b;
+ }
+ function renderBuiltinRows(){
+  var host=$('b136BuiltinList');if(!host)return;
+  host.innerHTML='';
+  ['KRV','KRV_OLD'].forEach(function(id){
+   var t=targetInfo(id);if(!t)return;
+   var n=countOf(id);
+   var row=document.createElement('div');
+   row.className='b136-row b136-row-builtin'+(n>0?' is-modified':'');
+   row.setAttribute('data-id',id);
+   var info=document.createElement('div');info.className='b136-info';
+   var line1=document.createElement('div');line1.className='b136-name-line';
+   var nm=document.createElement('span');nm.className='b136-name';nm.textContent=t.name;
+   line1.appendChild(nm);
+   if(n>0)line1.appendChild(makeBadge(n));
+   var sub=document.createElement('div');sub.className='b136-sub';
+   sub.textContent=(n>0?'수정본 적용됨 · ':'기본 본문 · ')+num(t.verses.length)+'절';
+   info.append(line1,sub);
+   var acts=document.createElement('div');acts.className='b136-actions';
+   var ow=makeBtn('b136-overwrite','덮어쓰기');
+   ow.setAttribute('data-act','overwrite');
+   ow.setAttribute('aria-label',t.name+' 덮어쓰기');
+   ow.addEventListener('click',function(){openModal(id);});
+   acts.appendChild(ow);
+   if(n>0){
+    var rs=makeBtn('b136-restore','원래대로');
+    rs.setAttribute('data-act','restore');
+    rs.setAttribute('aria-label',t.name+' 원래대로');
+    rs.addEventListener('click',function(){restoreBuiltin(id);});
+    acts.appendChild(rs);
+   }
+   row.append(info,acts);
+   host.appendChild(row);
+  });
+ }
+ function renderCustomRows(){
+  var list=$('customTranslationList');if(!list)return;
+  list.innerHTML='';
+  var items=customList().slice();
+  if(!items.length){list.textContent='추가 등록된 번역본이 없습니다.';return;}
+  items.forEach(function(t){
+   if(!t||!t.id)return;
+   var row=document.createElement('div');
+   row.className='b136-row b136-row-custom';
+   row.setAttribute('data-id',t.id);
+   row.__b34ItemId=t.id;
+   var info=document.createElement('div');info.className='b136-info';
+   var line1=document.createElement('div');line1.className='b136-name-line';
+   var nm=document.createElement('span');nm.className='b136-name';nm.textContent=t.name||'';
+   line1.appendChild(nm);
+   var n=countOf(t.id);
+   if(n>0)line1.appendChild(makeBadge(n));
+   var sub=document.createElement('div');sub.className='b136-sub';
+   var cnt=Array.isArray(t.verses)?t.verses.length:0;
+   var ext=/\.lfa$/i.test(t.sourceName||'')?'.lfa':'.bdb';
+   sub.textContent=num(cnt)+'절 · '+ext;
+   info.append(line1,sub);
+   var acts=document.createElement('div');acts.className='b136-actions b34-actions';
+   var ow=makeBtn('b136-overwrite','덮어쓰기');
+   ow.setAttribute('data-act','overwrite');
+   ow.setAttribute('aria-label',(t.name||'')+' 덮어쓰기');
+   ow.addEventListener('click',function(){openModal(t.id);});
+   var rn=makeBtn('b136-rename b34-rename','이름');
+   rn.setAttribute('data-act','rename');
+   rn.setAttribute('aria-label','번역본 이름 바꾸기');
+   rn.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    var st=window.__b34CustomNameState;
+    if(st&&typeof st.open==='function')st.open(t);
+   });
+   var dl=document.createElement('button');
+   dl.type='button';dl.className='b136-btn b136-delete btn secondary';dl.textContent='삭제';
+   dl.setAttribute('data-act','delete');
+   dl.setAttribute('aria-label',(t.name||'')+' 삭제');
+   dl.addEventListener('click',function(){deleteCustom(t);});
+   acts.append(ow,rn,dl);
+   row.append(info,acts);
+   list.appendChild(row);
+  });
+ }
+ function renderList(){
+  try{renderBuiltinRows();}catch(e){console.warn('기본 번역본 목록 그리기 실패',e);}
+  try{renderCustomRows();}catch(e){console.warn('추가 번역본 목록 그리기 실패',e);}
+ }
+ function deleteCustom(t){
+  if(!t)return;
+  if(!confirm("'"+t.name+"' 번역본을 삭제할까요?"))return;
+  Promise.resolve().then(function(){return deleteCustomTranslation(t.id);}).then(function(){
+   try{customTranslations=customList().filter(function(x){return x.id!==t.id;});}catch(e){}
+   setCount(t.id,0);
+   refreshTranslationOptions();
+   var s=tsel();
+   if(s&&s.value===t.id){s.value='KRV';s.dispatchEvent(new Event('change'));}
+   setUploadStatus("'"+t.name+"' 번역본을 삭제했습니다.");
+  }).catch(function(err){
+   setUploadStatus('삭제하지 못했습니다: '+errText(err));
+  });
+ }
+
+ /* ── 덮어쓰기 결과 반영 — 현재 화면 즉시 재렌더 ───────────────────────────────── */
+ function afterOverwrite(id){
+  try{refreshTranslationOptions();}catch(e){}
+  try{
+   var sel=$('translation');
+   if(sel&&sel.value===id){
+    if(typeof syncSelectedBibleData==='function')syncSelectedBibleData();
+    if(typeof rebuildBibleIndex==='function')rebuildBibleIndex();
+    if(typeof renderChapter==='function')renderChapter();
+    var arr=(typeof getBibleArrayForTranslation==='function'?getBibleArrayForTranslation(id):null)||[];
+    var t=targetInfo(id);
+    var nm=t?t.name:(typeof getTranslationName==='function'?getTranslationName(id):'');
+    var vc=$('verseCount');
+    if(vc)vc.textContent=(id.indexOf('custom_')===0?(nm+' · '+num(arr.length)+'절'):('66권 · '+num(arr.length)+'절 준비 완료'));
+    var sp=$('search');
+    if(sp){var p=sp.querySelector('p');if(p)p.textContent=(nm||'')+' 본문에서 단어 또는 문장을 검색합니다.';}
+   }
+  }catch(e){console.warn('덮어쓴 본문 화면 반영 실패',e);}
+  buildOpenChoices();
+ }
+
+ async function applyOverwrite(id,res){
+  var t=targetInfo(id);
+  if(!t)throw new Error('대상 번역본을 찾지 못했습니다.');
+  if(!res||!Array.isArray(res.verses)||!res.verses.length)throw new Error('덮어쓸 본문을 찾지 못했습니다.');
+  var before=t.verses.length;
+  var verses=normalizeVerses(res.verses);
+  var changed=diffCount(t.verses,verses);
+  var next=countOf(id)+1;
+  if(t.kind==='builtin'){
+   var store=window.__b136BuiltinStore;
+   if(!store)throw new Error('기본 번역본 저장소를 찾지 못했습니다.');
+   store.snapshot(id);
+   await store.put({id:id,verses:verses,sourceName:res.name||'',count:next,updatedAt:Date.now()});
+   replaceArray(t.verses,verses.map(function(r){return {b:r.b,c:r.c,v:r.v,t:r.t};}));
+  }else{
+   var item=t.item||customItem(id);
+   if(!item)throw new Error('대상 번역본을 찾지 못했습니다.');
+   var old=item.verses;
+   item.verses=verses;
+   try{await saveCustomTranslation(item);}
+   catch(err){item.verses=old;throw err;}
+  }
+  setCount(id,next);
+  afterOverwrite(id);
+  return {
+   id:id,count:next,changed:changed,before:before,after:verses.length,name:t.name,kind:t.kind,
+   message:"'"+t.name+"' 본문을 '"+res.name+"'(으)로 덮어썼습니다. (수정 "+next+"회 · 바뀐 절 "+num(changed)+"절)"
+  };
+ }
+
+ async function restoreBuiltin(id){
+  var name=BUILTIN[id];if(!name)return;
+  var store=window.__b136BuiltinStore;
+  if(!store){setUploadStatus('원래대로 되돌리지 못했습니다: 기본 번역본 저장소가 없습니다.');return;}
+  try{
+   await store.restore(id);
+   setCount(id,0);
+   try{if(typeof applySavedBibleEdits==='function')await applySavedBibleEdits();}catch(e){}
+   afterOverwrite(id);
+   setUploadStatus("'"+name+"' 기본 번역본을 원래 본문으로 되돌렸습니다.");
+  }catch(err){
+   try{console.error('원래대로 되돌리기 실패',err);}catch(_){}
+   setUploadStatus('원래대로 되돌리지 못했습니다: '+errText(err));
+  }
+ }
+
+ /* ── 한 창 `번역본 덮어쓰기` 모달 ────────────────────────────────────────────── */
+ var dlg=null;
+ var state=null;
+ var pendingQueue=[];
+ var queueStats=null;
+
+ function buildDialog(){
+  if(dlg&&dlg.isConnected)return dlg;
+  dlg=document.createElement('dialog');
+  dlg.id=DIALOG_ID;
+  dlg.className='b136-ow-dialog';
+  dlg.setAttribute('role','dialog');
+  dlg.setAttribute('aria-modal','true');
+  dlg.setAttribute('aria-labelledby','b136OwTitle');
+  dlg.innerHTML=[
+   '<h3 class="b136-ow-title" id="b136OwTitle">번역본 덮어쓰기</h3>',
+   '<p class="b136-ow-sub">파일을 고르면 바뀐 절 수를 바로 보여 드려요.</p>',
+   '<div class="b136-ow-target"><span class="b136-ow-label">대상 번역본</span><span class="b136-ow-value" id="b136OwTarget"></span></div>',
+   '<button type="button" class="b136-ow-pick" id="b136OwPick">＋ 덮어쓸 파일 선택 (.bdb · .lfa)</button>',
+   '<input type="file" id="b136OwFileInput" accept=".bdb,.lfa" hidden>',
+   '<div class="b136-ow-summary">',
+    '<div class="b136-ow-line"><span class="b136-ow-k">선택한 파일</span><span class="b136-ow-v b136-ow-file is-empty" id="b136OwFile">아직 파일을 고르지 않았습니다</span></div>',
+    '<div class="b136-ow-line"><span class="b136-ow-k">전체 절 수</span><span class="b136-ow-v" id="b136OwTotal">—</span></div>',
+    '<div class="b136-ow-line"><span class="b136-ow-k">바뀐 절 수</span><span class="b136-ow-v b136-ow-changed" id="b136OwChanged">—</span></div>',
+   '</div>',
+   '<div class="b136-ow-safe"><div>유지: 이름 · 읽던 장 · 밑줄 · 묵상 · 하이라이트</div><div id="b136OwSafeBuiltin" hidden>기본 번역본은 언제든 [원래대로] 복구 가능해요.</div></div>',
+   '<button type="button" class="b136-ow-addnew" id="b136OwAddNew" hidden>＋ 새 번역본으로 추가</button>',
+   '<div class="b136-ow-actions"><button type="button" class="b136-ow-cancel" id="b136OwCancel">취소</button><button type="button" class="b136-ow-apply" id="b136OwApply" disabled>덮어쓰기 적용</button></div>',
+   '<p class="b136-ow-status" id="b136OwStatus" role="status" aria-live="polite"></p>'
+  ].join('');
+  document.body.appendChild(dlg);
+
+  var fi=$('b136OwFileInput');
+  $('b136OwPick').addEventListener('click',function(){
+   if(!state||state.busy)return;
+   try{fi.value='';}catch(_){}
+   fi.click();
+  });
+  fi.addEventListener('change',function(e){
+   var f=e.target.files&&e.target.files[0];
+   try{e.target.value='';}catch(_){}
+   if(f)analyzeInto(f);
+  });
+  $('b136OwCancel').addEventListener('click',function(){closeModal('cancel');});
+  $('b136OwApply').addEventListener('click',function(){applyClicked();});
+  $('b136OwAddNew').addEventListener('click',function(){addNewClicked();});
+  dlg.addEventListener('close',function(){
+   if(state&&!state.finished){state.finished=true;finishState('cancel');}
+  });
+  /* 바깥쪽(어두운 backdrop)을 짧게 탭하면 취소 — 120판 규칙과 같은 손짓만 */
+  var down=null;
+  dlg.addEventListener('pointerdown',function(e){
+   if(e.isPrimary===false)return;
+   if(e.target!==dlg){down=null;return;}
+   var r=dlg.getBoundingClientRect();
+   var inside=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);
+   down={x:e.clientX,y:e.clientY,t:Date.now(),outside:!inside};
+  },true);
+  dlg.addEventListener('click',function(e){
+   if(e.target!==dlg||!down||!down.outside)return;
+   if(Date.now()-down.t>700)return;
+   if(Math.abs((e.clientX||0)-down.x)>14||Math.abs((e.clientY||0)-down.y)>14)return;
+   down=null;
+   closeModal('cancel');
+  });
+  return dlg;
+ }
+
+ function dialogShown(){return !!(dlg&&(dlg.open||dlg.hasAttribute('open')));}
+ function closeDialogOnly(){
+  if(!dlg)return;
+  try{ if(typeof dlg.close==='function')dlg.close(); else dlg.removeAttribute('open'); }
+  catch(e){ try{dlg.removeAttribute('open');}catch(_){} }
+ }
+
+ function setBusy(on){
+  if(!state)return;
+  state.busy=!!on;
+  ['b136OwPick','b136OwCancel','b136OwAddNew'].forEach(function(id){var b=$(id);if(b)b.disabled=!!on;});
+  if(!on){var a=$('b136OwApply');if(a)a.disabled=!state.result;}
+ }
+
+ function setResultUI(result){
+  var t=state?targetInfo(state.targetId):null;
+  var before=(t&&t.verses)?t.verses.length:0;
+  var fileEl=$('b136OwFile'),totalEl=$('b136OwTotal'),chgEl=$('b136OwChanged'),apply=$('b136OwApply');
+  if(!fileEl||!totalEl||!chgEl||!apply)return;
+  if(!result){
+   fileEl.textContent='아직 파일을 고르지 않았습니다';fileEl.classList.add('is-empty');
+   totalEl.textContent=num(before)+'절 → —';
+   chgEl.textContent='—';
+   apply.disabled=true;
+   return;
+  }
+  fileEl.textContent=result.name;fileEl.classList.remove('is-empty');
+  totalEl.textContent=num(before)+'절 → '+num(result.verses.length)+'절';
+  chgEl.textContent='기존과 다른 절 '+num(result.changed)+'절 반영';
+  apply.disabled=!!(state&&state.busy);
+ }
+
+ function analyzeInto(file){
+  if(!state)return;
+  var id=state.targetId;
+  state.result=null;
+  state.busy=true;
+  var apply=$('b136OwApply');if(apply)apply.disabled=true;
+  var addNew=$('b136OwAddNew');if(addNew)addNew.disabled=true;
+  var pick=$('b136OwPick');if(pick)pick.disabled=true;
+  var cancel=$('b136OwCancel');if(cancel)cancel.disabled=false;
+  var st=$('b136OwStatus');if(st)st.textContent='';
+  var fileEl=$('b136OwFile');
+  if(fileEl){fileEl.textContent=file.name;fileEl.classList.remove('is-empty');}
+  var chg=$('b136OwChanged');if(chg)chg.textContent='파일을 읽는 중…';
+  parseOne(file).then(function(verses){
+   if(!state||state.targetId!==id)return;
+   var cur=targetInfo(id);
+   if(!cur)throw new Error('대상 번역본을 찾지 못했습니다.');
+   state.result={file:file,name:file.name,verses:verses,changed:diffCount(cur.verses,verses)};
+   setBusy(false);
+   setResultUI(state.result);
+  }).catch(function(err){
+   if(!state||state.targetId!==id)return;
+   try{console.error('덮어쓸 파일을 읽지 못했습니다',err);}catch(_){}
+   state.result=null;
+   setBusy(false);
+   var t=targetInfo(id);
+   if(fileEl){fileEl.classList.remove('is-empty');}
+   var tot=$('b136OwTotal');if(tot)tot.textContent=num(t&&t.verses?t.verses.length:0)+'절 → —';
+   var c2=$('b136OwChanged');if(c2)c2.textContent='—';
+   var ap=$('b136OwApply');if(ap)ap.disabled=true;
+   var s2=$('b136OwStatus');if(s2)s2.textContent='파일을 읽지 못했습니다: '+errText(err);
+  });
+ }
+
+ function analyzeResult(res){
+  if(!state||!res)return;
+  var cur=targetInfo(state.targetId);
+  if(!cur)return;
+  state.result={
+   file:res.file||null,
+   name:res.name||(res.file&&res.file.name)||'',
+   verses:res.verses||[],
+   changed:diffCount(cur.verses,res.verses||[])
+  };
+  state.busy=false;
+  setBusy(false);
+  setResultUI(state.result);
+ }
+
+ function openModal(targetId,opts){
+  opts=opts||{};
+  var t=targetInfo(targetId);
+  if(!t){setUploadStatus('덮어쓸 번역본을 찾지 못했습니다.');return false;}
+  var d=buildDialog();
+  state={
+   targetId:targetId,result:null,allowNew:!!opts.allowAddNew,
+   finished:false,busy:false,queueItem:opts.queueItem||null
+  };
+  $('b136OwTarget').textContent=targetLabel(targetId);
+  var sb=$('b136OwSafeBuiltin');if(sb)sb.hidden=(t.kind!=='builtin');
+  var an=$('b136OwAddNew');if(an){an.hidden=!state.allowNew;an.disabled=false;}
+  var st=$('b136OwStatus');if(st)st.textContent='';
+  var pick=$('b136OwPick');if(pick)pick.disabled=false;
+  var cancel=$('b136OwCancel');if(cancel)cancel.disabled=false;
+  setResultUI(null);
+  if(opts.prefillResult)analyzeResult(opts.prefillResult);
+  if(!dialogShown()){
+   try{d.showModal();}catch(e){d.setAttribute('open','');}
+  }
+  return true;
+ }
+
+ function closeModal(action){
+  if(!state)return;
+  if(state.busy&&action==='cancel')return;
+  if(state.finished)return;
+  state.finished=true;
+  closeDialogOnly();
+  finishState(action||'cancel');
+ }
+
+ function finishState(action,data){
+  var qi=state&&state.queueItem;
+  var info={action:action,targetId:state?state.targetId:'',data:data||null,at:Date.now()};
+  window.__b136.lastModal=info;
+  if(qi&&queueStats){
+   if(action==='applied')queueStats.applied++;
+   else if(action==='added')queueStats.added++;
+   else queueStats.skipped++;
+  }
+  state=null;
+  if(qi)processQueueNext();
+ }
+
+ async function applyClicked(){
+  if(!state||state.busy)return;
+  var res=state.result;
+  if(!res||!Array.isArray(res.verses))return;
+  var id=state.targetId;
+  var inQueue=!!state.queueItem;
+  setBusy(true);
+  var st=$('b136OwStatus');if(st)st.textContent='';
+  try{
+   var out=await applyOverwrite(id,res);
+   if(state&&state.targetId===id){
+    state.finished=true;
+    closeDialogOnly();
+    finishState('applied',out);
+   }
+   if(!inQueue)setUploadStatus(out.message);
+  }catch(err){
+   try{console.error('번역본 덮어쓰기 실패',err);}catch(_){}
+   if(state&&state.targetId===id){
+    setBusy(false);
+    var s2=$('b136OwStatus');if(s2)s2.textContent='덮어쓰지 못했습니다: '+errText(err);
+   }
+  }
+ }
+
+ async function addNewClicked(){
+  if(!state||state.busy)return;
+  var res=state.result;
+  if(!res||!Array.isArray(res.verses)||!res.verses.length)return;
+  var inQueue=!!state.queueItem;
+  var targetId=state.targetId;
+  setBusy(true);
+  try{
+   var added=await addNewTranslation(res.file||{name:res.name},res.verses,res.name);
+   refreshTranslationOptions();buildOpenChoices();
+   if(state&&state.targetId===targetId){
+    state.finished=true;
+    closeDialogOnly();
+    finishState('added',{id:added.id,name:added.name});
+   }
+   if(!inQueue)setUploadStatus("'"+added.name+"' 번역본으로 추가했습니다. ("+num(added.verses.length)+"절)");
+  }catch(err){
+   try{console.error('새 번역본 추가 실패',err);}catch(_){}
+   if(state&&state.targetId===targetId){
+    setBusy(false);
+    var s2=$('b136OwStatus');if(s2)s2.textContent='추가하지 못했습니다: '+errText(err);
+   }
+  }
+ }
+
+ /* ── ＋ 파일 추가 (1개씩) ────────────────────────────────────────────────────── */
+ function findExistingForFile(file,defaultName){
+  var fname=(file&&file.name)||'';
+  var list=customList();
+  var i,t;
+  for(i=0;i<list.length;i++){
+   t=list[i];
+   if(t&&(t.sourcePath===fname||t.sourceName===fname))return {id:t.id,item:t};
+  }
+  var k=keyOf(defaultName);
+  if(k===keyOf(BUILTIN.KRV))return {id:'KRV'};
+  if(k===keyOf(BUILTIN.KRV_OLD))return {id:'KRV_OLD'};
+  for(i=0;i<list.length;i++){
+   t=list[i];
+   if(t&&keyOf(t.name)===k)return {id:t.id,item:t};
+  }
+  return null;
+ }
+
+ function processQueueNext(){
+  if(!pendingQueue.length){finalizeQueue();return;}
+  var qi=pendingQueue.shift();
+  var ok=openModal(qi.targetId,{
+   prefillResult:{file:qi.file,name:qi.name,verses:qi.verses},
+   allowAddNew:true,
+   queueItem:qi
+  });
+  if(!ok){queueStats.skipped++;processQueueNext();}
+ }
+
+ function finalizeQueue(){
+  refreshTranslationOptions();buildOpenChoices();
+  var s=queueStats||{applied:0,added:0,skipped:0,failed:[]};
+  var parts=[];
+  if(s.applied)parts.push('덮어쓰기 '+s.applied+'개');
+  if(s.added)parts.push('새로 추가 '+s.added+'개');
+  if(s.skipped)parts.push('건너뜀 '+s.skipped+'개');
+  var msg=parts.length?('완료: '+parts.join(' · ')):'';
+  if(s.failed&&s.failed.length)msg+=(msg?' · ':'')+'실패 '+s.failed.length+'개 ('+s.failed.join(' / ')+')';
+  setUploadStatus(msg||'변경한 번역본이 없습니다.');
+  window.__b136.lastQueue={applied:s.applied,added:s.added,skipped:s.skipped,failed:s.failed.slice(),message:msg||'변경한 번역본이 없습니다.'};
+  queueStats=null;
+ }
+
+ async function onSingleFiles(fileList){
+  var files=Array.prototype.slice.call(fileList||[]);
+  if(!files.length)return;
+  var valid=files.filter(function(f){return /\.(?:bdb|lfa)$/i.test((f&&f.name)||'');});
+  if(!valid.length){setUploadStatus('선택한 파일에서 .bdb · .lfa 파일을 찾지 못했습니다.');return;}
+  var added=[],collisions=[],failed=[];
+  for(var i=0;i<valid.length;i++){
+   var f=valid[i];
+   setUploadStatus('('+(i+1)+'/'+valid.length+') '+f.name+' 읽는 중…');
+   try{
+    var verses=await parseOne(f);
+    var defaultName=deriveName(f);
+    var hit=findExistingForFile(f,defaultName);
+    if(hit){
+     var cur=targetInfo(hit.id);
+     collisions.push({file:f,name:f.name,defaultName:defaultName,verses:verses,targetId:hit.id,changed:diffCount(cur?cur.verses:[],verses)});
+    }else{
+     var item=await addNewTranslation(f,verses,f.name,uniqueName(defaultName));
+     added.push(item);
+    }
+   }catch(err){
+    try{console.error('파일을 읽지 못했습니다',f&&f.name,err);}catch(_){}
+    failed.push(f.name+': '+errText(err));
+   }
+  }
+  if(!collisions.length){
+   refreshTranslationOptions();buildOpenChoices();
+   var msg='';
+   if(added.length===1)msg="'"+added[0].name+"' 번역본을 추가했습니다. ("+num(added[0].verses.length)+"절)";
+   else if(added.length>1)msg='추가 완료: '+added.length+'개 번역본';
+   if(failed.length)msg+=(msg?' · ':'')+'실패 '+failed.length+'개 ('+failed.join(' / ')+')';
+   if(!msg)msg='번역본을 추가하지 못했습니다.';
+   setUploadStatus(msg+' 본문은 이 기기 안에 저장되었습니다.');
+   window.__b136.lastAdd={added:added.map(function(x){return {id:x.id,name:x.name,count:x.verses.length};}),collisions:0,failed:failed.slice(),message:msg};
+   return;
+  }
+  pendingQueue=collisions.slice();
+  queueStats={applied:0,added:added.length,skipped:0,failed:failed.slice()};
+  if(added.length){refreshTranslationOptions();buildOpenChoices();}
+  processQueueNext();
+ }
+
+ /* ── 목록 다시 그리기 갈고리 ──────────────────────────────────────────────────── */
+ var baseRefresh=null;
+ function mount(){
+  if(!baseRefresh&&typeof window.refreshTranslationOptions==='function')baseRefresh=window.refreshTranslationOptions;
+  if(!window.__b136Wrapped&&typeof baseRefresh==='function'){
+   var wrapped=function(){
+    var r=null;
+    try{r=baseRefresh.apply(this,arguments);}catch(e){try{console.warn(e);}catch(_){}}
+    try{renderList();}catch(e){try{console.warn('번역본 목록(136판) 그리기 실패',e);}catch(_){}}
+    return r;
+   };
+   wrapped.__b136Wrapped=true;
+   window.refreshTranslationOptions=wrapped;
+   window.__b136Wrapped=true;
+  }
+  renderList();
+ }
+
+ function bind(){
+  var btn=$('bibleSingleAddBtn'),inp=$('bibleSingleFileInput');
+  if(btn&&!btn.__b136Bound){
+   btn.__b136Bound=true;
+   btn.addEventListener('click',function(){
+    if(!inp)return;
+    try{inp.value='';}catch(e){}
+    inp.click();
+   });
+  }
+  if(inp&&!inp.__b136Bound){
+   inp.__b136Bound=true;
+   inp.addEventListener('change',function(e){
+    var arr=Array.prototype.slice.call(e.target.files||[]);
+    try{e.target.value='';}catch(_){}
+    onSingleFiles(arr);
+   });
+  }
+  var d=$('bibleFolderInput');
+  if(d&&!d.__b136FolderHooked){
+   d.__b136FolderHooked=true;
+   /* 폴더 연결(importBdbFiles)로 같은 이름이 새로 등록되면 목록을 다시 그립니다. */
+   d.addEventListener('change',function(){setTimeout(function(){try{renderList();}catch(e){}},1200);});
+  }
+ }
+
+ window.__b136OnRestored=function(){try{renderList();}catch(e){}};
+
+ function boot(){
+  try{mount();}catch(e){console.warn('136판 목록 초기화 실패',e);}
+  try{bind();}catch(e){console.warn('136판 버튼 연결 실패',e);}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+ window.addEventListener('load',boot,{once:true});
+ [0,150,400,900,1800,3000].forEach(function(ms){setTimeout(function(){try{mount();}catch(e){}},ms);});
+
+ window.__b136={
+  installed:true,version:'136판 (v108)',
+  countKey:COUNT_KEY,dialogId:DIALOG_ID,
+  countOf:countOf,setCount:setCount,
+  open:openModal,close:closeModal,
+  parseOne:parseOne,diffCount:diffCount,
+  apply:applyOverwrite,restoreBuiltin:restoreBuiltin,
+  renderList:renderList,findExistingForFile:findExistingForFile,
+  targetInfo:targetInfo,dialog:function(){return dlg;},
+  state:function(){return state;}
+ };
+})();
+</script>
 </html>
 
