@@ -686,6 +686,9 @@
  * 오류 문구 한글 koreanizeError)에서 v104 → v105 로 올렸습니다 —
  * 아이콘 파일 4종(icon-512-maskable.png 포함)을 PRECACHE 에 넣어 이미 설치해 둔 기기도
  * 새 2안 아이콘을 받도록(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * 134판([수정본 저장] 0B 빈 파일 방지·정리 — Uint8Array 직접 쓰기 · 상태 오류 때 같은 핸들/신선한 핸들
+ * 재시도 · 빈 파일 handle.remove()/dir.removeEntry() 정리 · 안내 문구 · 설정 세그먼트 금테두리 둥글게)에서
+ * v105 → v106 으로 올렸습니다 — 134판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
  *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
  *   저장할 수 있습니다(activate 는 SQL_CACHE 도 남기고 지웁니다).
@@ -697,7 +700,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v105';
+const CACHE = 'global-bible-pwa-v106';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다

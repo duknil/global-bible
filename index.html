@@ -7011,7 +7011,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 133판 (v105)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 134판 (v106)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -20675,6 +20675,34 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
         어떤이름으로 저장되었는지도 알려줘."                                     (34판)
      · "글구 수정본 저장폴더는 원래 불러온 폴더로 저장되야지"                      (38판)
 
+   ── 134판 (v106 · 2026-12-25) — 0B 빈 파일 방지·정리 · 안내 문구 ──────────────────
+     사용자 제보
+       · "수정본 저장했더니 원본 파일이나 폴더 상태 가 바뀌어 다시 열어야 합니다.
+          다시 시도해 주세요 무슨 말이지?"
+       · "지금 문제가 저장하면 지정 폴더에는 0B로 저장됨과 동시에 그 바깥 폴더에
+          제대로된 파일이 같은이름으로 하나더 저장되네"
+     ① 지정 폴더 쓰기 성공률 —
+          · bytes(Uint8Array) 를 Blob 이 아니라 **Uint8Array 를 그대로** w.write 에 넘기고
+            createWritable({keepExistingData:false}) 로 연다.
+          · 실패(InvalidStateError 등)하면 w.abort() → 120ms 기다린 뒤 같은 핸들에
+            새 바이트 복사본(new Uint8Array)으로 한 번 더 → 그래도 안 되면 원본 폴더(dir)의
+            dir.getFileHandle(targetName,{create:true}) 로 **신선한 핸들**을 얻어 한 번 더.
+          · 핸들이 돌아온 직후 queryPermission({mode:'readwrite'}) 가 'prompt' 일 때만
+            requestPermission 을 한 번 시도(예외는 무시).
+     ② 0B 빈 파일 자동 정리 —
+          · 최종적으로 Direct 쓰기가 실패해 <a download> 폴백으로 넘어가기 직전,
+            picker 가 만든 파일을 handle.remove() → (없거나 실패하면) dir.removeEntry(handle.name)
+            순서로 지우고 성공 여부를 cleanedGhost: true/false 로 돌려줍니다.
+          · 옛 폴더 핸들(window.__bibleSourceDir)은 **지운 다음에** 버립니다.
+     ③ 안내 문구 —
+          · 지정 폴더에 성공: '{파일명}' 을(를) 원본을 불러온 폴더({폴더명})에 저장했습니다. (총 31,102절)
+          · Download 폴백(지움 성공): '{파일명}' 을(를) Download 폴더에 저장했습니다. (총 31,102절)
+            선택한 폴더에는 직접 저장하지 못해 빈 파일은 지우고 Download 폴더로 저장했습니다.
+          · Download 폴백(지움 실패): '{파일명}' 을(를) Download 폴더에 저장했습니다. (총 31,102절)
+            선택한 폴더에 직접 쓰지 못해 Download 폴더로 저장했습니다. 선택한 폴더에 0B 빈 파일이 남았다면 지워 주세요.
+          · '다시 시도해 주세요' 같은 오류 문구를 성공 안내 뒤에 붙이지 않습니다.
+          · 저장 자체가 실패했을 때만 '수정본 저장 실패: …' 를 표시합니다.
+
    ── 133판 (v105 · 2026-12-25) 보강 ─────────────────────────────────────────────
      · "수정본 저장하면 현재의 번역본 전체가 수정내용 포함되어 재저장 되어야 해."
        → 지금 장만이 아니라 IndexedDB 'edits' 저장소에 있는 **이 번역본(id)의 모든 수정 절**을
@@ -20698,15 +20726,13 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
      ② 사용자가 그 창에서 취소하면(AbortError) **내려받기로 넘어가지 않고** 깔끔하게
         멈춥니다. 취소했는데 Downloads 에 파일이 생기면 안 되니까요.
      ③ 저장 폴더 고르기가 없는 브라우저(안드로이드 크롬·삼성 인터넷 등 휴대폰 브라우저는
-        아직 이 기능이 없습니다)에서는 34판처럼 <a download> 로 내려받고, 상태 줄에
-        "'내려받기' 폴더에 저장되었습니다 — 폰 브라우저는 앱이 폴더를 직접 고를 수
-        없습니다" 라고 분명히 알려 줍니다.
+        아직 이 기능이 없습니다)에서는 34판처럼 <a download> 로 내려받습니다.
    이름은 34판 그대로 '{원본이름}(수정N).bdb' 이고, 번호는 **저장에 성공했을 때만**
    하나 올립니다(취소하거나 실패하면 같은 번호로 다시 시도).
 
    · 표 — CREATE TABLE Bible (book INTEGER, chapter INTEGER, verse INTEGER, btext TEXT)
    · 31,102절을 한 트랜잭션으로 넣습니다.
-   · 저장한 뒤 상태 줄에 "'개역한글(수정1).bdb' 을(를) 원본을 불러온 폴더에 저장했습니다.
+   · 저장한 뒤 상태 줄에 "'개역한글(수정1).bdb' 을(를) 원본을 불러온 폴더(폴더명)에 저장했습니다.
      (총 31,102절)" 처럼 어디에 어떤 이름으로 저장했는지 그대로 알려 줍니다. */
 (function(){
  'use strict';
@@ -20720,6 +20746,9 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
  var lastSave=null;
  /* startIn 핸들이 오래됐거나 옵션이 거부될 때 한 번 더 시도할 오류 이름들 */
  var PICKER_RETRY_NAMES={InvalidStateError:1,NotFoundError:1,SecurityError:1,NotAllowedError:1,TypeError:1};
+ /* 134판 — 쓰다가 상태 오류가 나면 abort 뒤 잠시 기다렸다가 한 번 더 시도할 오류 이름들 */
+ var WRITE_RETRY_NAMES={InvalidStateError:1,NotFoundError:1,NotReadableError:1,NoModificationAllowedError:1,UnknownError:1};
+ var RETRY_DELAY_MS=120;
 
  function $(id){return document.getElementById(id);}
  function say(text){var s=$('bibleEditStatus');if(s)s.textContent=text;}
@@ -20728,6 +20757,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   try{ console.error('[글로벌 바이블] 오류 원문:',e); }catch(_){}
   return '작업 중 오류가 발생했습니다. 다시 시도해 주세요.';
  }
+ function sleep(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
  function counts(){
   try{var o=JSON.parse(localStorage.getItem(COUNT_KEY)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}
  }
@@ -20884,18 +20914,23 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   opts.startIn=dir||'downloads';
   return opts;
  }
+ /* 134판 — {handle, usedDir} 를 돌려줍니다. startIn 없이 다시 고른 경우 usedDir=false 라
+    그 핸들을 원본 폴더(dir)의 파일로 착각하지 않습니다. */
  async function openSavePicker(name,dir){
   var pick=window.showSaveFilePicker;
   var opts=pickerOptions(name,dir);
-  try{ return await pick(opts); }
-  catch(e){
+  try{
+   var h=await pick(opts);
+   return {handle:h, usedDir:!!dir};
+  }catch(e){
    if(e&&e.name==='AbortError')throw e;
    /* 133판 — 핸들 상태 오류(InvalidStateError·NotFoundError·SecurityError·NotAllowedError·
       TypeError)는 startIn 핸들이 오래됐거나 types 가 거부된 것일 수 있어,
       핸들과 types 없이 한 번 더 시도합니다. */
    if(!(e&&PICKER_RETRY_NAMES[e.name]))throw e;
    if(e.name==='InvalidStateError'||e.name==='NotFoundError')dropStaleSourceDir();
-   return await pick({suggestedName:name});
+   var h2=await pick({suggestedName:name});
+   return {handle:h2, usedDir:false};
   }
  }
  function download(blob,name){
@@ -20907,12 +20942,34 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   setTimeout(function(){try{URL.revokeObjectURL(url);}catch(e){}},30000);
  }
 
- /* 핸들에 blob 을 씁니다. 실패하면 연 스트림을 abort() 로 정리하고 원래 오류를 던집니다. */
- async function tryWriteHandle(handle,blob){
+ /* ── 134판 — bytes 를 Uint8Array 뷰로 (Blob 이면 null) ─────────────────────────── */
+ function byteView(bytes){
+  try{
+   if(typeof ArrayBuffer!=='undefined'){
+    if(bytes instanceof ArrayBuffer)return new Uint8Array(bytes);
+    if(ArrayBuffer.isView(bytes))return new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+   }
+  }catch(_){ }
+  return null;
+ }
+ function copyBytes(bytes){
+  try{
+   var v=byteView(bytes);
+   if(v)return new Uint8Array(v);
+  }catch(_){ }
+  return null;
+ }
+
+ /* ── 134판 — 한 번의 쓰기 시도: createWritable({keepExistingData:false}) → write → close ── */
+ async function writeOnce(handle,payload){
   var w=null;
   try{
-   w=await handle.createWritable();
-   await w.write(blob);
+   try{ w=await handle.createWritable({keepExistingData:false}); }
+   catch(eOpt){
+    if(eOpt&&eOpt.name==='TypeError')w=await handle.createWritable();
+    else throw eOpt;
+   }
+   await w.write(payload);
    await w.close();
    return true;
   }catch(err){
@@ -20923,51 +20980,103 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   }
  }
 
+ /* 핸들에 bytes 를 씁니다. 134판 —
+      · bytes 가 Uint8Array 면 Blob 대신 그 Uint8Array 를 그대로 w.write 에 넘깁니다.
+      · 상태 오류면 abort → 120ms 뒤 같은 핸들에 새 바이트 복사본으로 **한 번 더** 씁니다.
+      · AbortError(사용자 취소)와 다시 시도하지 않을 오류는 그대로 던집니다. */
+ async function tryWriteHandle(handle,bytes,blob){
+  var view=byteView(bytes);
+  var payload=view||blob;
+  try{
+   return await writeOnce(handle,payload);
+  }catch(err){
+   if(err&&err.name==='AbortError')throw err;
+   if(!(err&&WRITE_RETRY_NAMES[err.name]))throw err;
+   try{ console.warn('[글로벌 바이블] 쓰기 상태 오류 — '+RETRY_DELAY_MS+'ms 뒤 같은 핸들로 한 번 더:',err); }catch(_){}
+   await sleep(RETRY_DELAY_MS);
+   return await writeOnce(handle,view?new Uint8Array(view):blob);
+  }
+ }
+
+ /* ── 134판 — picker 가 만든 빈 파일을 지웁니다. 실제로 지워졌으면 true ─────────── */
+ async function removeGhostFile(handle,dir,fallbackName){
+  var target='';
+  try{ target=(handle&&handle.name)||fallbackName||''; }catch(_){ target=fallbackName||''; }
+  if(handle&&typeof handle.remove==='function'){
+   try{ await handle.remove(); return true; }
+   catch(e1){ try{ console.error('[글로벌 바이블] 빈 파일 정리(handle.remove) 실패:',e1); }catch(_){} }
+  }
+  if(dir&&typeof dir.removeEntry==='function'&&target){
+   try{ await dir.removeEntry(target); return true; }
+   catch(e2){ try{ console.error('[글로벌 바이블] 빈 파일 정리(dir.removeEntry) 실패:',e2); }catch(_){} }
+  }
+  return false;
+ }
+
  /* bytes 를 name 으로 저장합니다.
-      → {ok:true, where:'folder'|'picker'|'download', name, dirName, bytes, asked, retried?, fallbackFrom?}
+      → {ok:true, where:'folder'|'picker'|'download', name, dirName, bytes, asked, cleanedGhost?}
       → {ok:false, canceled:true}
     ★ 폴더 고르기에서 취소하면 내려받기로 넘어가지 않습니다.
-    ★ createWritable/write/close 가 상태 오류로 실패하면 abort → 새 핸들 한 번 더 → 내려받기로 폴백. */
+    ★ 134판 — 직접 쓰기가 실패하면 abort → 같은 핸들 한 번 더 → 신선한 핸들 한 번 더 →
+      빈 파일을 지우고(cleanedGhost) <a download> 로 폴백. 지우기 성공 여부를 돌려줍니다. */
  async function saveFile(bytes,name){
   var blob=new Blob([bytes],{type:MIME});
   var pick=(typeof window.showSaveFilePicker==='function');
-  if(pick){
-   var dir=sourceDir();
-   var handle;
-   try{ handle=await openSavePicker(name,dir); }
-   catch(e){
-    if(e&&e.name==='AbortError'){
-     lastSave={ok:false,canceled:true,name:name};
-     return lastSave;
-    }
-    /* 폴더 고르기가 열리지 않는 브라우저(또는 핸들 오류) — 내려받기로 안전하게 */
-    try{ console.error('[글로벌 바이블] 저장 창 열기 실패 — 내려받기로 폴백:',e); }catch(_){}
-    download(blob,name);
-    lastSave={ok:true,where:'download',name:name,asked:name,dirName:'',bytes:blob.size,
-              fallbackFrom:koErr(e),error:String(e&&e.message||e)};
+  if(!pick){
+   download(blob,name);
+   lastSave={ok:true,where:'download',name:name,asked:name,dirName:'',bytes:blob.size,cleanedGhost:null,via:'no-picker'};
+   return lastSave;
+  }
+  var dir=sourceDir();
+  var picked;
+  try{ picked=await openSavePicker(name,dir); }
+  catch(e){
+   if(e&&e.name==='AbortError'){
+    lastSave={ok:false,canceled:true,name:name};
     return lastSave;
    }
-   try{
-    await tryWriteHandle(handle,blob);
-    lastSave={ok:true,where:dir?'folder':'picker',name:(handle.name||name),dirName:dir?(dir.name||''):'',
-              bytes:blob.size,asked:name};
-    return lastSave;
-   }catch(e){
-    if(e&&e.name==='AbortError'){
-     lastSave={ok:false,canceled:true,name:name};
-     return lastSave;
+   /* 폴더 고르기가 열리지 않는 브라우저(또는 핸들 오류) — 내려받기로 안전하게 */
+   try{ console.error('[글로벌 바이블] 저장 창 열기 실패 — 내려받기로 폴백:',e); }catch(_){}
+   download(blob,name);
+   lastSave={ok:true,where:'download',name:name,asked:name,dirName:'',bytes:blob.size,
+             cleanedGhost:null,via:'picker-failed',fallbackFrom:koErr(e),error:String(e&&e.message||e)};
+   return lastSave;
+  }
+  var handle=picked&&picked.handle;
+  /* 134판 — picker 가 startIn 없이 다시 골랐다면 원본 폴더(dir)로 쓰지 않습니다 */
+  if(!picked||!picked.usedDir)dir=null;
+  var targetName=(handle&&handle.name)||name;
+
+  /* 134판 ④ — 권한이 'prompt' 일 때만 한 번 묻습니다(예외는 무시) */
+  try{
+   if(handle&&typeof handle.queryPermission==='function'){
+    var perm=await handle.queryPermission({mode:'readwrite'});
+    if(perm==='prompt'&&typeof handle.requestPermission==='function'){
+     try{ await handle.requestPermission({mode:'readwrite'}); }catch(_){ }
     }
-    try{ console.error('[글로벌 바이블] 수정본 쓰기 실패 — 새 핸들/내려받기로 폴백:',e); }catch(_){}
-    if(e&&(e.name==='InvalidStateError'||e.name==='NotFoundError'))dropStaleSourceDir();
-    /* 한 번 더 — 원본 폴더에 같은 이름으로 신선한 핸들을 열어 재시도 */
+   }
+  }catch(_){ }
+
+  try{
+   await tryWriteHandle(handle,bytes,blob);
+   lastSave={ok:true,where:dir?'folder':'picker',name:targetName,dirName:dir?(dir.name||''):'',
+             bytes:blob.size,asked:name};
+   return lastSave;
+  }catch(e){
+   if(e&&e.name==='AbortError'){
+    lastSave={ok:false,canceled:true,name:name};
+    return lastSave;
+   }
+   try{ console.error('[글로벌 바이블] 수정본 쓰기 실패 — 새 핸들/내려받기로 폴백:',e); }catch(_){}
+   var lastErr=e;
+   /* 134판 ① — 원본 폴더에 같은 이름으로 신선한 핸들을 열어 한 번 더 */
+   if(dir&&typeof dir.getFileHandle==='function'){
     var fresh=null;
-    try{
-     if(dir&&typeof dir.getFileHandle==='function')fresh=await dir.getFileHandle((handle.name||name),{create:true});
-    }catch(_){ fresh=null; }
+    try{ fresh=await dir.getFileHandle(targetName,{create:true}); }catch(_){ fresh=null; }
     if(fresh){
      try{
-      await tryWriteHandle(fresh,blob);
-      lastSave={ok:true,where:'folder',name:(fresh.name||handle.name||name),dirName:(dir.name||''),
+      await tryWriteHandle(fresh,copyBytes(bytes)||bytes,blob);
+      lastSave={ok:true,where:'folder',name:(fresh.name||targetName),dirName:(dir.name||''),
                 bytes:blob.size,asked:name,retried:true};
       return lastSave;
      }catch(e2){
@@ -20975,23 +21084,21 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
        lastSave={ok:false,canceled:true,name:name};
        return lastSave;
       }
+      lastErr=e2;
       try{ console.error('[글로벌 바이블] 새 핸들로도 쓰기 실패 — 내려받기로 폴백:',e2); }catch(_){}
-      download(blob,name);
-      lastSave={ok:true,where:'download',name:name,asked:name,dirName:'',bytes:blob.size,
-                fallbackFrom:koErr(e2),error:String(e2&&e2.message||e2)};
-      return lastSave;
      }
     }
-    /* 최종 폴백 — <a download> 로 실제 저장 */
-    download(blob,name);
-    lastSave={ok:true,where:'download',name:name,asked:name,dirName:'',bytes:blob.size,
-              fallbackFrom:koErr(e),error:String(e&&e.message||e)};
-    return lastSave;
    }
+   /* 134판 ② — <a download> 폴백 직전, picker 가 만든 빈 파일을 지웁니다.
+      (오래된 폴더 핸들은 지우기를 시도한 **뒤에** 버립니다 — 먼저 버리면 removeEntry 를 못 씁니다.) */
+   var cleaned=await removeGhostFile(handle,dir,targetName);
+   if(lastErr&&(lastErr.name==='InvalidStateError'||lastErr.name==='NotFoundError'))dropStaleSourceDir();
+   download(blob,targetName);
+   lastSave={ok:true,where:'download',name:targetName,asked:name,dirName:'',bytes:blob.size,
+             cleanedGhost:cleaned,via:'write-failed',
+             fallbackFrom:koErr(lastErr),error:String(lastErr&&lastErr.message||lastErr)};
+   return lastSave;
   }
-  download(blob,name);
-  lastSave={ok:true,where:'download',name:name,asked:name,dirName:'',bytes:blob.size};
-  return lastSave;
  }
 
  async function run(){
@@ -21015,14 +21122,21 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    var total='(총 '+verses.length.toLocaleString('ko-KR')+'절)';
    var shown=(res&&res.name)?res.name:pick.name;
    if(res&&res.where==='folder'){
-    say("'"+shown+"' 을(를) 원본을 불러온 폴더("+res.dirName+")에 저장했습니다. "+total
-        +(res.retried?' 파일 상태가 바뀌어 새로 연 파일에 다시 저장했습니다.':''));
+    say("'"+shown+"' 을(를) 원본을 불러온 폴더("+res.dirName+")에 저장했습니다. "+total);
    }else if(res&&res.where==='picker'){
     say("'"+shown+"' 이름으로 고른 폴더에 저장했습니다. "+total);
-   }else{
-    say("'"+shown+"' 이름으로 내려받기 폴더에 저장했습니다. "+total
-        +' 폰 브라우저(안드로이드 크롬 등)는 앱이 저장 폴더를 직접 고를 수 없어 내려받기 폴더에 들어갑니다.'
-        +(res&&res.fallbackFrom?' (파일을 직접 쓰지 못해 내려받기로 저장했습니다: '+res.fallbackFrom+')':''));
+   }else if(res&&res.where==='download'){
+    if(res.cleanedGhost===true){
+     say("'"+shown+"' 을(를) Download 폴더에 저장했습니다. "+total
+         +' 선택한 폴더에는 직접 저장하지 못해 빈 파일은 지우고 Download 폴더로 저장했습니다.');
+    }else if(res.cleanedGhost===false){
+     say("'"+shown+"' 을(를) Download 폴더에 저장했습니다. "+total
+         +' 선택한 폴더에 직접 쓰지 못해 Download 폴더로 저장했습니다. 선택한 폴더에 0B 빈 파일이 남았다면 지워 주세요.');
+    }else if(res.via==='picker-failed'){
+     say("'"+shown+"' 을(를) Download 폴더에 저장했습니다. "+total+' 저장 창을 열지 못해 Download 폴더로 저장했습니다.');
+    }else{
+     say("'"+shown+"' 을(를) Download 폴더에 저장했습니다. "+total+' 이 브라우저는 저장 폴더를 직접 고를 수 없어 Download 폴더에 저장됩니다.');
+    }
    }
    return res;
   }catch(e){
@@ -21049,7 +21163,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'133판 (v105)',
+  appVersion:'134판 (v106)',
   run:run,
   saveFile:saveFile,
   buildBdb:buildBdb,
@@ -24950,8 +25064,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='133판';
- var SW_VERSION='v105';
+ var APP_VERSION='134판';
+ var SW_VERSION='v106';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -55757,6 +55871,28 @@ html #bibleTtsPanel .bible-tts-actions #bibleTtsPlay{padding:6px 0px!important}
    같은 값으로 되돌립니다. */
 html body .back-to-top-wrap.b83-dock #previousBodyBtn.previous-body-btn{
   box-shadow:inset 0 0 0 1px rgba(248,222,138,.35),0 1px 2px rgba(9,30,54,.18)!important;
+}
+</style>
+<style id="book134-style">
+/* ── 134판 (v106 · 2026-12-25) — 설정 세그먼트 금테두리 둥글게 ──────────────────
+   사용자 제보: "설정에서 세례와 유지,초기화 버튼이 금테두리가 라운드로 안되고 사각인데 확인해봐"
+   · `.b91-baptism-seg`(세례 | 침례): 바깥 테두리 반지름 8px · 테두리 1px → 안쪽 7px
+   · `.b116-keep-seg`(유지 | 초기화): 바깥 테두리 반지름 9px · 테두리 1px → 안쪽 8px
+   · 활성 버튼(.active)에는 132판 테마의 금테두리(1.5px → 화면 1px)가 둘러지므로,
+     바깥쪽 모서리(첫째 칸 왼쪽 / 마지막 칸 오른쪽)를 부모의 **안쪽 반지름**에 맞춘다.
+     (기존 `border-radius:0!important` 보다 센 선택자로 뒤에서 덮어쓴다)
+   · 높이·padding·글자 자리·바깥 테두리 두께는 그대로 — 1px도 움직이지 않는다. */
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:first-child.active{
+  border-radius:7px 0 0 7px!important;
+}
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:last-child.active{
+  border-radius:0 7px 7px 0!important;
+}
+#settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z):first-child.active{
+  border-radius:8px 0 0 8px!important;
+}
+#settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z):last-child.active{
+  border-radius:0 8px 8px 0!important;
 }
 </style>
 </html>
