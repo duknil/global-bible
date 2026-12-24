@@ -669,10 +669,11 @@
  * 즉시 적용 · book107-early-scroll 의 window.scrollY shim 이 body(읽기 탭 스크롤 상자)를 읽도록
  * 고침 · restoreLastReadPositionV65 즉시 복원 · book128-style 가로 넘침 0)에서
  * v99 → v100 으로 올렸습니다 — 128판 껍데기(index.html)가 바뀌었으니
+ * (129판에서) v100 → v101 로 올렸습니다 — 129판 껍데기(index.html)가 바뀌었으니
  * 이미 앱을 설치해 둔 기기도 새 껍데기를 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
  */
 
-const CACHE = 'global-bible-pwa-v100';
+const CACHE = 'global-bible-pwa-v101';
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
