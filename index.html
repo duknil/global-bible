@@ -23,8 +23,8 @@
         (book40-font-family-js 의 FONTS 표 16종 · LEVELS 3단계와 같은 값).
      ② 저장된 1종의 글꼴 파일만 <link rel="preload" as="font" crossorigin> 로 미리 받습니다.
      ③ html.b127-fontwait 를 켜 두고, 바로 뒤 book127-fontwait-js 가 document.fonts 로
-        글꼴 준비를 확인해 즉시(캐시 적중이면 0ms) 풀어 줍니다 — 최대 650ms.
-        (이 스크립트의 1500ms 안전 시계도 따로 있어 본문이 영구히 숨지 않습니다.)
+        글꼴 준비를 확인해 즉시(캐시 적중이면 0ms) 풀어 줍니다 — 최대 2000ms.
+        (이 스크립트의 2600ms 안전 시계도 따로 있어 본문이 영구히 숨지 않습니다.)
    나머지 40판 book40-font-family-js 가 파일 끝에서 같은 값을 다시 씁니다(충돌 없음 —
    같게 저장돼 있고, 설정에서 글씨체를 바꿀 때의 저장·즉시 적용도 그대로입니다). */
 (function(){
@@ -81,37 +81,58 @@
   root.setAttribute('data-b127-weight',weightId);
  }catch(e){}
 
- /* ② 저장된 1종만 preload — 굵게(>=600)면 굵은 파일이 있으면 그것 */
+ /* ② 저장된 글씨체 preload — 130판: 본문 얼굴(400) + 절 번호가 쓰는 굵은 얼굴(700)까지
+    함께 미리 받습니다. 굵게(>=600)를 고르면 본문도 굵은 파일이므로 그것 하나만.
+    같은 주소가 이미 있으면 중복으로 넣지 않습니다. */
  var preloadUrl=null;
+ var preloadUrls=[];
  try{
-  preloadUrl=(pair[0]>=600&&f.b)?f.b:f.u;
-  if(preloadUrl){
+  preloadUrls=[];
+  if(pair[0]>=600&&f.b)preloadUrls.push(f.b);
+  else{
+   if(f.u)preloadUrls.push(f.u);
+   if(f.b&&f.b!==f.u)preloadUrls.push(f.b);
+  }
+  preloadUrl=preloadUrls[0]||null;
+  var h=document.head||document.getElementsByTagName('head')[0]||root;
+  var existingPreloads=[];
+  try{
+   var pls=h.querySelectorAll?h.querySelectorAll('link[rel="preload"][as="font"]'):[];
+   for(var pi=0;pi<pls.length;pi++)existingPreloads.push(pls[pi].href||'');
+  }catch(e){}
+  for(var pu=0;pu<preloadUrls.length;pu++){
+   var url=preloadUrls[pu];
+   if(!url)continue;
+   var dup=false;
+   for(var pe=0;pe<existingPreloads.length;pe++){if(existingPreloads[pe]===url)dup=true;}
+   if(dup)continue;
    var l=document.createElement('link');
-   l.id='b127-font-preload';
+   l.id=(pu===0?'b127-font-preload':'b130-font-preload-bold');
    l.rel='preload';
    l.as='font';
    l.crossOrigin='anonymous';
-   l.href=preloadUrl;
+   l.href=url;
    l.setAttribute('data-b127-font',fontId);
-   if(/\.woff2(\?|$)/i.test(preloadUrl))l.type='font/woff2';
-   else if(/\.woff(\?|$)/i.test(preloadUrl))l.type='font/woff';
-   var h=document.head||document.getElementsByTagName('head')[0]||root;
+   l.setAttribute('data-b130-preload',pu===0?'body':'bold');
+   if(/\.woff2(\?|$)/i.test(url))l.type='font/woff2';
+   else if(/\.woff(\?|$)/i.test(url))l.type='font/woff';
    h.appendChild(l);
+   existingPreloads.push(l.href);
   }
  }catch(e){}
 
- /* ③ 첫 본문 그리기 보류 — book127-fontwait-js 가 준비되는 대로(또는 650ms 뒤) 풉니다 */
+ /* ③ 첫 본문 그리기 보류 — book127-fontwait-js 가 준비되는 대로(또는 2000ms 뒤) 풉니다 */
  try{ root.classList.add('b127-fontwait'); }catch(e){}
  window.__b127FontBoot={
   fontId:fontId,weightId:weightId,firstFamily:f.f,weight:pair[0],
-  stack:f.s,preload:preloadUrl,blockMs:650
+  stack:f.s,preload:preloadUrl,preloads:preloadUrls,blockMs:2000
  };
  window.__b127.fontBoot=window.__b127FontBoot;
  window.__b127.fontWait={reason:'pending',ms:0,font:fontId,family:f.f};
 
  /* 안전 시계 — book127-fontwait-js 가 어떤 이유로 못 돌아도 본문이 영구히 숨지 않게 */
  try{
-  setTimeout(function(){
+  window.__b127Watchdog=setTimeout(function(){
    try{
     if(root.classList.contains('b127-fontwait')){
      root.classList.remove('b127-fontwait');
@@ -121,7 +142,7 @@
       window.__b127.fontWait.reason='watchdog';
     }
    }catch(e){}
-  },1500);
+  },2600);
  }catch(e){}
 })();
 </script>
@@ -420,6 +441,20 @@ html #bibleTtsPanel .bible-tts-actions #bibleTtsContinuous{
   letter-spacing:-.25px!important;
   white-space:nowrap!important;
   padding:7px 1px!important;
+}
+</style>
+<style id="book130-style">/* ══════════════════════════════════════════════════════════════════════════════
+   130판 (v102) — 머리글 제목(brand h1) 줄 상자 고정 (PC 넓은 화면)
+   PC 에서 .brand h1 은 line-height:normal 이라, 화면 글씨체(Noto Sans KR 700)가
+   늦게 도착하면 줄 높이가 25px → 29px 로 바뀌며 제목이 위로 2px 밀렸습니다
+   (130판 프로브 pc1280_kyobo_vslow 실측 h1 Δy -2px · Δh +4px).
+   최종 줄 높이(20px × 1.45 = 29px)를 첫 그림부터 고정해 글씨체 도착과 무관하게
+   제목 자리가 움직이지 않게 합니다. 모바일(≤650px)은 이미 line-height:1.15 고정.
+   ══════════════════════════════════════════════════════════════════════════════ */
+@media (min-width:651px){
+  body > header .brand-main h1{
+    line-height:29px!important;
+  }
 }
 </style>
 <style id="book107-critical-head">
@@ -2544,7 +2579,7 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
      · 단일 HTML 에서 fonts/ 폴더가 없어 첫 글꼴 이름(로컬 @font-face)이 실패하면,
        같은 글씨체의 CDN 별칭(리디바탕 → '리디바탕', 마루 부리 → '마루 부리')이 있으면
        그 별칭을 받아 기다립니다(같은 글씨체가 그려지므로 깜빡이지 않게).
-     · 받지 못하거나(error) 650ms 가 지나면(timeout) 그때도 풀어 줍니다 — 글자가
+     · 받지 못하거나(error) 2000ms 가 지나면(timeout) 그때도 풀어 줍니다 — 글자가
        영구히 안 보이는 일은 없습니다(폰트 쪽 font-display 가 block 의 3초 복구도 그대로).
    노출은 html.b127-fontreveal 의 0.12s opacity 전환으로 부드럽게 이어집니다. */
 (function(){
@@ -2554,15 +2589,22 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
  var root=document.documentElement;
  if(!b||!root)return;
  window.__b127FontWait=1;
+ /* 130판 — 부트의 안전 시계는 부트 스크립트가 돈 순간부터 2.6초라, @font-face 를 다 읽고 이
+    스크립트가 도는 순간까지(느린 기기에서 ~1초)를 깎아 먹었습니다. 여기서 부트 시계를 끄고
+    이 스크립트가 돈 순간부터 MAX_MS+600ms(2600ms)에 반드시 본문을 깨우는 안전 시계를 새로 겁니다. */
+ try{ if(window.__b127Watchdog)clearTimeout(window.__b127Watchdog); }catch(e){}
+ window.__b127WatchdogOwn=0;
  var t0=(window.performance&&performance.now)?performance.now():0;
  function now(){return ((window.performance&&performance.now)?performance.now():0)-t0;}
- var MAX_MS=b.blockMs||650;
+ var MAX_MS=b.blockMs||2000;
  var done=false,timer=0;
+ try{ window.__b127WatchdogOwn=setTimeout(function(){ if(!done)finish('watchdog'); },MAX_MS+600); }catch(e){}
  if(!window.__b127)window.__b127={installed:true,version:'127판 (v99)'};
  function finish(reason){
   if(done)return;
   done=true;
   if(timer){try{clearTimeout(timer);}catch(e){}timer=0;}
+  try{ if(window.__b127WatchdogOwn){clearTimeout(window.__b127WatchdogOwn);window.__b127WatchdogOwn=0;} }catch(e){}
   try{root.classList.remove('b127-fontwait');root.classList.add('b127-fontreveal');}catch(e){}
   try{setTimeout(function(){try{root.classList.remove('b127-fontreveal');}catch(e){}},200);}catch(e){}
   window.__b127.fontWait={reason:reason,ms:Math.max(0,Math.round(now())),font:b.fontId,family:b.firstFamily,blockMs:MAX_MS};
@@ -6781,7 +6823,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 129판 (v101)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 130판 (v102)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -21269,6 +21311,108 @@ html.b34-dragging body{
  window.__b39FontFamilyState=window.__b40FontStyleState;
 })();
 </script>
+<script id="book130-fontcache-js">
+/* ══════════════════════════════════════════════════════════════════════════════
+   130판 (v102) — 고른 글씨체를 서비스 워커의 영구 글씨체 캐시(global-bible-fonts-v1)에
+   미리 받아 둡니다 (CACHE_FONT 메시지). 다음 앱 실행부터는 망을 타지 않고 캐시에서
+   즉시 꺼내 씁니다.
+
+   · 글씨체를 고를 때(setFont·setWeight·apply·reset·격자 단추) 그 글씨체 파일
+     (본문 얼굴 + 굵은 얼굴)을 URL 로 보냅니다. CDN 글씨체만 보냅니다(로컬 글씨체는
+     서비스 워커 껍데기 캐시가 그대로 맡습니다).
+   · 앱을 열면 저장된 글씨체도 한 번 보내 둡니다 — 이전 판에서 쓰던 글씨체가 아직
+     영구 캐시에 없을 때 채워 두기 위해서입니다.
+   · 워커가 돌려주는 CACHE_FONT_DONE 응답은 window.__b130FontCache.responses 에 남습니다.
+   버전: 130판 (v102) · window.__b130 / window.__b130FontCache
+   ══════════════════════════════════════════════════════════════════════════════ */
+(function(){
+ "use strict";
+ if(window.__b130FontCache)return;
+ window.__b130FontCache={installed:true,version:'130판 (v102)',sent:0,skipped:0,last:null,responses:[]};
+ window.__b130={installed:true,version:'130판 (v102)',fontCache:true};
+ var URLS={
+  'ownglyph-pdh':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/2411-3@1.0/Ownglyph_ParkDaHyun.woff2',b:null},
+  'gangwon-modu':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFLightA.woff',b:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEdu_OTFBoldA.woff'},
+  'omyu-pretty':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-01@1.0/omyu_pretty.woff2',b:null},
+  'kyobo-2019':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@1.0/KyoboHand.woff',b:null},
+  'griun-fromsol':{u:'https://cdn.jsdelivr.net/gh/Project-Noonnu/2607161334@griun-fromsol-rg/griun-fromsol-rg/Griun_Fromsol-Rg.woff2',b:null},
+  'ownglyph-uiyeun':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105@1.1/Uiyeun.woff',b:null},
+  'maplestory':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFLight.woff',b:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff'},
+  'ownglyph-concon':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/2412-1@1.0/Ownglyph_corncorn-Rg.woff2',b:null},
+  'gangwon-saeeum':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEduSaeeum_OTFMediumA.woff',b:null},
+  'meetme':{u:'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2402_1@1.0/Ownglyph_meetme-Rg.woff2',b:null}
+ };
+ var lastKey='';
+ function urlsFor(id){
+  var f=URLS[id]; if(!f)return [];
+  var out=[]; if(f.u)out.push(f.u); if(f.b&&f.b!==f.u)out.push(f.b); return out;
+ }
+ function target(){
+  try{
+   if(!('serviceWorker' in navigator))return null;
+   if(navigator.serviceWorker.controller)return Promise.resolve(navigator.serviceWorker.controller);
+   return navigator.serviceWorker.ready.then(function(reg){return reg&&reg.active?reg.active:null;}).catch(function(){return null;});
+  }catch(e){return null;}
+ }
+ function request(id,reason){
+  var urls=urlsFor(id);
+  if(!urls.length){window.__b130FontCache.skipped++;return false;}
+  var cur=window.__b40FontStyleState||{};
+  var weight=cur.currentWeight||'normal';
+  var key=id+'|'+weight+'|'+urls.join(',');
+  if(key===lastKey){window.__b130FontCache.skipped++;return false;}
+  lastKey=key;
+  var p=target();
+  if(!p){window.__b130FontCache.skipped++;return false;}
+  try{
+   p.then(function(sw){
+    if(!sw)return;
+    sw.postMessage({type:'CACHE_FONT',font:id,weight:weight,urls:urls,reason:reason||'select'});
+    window.__b130FontCache.sent++;
+    window.__b130FontCache.last={font:id,weight:weight,urls:urls,reason:reason||'select',at:Math.round(performance.now())};
+   });
+   return true;
+  }catch(e){window.__b130FontCache.skipped++;return false;}
+ }
+ window.__b130FontCache.request=request;
+ function currentId(){ try{ var st=window.__b40FontStyleState; return st&&st.current?st.current:null; }catch(e){ return null; } }
+ function hook(){
+  var st=window.__b40FontStyleState;
+  if(!st)return false;
+  ['setFont','setWeight','apply','reset'].forEach(function(name){
+   if(typeof st[name]!=='function'||st[name].__b130)return;
+   var orig=st[name];
+   var wrapped=function(){ var r=orig.apply(this,arguments); try{ request(currentId(),name); }catch(e){} return r; };
+   wrapped.__b130=1;
+   try{ st[name]=wrapped; }catch(e){}
+  });
+  return true;
+ }
+ if(!hook()){
+  var tries=0;
+  var iv=setInterval(function(){ if(hook()||++tries>40)clearInterval(iv); },150);
+ }
+ try{
+  document.addEventListener('click',function(e){
+   var t=e.target; if(!t||!t.closest)return;
+   if(t.closest('.font-choice[data-font]')||t.closest('.weight-choice[data-weight]')) setTimeout(function(){request(currentId(),'click');},0);
+  },true);
+ }catch(e){}
+ try{
+  if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener){
+   navigator.serviceWorker.addEventListener('message',function(e){
+    try{
+     var d=e.data;
+     if(d&&d.type==='CACHE_FONT_DONE'){
+      window.__b130FontCache.responses.push({t:Math.round(performance.now()),font:d.font,reason:d.reason||null,results:d.results});
+     }
+    }catch(_){}
+   });
+  }
+ }catch(e){}
+ try{ setTimeout(function(){ request(currentId(),'boot'); },600); }catch(e){}
+})();
+</script>
 
 <script id="book40-verse-runs-js">
 /* ── 40판 — 이어서 고른 절에 '묶음' 표시를 붙입니다 ───────────────────────────────
@@ -24357,8 +24501,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='129판';
- var SW_VERSION='v101';
+ var APP_VERSION='130판';
+ var SW_VERSION='v102';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */

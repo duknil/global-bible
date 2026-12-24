@@ -671,9 +671,20 @@
  * v99 → v100 으로 올렸습니다 — 128판 껍데기(index.html)가 바뀌었으니
  * (129판에서) v100 → v101 로 올렸습니다 — 129판 껍데기(index.html)가 바뀌었으니
  * 이미 앱을 설치해 둔 기기도 새 껍데기를 확실히 받도록(옛 캐시는 activate 에서 지웁니다).
+ * 130판(앱을 열 때 글씨체를 늦게 받아 본문이 한 줄 정도 밀리던 현상 제거 — 글씨체 대기 상한
+ * 650 → 2000ms · 안전 시계 1500 → 2600ms · 굵은 얼굴(700)까지 함께 preload ·
+ * 고른 글씨체를 워커에 CACHE_FONT 로 알려 미리 받기)에서 v101 → v102 로 올렸습니다 —
+ * 130판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * ★ 130판 — 글씨체 전용 영구 캐시 global-bible-fonts-v1 을 따로 둡니다.
+ *   고른 글씨체(눈누 jsDelivr CDN 10종)는 한 번 받으면 이 캐시에 남아, 껍데기 캐시 이름이
+ *   올라가도(v102 → v103 …) 지워지지 않고 다음 실행부터 캐시에서 즉시(수 ms) 나옵니다.
+ *   · activate 는 CACHE_PREFIX 로 시작하는 캐시 중 CACHE 와 FONT_CACHE 만 남기고 지웁니다.
+ *   · 옛 껍데기 캐시에 들어 있던 CDN 글씨체는 지우기 전에 FONT_CACHE 로 옮겨 둡니다.
+ *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v101';
+const CACHE = 'global-bible-pwa-v102';
+const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
@@ -772,8 +783,28 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE)
-        .map((key) => caches.delete(key))
+        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE && key !== FONT_CACHE)
+        .map(async (key) => {
+          /* 130판 — 옛 껍데기 캐시에 들어 있던 CDN 글씨체는 지우기 전에 영구 글씨체 캐시로 옮깁니다 */
+          try {
+            const old = await caches.open(key);
+            const reqs = await old.keys();
+            const cdnReqs = reqs.filter((r) => {
+              try { return isCdnFont(new URL(r.url)); } catch (e) { return false; }
+            });
+            if (cdnReqs.length) {
+              const fontCache = await caches.open(FONT_CACHE);
+              for (const r of cdnReqs) {
+                try {
+                  if (await fontCache.match(r.url, { ignoreSearch: true })) continue;
+                  const res = await old.match(r);
+                  if (res) await fontCache.put(r.url, res);
+                } catch (e) { /* 한 파일 실패는 무시 */ }
+              }
+            }
+          } catch (e) { /* 옮기기 실패는 무시 — 원래대로 지웁니다 */ }
+          await caches.delete(key);
+        })
     );
     await self.clients.claim();
   })());
@@ -825,12 +856,20 @@ self.addEventListener('fetch', (event) => {
     if (!isCdnFont(url)) return;                           // 124판 — 새 글씨체 CDN 만 캐시
     event.respondWith((async () => {
       try {
-        const cache = await caches.open(CACHE);
-        const hit = await cache.match(req.url, { ignoreSearch: true });
+        /* 130판 — CDN 글씨체는 영구 글씨체 캐시(global-bible-fonts-v1)에 담습니다.
+           판이 올라가도 지워지지 않아 다음 실행부터는 망을 타지 않고 즉시 나옵니다. */
+        const fontCache = await caches.open(FONT_CACHE);
+        const hit = await fontCache.match(req.url, { ignoreSearch: true });
         if (hit) return hit;
+        const shell = await caches.open(CACHE);                 // 예전 껍데기 캐시에 있던 한 벌
+        const legacy = await shell.match(req.url, { ignoreSearch: true });
+        if (legacy) {
+          try { await fontCache.put(req.url, legacy.clone()); } catch (err) { /* 저장 실패는 무시 */ }
+          return legacy;
+        }
         const res = await fetch(req);
         if (res && res.ok) {
-          try { await cache.put(req.url, res.clone()); } catch (err) { /* 저장 실패는 무시 */ }
+          try { await fontCache.put(req.url, res.clone()); } catch (err) { /* 저장 실패는 무시 */ }
         }
         return res;
       } catch (err) {
@@ -908,8 +947,47 @@ self.addEventListener('message', (event) => {
   const data = event.data;
   if (data === 'SKIP_WAITING' || (data && data.type === 'SKIP_WAITING')) self.skipWaiting();
   if (data === 'VERSION' || (data && data.type === 'VERSION')) {
-    const reply = { type: 'VERSION', cache: CACHE };
+    const reply = { type: 'VERSION', cache: CACHE, fontCache: FONT_CACHE };
     if (event.source) event.source.postMessage(reply);
     if (event.ports && event.ports[0]) event.ports[0].postMessage(reply);
+  }
+  /* 130판 — 화면이 고른 글씨체(CDN 글씨체 URL 들)를 미리 받아 영구 글씨체 캐시에 담아 둡니다.
+     {type:'CACHE_FONT', url:'…'} 또는 {type:'CACHE_FONT', urls:[…]} · 끝나면 CACHE_FONT_DONE 응답. */
+  if (data && data.type === 'CACHE_FONT') {
+    const list = [];
+    if (typeof data.url === 'string') list.push(data.url);
+    if (Array.isArray(data.urls)) {
+      for (const u of data.urls) if (typeof u === 'string') list.push(u);
+    }
+    if (!list.length) return;
+    event.waitUntil((async () => {
+      const results = [];
+      try {
+        const fontCache = await caches.open(FONT_CACHE);
+        for (const raw of list) {
+          try {
+            const u = new URL(raw, self.location.href);
+            if (!isCdnFont(u)) { results.push({ url: raw, ok: false, reason: 'not-cdn-font' }); continue; }
+            const abs = u.href;
+            const have = await fontCache.match(abs, { ignoreSearch: true });
+            if (have) { results.push({ url: abs, ok: true, cached: true }); continue; }
+            const res = await fetch(new Request(abs, { mode: 'cors', credentials: 'omit' }));
+            if (res && res.ok) {
+              try { await fontCache.put(abs, res.clone()); } catch (err) { /* 저장 실패는 무시 */ }
+              results.push({ url: abs, ok: true, cached: false });
+            } else {
+              results.push({ url: abs, ok: false, status: res ? res.status : 0 });
+            }
+          } catch (err) {
+            results.push({ url: raw, ok: false, reason: 'fetch-error' });
+          }
+        }
+      } catch (err) {
+        results.push({ url: null, ok: false, reason: 'cache-error' });
+      }
+      const reply = { type: 'CACHE_FONT_DONE', font: data.font || null, reason: data.reason || null, results: results };
+      if (event.source) event.source.postMessage(reply);
+      if (event.ports && event.ports[0]) event.ports[0].postMessage(reply);
+    })());
   }
 });
