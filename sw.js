@@ -682,6 +682,13 @@
  * 132판(딥틸 그라데이션 + 금테두리 테마 — 상단 헤더 바 · 읽기표/설정 · 활성 탭 ·
  * 앱 안의 모든 진녹색 버튼)에서 v103 → v104 로 올렸습니다 —
  * 132판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * 133판(앱 아이콘 2안(딥틸 금테) 확정 · [수정본 저장] 전체 수정 반영·상태 오류 폴백 ·
+ * 오류 문구 한글 koreanizeError)에서 v104 → v105 로 올렸습니다 —
+ * 아이콘 파일 4종(icon-512-maskable.png 포함)을 PRECACHE 에 넣어 이미 설치해 둔 기기도
+ * 새 2안 아이콘을 받도록(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
+ *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
+ *   저장할 수 있습니다(activate 는 SQL_CACHE 도 남기고 지웁니다).
  * ★ 130판 — 글씨체 전용 영구 캐시 global-bible-fonts-v1 을 따로 둡니다.
  *   고른 글씨체(눈누 jsDelivr CDN 10종)는 한 번 받으면 이 캐시에 남아, 껍데기 캐시 이름이
  *   올라가도(v102 → v103 …) 지워지지 않고 다음 실행부터 캐시에서 즉시(수 ms) 나옵니다.
@@ -690,8 +697,9 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v104';
+const CACHE = 'global-bible-pwa-v105';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
+const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
@@ -720,12 +728,24 @@ function isCdnFont(url) {
          /\.woff2?$/i.test(url.pathname);
 }
 
+/* ── 133판 — sql.js(SQLite) 엔진 CDN ─────────────────────────────────────────
+   [수정본 저장]이 쓰는 sql-wasm.js · sql-wasm.wasm (cdnjs, sql.js 1.10.3).
+   cdnjs 는 Access-Control-Allow-Origin:* · cross-origin-resource-policy: cross-origin 이라
+   CORS 로 받아 전용 캐시(SQL_CACHE)에 넣고, 다음부터는 망이 없어도 캐시에서 내줍니다.
+   (글씨체 캐시 FONT_CACHE · global-bible-fonts-v1 규칙은 그대로 둡니다.) */
+const SQL_CDN_HOST = 'cdnjs.cloudflare.com';
+const SQL_JS_PATH = /^\/ajax\/libs\/sql\.js\/1\.10\.3\/sql-wasm\.(?:js|wasm)$/;
+function isSqlCdn(url) {
+  return url.hostname === SQL_CDN_HOST && SQL_JS_PATH.test(url.pathname);
+}
+
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
+  './icon-512-maskable.png',
   './apple-touch-icon.png'
 ];
 
@@ -790,7 +810,7 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE && key !== FONT_CACHE)
+        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE && key !== FONT_CACHE && key !== SQL_CACHE)
         .map(async (key) => {
           /* 130판 — 옛 껍데기 캐시에 들어 있던 CDN 글씨체는 지우기 전에 영구 글씨체 캐시로 옮깁니다 */
           try {
@@ -860,6 +880,28 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;                       // 저장·전송 요청은 그대로
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {               // 바깥 주소는 손대지 않음
+    if (isSqlCdn(url)) {                                   // 133판 — SQLite 엔진(sql.js) 먼저 캐시에서
+      event.respondWith((async () => {
+        try {
+          const sqlCache = await caches.open(SQL_CACHE);
+          const hit = await sqlCache.match(url.href, { ignoreSearch: true, ignoreVary: true });
+          if (hit) return hit;
+          let res = null;
+          try {
+            res = await fetch(new Request(url.href, { mode: 'cors', credentials: 'omit' }));
+          } catch (err) {
+            res = await fetch(req);                        // CORS 요청이 막히면 원래 요청으로
+          }
+          if (res && (res.ok || res.type === 'opaque')) {
+            try { await sqlCache.put(url.href, res.clone()); } catch (err) { /* 저장 실패는 무시 */ }
+          }
+          return res;
+        } catch (err) {
+          return new Response('', { status: 504, statusText: 'Offline' });
+        }
+      })());
+      return;
+    }
     if (!isCdnFont(url)) return;                           // 124판 — 새 글씨체 CDN 만 캐시
     event.respondWith((async () => {
       try {
