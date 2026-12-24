@@ -679,6 +679,9 @@
  * 현상 제거 — <head> book131-boot-js 노출 문 · book131-tr-early 정적 번역 칸 즉시 적용 ·
  * book127-fontwait-js 노출 보류)에서 v102 → v103 으로 올렸습니다 —
  * 131판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * 132판(딥틸 그라데이션 + 금테두리 테마 — 상단 헤더 바 · 읽기표/설정 · 활성 탭 ·
+ * 앱 안의 모든 진녹색 버튼)에서 v103 → v104 로 올렸습니다 —
+ * 132판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  * ★ 130판 — 글씨체 전용 영구 캐시 global-bible-fonts-v1 을 따로 둡니다.
  *   고른 글씨체(눈누 jsDelivr CDN 10종)는 한 번 받으면 이 캐시에 남아, 껍데기 캐시 이름이
  *   올라가도(v102 → v103 …) 지워지지 않고 다음 실행부터 캐시에서 즉시(수 ms) 나옵니다.
@@ -687,7 +690,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v103';
+const CACHE = 'global-bible-pwa-v104';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)

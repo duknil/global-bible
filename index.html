@@ -7011,7 +7011,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 131판 (v103)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 132판 (v104)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -24755,8 +24755,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='131판';
- var SW_VERSION='v103';
+ var APP_VERSION='132판';
+ var SW_VERSION='v104';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -55369,5 +55369,200 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
 })();
 
 </script>
+<style id="book132-style">
+/* ── 132판 (v104) — 딥틸 그라데이션 + 금테두리 테마 ─────────────────────────────
+   사용자 승인 시안: downloads/글로벌바이블_골드테마_시안3.png (#19833)
+   "오케이 다른 진녹색 버튼들도 성경읽기 버튼처럼 바꿔줘."
+
+   · 상단 `글로벌 바이블` 헤더 바 : 딥 미드나잇 네이비 → 미드 틸-블루 → 리치 청록
+     그라데이션 + 하단 3px 메탈릭 금색 라인(배경 레이어라 레이아웃 변화 0px)
+   · `읽기표` · `설정` · 활성 탭(성경 읽기 · 번역대조 · 검색 · 묵상노트)과
+     앱 안의 모든 진녹색 버튼(닫기·완료·활성 선택 등) : 딥틸 그라데이션 + 금테두리 + 크림골드 글씨
+   · 연두(저장·업로드·검색) · 주황(이동) · 노랑(듣기·묵상·메모리) · 밝은 세이지(보조) 버튼과
+     바탕색·본문 글자색은 건드리지 않습니다.
+   · 테두리 두께가 달라진 버튼은 ③ 에서 padding 을 맞춰 버튼 크기·글자 자리가 1px도
+     움직이지 않게 합니다(브라우저는 border 1.5px 를 1px 로 계산). */
+
+/* ── ① 상단 헤더 바 ─────────────────────────────────────────────────────────── */
+html body > header{
+  background-color:#124E60!important;
+  background-image:
+    linear-gradient(90deg,#E0B452 0%,#F8DE8A 35%,#E0B452 70%,#C89A3E 100%),
+    linear-gradient(112deg,#091E36 0%,#124E60 52%,#208680 100%)!important;
+  background-size:100% 3px,100% 100%!important;
+  background-position:0 100%,0 0!important;
+  background-repeat:no-repeat!important;
+}
+
+/* ── ② 딥틸 그라데이션 + 금테두리 버튼 공통 ──────────────────────────────────── */
+html body header .header-actions .header-settings-btn,
+html body header .header-actions .header-settings-btn.active,
+html body .tabs .tab.active,
+#compareTranslationBtn.active,
+#bibleTtsPlay,
+#openBibleEditor,
+#b60ExportBtn,
+#b51UpdateCheckBtn,
+#b60ImportFileBtn,
+#b60ImportApplyBtn,
+#b60ConfirmOk,
+.upload-label,
+html #bookDialog .dialog-done,
+#translationDialog .dialog-done,
+#compareDialog .dialog-done,
+#closeCompareDialog,
+#chapterDialog .dialog-done,
+html #bookDialog .book-groups > section:nth-of-type(2) .book-option.active,
+.translation-choice.active,
+#translationChoices .b32-tcell .translation-choice.active,
+#translationChoices .b32-tcell.b32-dragging .translation-choice.active,
+.chapter-option.active,
+#translationChoices .b32-tcell.b32-dragging .b35-drag-handle,
+.previous-body-btn,
+#bibleTtsPanel .bible-tts-actions #bibleTtsPlay,
+#bibleTtsPanel .bible-tts-actions #bibleTtsContinuous.active,
+#bibleTtsPanel .bible-tts-actions #bibleTtsRepeat.active,
+#verses .verse .v-copy-btn,
+dialog#verseCopyDialog .vcd-copy,
+.tts-voice-preview.is-playing,
+#read .controls.compact-controls .chapter-nav.compact-nav .memory-btn[aria-expanded="true"],
+#settings .b90-settings-bottom-row #b90SettingsCloseBtn,
+#settings .actions.b91-settings-foot-row > #b90SettingsCloseBtn,
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn.active,
+#settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z).active,
+.font-choice.active,
+.weight-choice.active,
+.saved-color-close,
+#pwaInstallBtn,
+#customTranslationList .b34-rename,
+#bibleEditDialog #bibleEditClose,
+dialog.b32-exit-dialog .b32-exit-ok,
+#readingPlanDialog .rp-btn.active,
+#readingPlanDialog .rp-btn.rp-extra-enabled,
+#readingPlanDialog .rpx-actions .rp-btn.active,
+#readingPlanDialog .rp-month-opt.active,
+#readingPlanDialog .rp-year-row > .rp-btn.active[data-rp-mode],
+#readingPlanDialog #rpAddNewTestament.rp-extra-enabled,
+#readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded.b91-year,
+#readingPlanDialog .rpx-mo.active,
+#readingPlanDialog .rpx-mo.active.cur,
+#readingPlanDialog .rp-close,
+#readingPlanDialog #readingPlanCloseBtn,
+#readingPlanDialog #rpMonthClose,
+#readingPlanDialog #rpExceptionClose,
+#fpPreviewDialog #fpPreviewClose,
+#ypPreviewDialog #ypPreviewClose,
+.b35-panel-close,
+#b63DictSearchSec .b63-dict-cat[aria-pressed="true"],
+html #verses .verse .verse-actions .b92-circle.has-notes,
+.verse-actions .b92-circle.has-notes,
+.b92-close-btn,
+#saved .b92-backup-btn,
+.hl-sticky-bar .hl-bar-close,
+#b36IntroDialog #b36IntroClose,
+#b59PeopleDialog .b59-people-close,
+#qtHistoryDialog .qt-hist-close,
+#qtVersePickDialog .qvp-close{
+  background:linear-gradient(125deg,#0C2842 0%,#165668 52%,#248E88 100%)!important;
+  border:1.5px solid #E0B452!important;
+  box-shadow:inset 0 0 0 1px rgba(248,222,138,.35),0 1px 2px rgba(9,30,54,.18)!important;
+  color:#FCECB4!important;
+}
+
+/* 눌리는 순간 — 조금 깊은 틸 그라데이션 */
+html body header .header-actions .header-settings-btn:active,
+html body .tabs .tab.active:active,
+#compareTranslationBtn.active:active,
+#bibleTtsPlay:active,
+#openBibleEditor:active,
+#b60ExportBtn:active,
+#b51UpdateCheckBtn:active,
+#b60ImportFileBtn:active,
+#b60ImportApplyBtn:active,
+#b60ConfirmOk:active,
+.upload-label:active,
+html #bookDialog .dialog-done:active,
+#translationDialog .dialog-done:active,
+#compareDialog .dialog-done:active,
+#closeCompareDialog:active,
+#chapterDialog .dialog-done:active,
+.translation-choice.active:active,
+.chapter-option.active:active,
+.previous-body-btn:not(:disabled):active,
+#bibleTtsPanel .bible-tts-actions #bibleTtsPlay:active,
+#bibleTtsPanel .bible-tts-actions #bibleTtsContinuous.active:active,
+#bibleTtsPanel .bible-tts-actions #bibleTtsRepeat.active:active,
+#settings .b90-settings-bottom-row #b90SettingsCloseBtn:active,
+#settings .actions.b91-settings-foot-row > #b90SettingsCloseBtn:active,
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn.active:active,
+#settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z).active:active,
+.saved-color-close:active,
+#pwaInstallBtn:active,
+#customTranslationList .b34-rename:active,
+#bibleEditDialog #bibleEditClose:active,
+dialog.b32-exit-dialog .b32-exit-ok:active,
+#readingPlanDialog .rp-btn.active:active,
+#readingPlanDialog .rp-btn.rp-extra-enabled:active,
+#readingPlanDialog .rp-month-opt.active:active,
+#readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded.b91-year:active,
+#readingPlanDialog .rpx-mo.active:active,
+#readingPlanDialog .rp-close:active,
+#readingPlanDialog #readingPlanCloseBtn:active,
+#readingPlanDialog #rpMonthClose:active,
+#readingPlanDialog #rpExceptionClose:active,
+.b35-panel-close:active,
+#saved .b92-backup-btn:active,
+.b92-close-btn:active,
+#b36IntroDialog #b36IntroClose:active,
+#b59PeopleDialog .b59-people-close:active,
+.hl-sticky-bar .hl-bar-close:active,
+#qtHistoryDialog .qt-hist-close:active,
+#qtVersePickDialog .qvp-close:active{
+  background:linear-gradient(125deg,#071C31 0%,#114957 52%,#1C7A75 100%)!important;
+  border-color:#C89A3E!important;
+}
+
+/* ── ③ 테두리 두께 보정 ───────────────────────────────────────────────────────
+   원래 테두리가 없던 버튼(0px)에 1.5px(브라우저 계산 1px) 금테두리가 더해지면
+   크기가 2px 커지므로, 그만큼 padding 을 1px 씩 줄여 버튼 자리·크기를 그대로 둡니다.
+   (1px 테두리 버튼은 1.5px 로 적어도 브라우저 계산값이 1px 그대로라 손댈 것이 없습니다.
+    원래 2px 테두리였던 폴더 연결 버튼만 1px 로 얇아지므로 padding 을 1px 늘립니다.) */
+html #bookDialog .dialog-done,
+#translationDialog .dialog-done,
+#compareDialog .dialog-done,
+#closeCompareDialog,
+#chapterDialog .dialog-done{padding:7px 14px!important}
+html #bibleTtsPanel .bible-tts-actions #bibleTtsPlay{padding:6px 0px!important}
+#settings #openBibleEditor,
+#settings #b51UpdateCheckBtn{padding:7px 12px!important}
+#settings .b60-backup-row #b60ExportBtn{padding:8px 7px!important}
+#b60ImportFileBtn,
+#b60ImportApplyBtn,
+#b60ConfirmOk{padding:9px 7px!important}
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn.active{padding-left:8px!important;padding-right:7px!important}
+#settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:first-child.active{padding-left:7px!important;padding-right:7px!important}
+@media (max-width:380px){
+  #settings .b35-panel-head .b91-baptism-seg .b91-bap-btn.active{padding-left:6px!important;padding-right:5px!important}
+  #settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:first-child.active{padding-left:5px!important;padding-right:5px!important}
+}
+#settings .upload-label{padding:8px 12px!important}
+#b36IntroDialog #b36IntroClose{padding:10px 19px!important}
+#b59PeopleDialog .b59-people-close{padding:8px 13px!important}
+#qtVersePickDialog .qvp-close{padding:6px 10px!important}
+#qtHistoryDialog .qt-hist-close,
+.b92-close-btn{padding:6px 11px!important}
+
+/* b116 선택박스 유지 [유지|초기화] — 활성 쪽은 왼쪽 구분선(1px)만 있던 자리에 금테두리가 둘러지므로
+   오른쪽 padding 만 1px 줄여 너비·글자 자리를 그대로 둡니다(첫째 칸은 왼쪽 구분선이 없어 양쪽 1px 씩). */
+#settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z).active{padding-left:12px!important;padding-right:11px!important}
+#settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z):first-child.active{padding-left:11px!important;padding-right:11px!important}
+
+/* 하단 고정 바 `이전본문` — 107판 규칙 `.back-to-top-wrap.b83-dock .back-to-top-btn` 의
+   box-shadow(0 1px 4px rgba(0,0,0,.07)!important)가 더 세게 걸려 금테두리 안쪽 빛이 빠지던 것을
+   같은 값으로 되돌립니다. */
+html body .back-to-top-wrap.b83-dock #previousBodyBtn.previous-body-btn{
+  box-shadow:inset 0 0 0 1px rgba(248,222,138,.35),0 1px 2px rgba(9,30,54,.18)!important;
+}
+</style>
 </html>
 
