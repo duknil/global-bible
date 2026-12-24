@@ -7011,7 +7011,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 134판 (v106)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 135판 (v107)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -7056,6 +7056,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
    <button type="button" class="btn secondary" id="bibleEditSave">수정 내용 저장</button>
    <button type="button" class="btn" id="bibleEditExport">수정본 저장</button>
   </div>
+  <div id="bibleEditSaveWhere" class="bible-edit-savewhere">저장 위치: 저장 창에서 폴더 선택 (원본 폴더 기본)</div>
   <div id="bibleEditStatus" role="status" aria-live="polite"></div>
  </div>
 </dialog>
@@ -20675,6 +20676,18 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
         어떤이름으로 저장되었는지도 알려줘."                                     (34판)
      · "글구 수정본 저장폴더는 원래 불러온 폴더로 저장되야지"                      (38판)
 
+   ── 135판 (v107 · 2026-12-25) — 폰에서는 폴더 선택 창 없이 Download 로 바로 저장 ─────────
+     사용자 요청
+       · "그러 저장할때 폴더지정이 의미가 없는데 안뜨게하고 밑에 폴더를 글로 써놔야지"
+     ① isAndroidOrMobile() — Android UA · navigator.userAgentData.mobile === true ·
+        iPhone/iPad/iPod UA 이면 true. 이 기기에서는 showSaveFilePicker 를 **아예 부르지 않고**
+        곧장 <a download> 로 Download 폴더에 저장합니다(빈 파일 정리·폴백 문구 없음).
+        안내 문구는 오직 "'{파일명}' 을(를) Download 폴더에 저장했습니다. (총 31,102절)".
+     ② PC(크롬·엣지 등)에서는 134판의 showSaveFilePicker + 재시도 + 0B 정리 폴백을 그대로 유지합니다.
+     ③ [수정본 저장] 버튼 바로 아래(#bibleEditSaveWhere · 11.5px 회색)에 저장 위치를 늘 글로 보여 줍니다 —
+          폰/안드로이드: 저장 위치: 내 파일 → 내장 저장공간 → Download
+          PC: 저장 위치: 저장 창에서 폴더 선택 (원본 폴더 기본)
+
    ── 134판 (v106 · 2026-12-25) — 0B 빈 파일 방지·정리 · 안내 문구 ──────────────────
      사용자 제보
        · "수정본 저장했더니 원본 파일이나 폴더 상태 가 바뀌어 다시 열어야 합니다.
@@ -20758,6 +20771,26 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   return '작업 중 오류가 발생했습니다. 다시 시도해 주세요.';
  }
  function sleep(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+ /* ── 135판 — 폰/안드로이드인가 (저장 폴더를 고를 수 없어 Download 로 바로 저장) ──── */
+ function isAndroidOrMobile(){
+  try{
+   var nav=(typeof navigator!=='undefined')?navigator:null;
+   if(!nav)return false;
+   var ua=String(nav.userAgent||'');
+   if(/Android/i.test(ua))return true;
+   try{ if(nav.userAgentData&&nav.userAgentData.mobile===true)return true; }catch(_){}
+   if(/iPhone|iPad|iPod/i.test(ua))return true;
+  }catch(_){}
+  return false;
+ }
+ /* 135판 — [수정본 저장] 아래 저장 위치 안내 한 줄 */
+ var SAVE_WHERE_MOBILE='저장 위치: 내 파일 → 내장 저장공간 → Download';
+ var SAVE_WHERE_PC='저장 위치: 저장 창에서 폴더 선택 (원본 폴더 기본)';
+ function saveWhereText(){return isAndroidOrMobile()?SAVE_WHERE_MOBILE:SAVE_WHERE_PC;}
+ function applySaveWhereHint(){
+  var el=$('bibleEditSaveWhere');
+  if(el)el.textContent=saveWhereText();
+ }
  function counts(){
   try{var o=JSON.parse(localStorage.getItem(COUNT_KEY)||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}
  }
@@ -21021,6 +21054,12 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
       빈 파일을 지우고(cleanedGhost) <a download> 로 폴백. 지우기 성공 여부를 돌려줍니다. */
  async function saveFile(bytes,name){
   var blob=new Blob([bytes],{type:MIME});
+  /* 135판 — 폰/안드로이드에서는 폴더 선택 창을 띄우지 않고 곧장 Download 폴더로 */
+  if(isAndroidOrMobile()){
+   download(blob,name);
+   lastSave={ok:true,where:'download',name:name,asked:name,dirName:'',bytes:blob.size,cleanedGhost:null,via:'mobile-direct'};
+   return lastSave;
+  }
   var pick=(typeof window.showSaveFilePicker==='function');
   if(!pick){
    download(blob,name);
@@ -21126,7 +21165,9 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
    }else if(res&&res.where==='picker'){
     say("'"+shown+"' 이름으로 고른 폴더에 저장했습니다. "+total);
    }else if(res&&res.where==='download'){
-    if(res.cleanedGhost===true){
+    if(res.via==='mobile-direct'){
+     say("'"+shown+"' 을(를) Download 폴더에 저장했습니다. "+total);
+    }else if(res.cleanedGhost===true){
      say("'"+shown+"' 을(를) Download 폴더에 저장했습니다. "+total
          +' 선택한 폴더에는 직접 저장하지 못해 빈 파일은 지우고 Download 폴더로 저장했습니다.');
     }else if(res.cleanedGhost===false){
@@ -21146,6 +21187,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   }
  }
  function attach(){
+  applySaveWhereHint();
   var b=$(BUTTON_ID);
   if(!b||b.__b38Export)return;
   b.__b38Export=1;
@@ -21163,7 +21205,10 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'134판 (v106)',
+  appVersion:'135판 (v107)',
+  isAndroidOrMobile:isAndroidOrMobile,
+  saveWhereText:saveWhereText,
+  applySaveWhereHint:applySaveWhereHint,
   run:run,
   saveFile:saveFile,
   buildBdb:buildBdb,
@@ -25064,8 +25109,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='134판';
- var SW_VERSION='v106';
+ var APP_VERSION='135판';
+ var SW_VERSION='v107';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -55894,6 +55939,10 @@ html body .back-to-top-wrap.b83-dock #previousBodyBtn.previous-body-btn{
 #settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z):last-child.active{
   border-radius:0 8px 8px 0!important;
 }
+</style>
+<style id="book135-style">
+/* 135판 — [수정본 저장] 버튼 바로 아래 저장 위치 안내 한 줄 (작고 차분한 회색 11.5px) */
+#bibleEditDialog .bible-edit-savewhere{font-size:11.5px;line-height:1.5;color:#78867e;margin-top:8px;overflow-wrap:anywhere}
 </style>
 </html>
 
