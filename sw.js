@@ -675,41 +675,6 @@
  * 650 → 2000ms · 안전 시계 1500 → 2600ms · 굵은 얼굴(700)까지 함께 preload ·
  * 고른 글씨체를 워커에 CACHE_FONT 로 알려 미리 받기)에서 v101 → v102 로 올렸습니다 —
  * 130판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 131판(앱을 열 때 저장된 번역본(개역개정 → 개역한글 등)이 뒤늦게 바뀌며 본문이 깜빡·움직이던
- * 현상 제거 — <head> book131-boot-js 노출 문 · book131-tr-early 정적 번역 칸 즉시 적용 ·
- * book127-fontwait-js 노출 보류)에서 v102 → v103 으로 올렸습니다 —
- * 131판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 132판(딥틸 그라데이션 + 금테두리 테마 — 상단 헤더 바 · 읽기표/설정 · 활성 탭 ·
- * 앱 안의 모든 진녹색 버튼)에서 v103 → v104 로 올렸습니다 —
- * 132판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 133판(앱 아이콘 2안(딥틸 금테) 확정 · [수정본 저장] 전체 수정 반영·상태 오류 폴백 ·
- * 오류 문구 한글 koreanizeError)에서 v104 → v105 로 올렸습니다 —
- * 아이콘 파일 4종(icon-512-maskable.png 포함)을 PRECACHE 에 넣어 이미 설치해 둔 기기도
- * 새 2안 아이콘을 받도록(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 134판([수정본 저장] 0B 빈 파일 방지·정리 — Uint8Array 직접 쓰기 · 상태 오류 때 같은 핸들/신선한 핸들
- * 재시도 · 빈 파일 handle.remove()/dir.removeEntry() 정리 · 안내 문구 · 설정 세그먼트 금테두리 둥글게)에서
- * v105 → v106 으로 올렸습니다 — 134판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 135판([수정본 저장] 폰/안드로이드에서는 폴더 선택 창 없이 Download 폴더로 바로 저장 ·
- * [수정본 저장] 버튼 아래 저장 위치 안내 한 줄)에서 v106 → v107 로 올렸습니다 —
- * 135판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 136판(설정 > 성경 폴더 · 파일 연결: ＋ 파일 추가 (1개씩) · 기본/추가 번역본 목록 · [덮어쓰기] [원래대로]
- * · 수정 N회 배지 · 한 창 번역본 덮어쓰기 모달)에서 v107 → v108 로 올렸습니다 —
- * 136판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 137판(설정 > 글자 크기 · 줄 간격 [◀]/[▶] 화살표 한 칸 조절 · 동그란 현재 값 표시 · 막대 양 끝 최소/최대 수치 ·
- * 본문 편집/애니메이션 효과를 선택절 설정 아래로 이동 · 추가 번역본 [N개] [관리 ›] 한 줄 바 + 관리 창(검색·스크롤·1줄 행))에서
- * v108 → v109 로 올렸습니다 — 137판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 138판(새번역 각주에서 뽑은 참고 구절 410절을 개역개정·개역한글에 내장 · `대조` 아래 `참조` 버튼 →
- * 절 끝 `/ [구절]` → #b58RefDialog(여러 장 묶음은 장 제목과 함께) · 대조 번역 글자 크기를 글자 크기·줄 간격과
- * 같은 화살표+노브 컨트롤로, 세 컨트롤 한 줄 가로 정렬)에서
- * v109 → v110 으로 올렸습니다 — 138판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- * 139판(낭독 오디오팩 ZIP 자동 풀기 → IndexedDB globalBibleAudioV1 영구 저장 · 설정 > 읽기 방식 >
- * 낭독 오디오팩(휴대폰 / 연결된 폴더 / 낭독 오디오팩 ZIP · 영구 저장) · 듣기 노란 박스 절 싱크 ·
- * 설정 글자·문단 모양 순서 재배치 · 글자 색 네모칸 열 맞춤)에서
- * v110 → v111 로 올렸습니다 — 139판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
- *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
- * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
- *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
- *   저장할 수 있습니다(activate 는 SQL_CACHE 도 남기고 지웁니다).
  * ★ 130판 — 글씨체 전용 영구 캐시 global-bible-fonts-v1 을 따로 둡니다.
  *   고른 글씨체(눈누 jsDelivr CDN 10종)는 한 번 받으면 이 캐시에 남아, 껍데기 캐시 이름이
  *   올라가도(v102 → v103 …) 지워지지 않고 다음 실행부터 캐시에서 즉시(수 ms) 나옵니다.
@@ -718,9 +683,8 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v111';
+const CACHE = 'global-bible-pwa-v102';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
-const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
@@ -749,24 +713,12 @@ function isCdnFont(url) {
          /\.woff2?$/i.test(url.pathname);
 }
 
-/* ── 133판 — sql.js(SQLite) 엔진 CDN ─────────────────────────────────────────
-   [수정본 저장]이 쓰는 sql-wasm.js · sql-wasm.wasm (cdnjs, sql.js 1.10.3).
-   cdnjs 는 Access-Control-Allow-Origin:* · cross-origin-resource-policy: cross-origin 이라
-   CORS 로 받아 전용 캐시(SQL_CACHE)에 넣고, 다음부터는 망이 없어도 캐시에서 내줍니다.
-   (글씨체 캐시 FONT_CACHE · global-bible-fonts-v1 규칙은 그대로 둡니다.) */
-const SQL_CDN_HOST = 'cdnjs.cloudflare.com';
-const SQL_JS_PATH = /^\/ajax\/libs\/sql\.js\/1\.10\.3\/sql-wasm\.(?:js|wasm)$/;
-function isSqlCdn(url) {
-  return url.hostname === SQL_CDN_HOST && SQL_JS_PATH.test(url.pathname);
-}
-
 const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
-  './icon-512-maskable.png',
   './apple-touch-icon.png'
 ];
 
@@ -831,7 +783,7 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE && key !== FONT_CACHE && key !== SQL_CACHE)
+        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE && key !== FONT_CACHE)
         .map(async (key) => {
           /* 130판 — 옛 껍데기 캐시에 들어 있던 CDN 글씨체는 지우기 전에 영구 글씨체 캐시로 옮깁니다 */
           try {
@@ -901,28 +853,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;                       // 저장·전송 요청은 그대로
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) {               // 바깥 주소는 손대지 않음
-    if (isSqlCdn(url)) {                                   // 133판 — SQLite 엔진(sql.js) 먼저 캐시에서
-      event.respondWith((async () => {
-        try {
-          const sqlCache = await caches.open(SQL_CACHE);
-          const hit = await sqlCache.match(url.href, { ignoreSearch: true, ignoreVary: true });
-          if (hit) return hit;
-          let res = null;
-          try {
-            res = await fetch(new Request(url.href, { mode: 'cors', credentials: 'omit' }));
-          } catch (err) {
-            res = await fetch(req);                        // CORS 요청이 막히면 원래 요청으로
-          }
-          if (res && (res.ok || res.type === 'opaque')) {
-            try { await sqlCache.put(url.href, res.clone()); } catch (err) { /* 저장 실패는 무시 */ }
-          }
-          return res;
-        } catch (err) {
-          return new Response('', { status: 504, statusText: 'Offline' });
-        }
-      })());
-      return;
-    }
     if (!isCdnFont(url)) return;                           // 124판 — 새 글씨체 CDN 만 캐시
     event.respondWith((async () => {
       try {
