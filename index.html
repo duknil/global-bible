@@ -6913,7 +6913,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group">
  <div class="sg-head"><h3>글자, 문단 모양</h3><p class="setting-help sg-desc">크기 · 색 · 줄 간격 · 대조</p></div>
  <div class="setting-row b137-ctl-row" id="b137FontRow">
- <div class="b137-head"><div class="b137-title">글자 크기</div><div class="b137-sub">버튼 한 번에 1px씩 조절 (12 ~ 40px)</div></div>
+ <div class="b137-head"><div class="b137-title">글자 크기</div></div>
  <strong id="fontSizeValue" class="b137-hidden-val" hidden>16px</strong>
  <input id="fontSize" type="range" min="12" max="40" value="16" class="b137-src-range" tabindex="-1" aria-hidden="true">
  <div class="b137-ctrl">
@@ -6925,9 +6925,8 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
   <button type="button" class="b137-arrow b137-next" id="b137FontInc" aria-label="글자 크기 한 칸 늘리기"><span class="b137-tri b137-tri-right" aria-hidden="true"></span></button>
  </div>
 </div>
- <div class="setting-row"><label for="textColor">글자 색</label><input id="textColor" type="color" value="#20312d"></div>
  <div class="setting-row b137-ctl-row" id="b137LineRow">
- <div class="b137-head"><div class="b137-title">줄 간격</div><div class="b137-sub">버튼 한 번에 0.1씩 조절 (1.0 ~ 2.8)</div></div>
+ <div class="b137-head"><div class="b137-title">줄 간격</div></div>
  <strong id="lineSpacingValue" class="b137-hidden-val" hidden>1.9</strong>
  <input id="lineSpacing" type="range" min="1.0" max="2.8" step="0.1" value="1.9" class="b137-src-range" tabindex="-1" aria-hidden="true">
  <div class="b137-ctrl">
@@ -6939,10 +6938,21 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
   <button type="button" class="b137-arrow b137-next" id="b137LineInc" aria-label="줄 간격 한 칸 늘리기"><span class="b137-tri b137-tri-right" aria-hidden="true"></span></button>
  </div>
 </div>
-
-
+ <div class="setting-row b137-ctl-row" id="b138CompareRow">
+  <div class="b137-head"><div class="b137-title">대조 글자</div></div>
+  <strong id="compareFontSizeValue" class="b137-hidden-val" hidden>14px</strong>
+  <input id="compareFontSize" type="range" min="10" max="30" value="14" class="b137-src-range" tabindex="-1" aria-hidden="true">
+  <div class="b137-ctrl">
+   <button type="button" class="b137-arrow b137-prev" id="b138CompareDec" aria-label="대조 글자 크기 한 칸 줄이기"><span class="b137-tri b137-tri-left" aria-hidden="true"></span></button>
+   <div class="b137-gauge-area">
+    <div class="b137-gauge" id="b138CompareGauge" aria-hidden="true"><span class="b137-track"><span class="b137-fill" id="b138CompareFill"></span></span><span class="b137-knob" id="b138CompareKnob">14</span></div>
+    <div class="b137-limits" id="b138CompareLimits"><span id="b138CompareMin">10</span><span id="b138CompareMax">30</span></div>
+   </div>
+   <button type="button" class="b137-arrow b137-next" id="b138CompareInc" aria-label="대조 글자 크기 한 칸 늘리기"><span class="b137-tri b137-tri-right" aria-hidden="true"></span></button>
+  </div>
+ </div>
  <div class="setting-divider setting-divider-thin" aria-hidden="true"></div>
- <div class="setting-row"><label for="compareFontSize">대조 번역 글자 크기 <strong id="compareFontSizeValue">14px</strong></label><input id="compareFontSize" type="range" min="10" max="30" value="14"></div>
+ <div class="setting-row"><label for="textColor">글자 색</label><input id="textColor" type="color" value="#20312d"></div>
  <div class="setting-color-pair">
   <div class="setting-row"><label for="compareTranslation1Color">대조1 글자</label><input id="compareTranslation1Color" type="color" value="#43564d"></div>
   <div class="setting-row"><label for="compareTranslation2Color">대조2 글자</label><input id="compareTranslation2Color" type="color" value="#527363"></div>
@@ -7044,7 +7054,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 137판 (v109)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 138판 (v110)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -7784,7 +7794,8 @@ dialog#memoryDialog .mem-ref .mem-tr{
    var rows=bodyEl.querySelectorAll('.b58-ref-verse');
    for(var j=0;j<rows.length;j++){
     var tx=rows[j].querySelector('.b58-ref-text');
-    verses.push({v:Number(rows[j].getAttribute('data-verse')),text:tx?tx.textContent:''});
+    var ch=rows[j].getAttribute('data-chapter');
+    verses.push({v:Number(rows[j].getAttribute('data-verse')),chapter:ch?Number(ch):view.chapter,text:tx?tx.textContent:''});
    }
   }
   var label='';
@@ -7797,6 +7808,7 @@ dialog#memoryDialog .mem-ref .mem-tr{
    id:'b58RefDialog',
    title:titleEl?titleEl.textContent:'',
    book:view.book,chapter:view.chapter,verses:view.verses.slice(),
+   segments:(view.segments||[]).map(function(s){return {chapter:s.chapter,verses:s.verses.slice()};}),
    display:view.display,full:view.full,
    translation:view.trId,translationName:name,
    currentTranslation:view.currentId,currentTranslationName:view.currentName,
@@ -7808,6 +7820,10 @@ dialog#memoryDialog .mem-ref .mem-tr{
   };
  }
 
+ function segmentsOf(){
+  if(view.segments&&view.segments.length)return view.segments;
+  return [{chapter:view.chapter,verses:view.verses}];
+ }
  function renderBody(){
   if(!dlg)return;
   noteEl.hidden=true;noteEl.textContent='';
@@ -7824,11 +7840,14 @@ dialog#memoryDialog .mem-ref .mem-tr{
    arr=bibleFor(cur.id);
    name=cur.name;
   }
-  var map={};
+  var maps={};
   if(arr){
    for(var j=0;j<arr.length;j++){
     var row=arr[j];
-    if(row.b===view.book&&row.c===view.chapter)map[row.v]=(window.__b75CleanVerseText?window.__b75CleanVerseText(row.t):row.t);
+    if(row.b===view.book){
+     var ck=maps[row.c]||(maps[row.c]={});
+     ck[row.v]=(window.__b75CleanVerseText?window.__b75CleanVerseText(row.t):row.t);
+    }
    }
   }
   bodyEl.innerHTML='';
@@ -7836,20 +7855,33 @@ dialog#memoryDialog .mem-ref .mem-tr{
   head.className='b58-ref-trlabel';
   head.textContent=name+' 본문';
   bodyEl.appendChild(head);
+  var segs=segmentsOf();
+  var multiChap=segs.length>1;
   var found=0;
-  view.verses.forEach(function(v){
-   var txt=map[v];
-   if(txt==null)return;
-   found++;
-   var item=document.createElement('div');
-   item.className='b58-ref-verse';
-   item.setAttribute('data-verse',String(v));
-   var num=document.createElement('span');
-   num.className='b58-ref-vnum';num.textContent=String(v);
-   var tx=document.createElement('span');
-   tx.className='b58-ref-text';tx.textContent=String(window.__b75CleanVerseText?window.__b75CleanVerseText(txt):txt);
-   item.appendChild(num);item.appendChild(tx);
-   bodyEl.appendChild(item);
+  segs.forEach(function(seg){
+   var cmap=maps[seg.chapter]||{};
+   if(multiChap){
+    var chh=document.createElement('div');
+    chh.className='b58-ref-chap';
+    chh.setAttribute('data-chapter',String(seg.chapter));
+    chh.textContent=bookLabel(view.book)+' '+seg.chapter+'장';
+    bodyEl.appendChild(chh);
+   }
+   seg.verses.forEach(function(v){
+    var txt=cmap[v];
+    if(txt==null)return;
+    found++;
+    var item=document.createElement('div');
+    item.className='b58-ref-verse';
+    item.setAttribute('data-verse',String(v));
+    item.setAttribute('data-chapter',String(seg.chapter));
+    var num=document.createElement('span');
+    num.className='b58-ref-vnum';num.textContent=String(v);
+    var tx=document.createElement('span');
+    tx.className='b58-ref-text';tx.textContent=String(window.__b75CleanVerseText?window.__b75CleanVerseText(txt):txt);
+    item.appendChild(num);item.appendChild(tx);
+    bodyEl.appendChild(item);
+   });
   });
   if(!found){
    var empty=document.createElement('div');
@@ -7860,16 +7892,33 @@ dialog#memoryDialog .mem-ref .mem-tr{
   bodyEl.scrollTop=0;
   window.__b58RefState.lastRender=snapshot();
  }
-
- function openRef(book,chapter,verses,display,full){
-  book=Number(book);chapter=Number(chapter);
-  var list=(verses||[]).map(Number).filter(function(v){return v>=1&&v<=200;});
-  list.sort(function(a,b){return a-b;});
-  if(!book||!chapter||!list.length)return false;
+function openRef(book,chapter,verses,display,full,segments){
+  book=Number(book);
+  var segs=[];
+  if(segments&&segments.length){
+   for(var si=0;si<segments.length;si++){
+    var sg=segments[si]||[];
+    var sc=Number(sg.chapter!=null?sg.chapter:sg[0]);
+    var sv=(sg.verses||sg[1]||[]).map(Number).filter(function(v){return v>=1&&v<=200;});
+    if(!sc||!sv.length)continue;
+    segs.push({chapter:sc,verses:sv});
+   }
+  }
+  if(!segs.length){
+   chapter=Number(chapter);
+   var list=(verses||[]).map(Number).filter(function(v){return v>=1&&v<=200;});
+   list.sort(function(a,b){return a-b;});
+   if(!chapter||!list.length)return false;
+   segs=[{chapter:chapter,verses:list}];
+  }
+  if(!book)return false;
+  chapter=segs[0].chapter;verses=segs[0].verses.slice();
   ensureDialog();
   var cur=currentTr();
-  /* 58판 — 열 때마다 늘 지금 본문에서 읽고 있는 번역본으로 시작합니다. */
-  view={book:book,chapter:chapter,verses:list,display:display||'',full:full||(bookLabel(book)+' '+chapter+':'+compressVerses(list)),
+  /* 58판 — 열 때마다 늘 지금 본문에서 읽고 있는 번역본으로 시작합니다.
+     138판 — 여러 장에 걸친 묶음(겔 1:5-12; 10:21)은 segments 로 모든 장을 한 창에 순서대로. */
+  view={book:book,chapter:chapter,verses:verses,segments:segs,display:display||'',
+        full:full||(bookLabel(book)+' '+chapter+':'+compressVerses(verses)),
         trId:cur.id,trName:cur.name,currentId:cur.id,currentName:cur.name};
   titleEl.textContent=view.full;
   fillSelect();
@@ -7904,8 +7953,10 @@ dialog#memoryDialog .mem-ref .mem-tr{
    if(e.stopPropagation)e.stopPropagation();
    if(e.stopImmediatePropagation)e.stopImmediatePropagation();
    var vs=String(box.getAttribute('data-verses')||'').split(',').map(Number).filter(function(v){return v>=1;});
+   var segAttr=box.getAttribute('data-segments'),segs=null;
+   if(segAttr){try{segs=JSON.parse(segAttr);}catch(_e){segs=null;}}
    openRef(Number(box.getAttribute('data-book')),Number(box.getAttribute('data-chapter')),vs,
-           box.getAttribute('data-ref')||'',box.getAttribute('data-full')||'');
+           box.getAttribute('data-ref')||'',box.getAttribute('data-full')||'',segs);
    return;
   }
   var closeBtn=t.closest('#b58RefClose');
@@ -8863,7 +8914,7 @@ if(turning){
  if(window.__b116KeepSel&&typeof window.__b116KeepSel.active==="function"&&window.__b116KeepSel.active()){}else{highlightedVerses.clear();saveVerseHighlights();}expandedCompareVerses.clear();}
 lastRenderedChapterKey=chapterKey;$("chapterTitle").textContent=BOOKS[b-1]+" "+c+window.__b81Unit(b)+" · "+getDisplayedTranslationName(b,c,list);$("chapterInfo").textContent=list.length+"절";updateChapterPicker();updateBookPicker();$("prev").disabled=(b===1&&c===1);$("next").disabled=(b===66&&c===chapterCounts[66]);
 const compareBible1=getCompareBible(compareTranslation1);const compareBible2=getCompareBible(compareTranslation2);const compareMap1=compareBible1?new Map(compareBible1.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareMap2=compareBible2?new Map(compareBible2.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareName1=getTranslationName(compareTranslation1);const compareName2=getTranslationName(compareTranslation2);
-$("verses").innerHTML="";if(c===1&&typeof window.__b36IntroButton==="function"){const ib=window.__b36IntroButton(b);if(ib)$("verses").append(window.__b59People?window.__b59People.wrapRow(ib):ib);}for(const r of list){const key=verseKey(r);const row=document.createElement("div");row.className="verse"+(highlightedVerses.has(key)?" verse-highlighted":"")+(r.v%2===0?" even-verse":"");row.dataset.verseKey=key;const n=document.createElement("div");n.className="vnum";n.textContent=r.v;n.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");const t=document.createElement("div");t.className="vtext";t.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(r.t):r.t);try{if(window.__b58Refs&&window.__b58Refs.applyVerse)window.__b58Refs.applyVerse(t,r);}catch(e){}const other1=compareMap1?.get(r.v);const other2=compareMap2?.get(r.v);const isExpanded=compareVisible||expandedCompareVerses.has(key);if(isExpanded&&other1){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-1";label.textContent=(compareName1||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-1";text.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(other1.t):other1.t);if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}if(isExpanded&&other2){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-2";label.textContent=(compareName2||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-2";text.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(other2.t):other2.t);if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}const actions=document.createElement("div");actions.className="verse-actions";const btn=(window.__b99CircleButton?window.__b99CircleButton(key,r.v):Object.assign(document.createElement("button"),{type:"button",className:"b92-circle",title:"묵상노트"}));actions.append(btn);const compareBtnSmall=document.createElement("button");compareBtnSmall.type="button";compareBtnSmall.className="verse-compare-toggle"+(isExpanded&&(other1||other2)?" active":"");compareBtnSmall.textContent="대조";compareBtnSmall.title=(compareTranslation1||compareTranslation2)?"선택한 대조 번역 본문 보기":"대조 번역 선택";compareBtnSmall.onclick=()=>{if(!compareTranslation1&&!compareTranslation2){buildCompareTranslationChoices();$("compareDialog").showModal();return;}if(!other1&&!other2){compareBtnSmall.disabled=true;compareBtnSmall.title="선택한 번역에 해당 절이 없습니다.";return;}if(expandedCompareVerses.has(key))expandedCompareVerses.delete(key);else expandedCompareVerses.add(key);renderChapter();};actions.append(compareBtnSmall);row.append(n,t,actions);$("verses").append(row);t.style.fontSize="var(--reader-font-size,16px)";t.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");row.style.backgroundColor=(!highlightedVerses.has(key)&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";t.style.lineHeight="var(--reader-line-spacing,1.9)";}$("verses").style.background="var(--reader-background,#fff)";
+$("verses").innerHTML="";if(c===1&&typeof window.__b36IntroButton==="function"){const ib=window.__b36IntroButton(b);if(ib)$("verses").append(window.__b59People?window.__b59People.wrapRow(ib):ib);}for(const r of list){const key=verseKey(r);const row=document.createElement("div");row.className="verse"+(highlightedVerses.has(key)?" verse-highlighted":"")+(r.v%2===0?" even-verse":"");row.dataset.verseKey=key;const n=document.createElement("div");n.className="vnum";n.textContent=r.v;n.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");const t=document.createElement("div");t.className="vtext";t.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(r.t):r.t);try{if(window.__b58Refs&&window.__b58Refs.applyVerse)window.__b58Refs.applyVerse(t,r);}catch(e){}const other1=compareMap1?.get(r.v);const other2=compareMap2?.get(r.v);const isExpanded=compareVisible||expandedCompareVerses.has(key);if(isExpanded&&other1){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-1";label.textContent=(compareName1||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-1";text.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(other1.t):other1.t);if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}if(isExpanded&&other2){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-2";label.textContent=(compareName2||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-2";text.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(other2.t):other2.t);if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}const actions=document.createElement("div");actions.className="verse-actions";const btn=(window.__b99CircleButton?window.__b99CircleButton(key,r.v):Object.assign(document.createElement("button"),{type:"button",className:"b92-circle",title:"묵상노트"}));actions.append(btn);{const _rb138=window.__b138?window.__b138.refButton(b,c,r.v,key):null;if(_rb138)actions.append(_rb138);}const compareBtnSmall=document.createElement("button");compareBtnSmall.type="button";compareBtnSmall.className="verse-compare-toggle"+(isExpanded&&(other1||other2)?" active":"");compareBtnSmall.textContent="대조";compareBtnSmall.title=(compareTranslation1||compareTranslation2)?"선택한 대조 번역 본문 보기":"대조 번역 선택";compareBtnSmall.onclick=()=>{if(!compareTranslation1&&!compareTranslation2){buildCompareTranslationChoices();$("compareDialog").showModal();return;}if(!other1&&!other2){compareBtnSmall.disabled=true;compareBtnSmall.title="선택한 번역에 해당 절이 없습니다.";return;}if(expandedCompareVerses.has(key))expandedCompareVerses.delete(key);else expandedCompareVerses.add(key);renderChapter();};actions.append(compareBtnSmall);row.append(n,t,actions);$("verses").append(row);try{if(window.__b138&&window.__b138.applyOpen)window.__b138.applyOpen(row,key);}catch(e){}t.style.fontSize="var(--reader-font-size,16px)";t.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");row.style.backgroundColor=(!highlightedVerses.has(key)&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";t.style.lineHeight="var(--reader-line-spacing,1.9)";}$("verses").style.background="var(--reader-background,#fff)";
  /* 65판 — 장을 새로 고르고 넘길 때(opts.goTop): 새 장을 다 그린 이 자리에서 곧바로 맨 위로 옮깁니다.
     (다음 프레임으로 미루거나 넘김 종이를 먼저 띄우면 첫 프레임이 옛 스크롤 자리에서 그려져
      고정바와 본문이 움직였다 돌아옵니다.) 넘김 종이는 그 다음 — 이미 맨 위에 선 화면 위에서 시작합니다. */
@@ -9896,7 +9947,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   const el=row.querySelector('.vtext');
   if(!el)return '';
   // 텍스트 노드와 내부 요소가 섞인 본문 모두 읽을 수 있도록 전체 텍스트 사용
-  return (el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();
+  return (window.__b138&&window.__b138.pureText)?window.__b138.pureText(el):(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();
  }
  try{
   const savedVoice=localStorage.getItem(voiceStorageKey);
@@ -12623,12 +12674,14 @@ html,body{overscroll-behavior-y:contain}
    var fresh=makeVerseRow(r,b,c,ctx);
    if(row.parentNode)row.parentNode.replaceChild(fresh,row);
   };
+  {var _rb138=window.__b138?window.__b138.refButton(r.b,c,r.v,key):null;if(_rb138)actions.appendChild(_rb138);}
   actions.appendChild(cmp);
   row.appendChild(n);row.appendChild(t);row.appendChild(actions);
   if(even&&!highlighted)row.style.backgroundColor="var(--reader-even-verse-bg,transparent)";
   t.style.fontSize="var(--reader-font-size,16px)";
   t.style.lineHeight="var(--reader-line-spacing,1.9)";
   t.style.color=highlighted?"var(--reader-verse-highlight-text,#20312d)":(even?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");
+  try{if(window.__b138&&window.__b138.applyOpen)window.__b138.applyOpen(row,key);}catch(e){}
   return row;
  }
  function buildVerses(b,c){
@@ -14341,11 +14394,13 @@ html,body{overscroll-behavior-y:contain}
   cmp.className="verse-compare-toggle"+(compareActive?" active":"");
   cmp.textContent="대조";
   cmp.title="대조 번역 본문 보기";
-  [star,cmp].forEach(function(b){
+  var refb=window.__b138?window.__b138.refButton(r.b,r.c,r.v,key):null;
+  var btns=refb?[star,refb,cmp]:[star,cmp];
+  btns.forEach(function(b){
    b.setAttribute("tabindex","-1");
    b.style.pointerEvents="none";
   });
-  actions.append(star,cmp);
+  actions.append.apply(actions,btns);
   return actions;
  }
 
@@ -14468,6 +14523,7 @@ html,body{overscroll-behavior-y:contain}
     t.appendChild(c2);
    }
    row.append(n,t,verseActions(r,key,showCompare&&!!(other1||other2)));
+   try{if(window.__b138&&window.__b138.applyOpen)window.__b138.applyOpen(row,key);}catch(e){}
    row.style.backgroundColor=(!isHighlighted&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";
    list.appendChild(row);
   });
@@ -21427,7 +21483,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'137판 (v109)',
+  appVersion:'138판 (v110)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -22438,7 +22494,7 @@ html.b34-dragging body{
  function refOf(p){return bookName(p.b)+' '+p.c+':'+p.v;}
  function rowText(row){
   var el=row.querySelector('.vtext');
-  return el?String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim():'';
+  return el?((window.__b138&&window.__b138.pureText)?window.__b138.pureText(el):String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim()):'';
  }
  function selectedRows(){
   return Array.prototype.slice.call(verses.querySelectorAll('.verse.verse-highlighted'));
@@ -25331,8 +25387,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='137판';
- var SW_VERSION='v109';
+ var APP_VERSION='138판';
+ var SW_VERSION='v110';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -26928,7 +26984,7 @@ function cancelGesture(){
   var target=null;
   try{target=document.elementFromPoint(x,y);}catch(e){}
   if(!target||!target.closest)return null;
-  if(target.closest('button,a,input,select,label,textarea,.vref-wrap'))return null;
+  if(target.closest('button,a,input,select,label,textarea,.vref-wrap,.b138-ref-inline'))return null;
   var row=target.closest('.verse');
   if(!row||!row.classList.contains('verse'))return null;
   var el=vtextOf(row);
@@ -57739,6 +57795,296 @@ dialog#b137CustomDialog::backdrop{background:rgba(20,37,31,.62)!important}
   dialog:customDialog,
   countCustom:function(){var o=applyCustomFilter();return o.total;},
   q:function(){var s=$('b137CustomSearch');return s?s.value:'';}
+ };
+})();
+</script>
+<style id="book138-style">
+/* ── 138판 (v110 · 2026-12-25) ────────────────────────────────────────────────
+   ① 새번역 각주에서 뽑은 실제 참고 구절(410절 · 500묶음)을 개역개정·개역한글 본문의
+      절 오른쪽 `대조` 버튼 바로 아래 `참조` 버튼으로 —
+      누르면 절 끝에 `/ [구절]` 상자, 상자를 누르면 58판 작은 창(#b58RefDialog)이 열립니다.
+   ② `대조 번역 글자 크기`(#compareFontSize)도 137판 글자 크기·줄 간격과 똑같은
+      [◀] · 읽기 전용 게이지 + 금테두리 노브 · [▶] · 막대 양 끝 최소/최대 수치 컴포넌트.
+   ③ 참고 구절 창이 여러 장을 보여 줄 때의 장 제목(.b58-ref-chap). */
+
+/* ── ① 절 오른쪽 `참조` 버튼 — 대조 버튼과 같은 폭·둥근 테두리·높이 ───────────── */
+html body .verse-actions .b138-ref-toggle{
+  position:relative!important;z-index:1!important;
+  box-sizing:border-box!important;
+  margin:0!important;padding:2px 4px!important;
+  border:1px solid #D3E1D6!important;border-radius:5px!important;
+  background:#F1F7F2!important;color:#3A6E58!important;
+  font-size:10px!important;line-height:1.25!important;font-weight:700!important;
+  white-space:nowrap!important;cursor:pointer!important;
+  -webkit-appearance:none!important;appearance:none!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+}
+html body .verse-actions .b138-ref-toggle.active{
+  background:#FBEFC7!important;border-color:#D9B65C!important;color:#6A5318!important;
+}
+html body .verse-actions .b138-ref-toggle:active{transform:scale(.96)}
+html body .verse-actions .b138-ref-toggle:focus-visible{outline:2px solid #3E7C66!important;outline-offset:1px}
+
+/* 절 끝 `/ [구절]` — 58판 .vref-box 모양 그대로 쓰고, 본문 글자(.vtext)와 따로 분리 */
+html body #verses .vtext .b138-ref-inline,
+html body #interactivePageCurlOverlay .vtext .b138-ref-inline,
+html body #biblePageTurnOverlay .vtext .b138-ref-inline{
+  display:inline;white-space:pre-wrap;font:inherit;letter-spacing:inherit;
+}
+html body #verses .vtext .b138-ref-item,
+html body #interactivePageCurlOverlay .vtext .b138-ref-item,
+html body #biblePageTurnOverlay .vtext .b138-ref-item{
+  display:inline;white-space:nowrap;
+}
+html body #verses .vtext .b138-ref-inline .b138-ref-sep,
+html body #interactivePageCurlOverlay .vtext .b138-ref-inline .b138-ref-sep,
+html body #biblePageTurnOverlay .vtext .b138-ref-inline .b138-ref-sep{
+  color:#8A9C93;font-weight:600;
+}
+
+/* ── ② 글자 크기 · 줄 간격 · 대조 글자 — 한 줄(가로) 레이아웃 ──────────────────
+   왼쪽 고정 폭 라벨(74px) + 오른쪽 flex:1 컨트롤([◀] 36×32 · 게이지+노브 → 아래 양 끝 min/max · [▶] 36×32).
+   세 줄 모두 라벨 왼쪽 끝 · 버튼 X · 게이지 X/폭이 같은 숫자라 픽셀 단위로 일직선. */
+#settings .setting-row.b137-ctl-row{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  padding:8px 0!important;
+  margin:0!important;
+  border-top:0!important;
+}
+#settings .setting-row.b137-ctl-row .b137-head{
+  flex:0 0 74px!important;width:74px!important;min-width:74px!important;
+  flex-direction:row!important;align-items:center!important;gap:0!important;
+}
+#settings .setting-row.b137-ctl-row .b137-sub{display:none!important}
+#settings .setting-row.b137-ctl-row .b137-title{
+  font-size:13.5px!important;font-weight:700!important;color:#1F3B32!important;
+  line-height:1.25!important;letter-spacing:-.25px!important;
+  white-space:nowrap!important;
+}
+#settings .setting-row.b137-ctl-row .b137-ctrl{
+  flex:1 1 auto!important;min-width:0!important;
+  display:flex!important;align-items:flex-start!important;gap:8px!important;
+  margin-top:0!important;
+}
+#settings .setting-row.b137-ctl-row .b137-arrow{
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:32px!important;
+  margin-top:2px!important;
+}
+#settings .setting-row.b137-ctl-row .b137-tri{
+  border-top-width:5px!important;border-bottom-width:5px!important;
+}
+#settings .setting-row.b137-ctl-row .b137-tri-left{border-right-width:8px!important;border-left-width:0!important}
+#settings .setting-row.b137-ctl-row .b137-tri-right{border-left-width:8px!important;border-right-width:0!important}
+
+/* ── ③ 참고 구절 창 — 여러 장을 한 창에 보여 줄 때의 장 제목 ─────────────────── */
+dialog#b58RefDialog .b58-ref-chap{
+  margin:8px 0 0;
+  padding:2px 0 0;
+  color:#3E7C66;
+  font-size:11.5px;
+  font-weight:800;
+  letter-spacing:-.15px;
+  line-height:1.3;
+}
+dialog#b58RefDialog .b58-ref-chap + .b58-ref-verse{padding-top:5px}
+</style>
+<script id="book138-js">
+/* ── 138판 (v110 · 2026-12-25) ────────────────────────────────────────────────
+   사용자 확정 요청 (2026-12-25)
+     · "혹시 그 구절들을 개역한글, 개정에도 적용해줄수 있어?" "참고 구조는 없는데 새 번역에서 따와서 만들어 주는 거지."
+     · "번호는 빼고 사선과 말씀만"
+     · "참조 구절이 들어가는 구절만 대조 버튼 밑에 참조 버튼을 만들어 줘서 그걸 누르면 절 끝에 사선과 구절 이름이 나오고
+        그걸 누르면 창이 떠서 볼 수 있게."
+     · "저를 선택했을 때 나오는 동그라미는 대조 버튼 혹은 참조 버튼 밑에 생기게." (= 참조 버튼이 없는 절은 대조 바로 밑에 동그라미)
+     · "대조 번역 글자 크기는 적용이 안 됐어" → #compareFontSize 도 137판 글자 크기·줄 간격과 같은 [◀] 게이지+노브 [▶]
+
+   구성
+     ① REF_DATA — 새번역.bdb 31,104절 각주에서 뽑은 실제 참고 구절 410절 · 500묶음.
+        · 개역개정(KRV) · 개역한글(KRV_OLD) 에서만 동작합니다(추가 번역본은 58판 각주 파서 그대로).
+        · 참조 구절이 있는 절에만 `.verse-actions` 의 `대조` 바로 아래 `참조` 버튼(.b138-ref-toggle)을 넣습니다.
+          DOM 순서 [○, 참조, 대조] + column-reverse 로 화면 위→아래 `대조 → 참조 → ○`.
+          참조가 없는 절은 DOM [○, 대조] 그대로라 `대조 → ○`(빈 틈 0px).
+        · `참조` 를 누르면 그 절 `.vtext` 끝(대조 상자 앞)에 `.b138-ref-inline` — `/ [구절]` —
+          이 나타나고, 다시 누르면 접힙니다. `[구절]`(.vref-box.b138-ref-box)을 누르면 58판 #b58RefDialog.
+        · 여러 장에 걸친 묶음(`겔 1:5-12; 10:21`, `삼상 10:26-11:4`)은 data-segments 로 넘겨
+          작은 창이 모든 절을 장 순서대로 보여 줍니다.
+        · 본문 글자·복사·TTS·밑줄·검색은 그대로: `.b138-ref-inline` 은 밑줄 baseText 에서 빠지고
+          복사(rowText)·TTS(getText)는 pureText() 로 이 상자만 걷어 냅니다.
+     ② 대조 번역 글자 크기 — 137판 CTRLS 배열에 세 번째 컨트롤을 더해 같은 nudge/sync 를 씁니다.
+        숨긴 #compareFontSize range 를 그대로 두고 [◀]/[▶] 가 한 칸(1px)씩, 기존 oninput 핸들러 그대로. */
+(function(){
+ 'use strict';
+ if(window.__b138)return;
+ window.__b138=1;
+ var VERSION='138판 (v110)';
+ var REF_DATA={"1-3-24":[{"b":26,"d":"겔 1:5-12; 10:21","f":"에스겔 1:5-12; 10:21","s":[[1,[5,6,7,8,9,10,11,12]],[10,[21]]]}],"1-11-12":[{"b":42,"d":"눅 3:35; 36","f":"누가복음 3:35; 36","s":[[3,[35,36]]]}],"1-36-39":[{"b":13,"d":"대상 1:50","f":"역대상 1:50","s":[[1,[50]]]}],"1-46-27":[{"b":44,"d":"행 7:14","f":"사도행전 7:14","s":[[7,[14]]]}],"2-1-5":[{"b":44,"d":"행 7:14","f":"사도행전 7:14","s":[[7,[14]]]}],"2-2-21":[{"b":4,"d":"민 10:29","f":"민수기 10:29","s":[[10,[29]]]},{"b":7,"d":"삿 1:16","f":"사사기 1:16","s":[[1,[16]]]},{"b":2,"d":"출 2:21","f":"출애굽기 2:21","s":[[2,[21]]]}],"2-3-1":[{"b":4,"d":"민 10:29","f":"민수기 10:29","s":[[10,[29]]]},{"b":7,"d":"삿 1:16","f":"사사기 1:16","s":[[1,[16]]]},{"b":2,"d":"출 2:21","f":"출애굽기 2:21","s":[[2,[21]]]}],"2-18-1":[{"b":4,"d":"민 10:29","f":"민수기 10:29","s":[[10,[29]]]},{"b":7,"d":"삿 1:16","f":"사사기 1:16","s":[[1,[16]]]},{"b":2,"d":"출 2:21","f":"출애굽기 2:21","s":[[2,[21]]]}],"3-4-6":[{"b":2,"d":"출 26:31-33","f":"출애굽기 26:31-33","s":[[26,[31,32,33]]]}],"3-16-2":[{"b":2,"d":"출 26:31-35","f":"출애굽기 26:31-35","s":[[26,[31,32,33,34,35]]]}],"3-18-21":[{"b":11,"d":"왕상 11:7","f":"열왕기상 11:7","s":[[11,[7]]]}],"4-10-29":[{"b":4,"d":"민 10:29","f":"민수기 10:29","s":[[10,[29]]]},{"b":7,"d":"삿 1:16","f":"사사기 1:16","s":[[1,[16]]]},{"b":2,"d":"출 2:21","f":"출애굽기 2:21","s":[[2,[21]]]}],"4-12-1":[{"b":35,"d":"합 3:7","f":"하박국 3:7","s":[[3,[7]]]}],"4-13-16":[{"b":40,"d":"마 1:21","f":"마태복음 1:21","s":[[1,[21]]]}],"4-28-26":[{"b":3,"d":"레 23:15-16","f":"레위기 23:15-16","s":[[23,[15,16]]]}],"4-36-4":[{"b":3,"d":"레 25:8-17","f":"레위기 25:8-17","s":[[25,[8,9,10,11,12,13,14,15,16,17]]]}],"5-4-48":[{"b":5,"d":"신 3:9","f":"신명기 3:9","s":[[3,[9]]]}],"6-10-13":[{"b":10,"d":"삼하 1:18","f":"사무엘하 1:18","s":[[1,[18]]]}],"6-14-9":[{"b":5,"d":"신 1:36","f":"신명기 1:36","s":[[1,[36]]]}],"7-1-14":[{"b":6,"d":"수 15:18","f":"여호수아 15:18","s":[[15,[18]]]}],"7-1-16":[{"b":4,"d":"민 10:29","f":"민수기 10:29","s":[[10,[29]]]},{"b":7,"d":"삿 4:11","f":"사사기 4:11","s":[[4,[11]]]},{"b":2,"d":"출 2:21","f":"출애굽기 2:21","s":[[2,[21]]]},{"b":9,"d":"삼상 15:6","f":"사무엘상 15:6","s":[[15,[6]]]}],"7-4-11":[{"b":4,"d":"민 10:29","f":"민수기 10:29","s":[[10,[29]]]},{"b":7,"d":"삿 4:11","f":"사사기 4:11","s":[[4,[11]]]},{"b":2,"d":"출 2:21","f":"출애굽기 2:21","s":[[2,[21]]]}],"8-1-11":[{"b":5,"d":"신 25:5-10","f":"신명기 25:5-10","s":[[25,[5,6,7,8,9,10]]]}],"9-13-1":[{"b":44,"d":"행 13:21","f":"사도행전 13:21","s":[[13,[21]]]}],"10-7-7":[{"b":13,"d":"대상 17:6","f":"역대상 17:6","s":[[17,[6]]]}],"10-8-12":[{"b":13,"d":"대상 18:11; 12","f":"역대상 18:11; 12","s":[[18,[11,12]]]}],"10-8-13":[{"b":13,"d":"대상 18:11; 12","f":"역대상 18:11; 12","s":[[18,[11,12]]]}],"10-17-25":[{"b":13,"d":"대상 2:17","f":"역대상 2:17","s":[[2,[17]]]}],"10-23-19":[{"b":13,"d":"대상 11:25","f":"역대상 11:25","s":[[11,[25]]]}],"11-5-11":[{"b":14,"d":"대하 2:10","f":"역대하 2:10","s":[[2,[10]]]}],"11-5-16":[{"b":14,"d":"대하 2:2; 18","f":"역대하 2:2; 18","s":[[2,[2,18]]]}],"13-1-17":[{"b":1,"d":"창 10:23","f":"창세기 10:23","s":[[10,[23]]]}],"13-6-27":[{"b":9,"d":"삼상 1:19; 20","f":"사무엘상 1:19; 20","s":[[1,[19,20]]]}],"13-6-33":[{"b":9,"d":"삼상 1:19; 20","f":"사무엘상 1:19; 20","s":[[1,[19,20]]]}],"13-6-34":[{"b":9,"d":"삼상 1:19; 20","f":"사무엘상 1:19; 20","s":[[1,[19,20]]]}],"14-13-2":[{"b":14,"d":"대하 11:20","f":"역대하 11:20","s":[[11,[20]]]},{"b":11,"d":"왕상 15:2","f":"열왕기상 15:2","s":[[15,[2]]]}],"14-22-2":[{"b":12,"d":"왕하 8:26","f":"열왕기하 8:26","s":[[8,[26]]]}],"14-22-6":[{"b":12,"d":"왕하 8:29","f":"열왕기하 8:29","s":[[8,[29]]]}],"14-28-16":[{"b":12,"d":"왕하 16:17","f":"열왕기하 16:17","s":[[16,[17]]]}],"14-36-9":[{"b":12,"d":"왕하 24:8","f":"열왕기하 24:8","s":[[24,[8]]]}],"14-36-10":[{"b":12,"d":"왕하 24:17","f":"열왕기하 24:17","s":[[24,[17]]]}],"19-18-13":[{"b":10,"d":"삼하 22:14","f":"사무엘하 22:14","s":[[22,[14]]]}],"19-105-12":[{"b":13,"d":"대상 16:19","f":"역대상 16:19","s":[[16,[19]]]}],"19-105-14":[{"b":13,"d":"대상 16:19","f":"역대상 16:19","s":[[16,[19]]]}],"19-108-1":[{"b":19,"d":"시 57:8","f":"시편 57:8","s":[[57,[8]]]}],"19-144-2":[{"b":10,"d":"삼하 22:2","f":"사무엘하 22:2","s":[[22,[2]]]}],"21-1-14":[{"b":28,"d":"호 12:1","f":"호세아 12:1","s":[[12,[1]]]}],"21-2-11":[{"b":28,"d":"호 12:1","f":"호세아 12:1","s":[[12,[1]]]}],"21-2-17":[{"b":28,"d":"호 12:1","f":"호세아 12:1","s":[[12,[1]]]}],"21-2-26":[{"b":28,"d":"호 12:1","f":"호세아 12:1","s":[[12,[1]]]}],"21-4-4":[{"b":28,"d":"호 12:1","f":"호세아 12:1","s":[[12,[1]]]}],"21-4-6":[{"b":28,"d":"호 12:1","f":"호세아 12:1","s":[[12,[1]]]}],"21-4-16":[{"b":28,"d":"호 12:1","f":"호세아 12:1","s":[[12,[1]]]}],"21-6-9":[{"b":28,"d":"호 12:1","f":"호세아 12:1","s":[[12,[1]]]}],"23-37-25":[{"b":12,"d":"왕하 19:24","f":"열왕기하 19:24","s":[[19,[24]]]}],"24-22-11":[{"b":12,"d":"왕하 23:30","f":"열왕기하 23:30","s":[[23,[30]]]},{"b":13,"d":"대상 3:15","f":"역대상 3:15","s":[[3,[15]]]}],"24-22-23":[{"b":11,"d":"왕상 7:2","f":"열왕기상 7:2","s":[[7,[2]]]}],"24-22-24":[{"b":12,"d":"왕하 24:6; 8","f":"열왕기하 24:6; 8","s":[[24,[6,8]]]},{"b":13,"d":"대상 3:16","f":"역대상 3:16","s":[[3,[16]]]},{"b":24,"d":"렘 24:1","f":"예레미야 24:1","s":[[24,[1]]]}],"24-22-28":[{"b":12,"d":"왕하 24:6; 8","f":"열왕기하 24:6; 8","s":[[24,[6,8]]]},{"b":13,"d":"대상 3:16","f":"역대상 3:16","s":[[3,[16]]]},{"b":24,"d":"렘 24:1","f":"예레미야 24:1","s":[[24,[1]]]}],"24-25-38":[{"b":24,"d":"렘 46:16; 50:16","f":"예레미야 46:16; 50:16","s":[[46,[16]],[50,[16]]]}],"24-26-18":[{"b":33,"d":"미 3:12","f":"미가 3:12","s":[[3,[12]]]}],"24-27-1":[{"b":24,"d":"렘 27:3; 28:1","f":"예레미야 27:3; 28:1","s":[[27,[3]],[28,[1]]]}],"24-34-14":[{"b":5,"d":"신 15:2","f":"신명기 15:2","s":[[15,[2]]]}],"27-9-2":[{"b":24,"d":"렘 25:11-12; 29:10","f":"예레미야 25:11-12; 29:10","s":[[25,[11,12]],[29,[10]]]}],"28-9-9":[{"b":9,"d":"삼상 10:26-11:4","f":"사무엘상 10:26-11:4","s":[[10,[26,27]],[11,[1,2,3,4]]]}],"36-1-9":[{"b":9,"d":"삼상 5:5","f":"사무엘상 5:5","s":[[5,[5]]]}],"40-1-23":[{"b":23,"d":"사 7:14","f":"이사야 7:14","s":[[7,[14]]]}],"40-2-6":[{"b":33,"d":"미 5:2","f":"미가 5:2","s":[[5,[2]]]}],"40-2-15":[{"b":28,"d":"호 11:1","f":"호세아 11:1","s":[[11,[1]]]}],"40-2-18":[{"b":24,"d":"렘 31:15","f":"예레미야 31:15","s":[[31,[15]]]}],"40-3-3":[{"b":23,"d":"사 40:3","f":"이사야 40:3","s":[[40,[3]]]}],"40-4-4":[{"b":5,"d":"신 8:3","f":"신명기 8:3","s":[[8,[3]]]}],"40-4-6":[{"b":19,"d":"시 91:11; 12","f":"시편 91:11; 12","s":[[91,[11,12]]]}],"40-4-7":[{"b":5,"d":"신 6:16","f":"신명기 6:16","s":[[6,[16]]]}],"40-4-10":[{"b":5,"d":"신 6:13","f":"신명기 6:13","s":[[6,[13]]]}],"40-4-15":[{"b":23,"d":"사 9:1; 2","f":"이사야 9:1; 2","s":[[9,[1,2]]]}],"40-5-21":[{"b":2,"d":"출 20:13","f":"출애굽기 20:13","s":[[20,[13]]]}],"40-5-27":[{"b":2,"d":"출 20:14","f":"출애굽기 20:14","s":[[20,[14]]]}],"40-5-31":[{"b":5,"d":"신 24:1","f":"신명기 24:1","s":[[24,[1]]]}],"40-5-33":[{"b":3,"d":"레 19:12","f":"레위기 19:12","s":[[19,[12]]]},{"b":4,"d":"민 30:2","f":"민수기 30:2","s":[[30,[2]]]},{"b":5,"d":"신 23:21","f":"신명기 23:21","s":[[23,[21]]]}],"40-5-38":[{"b":2,"d":"출 21:24","f":"출애굽기 21:24","s":[[21,[24]]]},{"b":3,"d":"레 24:20","f":"레위기 24:20","s":[[24,[20]]]},{"b":5,"d":"신 19:21","f":"신명기 19:21","s":[[19,[21]]]}],"40-5-43":[{"b":3,"d":"레 19:18","f":"레위기 19:18","s":[[19,[18]]]}],"40-8-17":[{"b":23,"d":"사 53:4","f":"이사야 53:4","s":[[53,[4]]]}],"40-9-13":[{"b":28,"d":"호 6:6","f":"호세아 6:6","s":[[6,[6]]]}],"40-10-35":[{"b":33,"d":"미 7:6","f":"미가 7:6","s":[[7,[6]]]}],"40-10-36":[{"b":33,"d":"미 7:6","f":"미가 7:6","s":[[7,[6]]]}],"40-11-10":[{"b":39,"d":"말 3:1","f":"말라기 3:1","s":[[3,[1]]]}],"40-12-3":[{"b":9,"d":"삼상 21:6","f":"사무엘상 21:6","s":[[21,[6]]]}],"40-12-5":[{"b":4,"d":"민 28:9","f":"민수기 28:9","s":[[28,[9]]]}],"40-12-7":[{"b":28,"d":"호 6:6","f":"호세아 6:6","s":[[6,[6]]]}],"40-12-18":[{"b":23,"d":"사 42:1-3","f":"이사야 42:1-3","s":[[42,[1,2,3]]]}],"40-12-21":[{"b":23,"d":"사 42:4","f":"이사야 42:4","s":[[42,[4]]]}],"40-13-14":[{"b":23,"d":"사 6:9; 10","f":"이사야 6:9; 10","s":[[6,[9,10]]]}],"40-13-35":[{"b":19,"d":"시 78:2","f":"시편 78:2","s":[[78,[2]]]}],"40-15-4":[{"b":2,"d":"출 20:12","f":"출애굽기 20:12","s":[[20,[12]]]},{"b":5,"d":"신 5:16","f":"신명기 5:16","s":[[5,[16]]]},{"b":2,"d":"출 21:17","f":"출애굽기 21:17","s":[[21,[17]]]},{"b":3,"d":"레 20:9","f":"레위기 20:9","s":[[20,[9]]]}],"40-15-8":[{"b":23,"d":"사 29:13","f":"이사야 29:13","s":[[29,[13]]]}],"40-18-16":[{"b":5,"d":"신 19:15","f":"신명기 19:15","s":[[19,[15]]]}],"40-19-4":[{"b":1,"d":"창 1:27","f":"창세기 1:27","s":[[1,[27]]]}],"40-19-5":[{"b":1,"d":"창 2:24","f":"창세기 2:24","s":[[2,[24]]]}],"40-19-18":[{"b":2,"d":"출 20:12-16","f":"출애굽기 20:12-16","s":[[20,[12,13,14,15,16]]]},{"b":5,"d":"신 5:16-20","f":"신명기 5:16-20","s":[[5,[16,17,18,19,20]]]}],"40-19-19":[{"b":3,"d":"레 19:18","f":"레위기 19:18","s":[[19,[18]]]}],"40-21-5":[{"b":38,"d":"슥 9:9","f":"스가랴 9:9","s":[[9,[9]]]}],"40-21-9":[{"b":19,"d":"시 118:26","f":"시편 118:26","s":[[118,[26]]]}],"40-21-13":[{"b":23,"d":"사 56:7","f":"이사야 56:7","s":[[56,[7]]]},{"b":24,"d":"렘 7:11","f":"예레미야 7:11","s":[[7,[11]]]}],"40-21-16":[{"b":19,"d":"시 8:2","f":"시편 8:2","s":[[8,[2]]]}],"40-21-42":[{"b":19,"d":"시 118:22; 23","f":"시편 118:22; 23","s":[[118,[22,23]]]}],"40-22-32":[{"b":2,"d":"출 3:6","f":"출애굽기 3:6","s":[[3,[6]]]}],"40-22-37":[{"b":5,"d":"신 6:5","f":"신명기 6:5","s":[[6,[5]]]}],"40-22-39":[{"b":3,"d":"레 19:18","f":"레위기 19:18","s":[[19,[18]]]}],"40-22-44":[{"b":19,"d":"시 110:1","f":"시편 110:1","s":[[110,[1]]]}],"40-23-39":[{"b":19,"d":"시 118:26","f":"시편 118:26","s":[[118,[26]]]}],"40-24-15":[{"b":27,"d":"단 9:27; 11:31; 12:11","f":"다니엘 9:27; 11:31; 12:11","s":[[9,[27]],[11,[31]],[12,[11]]]}],"40-24-29":[{"b":23,"d":"사 13:10; 34:4","f":"이사야 13:10; 34:4","s":[[13,[10]],[34,[4]]]}],"40-26-2":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"40-26-17":[{"b":2,"d":"출 12:15-20","f":"출애굽기 12:15-20","s":[[12,[15,16,17,18,19,20]]]},{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"40-26-18":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"40-26-19":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"40-26-31":[{"b":38,"d":"슥 13:7","f":"스가랴 13:7","s":[[13,[7]]]}],"40-27-9":[{"b":38,"d":"슥 11:12; 13","f":"스가랴 11:12; 13","s":[[11,[12,13]]]},{"b":24,"d":"렘 19:1-13; 32:6-9","f":"예레미야 19:1-13; 32:6-9","s":[[19,[1,2,3,4,5,6,7,8,9,10,11,12,13]],[32,[6,7,8,9]]]}],"40-27-35":[{"b":19,"d":"시 22:18","f":"시편 22:18","s":[[22,[18]]]}],"40-27-46":[{"b":19,"d":"시 22:1","f":"시편 22:1","s":[[22,[1]]]}],"40-27-49":[{"b":43,"d":"요 19:34","f":"요한복음 19:34","s":[[19,[34]]]}],"41-1-2":[{"b":39,"d":"말 3:1","f":"말라기 3:1","s":[[3,[1]]]}],"41-1-3":[{"b":23,"d":"사 40:3","f":"이사야 40:3","s":[[40,[3]]]}],"41-4-12":[{"b":23,"d":"사 6:9; 10","f":"이사야 6:9; 10","s":[[6,[9,10]]]}],"41-7-6":[{"b":23,"d":"사 29:13","f":"이사야 29:13","s":[[29,[13]]]}],"41-7-10":[{"b":2,"d":"출 20:12","f":"출애굽기 20:12","s":[[20,[12]]]},{"b":5,"d":"신 5:16","f":"신명기 5:16","s":[[5,[16]]]},{"b":2,"d":"출 21:17","f":"출애굽기 21:17","s":[[21,[17]]]},{"b":3,"d":"레 20:9","f":"레위기 20:9","s":[[20,[9]]]}],"41-9-48":[{"b":23,"d":"사 66:24","f":"이사야 66:24","s":[[66,[24]]]}],"41-10-6":[{"b":1,"d":"창 1:27","f":"창세기 1:27","s":[[1,[27]]]}],"41-10-7":[{"b":1,"d":"창 2:24","f":"창세기 2:24","s":[[2,[24]]]}],"41-10-19":[{"b":2,"d":"출 20:12-16","f":"출애굽기 20:12-16","s":[[20,[12,13,14,15,16]]]},{"b":5,"d":"신 5:16-20","f":"신명기 5:16-20","s":[[5,[16,17,18,19,20]]]}],"41-11-9":[{"b":19,"d":"시 118:25; 26","f":"시편 118:25; 26","s":[[118,[25,26]]]}],"41-11-17":[{"b":23,"d":"사 56:7","f":"이사야 56:7","s":[[56,[7]]]},{"b":24,"d":"렘 7:11","f":"예레미야 7:11","s":[[7,[11]]]}],"41-12-10":[{"b":19,"d":"시 118:22; 23","f":"시편 118:22; 23","s":[[118,[22,23]]]}],"41-12-26":[{"b":2,"d":"출 3:6","f":"출애굽기 3:6","s":[[3,[6]]]}],"41-12-29":[{"b":5,"d":"신 6:4; 5","f":"신명기 6:4; 5","s":[[6,[4,5]]]}],"41-12-31":[{"b":3,"d":"레 19:18","f":"레위기 19:18","s":[[19,[18]]]}],"41-12-36":[{"b":19,"d":"시 110:1","f":"시편 110:1","s":[[110,[1]]]}],"41-13-14":[{"b":27,"d":"단 9:27; 11:31; 12:11","f":"다니엘 9:27; 11:31; 12:11","s":[[9,[27]],[11,[31]],[12,[11]]]}],"41-13-24":[{"b":23,"d":"사 13:10; 34:4","f":"이사야 13:10; 34:4","s":[[13,[10]],[34,[4]]]}],"41-14-1":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]},{"b":2,"d":"출 12:15-20","f":"출애굽기 12:15-20","s":[[12,[15,16,17,18,19,20]]]}],"41-14-12":[{"b":2,"d":"출 12:15-20","f":"출애굽기 12:15-20","s":[[12,[15,16,17,18,19,20]]]},{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]},{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"41-14-14":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"41-14-16":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"41-14-27":[{"b":38,"d":"슥 13:7","f":"스가랴 13:7","s":[[13,[7]]]}],"41-15-34":[{"b":19,"d":"시 22:1","f":"시편 22:1","s":[[22,[1]]]}],"42-2-23":[{"b":2,"d":"출 13:2; 12","f":"출애굽기 13:2; 12","s":[[13,[2,12]]]}],"42-2-24":[{"b":3,"d":"레 12:8","f":"레위기 12:8","s":[[12,[8]]]}],"42-2-41":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"42-2-42":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"42-3-4":[{"b":23,"d":"사 40:3-5","f":"이사야 40:3-5","s":[[40,[3,4,5]]]}],"42-4-4":[{"b":5,"d":"신 8:3","f":"신명기 8:3","s":[[8,[3]]]}],"42-4-8":[{"b":5,"d":"신 6:13","f":"신명기 6:13","s":[[6,[13]]]}],"42-4-10":[{"b":19,"d":"시 91:11; 12","f":"시편 91:11; 12","s":[[91,[11,12]]]}],"42-4-12":[{"b":5,"d":"신 6:16","f":"신명기 6:16","s":[[6,[16]]]}],"42-4-18":[{"b":23,"d":"사 61:1; 2","f":"이사야 61:1; 2","s":[[61,[1,2]]]}],"42-7-27":[{"b":39,"d":"말 3:1","f":"말라기 3:1","s":[[3,[1]]]}],"42-8-10":[{"b":23,"d":"사 6:9","f":"이사야 6:9","s":[[6,[9]]]}],"42-10-27":[{"b":5,"d":"신 6:5","f":"신명기 6:5","s":[[6,[5]]]},{"b":3,"d":"레 19:18","f":"레위기 19:18","s":[[19,[18]]]}],"42-13-35":[{"b":19,"d":"시 118:26","f":"시편 118:26","s":[[118,[26]]]}],"42-18-20":[{"b":2,"d":"출 20:12-16","f":"출애굽기 20:12-16","s":[[20,[12,13,14,15,16]]]},{"b":5,"d":"신 5:16-20","f":"신명기 5:16-20","s":[[5,[16,17,18,19,20]]]}],"42-19-38":[{"b":19,"d":"시 118:26","f":"시편 118:26","s":[[118,[26]]]}],"42-19-46":[{"b":23,"d":"사 56:7","f":"이사야 56:7","s":[[56,[7]]]},{"b":24,"d":"렘 7:11","f":"예레미야 7:11","s":[[7,[11]]]}],"42-20-17":[{"b":19,"d":"시 118:22","f":"시편 118:22","s":[[118,[22]]]}],"42-20-37":[{"b":2,"d":"출 3:6","f":"출애굽기 3:6","s":[[3,[6]]]}],"42-20-42":[{"b":19,"d":"시 110:1","f":"시편 110:1","s":[[110,[1]]]}],"42-22-1":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]},{"b":2,"d":"출 12:15-20","f":"출애굽기 12:15-20","s":[[12,[15,16,17,18,19,20]]]}],"42-22-7":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"42-22-8":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"42-22-11":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"42-22-13":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"42-22-15":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"42-22-16":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"42-22-37":[{"b":23,"d":"사 53:12","f":"이사야 53:12","s":[[53,[12]]]}],"42-23-30":[{"b":28,"d":"호 10:8","f":"호세아 10:8","s":[[10,[8]]]}],"43-1-23":[{"b":23,"d":"사 40:3","f":"이사야 40:3","s":[[40,[3]]]}],"43-2-17":[{"b":19,"d":"시 69:9","f":"시편 69:9","s":[[69,[9]]]}],"43-2-23":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"43-6-4":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"43-6-31":[{"b":2,"d":"출 16:4; 5","f":"출애굽기 16:4; 5","s":[[16,[4,5]]]},{"b":19,"d":"시 78:24","f":"시편 78:24","s":[[78,[24]]]}],"43-6-45":[{"b":23,"d":"사 54:13","f":"이사야 54:13","s":[[54,[13]]]}],"43-7-42":[{"b":10,"d":"삼하 7:12","f":"사무엘하 7:12","s":[[7,[12]]]},{"b":33,"d":"미 5:2","f":"미가 5:2","s":[[5,[2]]]}],"43-8-5":[{"b":3,"d":"레 20:10","f":"레위기 20:10","s":[[20,[10]]]},{"b":5,"d":"신 22:22-24","f":"신명기 22:22-24","s":[[22,[22,23,24]]]}],"43-8-17":[{"b":5,"d":"신 17:6; 19:15","f":"신명기 17:6; 19:15","s":[[17,[6]],[19,[15]]]}],"43-10-34":[{"b":19,"d":"시 82:6","f":"시편 82:6","s":[[82,[6]]]}],"43-11-55":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"43-12-1":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"43-12-13":[{"b":19,"d":"시 118:25; 26","f":"시편 118:25; 26","s":[[118,[25,26]]]}],"43-12-15":[{"b":38,"d":"슥 9:9","f":"스가랴 9:9","s":[[9,[9]]]}],"43-12-38":[{"b":23,"d":"사 53:1","f":"이사야 53:1","s":[[53,[1]]]}],"43-12-40":[{"b":23,"d":"사 6:10","f":"이사야 6:10","s":[[6,[10]]]}],"43-13-18":[{"b":19,"d":"시 35:19; 69:4","f":"시편 35:19; 69:4","s":[[35,[19]],[69,[4]]]}],"43-19-24":[{"b":19,"d":"시 22:18","f":"시편 22:18","s":[[22,[18]]]}],"43-19-28":[{"b":19,"d":"시 69:21","f":"시편 69:21","s":[[69,[21]]]}],"43-19-36":[{"b":2,"d":"출 12:46","f":"출애굽기 12:46","s":[[12,[46]]]},{"b":4,"d":"민 9:12","f":"민수기 9:12","s":[[9,[12]]]},{"b":19,"d":"시 34:20","f":"시편 34:20","s":[[34,[20]]]}],"43-19-37":[{"b":38,"d":"슥 12:10","f":"스가랴 12:10","s":[[12,[10]]]}],"44-1-20":[{"b":19,"d":"시 69:25","f":"시편 69:25","s":[[69,[25]]]},{"b":19,"d":"시 109:8","f":"시편 109:8","s":[[109,[8]]]}],"44-2-17":[{"b":29,"d":"욜 2:28-32","f":"요엘 2:28-32","s":[[2,[28,29,30,31,32]]]}],"44-2-25":[{"b":19,"d":"시 16:8-11","f":"시편 16:8-11","s":[[16,[8,9,10,11]]]}],"44-2-35":[{"b":19,"d":"시 110:1","f":"시편 110:1","s":[[110,[1]]]}],"44-3-22":[{"b":5,"d":"신 18:15; 19","f":"신명기 18:15; 19","s":[[18,[15,19]]]}],"44-3-25":[{"b":1,"d":"창 22:18; 26:4","f":"창세기 22:18; 26:4","s":[[22,[18]],[26,[4]]]}],"44-4-11":[{"b":19,"d":"시 118:22","f":"시편 118:22","s":[[118,[22]]]}],"44-4-25":[{"b":19,"d":"시 2:1; 2","f":"시편 2:1; 2","s":[[2,[1,2]]]}],"44-7-3":[{"b":1,"d":"창 12:1","f":"창세기 12:1","s":[[12,[1]]]}],"44-7-6":[{"b":1,"d":"창 15:13; 14","f":"창세기 15:13; 14","s":[[15,[13,14]]]}],"44-7-27":[{"b":2,"d":"출 2:14","f":"출애굽기 2:14","s":[[2,[14]]]}],"44-7-32":[{"b":2,"d":"출 3:6","f":"출애굽기 3:6","s":[[3,[6]]]}],"44-7-33":[{"b":2,"d":"출 3:5; 7; 8; 10","f":"출애굽기 3:5; 7; 8; 10","s":[[3,[5,7,8,10]]]}],"44-7-37":[{"b":5,"d":"신 18:15","f":"신명기 18:15","s":[[18,[15]]]}],"44-7-40":[{"b":2,"d":"출 32:1","f":"출애굽기 32:1","s":[[32,[1]]]}],"44-7-42":[{"b":30,"d":"암 5:25-27","f":"아모스 5:25-27","s":[[5,[25,26,27]]]}],"44-7-49":[{"b":23,"d":"사 66:1; 2","f":"이사야 66:1; 2","s":[[66,[1,2]]]}],"44-8-32":[{"b":23,"d":"사 53:7; 8","f":"이사야 53:7; 8","s":[[53,[7,8]]]}],"44-12-3":[{"b":2,"d":"출 12:15-20","f":"출애굽기 12:15-20","s":[[12,[15,16,17,18,19,20]]]}],"44-12-4":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"44-13-22":[{"b":9,"d":"삼상 13:14","f":"사무엘상 13:14","s":[[13,[14]]]},{"b":19,"d":"시 89:20","f":"시편 89:20","s":[[89,[20]]]}],"44-13-33":[{"b":19,"d":"시 2:7","f":"시편 2:7","s":[[2,[7]]]}],"44-13-34":[{"b":23,"d":"사 55:3","f":"이사야 55:3","s":[[55,[3]]]}],"44-13-35":[{"b":19,"d":"시 16:10","f":"시편 16:10","s":[[16,[10]]]}],"44-13-41":[{"b":35,"d":"합 1:5","f":"하박국 1:5","s":[[1,[5]]]}],"44-13-47":[{"b":23,"d":"사 49:6","f":"이사야 49:6","s":[[49,[6]]]}],"44-15-16":[{"b":30,"d":"암 9:11; 12","f":"아모스 9:11; 12","s":[[9,[11,12]]]}],"44-23-5":[{"b":2,"d":"출 22:28","f":"출애굽기 22:28","s":[[22,[28]]]}],"44-28-26":[{"b":23,"d":"사 6:9; 10","f":"이사야 6:9; 10","s":[[6,[9,10]]]}],"45-1-17":[{"b":35,"d":"합 2:4","f":"하박국 2:4","s":[[2,[4]]]}],"45-2-6":[{"b":19,"d":"시 62:12","f":"시편 62:12","s":[[62,[12]]]},{"b":20,"d":"잠 24:12","f":"잠언 24:12","s":[[24,[12]]]}],"45-2-24":[{"b":23,"d":"사 52:5","f":"이사야 52:5","s":[[52,[5]]]},{"b":26,"d":"겔 36:22","f":"에스겔 36:22","s":[[36,[22]]]}],"45-3-4":[{"b":19,"d":"시 51:4","f":"시편 51:4","s":[[51,[4]]]}],"45-3-10":[{"b":19,"d":"시 14:1-3","f":"시편 14:1-3","s":[[14,[1,2,3]]]},{"b":21,"d":"전 7:20","f":"전도서 7:20","s":[[7,[20]]]}],"45-3-13":[{"b":19,"d":"시 5:9","f":"시편 5:9","s":[[5,[9]]]},{"b":19,"d":"시 140:3","f":"시편 140:3","s":[[140,[3]]]}],"45-3-14":[{"b":19,"d":"시 10:7","f":"시편 10:7","s":[[10,[7]]]}],"45-3-15":[{"b":23,"d":"사 59:7; 8","f":"이사야 59:7; 8","s":[[59,[7,8]]]}],"45-3-18":[{"b":19,"d":"시 36:1","f":"시편 36:1","s":[[36,[1]]]}],"45-4-3":[{"b":1,"d":"창 15:6","f":"창세기 15:6","s":[[15,[6]]]}],"45-4-7":[{"b":19,"d":"시 32:1; 2","f":"시편 32:1; 2","s":[[32,[1,2]]]}],"45-4-17":[{"b":1,"d":"창 17:5","f":"창세기 17:5","s":[[17,[5]]]}],"45-4-18":[{"b":1,"d":"창 15:5","f":"창세기 15:5","s":[[15,[5]]]}],"45-4-22":[{"b":1,"d":"창 15:6","f":"창세기 15:6","s":[[15,[6]]]}],"45-7-7":[{"b":2,"d":"출 20:7","f":"출애굽기 20:7","s":[[20,[7]]]},{"b":5,"d":"신 5:21","f":"신명기 5:21","s":[[5,[21]]]}],"45-8-36":[{"b":19,"d":"시 44:22","f":"시편 44:22","s":[[44,[22]]]}],"45-9-7":[{"b":1,"d":"창 21:12","f":"창세기 21:12","s":[[21,[12]]]}],"45-9-9":[{"b":1,"d":"창 18:10; 14","f":"창세기 18:10; 14","s":[[18,[10,14]]]}],"45-9-12":[{"b":1,"d":"창 25:23","f":"창세기 25:23","s":[[25,[23]]]}],"45-9-13":[{"b":39,"d":"말 1:2; 3","f":"말라기 1:2; 3","s":[[1,[2,3]]]}],"45-9-15":[{"b":2,"d":"출 33:19","f":"출애굽기 33:19","s":[[33,[19]]]}],"45-9-17":[{"b":2,"d":"출 9:16","f":"출애굽기 9:16","s":[[9,[16]]]}],"45-9-20":[{"b":23,"d":"사 29:16; 45:9","f":"이사야 29:16; 45:9","s":[[29,[16]],[45,[9]]]}],"45-9-25":[{"b":28,"d":"호 2:23","f":"호세아 2:23","s":[[2,[23]]]}],"45-9-26":[{"b":28,"d":"호 1:10","f":"호세아 1:10","s":[[1,[10]]]}],"45-9-27":[{"b":23,"d":"사 10:22; 23","f":"이사야 10:22; 23","s":[[10,[22,23]]]}],"45-9-29":[{"b":23,"d":"사 1:9","f":"이사야 1:9","s":[[1,[9]]]}],"45-9-33":[{"b":23,"d":"사 8:14; 28:16","f":"이사야 8:14; 28:16","s":[[8,[14]],[28,[16]]]}],"45-10-5":[{"b":3,"d":"레 18:5","f":"레위기 18:5","s":[[18,[5]]]}],"45-10-6":[{"b":5,"d":"신 30:12","f":"신명기 30:12","s":[[30,[12]]]}],"45-10-7":[{"b":5,"d":"신 30:13","f":"신명기 30:13","s":[[30,[13]]]}],"45-10-8":[{"b":5,"d":"신 30:14","f":"신명기 30:14","s":[[30,[14]]]}],"45-10-11":[{"b":23,"d":"사 28:16","f":"이사야 28:16","s":[[28,[16]]]}],"45-10-13":[{"b":29,"d":"욜 2:32","f":"요엘 2:32","s":[[2,[32]]]}],"45-10-15":[{"b":23,"d":"사 52:7","f":"이사야 52:7","s":[[52,[7]]]}],"45-10-16":[{"b":23,"d":"사 53:1","f":"이사야 53:1","s":[[53,[1]]]}],"45-10-18":[{"b":19,"d":"시 19:4","f":"시편 19:4","s":[[19,[4]]]}],"45-10-19":[{"b":5,"d":"신 32:21","f":"신명기 32:21","s":[[32,[21]]]}],"45-10-20":[{"b":23,"d":"사 65:1","f":"이사야 65:1","s":[[65,[1]]]}],"45-10-21":[{"b":23,"d":"사 65:2","f":"이사야 65:2","s":[[65,[2]]]}],"45-11-3":[{"b":11,"d":"왕상 19:10; 14","f":"열왕기상 19:10; 14","s":[[19,[10,14]]]}],"45-11-4":[{"b":11,"d":"왕상 19:18","f":"열왕기상 19:18","s":[[19,[18]]]}],"45-11-8":[{"b":5,"d":"신 29:4","f":"신명기 29:4","s":[[29,[4]]]},{"b":23,"d":"사 29:10","f":"이사야 29:10","s":[[29,[10]]]}],"45-11-9":[{"b":19,"d":"시 69:22; 23","f":"시편 69:22; 23","s":[[69,[22,23]]]}],"45-11-26":[{"b":23,"d":"사 59:20; 21; 27:9","f":"이사야 59:20; 21; 27:9","s":[[59,[20,21]],[27,[9]]]}],"45-11-34":[{"b":23,"d":"사 40:13","f":"이사야 40:13","s":[[40,[13]]]}],"45-11-35":[{"b":18,"d":"욥 41:11","f":"욥기 41:11","s":[[41,[11]]]}],"45-12-19":[{"b":5,"d":"신 32:35","f":"신명기 32:35","s":[[32,[35]]]}],"45-12-20":[{"b":20,"d":"잠 25:21; 22","f":"잠언 25:21; 22","s":[[25,[21,22]]]}],"45-13-9":[{"b":2,"d":"출 20:13-15; 17","f":"출애굽기 20:13-15; 17","s":[[20,[13,14,15,17]]]},{"b":5,"d":"신 5:17-19; 21","f":"신명기 5:17-19; 21","s":[[5,[17,18,19,21]]]},{"b":3,"d":"레 19:18","f":"레위기 19:18","s":[[19,[18]]]}],"45-14-11":[{"b":23,"d":"사 49:18; 45:23","f":"이사야 49:18; 45:23","s":[[49,[18]],[45,[23]]]}],"45-15-3":[{"b":19,"d":"시 69:9","f":"시편 69:9","s":[[69,[9]]]}],"45-15-9":[{"b":10,"d":"삼하 22:50","f":"사무엘하 22:50","s":[[22,[50]]]},{"b":19,"d":"시 18:49","f":"시편 18:49","s":[[18,[49]]]}],"45-15-10":[{"b":5,"d":"신 32:43","f":"신명기 32:43","s":[[32,[43]]]}],"45-15-11":[{"b":19,"d":"시 117:1","f":"시편 117:1","s":[[117,[1]]]}],"45-15-12":[{"b":23,"d":"사 11:10","f":"이사야 11:10","s":[[11,[10]]]}],"45-15-21":[{"b":23,"d":"사 52:15","f":"이사야 52:15","s":[[52,[15]]]}],"46-1-19":[{"b":23,"d":"사 29:14","f":"이사야 29:14","s":[[29,[14]]]}],"46-1-31":[{"b":24,"d":"렘 9:23; 24","f":"예레미야 9:23; 24","s":[[9,[23,24]]]}],"46-2-9":[{"b":23,"d":"사 64:4","f":"이사야 64:4","s":[[64,[4]]]}],"46-2-16":[{"b":23,"d":"사 40:13","f":"이사야 40:13","s":[[40,[13]]]}],"46-3-19":[{"b":18,"d":"욥 5:13","f":"욥기 5:13","s":[[5,[13]]]}],"46-3-20":[{"b":19,"d":"시 94:11","f":"시편 94:11","s":[[94,[11]]]}],"46-5-7":[{"b":2,"d":"출 12:13; 21-28","f":"출애굽기 12:13; 21-28","s":[[12,[13,21,22,23,24,25,26,27,28]]]}],"46-5-13":[{"b":5,"d":"신 17:7","f":"신명기 17:7","s":[[17,[7]]]}],"46-6-16":[{"b":1,"d":"창 2:24","f":"창세기 2:24","s":[[2,[24]]]}],"46-9-9":[{"b":5,"d":"신 25:4","f":"신명기 25:4","s":[[25,[4]]]}],"46-10-7":[{"b":2,"d":"출 32:6","f":"출애굽기 32:6","s":[[32,[6]]]}],"46-10-20":[{"b":5,"d":"신 32:17","f":"신명기 32:17","s":[[32,[17]]]}],"46-10-26":[{"b":19,"d":"시 24:1","f":"시편 24:1","s":[[24,[1]]]}],"46-14-21":[{"b":23,"d":"사 28:11; 12","f":"이사야 28:11; 12","s":[[28,[11,12]]]}],"46-14-34":[{"b":1,"d":"창 3:16","f":"창세기 3:16","s":[[3,[16]]]}],"46-15-27":[{"b":19,"d":"시 8:6","f":"시편 8:6","s":[[8,[6]]]}],"46-15-32":[{"b":23,"d":"사 22:13","f":"이사야 22:13","s":[[22,[13]]]}],"46-15-45":[{"b":1,"d":"창 2:7","f":"창세기 2:7","s":[[2,[7]]]}],"46-15-54":[{"b":23,"d":"사 25:8","f":"이사야 25:8","s":[[25,[8]]]}],"46-15-55":[{"b":28,"d":"호 13:14","f":"호세아 13:14","s":[[13,[14]]]}],"47-4-6":[{"b":1,"d":"창 1:3","f":"창세기 1:3","s":[[1,[3]]]}],"47-4-13":[{"b":19,"d":"시 116:10","f":"시편 116:10","s":[[116,[10]]]}],"47-6-2":[{"b":23,"d":"사 49:8","f":"이사야 49:8","s":[[49,[8]]]}],"47-6-16":[{"b":3,"d":"레 26:12","f":"레위기 26:12","s":[[26,[12]]]},{"b":24,"d":"렘 32:38","f":"예레미야 32:38","s":[[32,[38]]]},{"b":26,"d":"겔 37:27","f":"에스겔 37:27","s":[[37,[27]]]},{"b":24,"d":"렘 31:1","f":"예레미야 31:1","s":[[31,[1]]]}],"47-6-17":[{"b":23,"d":"사 52:11","f":"이사야 52:11","s":[[52,[11]]]},{"b":26,"d":"겔 20:34; 41","f":"에스겔 20:34; 41","s":[[20,[34,41]]]}],"47-6-18":[{"b":10,"d":"삼하 7:14","f":"사무엘하 7:14","s":[[7,[14]]]},{"b":24,"d":"렘 31:9","f":"예레미야 31:9","s":[[31,[9]]]},{"b":23,"d":"사 43:6","f":"이사야 43:6","s":[[43,[6]]]},{"b":10,"d":"삼하 7:8","f":"사무엘하 7:8","s":[[7,[8]]]}],"47-8-15":[{"b":2,"d":"출 16:18","f":"출애굽기 16:18","s":[[16,[18]]]}],"47-8-21":[{"b":20,"d":"잠 3:4","f":"잠언 3:4","s":[[3,[4]]]}],"47-9-9":[{"b":19,"d":"시 112:9","f":"시편 112:9","s":[[112,[9]]]}],"47-10-17":[{"b":24,"d":"렘 9:24","f":"예레미야 9:24","s":[[9,[24]]]}],"47-13-1":[{"b":5,"d":"신 19:15","f":"신명기 19:15","s":[[19,[15]]]}],"48-3-6":[{"b":1,"d":"창 15:6","f":"창세기 15:6","s":[[15,[6]]]}],"48-3-8":[{"b":1,"d":"창 12:3; 18:18; 22:18","f":"창세기 12:3; 18:18; 22:18","s":[[12,[3]],[18,[18]],[22,[18]]]}],"48-3-10":[{"b":5,"d":"신 27:26","f":"신명기 27:26","s":[[27,[26]]]}],"48-3-11":[{"b":35,"d":"합 2:4","f":"하박국 2:4","s":[[2,[4]]]}],"48-3-12":[{"b":3,"d":"레 18:5","f":"레위기 18:5","s":[[18,[5]]]}],"48-3-13":[{"b":5,"d":"신 21:23","f":"신명기 21:23","s":[[21,[23]]]}],"48-3-16":[{"b":1,"d":"창 12:7; 13:15; 24:7","f":"창세기 12:7; 13:15; 24:7","s":[[12,[7]],[13,[15]],[24,[7]]]}],"48-4-27":[{"b":23,"d":"사 54:1","f":"이사야 54:1","s":[[54,[1]]]}],"48-4-30":[{"b":1,"d":"창 21:10","f":"창세기 21:10","s":[[21,[10]]]}],"48-5-14":[{"b":3,"d":"레 19:18","f":"레위기 19:18","s":[[19,[18]]]}],"49-1-22":[{"b":19,"d":"시 8:6","f":"시편 8:6","s":[[8,[6]]]}],"49-2-17":[{"b":23,"d":"사 57:19","f":"이사야 57:19","s":[[57,[19]]]},{"b":38,"d":"슥 9:10","f":"스가랴 9:10","s":[[9,[10]]]}],"49-4-8":[{"b":19,"d":"시 68:18","f":"시편 68:18","s":[[68,[18]]]}],"49-4-25":[{"b":38,"d":"슥 8:16","f":"스가랴 8:16","s":[[8,[16]]]}],"49-4-26":[{"b":19,"d":"시 4:4","f":"시편 4:4","s":[[4,[4]]]}],"49-5-31":[{"b":1,"d":"창 2:24","f":"창세기 2:24","s":[[2,[24]]]}],"49-6-2":[{"b":2,"d":"출 20:12","f":"출애굽기 20:12","s":[[20,[12]]]},{"b":5,"d":"신 15:16","f":"신명기 15:16","s":[[15,[16]]]}],"49-6-14":[{"b":23,"d":"사 11:5; 59:17","f":"이사야 11:5; 59:17","s":[[11,[5]],[59,[17]]]}],"49-6-15":[{"b":23,"d":"사 52:7","f":"이사야 52:7","s":[[52,[7]]]},{"b":34,"d":"나 1:15","f":"나훔 1:15","s":[[1,[15]]]}],"49-6-17":[{"b":23,"d":"사 59:17","f":"이사야 59:17","s":[[59,[17]]]}],"50-2-10":[{"b":23,"d":"사 45:23","f":"이사야 45:23","s":[[45,[23]]]}],"54-5-18":[{"b":5,"d":"신 25:4","f":"신명기 25:4","s":[[25,[4]]]},{"b":4,"d":"민 18:31","f":"민수기 18:31","s":[[18,[31]]]},{"b":14,"d":"대하 15:7","f":"역대하 15:7","s":[[15,[7]]]}],"54-5-19":[{"b":5,"d":"신 19:15","f":"신명기 19:15","s":[[19,[15]]]}],"55-2-19":[{"b":4,"d":"민 16:5","f":"민수기 16:5","s":[[16,[5]]]},{"b":4,"d":"민 16:26","f":"민수기 16:26","s":[[16,[26]]]}],"55-4-14":[{"b":19,"d":"시 62:12","f":"시편 62:12","s":[[62,[12]]]},{"b":20,"d":"잠 24:12","f":"잠언 24:12","s":[[24,[12]]]}],"58-1-5":[{"b":19,"d":"시 2:7","f":"시편 2:7","s":[[2,[7]]]},{"b":10,"d":"삼하 7:14","f":"사무엘하 7:14","s":[[7,[14]]]}],"58-1-6":[{"b":5,"d":"신 32:43","f":"신명기 32:43","s":[[32,[43]]]}],"58-1-7":[{"b":19,"d":"시 104:4","f":"시편 104:4","s":[[104,[4]]]}],"58-1-8":[{"b":19,"d":"시 45:6; 7","f":"시편 45:6; 7","s":[[45,[6,7]]]}],"58-1-10":[{"b":19,"d":"시 102:25-27","f":"시편 102:25-27","s":[[102,[25,26,27]]]}],"58-1-13":[{"b":19,"d":"시 110:1","f":"시편 110:1","s":[[110,[1]]]}],"58-2-6":[{"b":19,"d":"시 8:4-6","f":"시편 8:4-6","s":[[8,[4,5,6]]]}],"58-2-12":[{"b":19,"d":"시 22:22","f":"시편 22:22","s":[[22,[22]]]}],"58-2-13":[{"b":23,"d":"사 8:17","f":"이사야 8:17","s":[[8,[17]]]},{"b":23,"d":"사 8:18","f":"이사야 8:18","s":[[8,[18]]]}],"58-3-7":[{"b":19,"d":"시 95:7-11","f":"시편 95:7-11","s":[[95,[7,8,9,10,11]]]}],"58-3-15":[{"b":19,"d":"시 95:7; 8","f":"시편 95:7; 8","s":[[95,[7,8]]]}],"58-4-3":[{"b":19,"d":"시 95:11","f":"시편 95:11","s":[[95,[11]]]}],"58-4-4":[{"b":1,"d":"창 2:2","f":"창세기 2:2","s":[[2,[2]]]}],"58-4-5":[{"b":19,"d":"시 95:11","f":"시편 95:11","s":[[95,[11]]]}],"58-4-7":[{"b":19,"d":"시 95:7; 8","f":"시편 95:7; 8","s":[[95,[7,8]]]}],"58-5-5":[{"b":19,"d":"시 2:7","f":"시편 2:7","s":[[2,[7]]]}],"58-5-6":[{"b":19,"d":"시 110:4","f":"시편 110:4","s":[[110,[4]]]}],"58-6-14":[{"b":1,"d":"창 22:17","f":"창세기 22:17","s":[[22,[17]]]}],"58-7-17":[{"b":19,"d":"시 110:4","f":"시편 110:4","s":[[110,[4]]]}],"58-7-21":[{"b":19,"d":"시 110:4","f":"시편 110:4","s":[[110,[4]]]}],"58-8-5":[{"b":2,"d":"출 25:40","f":"출애굽기 25:40","s":[[25,[40]]]}],"58-8-8":[{"b":24,"d":"렘 31:31-34","f":"예레미야 31:31-34","s":[[31,[31,32,33,34]]]}],"58-9-20":[{"b":2,"d":"출 24:8","f":"출애굽기 24:8","s":[[24,[8]]]}],"58-10-5":[{"b":19,"d":"시 40:6-8","f":"시편 40:6-8","s":[[40,[6,7,8]]]}],"58-10-12":[{"b":19,"d":"시 110:1","f":"시편 110:1","s":[[110,[1]]]}],"58-10-13":[{"b":19,"d":"시 110:1","f":"시편 110:1","s":[[110,[1]]]}],"58-10-16":[{"b":24,"d":"렘 31:33; 34","f":"예레미야 31:33; 34","s":[[31,[33,34]]]}],"58-10-27":[{"b":23,"d":"사 26:11","f":"이사야 26:11","s":[[26,[11]]]}],"58-10-30":[{"b":5,"d":"신 32:35","f":"신명기 32:35","s":[[32,[35]]]},{"b":5,"d":"신 32:36","f":"신명기 32:36","s":[[32,[36]]]},{"b":19,"d":"시 135:14","f":"시편 135:14","s":[[135,[14]]]}],"58-10-37":[{"b":35,"d":"합 2:3; 4","f":"하박국 2:3; 4","s":[[2,[3,4]]]}],"58-11-5":[{"b":1,"d":"창 5:24","f":"창세기 5:24","s":[[5,[24]]]}],"58-11-18":[{"b":1,"d":"창 21:12","f":"창세기 21:12","s":[[21,[12]]]}],"58-11-21":[{"b":1,"d":"창 47:31","f":"창세기 47:31","s":[[47,[31]]]}],"58-12-5":[{"b":20,"d":"잠 3:11; 12","f":"잠언 3:11; 12","s":[[3,[11,12]]]}],"58-12-13":[{"b":20,"d":"잠 4:26","f":"잠언 4:26","s":[[4,[26]]]}],"58-12-15":[{"b":5,"d":"신 29:18","f":"신명기 29:18","s":[[29,[18]]]}],"58-12-20":[{"b":2,"d":"출 19:12; 13","f":"출애굽기 19:12; 13","s":[[19,[12,13]]]}],"58-12-21":[{"b":5,"d":"신 9:19","f":"신명기 9:19","s":[[9,[19]]]}],"58-12-26":[{"b":37,"d":"학 2:6; 21","f":"학개 2:6; 21","s":[[2,[6,21]]]}],"58-12-29":[{"b":5,"d":"신 4:24","f":"신명기 4:24","s":[[4,[24]]]}],"58-13-5":[{"b":5,"d":"신 31:6; 8","f":"신명기 31:6; 8","s":[[31,[6,8]]]},{"b":1,"d":"창 28:15","f":"창세기 28:15","s":[[28,[15]]]},{"b":6,"d":"수 1:5","f":"여호수아 1:5","s":[[1,[5]]]}],"58-13-6":[{"b":19,"d":"시 118:6; 7","f":"시편 118:6; 7","s":[[118,[6,7]]]}],"59-1-10":[{"b":23,"d":"사 40:6-7","f":"이사야 40:6-7","s":[[40,[6,7]]]}],"59-2-8":[{"b":3,"d":"레 19:18","f":"레위기 19:18","s":[[19,[18]]]}],"59-2-11":[{"b":2,"d":"출 20:14","f":"출애굽기 20:14","s":[[20,[14]]]},{"b":5,"d":"신 5:18","f":"신명기 5:18","s":[[5,[18]]]},{"b":2,"d":"출 20:13","f":"출애굽기 20:13","s":[[20,[13]]]},{"b":5,"d":"신 5:17","f":"신명기 5:17","s":[[5,[17]]]}],"59-2-23":[{"b":1,"d":"창 15:6","f":"창세기 15:6","s":[[15,[6]]]},{"b":23,"d":"사 41:8","f":"이사야 41:8","s":[[41,[8]]]},{"b":14,"d":"대하 20:7","f":"역대하 20:7","s":[[20,[7]]]}],"59-4-6":[{"b":20,"d":"잠 3:34","f":"잠언 3:34","s":[[3,[34]]]}],"60-1-16":[{"b":3,"d":"레 11:44; 45; 19:2; 20:7","f":"레위기 11:44; 45; 19:2; 20:7","s":[[11,[44,45]],[19,[2]],[20,[7]]]}],"60-1-24":[{"b":23,"d":"사 40:6-8","f":"이사야 40:6-8","s":[[40,[6,7,8]]]}],"60-2-6":[{"b":23,"d":"사 28:16","f":"이사야 28:16","s":[[28,[16]]]}],"60-2-7":[{"b":19,"d":"시 118:22","f":"시편 118:22","s":[[118,[22]]]}],"60-2-8":[{"b":23,"d":"사 8:14","f":"이사야 8:14","s":[[8,[14]]]}],"60-2-9":[{"b":23,"d":"사 43:20","f":"이사야 43:20","s":[[43,[20]]]},{"b":2,"d":"출 19:5-6","f":"출애굽기 19:5-6","s":[[19,[5,6]]]},{"b":23,"d":"사 43:21","f":"이사야 43:21","s":[[43,[21]]]}],"60-2-22":[{"b":23,"d":"사 53:9","f":"이사야 53:9","s":[[53,[9]]]}],"60-3-10":[{"b":19,"d":"시 34:12","f":"시편 34:12","s":[[34,[12]]]}],"60-3-14":[{"b":23,"d":"사 8:12","f":"이사야 8:12","s":[[8,[12]]]}],"60-4-18":[{"b":20,"d":"잠 11:31","f":"잠언 11:31","s":[[11,[31]]]}],"60-5-5":[{"b":20,"d":"잠 3:34","f":"잠언 3:34","s":[[3,[34]]]}],"61-1-17":[{"b":40,"d":"마 17:5","f":"마태복음 17:5","s":[[17,[5]]]},{"b":41,"d":"막 9:7","f":"마가복음 9:7","s":[[9,[7]]]},{"b":42,"d":"눅 9:35","f":"누가복음 9:35","s":[[9,[35]]]}],"61-2-22":[{"b":20,"d":"잠 26:11","f":"잠언 26:11","s":[[26,[11]]]}],"61-3-8":[{"b":19,"d":"시 90:4","f":"시편 90:4","s":[[90,[4]]]}],"65-1-14":[{"b":1,"d":"창 5:18; 21-24","f":"창세기 5:18; 21-24","s":[[5,[18,21,22,23,24]]]}],"65-1-18":[{"b":61,"d":"벧후 3:3","f":"베드로후서 3:3","s":[[3,[3]]]}],"66-1-7":[{"b":27,"d":"단 7:13","f":"다니엘 7:13","s":[[7,[13]]]},{"b":38,"d":"슥 12:10","f":"스가랴 12:10","s":[[12,[10]]]}],"66-1-13":[{"b":27,"d":"단 7:13","f":"다니엘 7:13","s":[[7,[13]]]}],"66-2-7":[{"b":26,"d":"겔 28:13; 31:8; 9","f":"에스겔 28:13; 31:8; 9","s":[[28,[13]],[31,[8,9]]]}],"66-7-16":[{"b":23,"d":"사 49:10","f":"이사야 49:10","s":[[49,[10]]]}],"66-7-17":[{"b":19,"d":"시 23:2","f":"시편 23:2","s":[[23,[2]]]},{"b":23,"d":"사 49:10","f":"이사야 49:10","s":[[49,[10]]]},{"b":23,"d":"사 25:8","f":"이사야 25:8","s":[[25,[8]]]}],"66-12-5":[{"b":19,"d":"시 2:9","f":"시편 2:9","s":[[2,[9]]]}],"66-13-10":[{"b":24,"d":"렘 15:2; 43:11","f":"예레미야 15:2; 43:11","s":[[15,[2]],[43,[11]]]}],"66-14-14":[{"b":27,"d":"단 7:13","f":"다니엘 7:13","s":[[7,[13]]]}],"66-15-4":[{"b":24,"d":"렘 10:7","f":"예레미야 10:7","s":[[10,[7]]]}]};
+ var ELIGIBLE={KRV:1,KRV_OLD:1};
+ var openMap={};
+
+ function $(id){return document.getElementById(id);}
+ function transId(){var s=$('translation');return (s&&s.value)||'KRV';}
+ function eligible(){return !!ELIGIBLE[transId()];}
+ function groupsFor(b,c,v){
+  if(!eligible())return null;
+  var g=REF_DATA[b+'-'+c+'-'+v];
+  return (g&&g.length)?g:null;
+ }
+ function rowOf(key){
+  try{return document.querySelector('#verses .verse[data-verse-key="'+key+'"]');}catch(e){return null;}
+ }
+
+ /* 복사(rowText)·듣기(getText)가 읽는 글 — `.b138-ref-inline` 상자만 걷어 낸 순수 본문 */
+ function pureText(el){
+  if(!el)return '';
+  try{
+   if(el.querySelector&&el.querySelector('.b138-ref-inline')){
+    var c=el.cloneNode(true);
+    var rm=c.querySelectorAll('.b138-ref-inline');
+    for(var i=0;i<rm.length;i++)if(rm[i].parentNode)rm[i].parentNode.removeChild(rm[i]);
+    return String(c.textContent||'').replace(/\s+/g,' ').trim();
+   }
+  }catch(e){}
+  return String(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();
+ }
+
+ /* ── 절 끝 `/ [구절]` 만들기 ─────────────────────────────────────────────── */
+ function buildInline(key,groups){
+  var wrap=document.createElement('span');
+  wrap.className='b138-ref-inline';
+  wrap.setAttribute('data-b138-ref',key);
+  var sep=document.createElement('span');
+  sep.className='b138-ref-sep';
+  sep.textContent=' / ';
+  for(var i=0;i<groups.length;i++){
+   var g=groups[i];
+   var item=document.createElement('span');
+   item.className='b138-ref-item';
+   if(i===0)item.appendChild(sep);
+   else item.appendChild(document.createTextNode(', '));
+   var btn=document.createElement('button');
+   btn.type='button';
+   btn.className='vref-box b138-ref-box';
+   btn.setAttribute('data-book',String(g.b));
+   btn.setAttribute('data-chapter',String(g.s[0][0]));
+   btn.setAttribute('data-verses',g.s[0][1].join(','));
+   btn.setAttribute('data-ref',String(g.d));
+   btn.setAttribute('data-full',String(g.f));
+   btn.setAttribute('data-segments',JSON.stringify(g.s));
+   btn.setAttribute('data-b138-ref',key);
+   btn.textContent=g.d;
+   btn.title=g.f+' 보기';
+   btn.setAttribute('aria-label',g.f+' 보기');
+   item.appendChild(btn);
+   wrap.appendChild(item);
+  }
+  return wrap;
+ }
+ function placeInline(vtext,inline){
+  var cmp=vtext.querySelector('.compare-verse');
+  if(cmp&&cmp.parentNode===vtext)vtext.insertBefore(inline,cmp);
+  else vtext.appendChild(inline);
+  return inline;
+ }
+ function applyOpen(row,key){
+  if(!row||!key||!openMap[key]||!eligible())return false;
+  var vtext=row.querySelector?row.querySelector('.vtext'):null;
+  if(!vtext)return false;
+  if(vtext.querySelector('.b138-ref-inline'))return true;
+  var p=String(key).split(':');
+  if(p.length<3)return false;
+  var g=groupsFor(+p[0],+p[1],+p[2]);
+  if(!g)return false;
+  placeInline(vtext,buildInline(key,g));
+  return true;
+ }
+
+ /* ── `참조` 토글 버튼 ─────────────────────────────────────────────────────── */
+ function refButton(b,c,v,key){
+  if(key==null&&b!=null)key=b+':'+c+':'+v;
+  var g=groupsFor(b,c,v);
+  if(!g)return null;
+  var btn=document.createElement('button');
+  btn.type='button';
+  btn.className='b138-ref-toggle'+(openMap[key]?' active':'');
+  btn.textContent='참조';
+  btn.title=openMap[key]?'참고 구절 접기':'참고 구절 펼치기';
+  btn.setAttribute('aria-label',(v!=null?v+'절 ':'')+'참고 구절 '+(openMap[key]?'접기':'펼치기'));
+  btn.setAttribute('aria-pressed',openMap[key]?'true':'false');
+  btn.setAttribute('data-b138-toggle',key);
+  btn.onclick=function(e){
+   if(e){if(e.preventDefault)e.preventDefault();if(e.stopPropagation)e.stopPropagation();}
+   toggle(key);
+   return false;
+  };
+  return btn;
+ }
+ function toggle(key){
+  var row=rowOf(key);
+  if(!row)return false;
+  var btn=row.querySelector('.verse-actions .b138-ref-toggle');
+  if(openMap[key]){
+   delete openMap[key];
+   var inl=row.querySelector('.vtext .b138-ref-inline');
+   if(inl&&inl.parentNode)inl.parentNode.removeChild(inl);
+   if(btn){btn.classList.remove('active');btn.setAttribute('aria-pressed','false');btn.title='참고 구절 펼치기';btn.setAttribute('aria-label',btn.getAttribute('aria-label').replace('접기','펼치기'));}
+   return true;
+  }
+  var p=String(key).split(':');
+  if(p.length<3)return false;
+  var g=groupsFor(+p[0],+p[1],+p[2]);
+  if(!g)return false;
+  openMap[key]=1;
+  applyOpen(row,key);
+  if(btn){btn.classList.add('active');btn.setAttribute('aria-pressed','true');btn.title='참고 구절 접기';btn.setAttribute('aria-label',btn.getAttribute('aria-label').replace('펼치기','접기'));}
+  return true;
+ }
+
+ /* ── ② 대조 번역 글자 크기 — 137판 컨트롤에 세 번째로 합류 ─────────────────── */
+ var CMP={key:'compareFontSize',src:'compareFontSize',dec:'b138CompareDec',inc:'b138CompareInc',
+  gauge:'b138CompareGauge',fill:'b138CompareFill',knob:'b138CompareKnob',val:'compareFontSizeValue',
+  limMin:'b138CompareMin',limMax:'b138CompareMax',unit:'px'};
+ /* 137판 bindReading() 이 DOMContentLoaded 와 load 두 번 boot() 를 부르며 CTRLS 전체에
+    [◀]/[▶] 클릭·input/change·ResizeObserver 를 겹치지 않게(__b137Bound) 걸어 줍니다.
+    그래서 138판은 CMP 를 CTRLS 에 넣기만 하면 되고, 같은 단추에 따로 리스너를 걸지 않습니다
+    (두 번 걸면 한 번 눌러 두 칸 움직임). 137판이 아직 안 걸었을 때만 보충합니다. */
+ function hookCompareCtrl(){
+  try{
+   if(!window.__b137||!window.__b137.ctrls)return false;
+   var arr=window.__b137.ctrls,has=false;
+   for(var i=0;i<arr.length;i++)if(arr[i]&&arr[i].key==='compareFontSize')has=true;
+   if(!has)arr.push(CMP);
+   if(window.__b137HookedOn){try{window.__b137.sync();}catch(e){}}
+   return true;
+  }catch(e){return false;}
+ }
+ try{hookCompareCtrl();}catch(e){}
+ function boot(){
+  try{hookCompareCtrl();}catch(e){}
+  try{for(var k in openMap)if(Object.prototype.hasOwnProperty.call(openMap,k)){var row=rowOf(k);if(row)applyOpen(row,k);}}catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+ window.addEventListener('load',boot,{once:true});
+ [0,150,400,900,1800,3000].forEach(function(ms){setTimeout(function(){try{hookCompareCtrl();}catch(e){}},ms);});
+
+ window.__b138={
+  installed:true,version:VERSION,
+  data:REF_DATA,
+  keys:function(){return Object.keys(REF_DATA);},
+  count:function(){return Object.keys(REF_DATA).length;},
+  hasRef:function(b,c,v){return !!(REF_DATA[b+'-'+c+'-'+v]&&REF_DATA[b+'-'+c+'-'+v].length);},
+  groupsFor:groupsFor,
+  eligible:eligible,
+  pureText:pureText,
+  refButton:refButton,
+  applyOpen:applyOpen,
+  toggle:toggle,
+  isOpen:function(key){return !!openMap[key];},
+  openKeys:function(){return Object.keys(openMap);},
+  ctrl:CMP,
+  syncControls:function(){try{if(window.__b137&&window.__b137.sync)window.__b137.sync();}catch(e){}}
  };
 })();
 </script>

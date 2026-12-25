@@ -698,6 +698,10 @@
  * 137판(설정 > 글자 크기 · 줄 간격 [◀]/[▶] 화살표 한 칸 조절 · 동그란 현재 값 표시 · 막대 양 끝 최소/최대 수치 ·
  * 본문 편집/애니메이션 효과를 선택절 설정 아래로 이동 · 추가 번역본 [N개] [관리 ›] 한 줄 바 + 관리 창(검색·스크롤·1줄 행))에서
  * v108 → v109 로 올렸습니다 — 137판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * 138판(새번역 각주에서 뽑은 참고 구절 410절을 개역개정·개역한글에 내장 · `대조` 아래 `참조` 버튼 →
+ * 절 끝 `/ [구절]` → #b58RefDialog(여러 장 묶음은 장 제목과 함께) · 대조 번역 글자 크기를 글자 크기·줄 간격과
+ * 같은 화살표+노브 컨트롤로, 세 컨트롤 한 줄 가로 정렬)에서
+ * v109 → v110 으로 올렸습니다 — 138판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
  *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
  *   저장할 수 있습니다(activate 는 SQL_CACHE 도 남기고 지웁니다).
@@ -709,7 +713,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v109';
+const CACHE = 'global-bible-pwa-v110';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
