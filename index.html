@@ -6910,12 +6910,35 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="b35-panel-head"><h2 class="b35-panel-title settings-title">앱 설정</h2><!-- 91판 (#11770 · #11784) — 2안: 제목 옆 초소형 [세례 | 침례] 세그먼트 --><div class="b91-baptism-seg" id="b91BaptismSeg" role="group" aria-label="세례·침례 용어 선택"><button type="button" class="b91-bap-btn active" id="b91BapSe" data-term="세례" aria-pressed="true">세례</button><button type="button" class="b91-bap-btn" id="b91BapChim" data-term="침례" aria-pressed="false">침례</button></div><!-- 90판 (#11545) — [닫기] 바로 왼쪽에 [↓ 맨 아래로] --><button type="button" class="b90-settings-nav-btn" id="b90SettingsBottomBtn" aria-label="앱 설정 맨 아래로 가기">↓ 맨 아래로</button><button type="button" class="b35-panel-close" id="b80SettingsClose" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
 <!-- 91판 (#11759) — 작은 안내 글씨 제거 -->
 <div class="setting-group sg-font-top"><div class="setting-row font-family-row"><div class="font-family-block"><div class="font-family-head"><span class="b117-title-wrap"><span class="font-family-label b117-title" id="fontFamilyLabel">글씨체</span><span class="b117-title-note" id="b117FontNote">고르면 본문에 바로 적용</span></span><span class="font-family-current" id="fontFamilyValue" aria-live="polite">본고딕</span></div><div class="font-choice-grid" id="fontFamilyChoices" role="radiogroup" aria-labelledby="fontFamilyLabel"><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="pretendard" style="font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">프리텐다드</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="noto" style="font-family:'Noto Sans KR','본고딕','Noto Sans CJK KR',system-ui,sans-serif"><span class="font-choice-name">본고딕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="ridi" style="font-family:'RIDIBatang','리디바탕','Noto Serif KR',serif"><span class="font-choice-name">리디바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="gowun" style="font-family:'Gowun Batang','고운바탕','Noto Serif KR',serif"><span class="font-choice-name">고운바탕</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="maru" style="font-family:'MaruBuri','마루 부리','Noto Serif KR',serif"><span class="font-choice-name">마루 부리</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button><button type="button" class="font-choice" role="radio" aria-checked="false" data-font="bareun" style="font-family:'Hakgyoansim Bareondotum','Hakgyoansim Bareondotum Web','바른돋움','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif"><span class="font-choice-name">바른돋움</span><span class="font-choice-sample" aria-hidden="true">가나다라마바사</span></button></div></div></div><div class="setting-row font-weight-row"><div class="font-family-head"><span class="font-family-label b117-title" id="fontWeightLabel">글씨 굵기</span></div><div class="weight-choice-grid" id="fontWeightChoices" role="radiogroup" aria-labelledby="fontWeightLabel"><button type="button" class="weight-choice" role="radio" aria-checked="true" data-weight="normal">보통</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="medium">약간 진하게</button><button type="button" class="weight-choice" role="radio" aria-checked="false" data-weight="bold">진하게</button></div></div></div>
-<div class="setting-group b53-split-group" id="b53SplitGroup"><div class="b53-split-col b53-split-left"><div class="sg-head"><h3>본문 편집</h3><p class="setting-help sg-desc">구절을 고쳐 BDB로 내보내기</p></div><button class="btn" id="openBibleEditor" type="button">본문 수정</button></div><div class="b53-split-col b53-split-right"><div class="sg-head"><h3 id="b53AnimTitle">애니메이션 효과</h3><p class="setting-help sg-desc">읽기 완료 축하 영상</p></div><button type="button" class="b53-anim-toggle" id="b53AnimToggle" role="switch" aria-checked="true" aria-labelledby="b53AnimTitle" title="읽기를 마치면 축하 영상이 나옵니다"><span class="b53-anim-track" aria-hidden="true"><span class="b53-anim-knob"></span></span><span class="b53-anim-state" id="b53AnimState">켜짐</span></button></div></div>
 <div class="setting-group">
  <div class="sg-head"><h3>글자, 문단 모양</h3><p class="setting-help sg-desc">크기 · 색 · 줄 간격 · 대조</p></div>
- <div class="setting-row"><label for="fontSize">본문 글자 크기 <strong id="fontSizeValue">16px</strong></label><input id="fontSize" type="range" min="12" max="40" value="16"></div>
+ <div class="setting-row b137-ctl-row" id="b137FontRow">
+ <div class="b137-head"><div class="b137-title">글자 크기</div><div class="b137-sub">버튼 한 번에 1px씩 조절 (12 ~ 40px)</div></div>
+ <strong id="fontSizeValue" class="b137-hidden-val" hidden>16px</strong>
+ <input id="fontSize" type="range" min="12" max="40" value="16" class="b137-src-range" tabindex="-1" aria-hidden="true">
+ <div class="b137-ctrl">
+  <button type="button" class="b137-arrow b137-prev" id="b137FontDec" aria-label="글자 크기 한 칸 줄이기"><span class="b137-tri b137-tri-left" aria-hidden="true"></span></button>
+  <div class="b137-gauge-area">
+   <div class="b137-gauge" id="b137FontGauge" aria-hidden="true"><span class="b137-track"><span class="b137-fill" id="b137FontFill"></span></span><span class="b137-knob" id="b137FontKnob">16</span></div>
+   <div class="b137-limits" id="b137FontLimits"><span id="b137FontMin">12</span><span id="b137FontMax">40</span></div>
+  </div>
+  <button type="button" class="b137-arrow b137-next" id="b137FontInc" aria-label="글자 크기 한 칸 늘리기"><span class="b137-tri b137-tri-right" aria-hidden="true"></span></button>
+ </div>
+</div>
  <div class="setting-row"><label for="textColor">글자 색</label><input id="textColor" type="color" value="#20312d"></div>
- <div class="setting-row"><label for="lineSpacing">줄 간격 <strong id="lineSpacingValue">1.9</strong></label><input id="lineSpacing" type="range" min="1.0" max="2.8" step="0.1" value="1.9"></div>
+ <div class="setting-row b137-ctl-row" id="b137LineRow">
+ <div class="b137-head"><div class="b137-title">줄 간격</div><div class="b137-sub">버튼 한 번에 0.1씩 조절 (1.0 ~ 2.8)</div></div>
+ <strong id="lineSpacingValue" class="b137-hidden-val" hidden>1.9</strong>
+ <input id="lineSpacing" type="range" min="1.0" max="2.8" step="0.1" value="1.9" class="b137-src-range" tabindex="-1" aria-hidden="true">
+ <div class="b137-ctrl">
+  <button type="button" class="b137-arrow b137-prev" id="b137LineDec" aria-label="줄 간격 한 칸 줄이기"><span class="b137-tri b137-tri-left" aria-hidden="true"></span></button>
+  <div class="b137-gauge-area">
+   <div class="b137-gauge" id="b137LineGauge" aria-hidden="true"><span class="b137-track"><span class="b137-fill" id="b137LineFill"></span></span><span class="b137-knob" id="b137LineKnob">1.9</span></div>
+   <div class="b137-limits" id="b137LineLimits"><span id="b137LineMin">1.0</span><span id="b137LineMax">2.8</span></div>
+  </div>
+  <button type="button" class="b137-arrow b137-next" id="b137LineInc" aria-label="줄 간격 한 칸 늘리기"><span class="b137-tri b137-tri-right" aria-hidden="true"></span></button>
+ </div>
+</div>
 
 
  <div class="setting-divider setting-divider-thin" aria-hidden="true"></div>
@@ -6953,6 +6976,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
   </div>
  </div>
 </div>
+<div class="setting-group b53-split-group" id="b53SplitGroup"><div class="b53-split-col b53-split-left"><div class="sg-head"><h3>본문 편집</h3><p class="setting-help sg-desc">구절을 고쳐 BDB로 내보내기</p></div><button class="btn" id="openBibleEditor" type="button">본문 수정</button></div><div class="b53-split-col b53-split-right"><div class="sg-head"><h3 id="b53AnimTitle">애니메이션 효과</h3><p class="setting-help sg-desc">읽기 완료 축하 영상</p></div><button type="button" class="b53-anim-toggle" id="b53AnimToggle" role="switch" aria-checked="true" aria-labelledby="b53AnimTitle" title="읽기를 마치면 축하 영상이 나옵니다"><span class="b53-anim-track" aria-hidden="true"><span class="b53-anim-knob"></span></span><span class="b53-anim-state" id="b53AnimState">켜짐</span></button></div></div>
 <div class="setting-group" id="ttsSettingsGroup">
  <div class="sg-head"><h3>목소리 고르기</h3><p class="setting-help sg-desc">듣기(▶)에 쓸 목소리</p></div>
  <div class="tts-voice-block">
@@ -7003,8 +7027,10 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
  <div id="uploadStatus" class="setting-help">폴더를 고르면 BDB · LFA 파일을 자동으로 읽습니다.</div>
  <div class="b136-sec-title">기본 번역본</div>
  <div id="b136BuiltinList" class="b136-list"></div>
- <div class="b136-sec-title">추가 번역본</div>
- <div id="customTranslationList" class="setting-help b136-list"></div>
+ <div class="b137-custom-bar" id="b137CustomBar" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="b137CustomDialog" aria-label="추가 번역본 관리 열기">
+  <span class="b137-custom-bar-main"><span class="b137-custom-bar-title">추가 번역본</span><span class="b137-custom-count" id="b137CustomCount">0개</span></span>
+  <button type="button" class="b137-custom-manage" id="b137CustomManageBtn" aria-label="추가 번역본 관리 열기">관리 ›</button>
+ </div>
 </div>
 <div class="setting-group b60-backup-group" id="b60BackupGroup">
  <div class="sg-head"><h3>설정 백업 · 옮기기</h3><p class="setting-help sg-desc">폰 ↔ PC 설정 그대로 옮기기</p></div>
@@ -7018,7 +7044,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 136판 (v108)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 137판 (v109)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -7026,6 +7052,23 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <!-- 91판 (#11625) — [설정 초기화](왼쪽) · [↑ 맨 위로](가운데) · [닫기](오른쪽) 한 줄 -->
 <div class="actions b91-settings-foot-row"><button class="btn secondary" id="resetSettings" type="button">설정 초기화</button><button type="button" class="b90-settings-nav-btn" id="b90SettingsTopBtn" aria-label="앱 설정 맨 위로 가기">↑ 맨 위로</button><button type="button" class="b90-settings-nav-btn" id="b90SettingsCloseBtn" aria-label="설정 닫고 성경 읽기로">닫기</button></div>
 </section>
+<dialog id="b137CustomDialog" class="b137-custom-dialog" role="dialog" aria-modal="true" aria-labelledby="b137CustomTitle">
+ <div class="b137-cd-head">
+  <div class="b137-cd-headtext">
+   <h3 class="b137-cd-title" id="b137CustomTitle">추가 번역본 <span class="b137-cd-count" id="b137CustomTitleCount">(0개)</span></h3>
+   <p class="b137-cd-sub">덮어쓰기 · 이름 변경 · 삭제를 한 번에 관리</p>
+  </div>
+  <button type="button" class="b137-cd-close" id="b137CustomClose">닫기</button>
+ </div>
+ <div class="b137-cd-search">
+  <input type="search" id="b137CustomSearch" class="b137-cd-search-input" placeholder="번역본 이름 검색..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="추가 번역본 이름 검색">
+ </div>
+ <div class="b137-cd-scroll" id="b137CustomScroll">
+  <div id="customTranslationList" class="setting-help b136-list b137-cd-rows"></div>
+  <div class="b137-cd-empty" id="b137CustomEmpty" hidden>등록된 추가 번역본이 없습니다.</div>
+  <div class="b137-cd-empty" id="b137CustomNoResult" hidden>검색 결과가 없습니다.</div>
+ </div>
+</dialog>
 <div class="footer">본문 데이터: 사용자가 제공한 개역개정·개역한글 BDB 파일에서 변환 · 각 66권 / 31,102절<br>기기 또는 브라우저 데이터를 삭제하면 저장한 즐겨찾기와 묵상 노트가 사라질 수 있습니다.</div>
 
 <style id="bible-edit-style">
@@ -7437,9 +7480,15 @@ dialog#memoryDialog .mem-ref .mem-tr{
  var TOKEN_ALT=TOKENS.map(escRe).join('|');
  var MARK_SRC='[\\u2460-\\u2473\\u3251-\\u325F]|[0-9]{1,2}[)\\]]';
  /* 원문자(①…) 또는 1) 같은 표시 + 책 이름/약자 + 장:절(범위·목록 포함) */
- var REF_SRC='('+MARK_SRC+')?\\s*('+TOKEN_ALT+')\\s*\\.?\\s*(\\d{1,3})\\s*[:\\uFF1A]\\s*(\\d{1,3}(?:\\s*(?:[-\\u2013\\u2014~]|\\.\\.)\\s*\\d{1,3})?(?:\\s*,\\s*\\d{1,3}(?:\\s*(?:[-\\u2013\\u2014~]|\\.\\.)\\s*\\d{1,3})?)*)';
+ var REF_SRC='('+MARK_SRC+')?\\s*('+TOKEN_ALT+')\\s*\\.?\\s*(\\d{1,3})\\s*[:\\uFF1A]\\s*(\\d{1,3}(?:\\s*(?:[-\\u2013\\u2014~]|\\.\\.)\\s*\\d{1,3})?(?:\\s*[,;]\\s*\\d{1,3}(?!\\s*[:\\uFF1A])(?:\\s*(?:[-\\u2013\\u2014~]|\\.\\.)\\s*\\d{1,3})?)*)';
 
- function newRefRe(){ return new RegExp(REF_SRC,'g'); }
+  function newRefRe(){ return new RegExp(REF_SRC,'g'); }
+ /* 137판 — 표시 문자열 정규화(세미콜론 앞뒤 공백도 정리) */
+ function refDisplay(token,chapter,spec){
+  return (token+' '+chapter+':'+spec).replace(/\s+/g,' ').replace(/\s*([-,\u2013\u2014~;])\s*/g,'$1').trim();
+ }
+ /* 137판 — 세미콜론 뒤에 이어지는 같은 책의 다음 장 표기(`; 2:3`) */
+ var REF_CONT_RE=/^\s*;\s*(\d{1,3})\s*[:\uFF1A]\s*(\d{1,3}(?:\s*(?:[-\u2013\u2014~]|\.\.)\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?!\s*[:\uFF1A])(?:\s*(?:[-\u2013\u2014~]|\.\.)\s*\d{1,3})?)*)/;
 
  function bookLabel(n){
   if(typeof BOOKS!=='undefined'&&BOOKS&&BOOKS[n-1])return BOOKS[n-1];
@@ -7447,7 +7496,7 @@ dialog#memoryDialog .mem-ref .mem-tr{
  }
 
  function parseVerseSpec(spec){
-  var out=[],parts=String(spec||'').split(',');
+  var out=[],parts=String(spec||'').split(/[,;]/);
   for(var i=0;i<parts.length;i++){
    var p=parts[i].replace(/[\u2013\u2014~]/g,'-').replace(/\.\./g,'-').replace(/\s+/g,'').trim();
    if(!p)continue;
@@ -7492,13 +7541,31 @@ dialog#memoryDialog .mem-ref .mem-tr{
    if(!(chapter>=1&&chapter<=150))continue;
    var spec=m[4],verses=parseVerseSpec(spec);
    if(!verses.length)continue;
-   var display=(token+' '+chapter+':'+spec).replace(/\s+/g,' ').replace(/\s*([-,\u2013\u2014~])\s*/g,'$1').trim();
+   var display=refDisplay(token,chapter,spec);
+   var end=m.index+m[0].length;
    out.push({
-    index:m.index,end:m.index+m[0].length,
+    index:m.index,end:end,
     marker:m[1]||'',book:book,bookToken:token,chapter:chapter,verses:verses,spec:spec,
     display:display,
     full:bookLabel(book)+' '+chapter+':'+compressVerses(verses)
    });
+   /* 137판 — `; 2:3` 처럼 세미콜론 뒤에 이어지는 같은 책의 다음 장 표기도 받습니다 */
+   var tail=t.slice(end),cm;
+   while((cm=REF_CONT_RE.exec(tail))){
+    var c2=parseInt(cm[1],10);
+    if(!(c2>=1&&c2<=150))break;
+    var vs2=parseVerseSpec(cm[2]);
+    if(!vs2.length)break;
+    var st=end+cm.index,en=end+cm[0].length;
+    out.push({
+     index:st,end:en,
+     marker:'',book:book,bookToken:token,chapter:c2,verses:vs2,spec:cm[2],
+     display:refDisplay(token,c2,cm[2]),
+     full:bookLabel(book)+' '+c2+':'+compressVerses(vs2)
+    });
+    end=en; tail=t.slice(end);
+   }
+   re.lastIndex=end;
   }
   return out;
  }
@@ -21360,7 +21427,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'136판 (v108)',
+  appVersion:'137판 (v109)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -25264,8 +25331,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='136판';
- var SW_VERSION='v108';
+ var APP_VERSION='137판';
+ var SW_VERSION='v109';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -57088,6 +57155,590 @@ dialog#b136OverwriteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   renderList:renderList,findExistingForFile:findExistingForFile,
   targetInfo:targetInfo,dialog:function(){return dlg;},
   state:function(){return state;}
+ };
+})();
+</script>
+<style id="book137-style">
+/* ── 137판 (v109 · 2026-12-25) ────────────────────────────────────────────────
+   승인 시안: downloads/글로벌바이블_137판_글자크기_줄간격_시안.png
+              downloads/글로벌바이블_137판_추가번역본_바_시안.png
+   ① 설정 > 글자 크기 · 줄 간격 — [◀] · 읽기 전용 게이지 + 동그란 현재 값 표시 · [▶]
+      · 막대 아래 양 끝에 최소/최대 수치(작은 회색 글씨) · 슬라이더(input[type=range])는 숨김
+   ② 설정 > 기본 번역본 아래 `추가 번역본 [N개] [관리 ›]` 한 줄 바 → 추가 번역본 관리 창
+      · 창 안: 제목/개수 · 닫기 · 검색 입력창 · 스크롤 목록 · 1줄 압축 행
+      · 창 안에 [＋ 파일 추가] 버튼 없음(설정 바깥에 이미 있음) */
+
+/* ── ① 글자 크기 · 줄 간격 ─────────────────────────────────────────────────── */
+#settings .setting-row.b137-ctl-row{
+  display:block!important;
+  grid-template-columns:none!important;
+  gap:0!important;
+  padding:9px 0 4px!important;
+  margin:0!important;
+}
+#settings .setting-row.b137-ctl-row + .setting-row.b137-ctl-row,
+#settings .setting-row.b137-ctl-row:not(:first-of-type){
+  border-top:0!important;
+}
+.b137-head{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:1px!important;min-width:0!important;
+}
+.b137-title{
+  font-size:13.5px!important;font-weight:800!important;color:#1F3B32!important;
+  line-height:1.25!important;letter-spacing:-.25px!important;
+}
+.b137-sub{
+  font-size:10.5px!important;font-weight:500!important;color:#7E8D85!important;
+  line-height:1.3!important;letter-spacing:-.15px!important;
+}
+#settings .b137-ctl-row input[type="range"],
+#settings .b137-ctl-row .b137-src-range{
+  display:none!important;
+  pointer-events:none!important;
+  position:absolute!important;
+  width:0!important;height:0!important;
+  opacity:0!important;
+}
+#settings .b137-ctl-row .b137-hidden-val{display:none!important}
+
+#settings .b137-ctrl{
+  display:flex!important;align-items:flex-start!important;gap:8px!important;
+  margin-top:7px!important;min-width:0!important;
+}
+#settings .b137-arrow{
+  flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:36px!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:10px!important;
+  background:linear-gradient(125deg,#0C2842 0%,#165668 52%,#248E88 100%)!important;
+  border:1.5px solid #E0B452!important;
+  box-shadow:inset 0 0 0 1px rgba(248,222,138,.35),0 1px 2px rgba(9,30,54,.18)!important;
+  color:#FCECB4!important;cursor:pointer!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#settings .b137-arrow:active:not(:disabled){
+  background:linear-gradient(125deg,#071C31 0%,#114957 52%,#1C7A75 100%)!important;
+}
+#settings .b137-arrow:disabled{opacity:.34!important;cursor:default!important;box-shadow:none!important}
+#settings .b137-arrow:focus-visible{outline:2px solid #2E7D54!important;outline-offset:1px}
+.b137-tri{
+  display:block!important;width:0!important;height:0!important;
+  border-top:6px solid transparent!important;border-bottom:6px solid transparent!important;
+  flex:0 0 auto!important;
+}
+.b137-tri-left{border-right:9px solid #FCECB4!important;border-left:0!important}
+.b137-tri-right{border-left:9px solid #FCECB4!important;border-right:0!important}
+
+#settings .b137-gauge-area{
+  flex:1 1 auto!important;min-width:0!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  align-self:stretch!important;
+}
+#settings .b137-gauge{
+  position:relative!important;display:flex!important;align-items:center!important;
+  height:28px!important;margin-top:4px!important;
+  pointer-events:none!important;user-select:none!important;-webkit-user-select:none!important;
+  touch-action:none!important;
+}
+#settings .b137-track{
+  position:absolute!important;left:0!important;right:0!important;top:50%!important;
+  height:10px!important;transform:translateY(-50%)!important;display:block!important;
+  border-radius:999px!important;background:#E1EAE4!important;overflow:hidden!important;
+  box-shadow:inset 0 1px 2px rgba(12,40,66,.10)!important;
+}
+#settings .b137-fill{
+  position:absolute!important;left:0!important;top:0!important;bottom:0!important;
+  display:block!important;width:0!important;border-radius:999px!important;
+  background:linear-gradient(90deg,#0C2842 0%,#165668 55%,#248E88 100%)!important;
+}
+#settings .b137-knob{
+  position:absolute!important;top:50%!important;left:0!important;
+  transform:translateY(-50%)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:34px!important;height:28px!important;padding:0 6px!important;box-sizing:border-box!important;
+  border-radius:999px!important;background:#fff!important;border:2px solid #D8AE4E!important;
+  color:#164C48!important;font-weight:800!important;font-size:12px!important;line-height:1!important;
+  letter-spacing:-.2px!important;box-shadow:0 1px 4px rgba(12,40,66,.16)!important;
+  white-space:nowrap!important;font-variant-numeric:tabular-nums!important;
+  pointer-events:none!important;user-select:none!important;-webkit-user-select:none!important;
+}
+#settings .b137-limits{
+  display:flex!important;justify-content:space-between!important;
+  margin-top:4px!important;padding:0 1px!important;
+  font-size:10.5px!important;color:#78887f!important;
+  font-variant-numeric:tabular-nums!important;line-height:1.1!important;
+  font-weight:600!important;pointer-events:none!important;
+}
+
+/* ── ② 설정 > 추가 번역본 한 줄 바 ──────────────────────────────────────────── */
+#settings .b137-custom-bar{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;box-sizing:border-box!important;width:100%!important;
+  margin:11px 0 0!important;padding:8px 9px 8px 13px!important;
+  border-radius:12px!important;background:#F1FAF2!important;
+  border:1.5px solid #C9B25B!important;
+  box-shadow:0 1px 2px rgba(47,107,69,.08)!important;
+  cursor:pointer!important;user-select:none!important;-webkit-user-select:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+#settings .b137-custom-bar:active{background:#E6F4E8!important}
+#settings .b137-custom-bar:focus-visible{outline:2px solid #2E7D54!important;outline-offset:1px}
+.b137-custom-bar-main{display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important}
+.b137-custom-bar-title{
+  font-size:13px!important;font-weight:800!important;color:#1F4136!important;
+  letter-spacing:-.25px!important;line-height:1.2!important;white-space:nowrap!important;
+}
+.b137-custom-count{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:999px!important;background:#FFF6DC!important;border:1px solid #DCBA5E!important;
+  color:#7A520C!important;font-size:10.5px!important;font-weight:800!important;
+  padding:1px 8px!important;line-height:1.35!important;letter-spacing:-.1px!important;
+  white-space:nowrap!important;font-variant-numeric:tabular-nums!important;
+  pointer-events:none!important;
+}
+#settings .b137-custom-manage{
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  height:30px!important;min-height:30px!important;margin:0!important;padding:0 11px!important;box-sizing:border-box!important;
+  border-radius:9px!important;
+  background:linear-gradient(125deg,#0C2842 0%,#165668 52%,#248E88 100%)!important;
+  border:1.5px solid #E0B452!important;
+  box-shadow:inset 0 0 0 1px rgba(248,222,138,.35),0 1px 2px rgba(9,30,54,.18)!important;
+  color:#FCECB4!important;font-size:12px!important;font-weight:800!important;line-height:1!important;
+  letter-spacing:-.15px!important;white-space:nowrap!important;cursor:pointer!important;
+}
+#settings .b137-custom-manage:active{background:linear-gradient(125deg,#071C31 0%,#114957 52%,#1C7A75 100%)!important}
+
+/* ── ③ 추가 번역본 관리 창 ──────────────────────────────────────────────────── */
+dialog#b137CustomDialog.b137-custom-dialog{
+  width:min(368px,calc(100vw - 20px))!important;
+  max-width:calc(100vw - 20px)!important;
+  box-sizing:border-box!important;margin:auto!important;
+  padding:15px 13px 14px!important;
+  border:2px solid #D9B24C!important;border-radius:20px!important;
+  background:#FFFFFF!important;color:#20312d!important;
+  box-shadow:0 18px 50px rgba(10,30,45,.38)!important;
+  max-height:calc(100dvh - 24px)!important;overflow:hidden!important;
+}
+dialog#b137CustomDialog::backdrop{background:rgba(20,37,31,.62)!important}
+.b137-cd-head{
+  display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important;
+}
+.b137-cd-headtext{min-width:0!important;flex:1 1 auto!important}
+.b137-cd-title{
+  margin:0!important;font-size:17px!important;font-weight:800!important;color:#12403E!important;
+  letter-spacing:-.4px!important;line-height:1.25!important;
+}
+.b137-cd-count{font-size:14px!important;font-weight:800!important;color:#2C6E63!important;letter-spacing:-.2px!important}
+.b137-cd-sub{margin:2px 0 0!important;font-size:11.5px!important;color:#7D8B84!important;line-height:1.4!important}
+.b137-cd-close{
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  height:32px!important;min-height:32px!important;margin:0!important;padding:0 12px!important;box-sizing:border-box!important;
+  border-radius:9px!important;
+  background:linear-gradient(125deg,#0C2842 0%,#165668 52%,#248E88 100%)!important;
+  border:1.5px solid #E0B452!important;
+  box-shadow:inset 0 0 0 1px rgba(248,222,138,.35),0 1px 2px rgba(9,30,54,.18)!important;
+  color:#FCECB4!important;font-size:12px!important;font-weight:800!important;line-height:1!important;
+  letter-spacing:-.15px!important;white-space:nowrap!important;cursor:pointer!important;
+}
+.b137-cd-close:active{background:linear-gradient(125deg,#071C31 0%,#114957 52%,#1C7A75 100%)!important}
+.b137-cd-search{margin:10px 0 0!important}
+.b137-cd-search-input{
+  display:block!important;width:100%!important;height:38px!important;box-sizing:border-box!important;
+  margin:0!important;padding:0 12px!important;border-radius:11px!important;
+  border:1.5px solid #C9D9D2!important;background:#F7FAF8!important;color:#20312d!important;
+  font-size:13px!important;font-weight:600!important;line-height:1.2!important;
+  -webkit-appearance:none!important;appearance:none!important;
+}
+.b137-cd-search-input::placeholder{color:#93A29B!important;font-weight:500!important}
+.b137-cd-search-input:focus{
+  outline:none!important;border-color:#2E7D6A!important;background:#fff!important;
+  box-shadow:0 0 0 2px rgba(46,125,106,.14)!important;
+}
+.b137-cd-scroll{
+  margin:10px 0 0!important;padding:0 2px 0 0!important;
+  max-height:62vh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior:contain!important;
+}
+.b137-cd-empty{
+  padding:18px 8px!important;text-align:center!important;
+  font-size:12.5px!important;color:#7D8B84!important;line-height:1.5!important;
+}
+.b137-cd-empty[hidden]{display:none!important}
+
+/* 목록 — 136판 둥근 카드 줄 그대로, 창 안에서는 1줄 압축(이름 + 배지 + 메타 옆으로) */
+#b137CustomDialog #customTranslationList{margin:0!important;padding:0!important}
+#b137CustomDialog #customTranslationList:empty{display:none!important}
+#b137CustomDialog #customTranslationList .b136-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:6px!important;box-sizing:border-box!important;width:100%!important;
+  margin:0 0 7px!important;padding:8px 9px!important;
+  border-radius:12px!important;background:#F4FBF6!important;
+  border:1px solid #DAE6DE!important;box-shadow:none!important;
+}
+#b137CustomDialog #customTranslationList .b136-row.is-modified{
+  background:#FFFAEC!important;border-color:#E4C36B!important;
+}
+#b137CustomDialog #customTranslationList .b136-info{
+  min-width:0!important;flex:1 1 auto!important;display:flex!important;
+  flex-direction:row!important;align-items:center!important;gap:4px!important;
+  overflow:hidden!important;white-space:nowrap!important;
+}
+#b137CustomDialog #customTranslationList .b136-name-line{
+  display:flex!important;align-items:center!important;gap:4px!important;
+  flex:0 1 auto!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap!important;
+  flex-wrap:nowrap!important;
+}
+#b137CustomDialog #customTranslationList .b136-name{
+  font-size:13px!important;font-weight:800!important;color:#1F3B32!important;
+  line-height:1.25!important;letter-spacing:-.25px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  overflow-wrap:normal!important;min-width:0!important;flex:0 1 auto!important;
+}
+#b137CustomDialog #customTranslationList .b136-sub{
+  flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  font-size:10px!important;color:#7B8A83!important;line-height:1.3!important;letter-spacing:-.2px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#b137CustomDialog #customTranslationList .b136-row.is-modified .b136-sub{color:#9A6A1E!important;font-weight:700!important}
+#b137CustomDialog .b136-badge{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:999px!important;background:#FFF6DC!important;border:1px solid #DCBA5E!important;
+  color:#7A520C!important;font-size:10px!important;font-weight:700!important;
+  padding:1px 5px!important;line-height:1.35!important;letter-spacing:-.1px!important;
+  white-space:nowrap!important;pointer-events:none!important;user-select:none!important;
+  -webkit-user-select:none!important;flex:0 0 auto!important;
+}
+#b137CustomDialog .b136-actions{
+  display:flex!important;align-items:center!important;gap:4px!important;flex:0 0 auto!important;
+}
+#b137CustomDialog .b136-actions .b136-btn{
+  min-height:28px!important;height:28px!important;padding:0 6px!important;margin:0!important;
+  font-size:10.5px!important;font-weight:700!important;line-height:1!important;
+  border-radius:8px!important;white-space:nowrap!important;box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  letter-spacing:-.25px!important;
+}
+#b137CustomDialog .b136-actions .b136-overwrite{
+  background:#FFF4DA!important;border:1px solid #D8AE4E!important;color:#7A520C!important;box-shadow:none!important;
+}
+#b137CustomDialog .b136-actions .b136-overwrite:active{background:#FBE8BF!important;border-color:#C99A3A!important}
+#b137CustomDialog .b136-actions .b34-rename{padding:0 6px!important;border-radius:8px!important}
+#b137CustomDialog .b136-actions .b136-delete{
+  background:#FDEEEC!important;border:1px solid #EBC0BA!important;color:#B4483F!important;box-shadow:none!important;
+}
+#b137CustomDialog .b136-actions .b136-delete:active{background:#F8DDD9!important;border-color:#DFA29A!important}
+#b137CustomDialog .b136-actions .b136-btn:focus-visible{outline:2px solid #2E5B4A!important;outline-offset:1px}
+
+@media (max-width:365px){
+  #settings .b137-arrow{flex-basis:40px!important;width:40px!important;min-width:40px!important}
+  #b137CustomDialog #customTranslationList .b136-row{padding:8px 7px!important}
+  #b137CustomDialog .b136-actions .b136-btn{font-size:10px!important;padding:0 5px!important}
+  #b137CustomDialog .b136-actions .b34-rename{padding:0 5px!important}
+}
+</style>
+<script id="book137-js">
+/* ── 137판 (v109 · 2026-12-25) ────────────────────────────────────────────────
+   사용자 확정 요청 (2026-12-25)
+     · "성경 앱 설정에서 글자 크기 바꾸는 거랑 출간격 바꾸는 것을 손가락으로 직접 움직이지 말고
+        앞뒤에 화살표 버튼을 두어서 올리고 내리는 걸 한 칸씩 할 수 있게 해 줘. 시안줘봐"
+     · "동그란 위치에 현재 크기 나오게"
+     · "그리고 긴 파이에 맨 처음과 맨 끝 끝에 작은 글씨로 수치를 써줘."
+     · "그리고 설정에서 본문 편집과 애니메이션 효과 부분은 선택절 설정 밑으로 보내줘"
+     · "창 안에 파일 추가 버튼은 빼고. 밖에도 있으니까. 그리고 스크롤해서 보는 거지?
+        각 번역본의 작은 글씨는 옆으로 해서 한 줄로 간결하게 만들어줘"
+     · "검색도 할 수 있게"
+
+   구성
+     ① 글자 크기(#fontSize · 12~40 · 1씩) · 줄 간격(#lineSpacing · 1.0~2.8 · 0.1씩) —
+        숨긴 <input type="range"> 를 그대로 두고 [◀]/[▶] 버튼이 step 한 칸씩 올리고 내려
+        기존 oninput 핸들러(저장·본문 반영)를 그대로 탑니다.
+        가운데 게이지 막대 + 동그란 금테두리 표시(안에 현재 값) · 막대 양 끝 아래 최소/최대 수치.
+        게이지·노브는 pointer-events:none 이라 손가락으로 눌러도 값이 바뀌지 않습니다.
+        applyReadingSettings 를 감싸 설정 초기화 · 백업 불러오기 · 다른 곳의 변경도 자동 동기화.
+     ② 설정 > 기본 번역본 아래 `추가 번역본 [N개] [관리 ›]` 한 줄 바 — 누르면 관리 창이 열립니다.
+     ③ 추가 번역본 관리 창 — 제목/개수 · 닫기 · 검색 입력창(#b137CustomSearch) · 스크롤 목록.
+        · 창 안에 [＋ 파일 추가] 버튼은 두지 않습니다(설정 바깥에 이미 있음).
+        · 136판 목록(#customTranslationList)을 이 창 안으로 옮겨 136판 그리기·버튼 이벤트를 그대로 씁니다.
+        · 각 줄은 이름 + `수정 N회` 배지 + 작은 메타를 옆으로 한 줄, 오른쪽 [덮어쓰기][이름][삭제]. */
+(function(){
+ 'use strict';
+ if(window.__b137)return;
+ window.__b137=1;
+
+ function $(id){return document.getElementById(id);}
+
+ /* ── ① 글자 크기 · 줄 간격 ─────────────────────────────────────────────────── */
+ var CTRLS=[
+  {key:'fontSize',src:'fontSize',dec:'b137FontDec',inc:'b137FontInc',gauge:'b137FontGauge',fill:'b137FontFill',
+   knob:'b137FontKnob',val:'fontSizeValue',limMin:'b137FontMin',limMax:'b137FontMax',unit:'px'},
+  {key:'lineSpacing',src:'lineSpacing',dec:'b137LineDec',inc:'b137LineInc',gauge:'b137LineGauge',fill:'b137LineFill',
+   knob:'b137LineKnob',val:'lineSpacingValue',limMin:'b137LineMin',limMax:'b137LineMax',unit:''}
+ ];
+
+ function attrStep(inp){
+  var raw=inp.getAttribute('step');
+  var st=(raw===null||raw==='')?1:parseFloat(raw);
+  return (isFinite(st)&&st>0)?st:1;
+ }
+ function decOf(x){
+  var s=String(x);
+  if(s.indexOf('e')>=0||s.indexOf('E')>=0)return 0;
+  var i=s.indexOf('.');
+  return i<0?0:Math.min(4,s.length-i-1);
+ }
+ function fmt(v,d){return d>0?v.toFixed(d):String(Math.round(v));}
+ function minOf(inp){var v=parseFloat(inp.min);return isFinite(v)?v:0;}
+ function maxOf(inp){var v=parseFloat(inp.max);return isFinite(v)?v:100;}
+ function snap(inp,v){
+  if(!isFinite(v))v=minOf(inp);
+  var min=minOf(inp),max=maxOf(inp),st=attrStep(inp),d=Math.max(decOf(st),2);
+  var p=Math.pow(10,d);
+  v=Math.round(v*p)/p;
+  v=min+Math.round((v-min)/st)*st;
+  v=Math.round(v*p)/p;
+  if(v<min)v=min;
+  if(v>max)v=max;
+  return v;
+ }
+ function syncCtrl(c){
+  var inp=$(c.src),knob=$(c.knob),gauge=$(c.gauge),fill=$(c.fill);
+  if(!inp||!knob)return;
+  var st=attrStep(inp),d=decOf(st),min=minOf(inp),max=maxOf(inp);
+  var v=snap(inp,parseFloat(inp.value));
+  var ratio=(max>min)?(v-min)/(max-min):0;
+  if(!isFinite(ratio))ratio=0;
+  ratio=Math.max(0,Math.min(1,ratio));
+  var txt=fmt(v,d);
+  if(knob.textContent!==txt)knob.textContent=txt;
+  knob.setAttribute('data-value',txt);
+  if(gauge&&fill){
+   var gw=gauge.clientWidth;
+   if(gw>0){
+    var kw=knob.offsetWidth||34;
+    var travel=Math.max(0,gw-kw);
+    var left=Math.round(ratio*travel*100)/100;
+    knob.style.left=left+'px';
+    fill.style.width=Math.max(0,Math.round((left+kw/2)*100)/100)+'px';
+   }
+  }
+  var limMin=$(c.limMin),limMax=$(c.limMax);
+  if(limMin){var a=fmt(min,d);if(limMin.textContent!==a)limMin.textContent=a;}
+  if(limMax){var b=fmt(max,d);if(limMax.textContent!==b)limMax.textContent=b;}
+  var dec=$(c.dec),inc=$(c.inc);
+  if(dec)dec.disabled=(v<=min+1e-9);
+  if(inc)inc.disabled=(v>=max-1e-9);
+  var valEl=$(c.val);
+  if(valEl){var tv=txt+(c.unit||'');if(valEl.textContent!==tv)valEl.textContent=tv;}
+ }
+ function syncAll(){for(var i=0;i<CTRLS.length;i++){try{syncCtrl(CTRLS[i]);}catch(e){}}}
+ function nudge(c,dir){
+  var inp=$(c.src);if(!inp)return false;
+  var st=attrStep(inp),d=decOf(st),min=minOf(inp),max=maxOf(inp);
+  var cur=snap(inp,parseFloat(inp.value));
+  var next=snap(inp,cur+(dir<0?-st:st));
+  if(next<min)next=min;
+  if(next>max)next=max;
+  if(Math.abs(next-cur)<1e-9)return false;
+  inp.value=fmt(next,d);
+  try{
+   inp.dispatchEvent(new Event('input',{bubbles:true}));
+   inp.dispatchEvent(new Event('change',{bubbles:true}));
+  }catch(e){}
+  syncCtrl(c);
+  syncAll();
+  return true;
+ }
+ function hookApply(){
+  try{
+   if(window.__b137ApplyHooked)return true;
+   if(typeof window.applyReadingSettings!=='function')return false;
+   var orig=window.applyReadingSettings;
+   window.__b137OrigApply=orig;
+   window.applyReadingSettings=function(){
+    var r=orig.apply(this,arguments);
+    try{syncAll();}catch(e){}
+    return r;
+   };
+   window.__b137ApplyHooked=true;
+   window.__b137HookedOn='window.applyReadingSettings';
+   return true;
+  }catch(e){return false;}
+ }
+ function bindReading(){
+  CTRLS.forEach(function(c){
+   var inp=$(c.src),dec=$(c.dec),inc=$(c.inc);
+   if(dec&&!dec.__b137Bound){dec.__b137Bound=1;dec.addEventListener('click',function(e){e.preventDefault();nudge(c,-1);});}
+   if(inc&&!inc.__b137Bound){inc.__b137Bound=1;inc.addEventListener('click',function(e){e.preventDefault();nudge(c,1);});}
+   if(inp&&!inp.__b137Bound){
+    inp.__b137Bound=1;
+    inp.addEventListener('input',function(){try{syncCtrl(c);}catch(e){}});
+    inp.addEventListener('change',function(){try{syncCtrl(c);}catch(e){}});
+   }
+  });
+  if(typeof ResizeObserver==='function'){
+   CTRLS.forEach(function(c){
+    var g=$(c.gauge);
+    if(g&&!g.__b137RO){
+     try{
+      var ro=new ResizeObserver(function(){try{syncCtrl(c);}catch(e){}});
+      ro.observe(g);g.__b137RO=ro;
+     }catch(e){}
+    }
+   });
+  }
+  window.addEventListener('resize',function(){try{syncAll();}catch(e){}});
+  document.addEventListener('visibilitychange',function(){try{syncAll();}catch(e){}});
+  document.addEventListener('click',function(e){
+   try{
+    var t=e.target&&e.target.closest?e.target.closest('[data-tab="settings"]'):null;
+    if(t){[0,60,220,600].forEach(function(ms){setTimeout(function(){try{syncAll();}catch(_){}},ms);});}
+   }catch(_){}
+  },true);
+ }
+
+ /* ── ② 설정 > 추가 번역본 바·관리 창 ───────────────────────────────────────── */
+ function customList(){
+  try{return (typeof customTranslations!=='undefined'&&customTranslations)?customTranslations:[];}
+  catch(e){return [];}
+ }
+ function customDialog(){return $('b137CustomDialog');}
+ function rowName(row){
+  var n=row&&row.querySelector?row.querySelector('.b136-name'):null;
+  return n?(n.textContent||''):'';
+ }
+ function applyCustomFilter(){
+  var list=$('customTranslationList');
+  var s=$('b137CustomSearch');
+  var q=s?String(s.value||'').trim().toLowerCase():'';
+  var out={total:0,shown:0,q:q};
+  if(list){
+   var rows=list.querySelectorAll('.b136-row');
+   var total=rows.length;
+   /* 0개일 때 136판 기본 안내 글씨("추가 등록된…")는 지우고 #b137CustomEmpty 문구를 씁니다 */
+   if(rows.length===0&&(list.textContent||'').trim()){list.textContent='';}
+   if(!total){var it=customList();total=(it&&it.length)?it.length:0;}
+   out.total=total;
+   var shown=0;
+   for(var i=0;i<rows.length;i++){
+    var ok=!q||rowName(rows[i]).toLowerCase().indexOf(q)>=0;
+    if(ok){rows[i].style.removeProperty('display');shown++;}
+    else{rows[i].style.setProperty('display','none','important');}
+   }
+   out.shown=shown;
+   var cnt=$('b137CustomCount');if(cnt)cnt.textContent=total+'개';
+   var tc=$('b137CustomTitleCount');if(tc)tc.textContent='('+total+'개)';
+   var emptyEl=$('b137CustomEmpty');if(emptyEl)emptyEl.hidden=!(total===0&&rows.length===0);
+   var noRes=$('b137CustomNoResult');if(noRes)noRes.hidden=!(rows.length>0&&!!q&&shown===0);
+  }
+  return out;
+ }
+ function clearCustomSearch(){
+  var s=$('b137CustomSearch');
+  if(s){try{s.value='';}catch(e){}}
+ }
+ function openCustomDialog(){
+  var d=customDialog();if(!d)return false;
+  clearCustomSearch();
+  applyCustomFilter();
+  if(!d.open){try{d.showModal();}catch(e){try{d.setAttribute('open','');}catch(_){}}}
+  var sc=$('b137CustomScroll');if(sc){try{sc.scrollTop=0;}catch(e){}}
+  try{window.__b137.lastCustomOpen=Date.now();}catch(_){}
+  return true;
+ }
+ function closeCustomDialog(){
+  var d=customDialog();if(!d)return false;
+  try{if(d.open)d.close();else d.removeAttribute('open');}
+  catch(e){try{d.removeAttribute('open');}catch(_){}}
+  clearCustomSearch();
+  applyCustomFilter();
+  return true;
+ }
+ var customBound=false;
+ function bindCustom(){
+  if(customBound)return;
+  customBound=true;
+  var bar=$('b137CustomBar');
+  if(bar){
+   bar.addEventListener('click',function(e){
+    if(e&&e.preventDefault)e.preventDefault();
+    openCustomDialog();
+   });
+   bar.addEventListener('keydown',function(e){
+    var k=e&&e.key;
+    if(k==='Enter'||k===' '||k==='Spacebar'||k==='Space'){
+     if(e.preventDefault)e.preventDefault();
+     openCustomDialog();
+    }
+   });
+  }
+  var closeBtn=$('b137CustomClose');
+  if(closeBtn)closeBtn.addEventListener('click',function(e){if(e&&e.preventDefault)e.preventDefault();closeCustomDialog();});
+  var search=$('b137CustomSearch');
+  if(search){
+   search.addEventListener('input',function(){try{applyCustomFilter();}catch(e){}});
+   search.addEventListener('search',function(){try{applyCustomFilter();}catch(e){}});
+  }
+  var d=customDialog();
+  if(d){
+   /* 바깥쪽(어두운 backdrop)을 짧게 탭하면 닫기 — 120판 규칙과 같은 손짓만 */
+   var down=null;
+   d.addEventListener('pointerdown',function(e){
+    if(e.isPrimary===false)return;
+    if(e.target!==d){down=null;return;}
+    var r=d.getBoundingClientRect();
+    var inside=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);
+    down={x:e.clientX,y:e.clientY,t:Date.now(),outside:!inside};
+   },true);
+   d.addEventListener('click',function(e){
+    if(e.target!==d||!down||!down.outside)return;
+    if(Date.now()-down.t>700)return;
+    if(Math.abs((e.clientX||0)-down.x)>14||Math.abs((e.clientY||0)-down.y)>14)return;
+    down=null;
+    closeCustomDialog();
+   });
+   d.addEventListener('close',function(){clearCustomSearch();try{applyCustomFilter();}catch(e){}});
+   d.addEventListener('cancel',function(){/* Esc — 기본 닫힘 뒤 close 이벤트에서 검색어를 비웁니다 */});
+  }
+ }
+ function observeCustomList(){
+  var list=$('customTranslationList');
+  if(!list||typeof MutationObserver==='undefined'||list.__b137Obs)return;
+  try{
+   var mo=new MutationObserver(function(){try{applyCustomFilter();}catch(e){}});
+   mo.observe(list,{childList:true});
+   list.__b137Obs=mo;
+  }catch(e){}
+ }
+
+ function boot(){
+  try{hookApply();}catch(e){}
+  try{bindReading();}catch(e){try{console.warn('137판 글자 크기·줄 간격 연결 실패',e);}catch(_){}}
+  try{bindCustom();}catch(e){try{console.warn('137판 추가 번역본 관리 연결 실패',e);}catch(_){}}
+  try{syncAll();}catch(e){}
+  try{observeCustomList();applyCustomFilter();}catch(e){}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+ else boot();
+ window.addEventListener('load',boot,{once:true});
+ [0,150,400,900,1800,3000].forEach(function(ms){
+  setTimeout(function(){
+   try{hookApply();}catch(e){}
+   try{syncAll();}catch(e){}
+   try{observeCustomList();applyCustomFilter();}catch(e){}
+  },ms);
+ });
+
+ window.__b137={
+  installed:true,version:'137판 (v109)',
+  ctrls:CTRLS,
+  sync:syncAll,nudge:nudge,
+  hookApply:hookApply,
+  openCustom:openCustomDialog,closeCustom:closeCustomDialog,
+  filterCustom:applyCustomFilter,
+  dialog:customDialog,
+  countCustom:function(){var o=applyCustomFilter();return o.total;},
+  q:function(){var s=$('b137CustomSearch');return s?s.value:'';}
  };
 })();
 </script>
