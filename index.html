@@ -1460,6 +1460,827 @@ header .brand p{display:none!important}
   white-space:nowrap!important;
 }
 
+
+/* ══ v141 입체 그라데이션 버튼 시작 ══ */
+/* ══════════════════════════════════════════════════════════════════════════════
+   v141 입체 그라데이션 버튼 — 딥틸·금테두리 테마에 맞춘 '입체 그라데이션' 디자인 (141판 · v113)
+   ──────────────────────────────────────────────────────────────────────────────
+   · 시안(tmp/bible3d_mock)에서 승인된 기법 그대로: 두 겹 배경(padding-box = 위→아래 광택 면,
+     border-box = 금속 테두리), 위쪽 하이라이트 + 아래쪽 안쪽 그림자 + 바깥 그림자, 글자 text-shadow.
+   · 테두리 두께는 원래 버튼과 같은 두께(1px · 1.5px · 2px)의 투명 테두리 → 레이아웃 0px 변화.
+     원래 테두리가 없던(0px) 버튼은 border 를 만들지 않고 inset box-shadow 링으로 같은 느낌만 얹는다.
+   · padding·width·height·margin·font-size·border-radius 는 건드리지 않는다.
+   · 역할 색: ① 딥틸+금테(닫기·활성 탭·고른 조각·주요) ② 펄 연두(저장·업로드·검색·켜짐)
+     ③ 펄 주황(이동·메모리) ④ 웜 골드(공유·오늘·듣기·참조·형광펜 도구) ⑤ 펄 세이지(보조·중립)
+     ⑥ 소프트 코랄(해제·삭제) — 켜짐/꺼짐 토글은 켜짐 = 연두 3D, 꺼짐 = 세이지 3D.
+   · :active 는 translateY(1px) + 살짝 어둡게.
+   · 부스터 `:not(#b3d-0):not(#b3d-1)` — 없는 id 두 개로 앱의 기존 !important 규칙보다 명시도만 올린다(매칭 변화 0).
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 상단 헤더 — 은은한 베벨 */
+html body > header{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -2px 4px rgba(3,14,26,.36),
+    0 2px 6px rgba(8,26,44,.26) !important;
+}
+
+/* ── ① 딥틸 + 금속 금테 3D — 헤더 버튼 · 닫기 · 활성(고른) 상태 · 주요 버튼 ─────────────────────────────── */
+html body .header-settings-btn:not(#b3d-0):not(#b3d-1),
+html body .tabs .tab.active:not(#b3d-0):not(#b3d-1),
+html body #compareTranslationBtn.active:not(#b3d-0):not(#b3d-1),
+html body .b35-panel-close:not(#b3d-0):not(#b3d-1),
+html body .rp-close:not(#b3d-0):not(#b3d-1),
+html body .yp-pv-close:not(#b3d-0):not(#b3d-1),
+html body .fp-pv-close:not(#b3d-0):not(#b3d-1),
+html body .dialog-done:not(#b3d-0):not(#b3d-1),
+html body .b92-close-btn:not(#b3d-0):not(#b3d-1),
+html body .hl-bar-close:not(#b3d-0):not(#b3d-1),
+html body .b58-ref-close:not(#b3d-0):not(#b3d-1),
+html body .saved-color-close:not(#b3d-0):not(#b3d-1),
+html body .qt-hist-close:not(#b3d-0):not(#b3d-1),
+html body .qvp-close:not(#b3d-0):not(#b3d-1),
+html body #bibleEditClose:not(#b3d-0):not(#b3d-1),
+html body #b137CustomClose:not(#b3d-0):not(#b3d-1),
+html body #b140PackModalClose:not(#b3d-0):not(#b3d-1),
+html body #b90SettingsCloseBtn:not(#b3d-0):not(#b3d-1),
+html body #b92NoteClose:not(#b3d-0):not(#b3d-1),
+html body #b92VHistClose:not(#b3d-0):not(#b3d-1),
+html body .b91-bap-btn.active:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-addverse.is-done:not(#b3d-0):not(#b3d-1),
+html body .weight-choice.active:not(#b3d-0):not(#b3d-1),
+html body .font-choice.active:not(#b3d-0):not(#b3d-1),
+html body .translation-choice.active:not(#b3d-0):not(#b3d-1),
+html body .chapter-option.active:not(#b3d-0):not(#b3d-1),
+html body .book-option.active:not(#b3d-0):not(#b3d-1),
+html body .b116-keep-btn.active:not(#b3d-0):not(#b3d-1),
+html body .b63-dict-cat.active:not(#b3d-0):not(#b3d-1),
+html body .rpx-mo.active:not(#b3d-0):not(#b3d-1),
+html body .rp-month-opt.active:not(#b3d-0):not(#b3d-1),
+html body .rp-btn.active:not(#b3d-0):not(#b3d-1),
+html body #bibleTtsPlay:not(#b3d-0):not(#b3d-1),
+html body #openBibleEditor:not(#b3d-0):not(#b3d-1),
+html body #b60ExportBtn:not(#b3d-0):not(#b3d-1),
+html body #b51UpdateCheckBtn:not(#b3d-0):not(#b3d-1),
+html body #b60ImportFileBtn:not(#b3d-0):not(#b3d-1),
+html body #b60ImportApplyBtn:not(#b3d-0):not(#b3d-1),
+html body #b60ConfirmOk:not(#b3d-0):not(#b3d-1),
+html body #b139PackAddBtn:not(#b3d-0):not(#b3d-1),
+html body #b139PackManageBtn:not(#b3d-0):not(#b3d-1),
+html body #b137CustomManageBtn:not(#b3d-0):not(#b3d-1),
+html body #b92NoteBackupBtn:not(#b3d-0):not(#b3d-1),
+html body .previous-body-btn:not(#b3d-0):not(#b3d-1),
+html body #previousBodyBtn:not(#b3d-0):not(#b3d-1),
+html body #pwaInstallBtn:not(#b3d-0):not(#b3d-1),
+html body .v-copy-btn:not(#b3d-0):not(#b3d-1),
+html body .vcd-close:not(#b3d-0):not(#b3d-1),
+html body .vcd-copy:not(#b3d-0):not(#b3d-1),
+html body #b59PeopleClose:not(#b3d-0):not(#b3d-1),
+html body .mem-btn.mem-save:not(#b3d-0):not(#b3d-1),
+html body .b34-rename:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg,#21536F 0%,#175569 42%,#0F3A50 72%,#0A2438 100%) padding-box, linear-gradient(135deg,#FFF6CE 0%,#DFB252 38%,#9A6B1E 70%,#F8DE8A 100%) border-box !important;
+  color: #FFF4C8 !important;
+  box-shadow: inset 0 1.5px 0 rgba(176,232,238,.42), inset 0 -2.5px 3px rgba(4,16,30,.48), 0 2.5px 6px rgba(8,28,46,.30) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+}
+
+
+/* ── ② 펄 연두 3D — 저장 · 업로드 · 검색 실행 · ↑ 맨 위로 · 진행중 · 켜짐 상태 ─────────────────────────────── */
+html body .back-to-top-btn:not(#b3d-0):not(#b3d-1),
+html body #searchBtn:not(#b3d-0):not(#b3d-1),
+html body #b59PeopleSearchBtn:not(#b3d-0):not(#b3d-1),
+html body #b63DictSearchBtn:not(#b3d-0):not(#b3d-1),
+html body #bibleEditSave:not(#b3d-0):not(#b3d-1),
+html body #bibleEditExport:not(#b3d-0):not(#b3d-1),
+html body #b60ExportFileBtn:not(#b3d-0):not(#b3d-1),
+html body #b90SettingsBottomBtn:not(#b3d-0):not(#b3d-1),
+html body #b90SettingsTopBtn:not(#b3d-0):not(#b3d-1),
+html body .qt-btn.qt-save:not(#b3d-0):not(#b3d-1),
+html body .b136-add-btn:not(#b3d-0):not(#b3d-1),
+html body .fp-upload-btn:not(#b3d-0):not(#b3d-1),
+html body .b72-up-btn:not(#b3d-0):not(#b3d-1),
+html body .rp-done:not(#b3d-0):not(#b3d-1),
+html body .rtb-done:not(#b3d-0):not(#b3d-1),
+html body .rtb-journal:not(#b3d-0):not(#b3d-1),
+html body .fp-journal-head:not(#b3d-0):not(#b3d-1),
+html body .fp-pv-apply:not(#b3d-0):not(#b3d-1),
+html body .yp-pv-apply:not(#b3d-0):not(#b3d-1),
+html body .b92-restore-btn:not(#b3d-0):not(#b3d-1),
+html body .b60-toast-close:not(#b3d-0):not(#b3d-1),
+html body .b139-switch[aria-checked="true"]:not(#b3d-0):not(#b3d-1),
+html body .b53-anim-toggle[aria-checked="true"]:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #ypUploadBtn.b72-up-btn.is-upload-active:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded.b91-year:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #rpFileBox #fpUploadBtn.fp-upload-btn:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #rpFileBox #fpJournalBtn.fp-journal-head:not(#b3d-0):not(#b3d-1),
+html body .verse-compare-toggle.active:not(#b3d-0):not(#b3d-1),
+html body #bibleTtsContinuous.active:not(#b3d-0):not(#b3d-1),
+html body #bibleTtsRepeat.active:not(#b3d-0):not(#b3d-1),
+html body .b92-btn-save:not(#b3d-0):not(#b3d-1),
+html body .hsv-save:not(#b3d-0):not(#b3d-1),
+html body .b33c-save:not(#b3d-0):not(#b3d-1),
+html body .b33c-apply:not(#b3d-0):not(#b3d-1),
+html body .b34-rename-save:not(#b3d-0):not(#b3d-1),
+html body .b136-ow-addnew:not(#b3d-0):not(#b3d-1),
+html body #qtVersePickDialog .qvp-ok.is-ready:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg,#FBFFFA 0%,#E9F8E4 48%,#CFEFC6 100%) padding-box, linear-gradient(135deg,#F0FFE9 0%,#8FD07F 50%,#4E9A42 100%) border-box !important;
+  color: #2A6624 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(58,124,44,.17), 0 2px 4px rgba(46,102,34,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+
+
+/* ── ③ 펄 주황 3D — 이동 · 본문 이동 · 메모리 · 타이머 +분 ─────────────────────────────── */
+html body .qt-btn.qt-jump:not(#b3d-0):not(#b3d-1),
+html body .rp-jump:not(#b3d-0):not(#b3d-1),
+html body .rtb-jump:not(#b3d-0):not(#b3d-1),
+html body #memoryBtn:not(#b3d-0):not(#b3d-1),
+html body .b126-tts-timer-add:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #rpFileBox .fp-go:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #rpFileBox .fp-row.fp-today .fp-go:not(#b3d-0):not(#b3d-1),
+html body .mem-btn.mem-go:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg,#FFFDF8 0%,#FFF0DC 48%,#FFDCAE 100%) padding-box, linear-gradient(135deg,#FFF1DC 0%,#F2B05A 50%,#C67A1E 100%) border-box !important;
+  color: #7E4A0E !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(170,96,24,.17), 0 2px 4px rgba(150,86,24,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75) !important;
+}
+
+
+/* ── ④ 웜 골드 3D — 공유 · 이전 묵상 보기 · 오늘 · 듣기 · 참조 · 덮어쓰기 · 형광펜 도구 ─────────────────────────────── */
+html body .qt-btn.qt-share:not(#b3d-0):not(#b3d-1),
+html body .qt-history-btn:not(#b3d-0):not(#b3d-1),
+html body #b60ExportShareBtn:not(#b3d-0):not(#b3d-1),
+html body .rp-today-btn:not(#b3d-0):not(#b3d-1),
+html body .b136-btn.b136-overwrite:not(#b3d-0):not(#b3d-1),
+html body .hl-size-btn:not(#b3d-0):not(#b3d-1),
+html body .hl-free-btn:not(#b3d-0):not(#b3d-1),
+html body .hl-bar-reset:not(#b3d-0):not(#b3d-1),
+html body .header-read-btn:not(#b3d-0):not(#b3d-1),
+html body #verses .b59-people-btn:not(#b3d-0):not(#b3d-1),
+html body #scrollToTouchedVerseBtn:not(#b3d-0):not(#b3d-1),
+html body .verse-actions .b138-ref-toggle:not(#b3d-0):not(#b3d-1),
+html body .vcd-share:not(#b3d-0):not(#b3d-1),
+html body .b116-hist-opt.active:not(#b3d-0):not(#b3d-1),
+html body .b117-hist-opt.active:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg,#FFFEF5 0%,#FFF6CF 48%,#FFEC9E 100%) padding-box, linear-gradient(135deg,#FFF9E0 0%,#F2CC4A 50%,#C99A14 100%) border-box !important;
+  color: #6E5200 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(160,120,10,.19), 0 2px 4px rgba(140,100,10,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75) !important;
+}
+
+
+/* ── ⑤ 펄 세이지 3D — 보조·중립 (탭 꺼짐 · 화살표 · 고르기 · prev/next · 꺼진 토글 · 취소) ─────────────────────────────── */
+html body .tabs .tab:not(#b3d-0):not(#b3d-1),
+html body .book-picker-btn:not(#b3d-0):not(#b3d-1),
+html body #hlToggleBtn:not(#b3d-0):not(#b3d-1),
+html body .navicon:not(#b3d-0):not(#b3d-1),
+html body .b36-intro-btn:not(#b3d-0):not(#b3d-1),
+html body .verse-compare-toggle:not(#b3d-0):not(#b3d-1),
+html body .b92-circle:not(#b3d-0):not(#b3d-1),
+html body #b88TodayGauge:not(#b3d-0):not(#b3d-1),
+html body .b90-settings-nav-btn:not(#b3d-0):not(#b3d-1),
+html body .b124-font-btn:not(#b3d-0):not(#b3d-1),
+html body .b137-arrow:not(#b3d-0):not(#b3d-1),
+html body .font-choice:not(#b3d-0):not(#b3d-1),
+html body .b116-keep-btn:not(#b3d-0):not(#b3d-1),
+html body .b53-anim-toggle:not(#b3d-0):not(#b3d-1),
+html body .b139-switch:not(#b3d-0):not(#b3d-1),
+html body .b63-dict-cat:not(#b3d-0):not(#b3d-1),
+html body .b63-dict-rec-chip:not(#b3d-0):not(#b3d-1),
+html body .chapter-option:not(#b3d-0):not(#b3d-1),
+html body .book-option:not(#b3d-0):not(#b3d-1),
+html body .translation-move:not(#b3d-0):not(#b3d-1),
+html body .b32-top:not(#b3d-0):not(#b3d-1),
+html body .rp-btn:not(#b3d-0):not(#b3d-1),
+html body .rp-month-opt:not(#b3d-0):not(#b3d-1),
+html body .rpx-mo:not(#b3d-0):not(#b3d-1),
+html body .rpx-day:not(#b3d-0):not(#b3d-1),
+html body .rp-exception-btn:not(#b3d-0):not(#b3d-1),
+html body .fp-pv-btn:not(#b3d-0):not(#b3d-1),
+html body .yp-pv-btn:not(#b3d-0):not(#b3d-1),
+html body .qt-btn.qt-addverse:not(#b3d-0):not(#b3d-1),
+html body .qt-btn:not(#b3d-0):not(#b3d-1),
+html body .tts-voice-preview:not(#b3d-0):not(#b3d-1),
+html body .btn.secondary:not(#b3d-0):not(#b3d-1),
+html body .bible-tts-timer:not(#b3d-0):not(#b3d-1),
+html body .bible-tts-restart:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-addverse:not(#b3d-0):not(#b3d-1),
+html body .saved-color-new:not(#b3d-0):not(#b3d-1),
+html body .b92-hist-back:not(#b3d-0):not(#b3d-1),
+html body .qt-hist-back:not(#b3d-0):not(#b3d-1),
+html body .b92-hist-item:not(#b3d-0):not(#b3d-1),
+html body .qt-hist-item:not(#b3d-0):not(#b3d-1),
+html body .hsv-cancel:not(#b3d-0):not(#b3d-1),
+html body .b33c-cancel:not(#b3d-0):not(#b3d-1),
+html body .b52-cancel:not(#b3d-0):not(#b3d-1),
+html body .qvp-cancel:not(#b3d-0):not(#b3d-1),
+html body .qvp-ok:not(#b3d-0):not(#b3d-1),
+html body .b136-ow-cancel:not(#b3d-0):not(#b3d-1),
+html body .b136-restore:not(#b3d-0):not(#b3d-1),
+html body .b116-hist-opt:not(#b3d-0):not(#b3d-1),
+html body .b117-hist-opt:not(#b3d-0):not(#b3d-1),
+html body #b139DeleteCancel:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg,#FFFFFF 0%,#F4F8F6 48%,#E4ECE8 100%) padding-box, linear-gradient(135deg,#FFFFFF 0%,#B7CCC3 50%,#86A397 100%) border-box !important;
+  color: #2F4F48 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1.5px 2px rgba(60,100,88,.15), 0 2px 4px rgba(38,68,58,.16) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+}
+
+
+/* ── ⑥ 소프트 코랄-레드 3D — 해제 · 삭제 ─────────────────────────────── */
+html body #ypClearBtn:not(#b3d-0):not(#b3d-1),
+html body #resetEvenVerseBackgroundColor:not(#b3d-0):not(#b3d-1),
+html body #resetEvenVerseTextColor:not(#b3d-0):not(#b3d-1),
+html body #bibleTtsTimerClear:not(#b3d-0):not(#b3d-1),
+html body .yp-cl-ok:not(#b3d-0):not(#b3d-1),
+html body .even-color-reset:not(#b3d-0):not(#b3d-1),
+html body .b72-cl-btn:not(#b3d-0):not(#b3d-1),
+html body .b139-pack-del:not(#b3d-0):not(#b3d-1),
+html body #b139DeleteOk:not(#b3d-0):not(#b3d-1),
+html body .b136-delete:not(#b3d-0):not(#b3d-1),
+html body .mem-btn.mem-clear:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg,#FFF5F5 0%,#FFE0E0 50%,#F8BCBC 100%) padding-box, linear-gradient(135deg,#FFD6D6 0%,#E07878 50%,#B44040 100%) border-box !important;
+  color: #9A1E1E !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1.5px 2px rgba(168,38,38,.18), 0 2px 4px rgba(140,30,30,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+
+
+/* ── ⑦ 원래 테두리가 없던 버튼 — inset 링으로 같은 입체감 (0px 레이아웃 변화) ── */
+html body .translation-choice:not(#b3d-0):not(#b3d-1),
+html body .b7-sb-btn:not(#b3d-0):not(#b3d-1),
+html body .b76-sb-btn:not(#b3d-0):not(#b3d-1),
+html body .hsv-cancel:not(#b3d-0):not(#b3d-1) {
+  background: linear-gradient(180deg,#FFFFFF 0%,#F4F8F6 48%,#E4ECE8 100%) !important;
+  color: #2F4F48 !important;
+  box-shadow: inset 0 0 0 1.5px #93ADA3, inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1.5px 2px rgba(60,100,88,.15), 0 2px 4px rgba(38,68,58,.16) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+}
+
+html body #rpMonthLabel:not(#b3d-0):not(#b3d-1) {
+  background: linear-gradient(180deg,#FFFEF5 0%,#FFF6CF 48%,#FFEC9E 100%) !important;
+  color: #6E5200 !important;
+  box-shadow: inset 0 0 0 1.5px #D9AE2E, inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(160,120,10,.19), 0 2px 4px rgba(140,100,10,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75) !important;
+}
+
+html body .b52-danger:not(#b3d-0):not(#b3d-1) {
+  background: linear-gradient(180deg,#FFF5F5 0%,#FFE0E0 50%,#F8BCBC 100%) !important;
+  color: #9A1E1E !important;
+  box-shadow: inset 0 0 0 1.5px #D86A6A, inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1.5px 2px rgba(168,38,38,.18), 0 2px 4px rgba(140,30,30,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+
+html body .hsv-save:not(#b3d-0):not(#b3d-1) {
+  background: linear-gradient(180deg,#245A76 0%,#18596C 48%,#0C2C44 100%) !important;
+  color: #FFF4C8 !important;
+  box-shadow: inset 0 0 0 1.5px #D9A84A, inset 0 1.5px 0 rgba(176,232,238,.42), inset 0 -2.5px 3px rgba(4,16,30,.48), 0 2.5px 6px rgba(8,28,46,.30) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+}
+
+
+/* ── ⑧ 특수 요소 ─────────────────────────────────────────────────────────────── */
+
+/* 화살표+노브 컨트롤 — 화살표(세이지 3D) 안의 삼각형은 진한 잉크색 */
+html body .b137-tri-left{ border-right-color:#2F4F48 !important; }
+html body .b137-tri-right{ border-left-color:#2F4F48 !important; }
+
+/* 노브 — 광택 구슬(유리알): 크기 불변, 금테 + 위쪽 광택 + 아래쪽 그림자 */
+html body #settings .b137-knob{
+  background:
+    radial-gradient(circle at 34% 26%, #FFFFFF 0%, #FFFFFF 26%, #FBF7E8 48%, #F1E2B4 76%, #E3C87C 100%) padding-box,
+    linear-gradient(135deg,#FFF6CE 0%,#DFB252 40%,#9A6B1E 78%,#F8DE8A 100%) border-box !important;
+  border: 2px solid transparent !important;
+  color: #5A4306 !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,.95),
+    inset 0 -2px 3px rgba(150,110,20,.30),
+    0 2px 4px rgba(30,60,50,.25),
+    0 0 0 1px rgba(255,246,206,.4) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9) !important;
+}
+
+/* 색 네모칸(글자 색 · 대조1/2 글자 · 바탕색 등) — 채운 색은 그대로, 테두리/베벨만 은은하게 */
+html body .saved-color-trigger:not(#b3d-0):not(#b3d-1){
+  border-color: #A7BBB1 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 2px rgba(30,60,50,.16),
+    0 1.5px 3px rgba(20,50,40,.18) !important;
+}
+html body .saved-color-trigger span{
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1.5px 2px rgba(0,0,0,.20) !important;
+}
+
+/* 색상 창(색상 선택 · #b33 색상 코드 창)의 저장 색 칸 — 실제 색을 보여 주는 칸이라 색은 그대로, 테두리/베벨만 */
+html body dialog.b33-color-dialog .b33-slot:not(#b3d-0):not(#b3d-1){
+  border-color: #A7BBB1 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 2px rgba(30,60,50,.16),
+    0 1.5px 3px rgba(20,50,40,.18) !important;
+}
+html body dialog.b33-color-dialog .b33-slot .b33-sw{
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1.5px 2px rgba(0,0,0,.20) !important;
+}
+html body dialog.b33-color-dialog .b33-slot.active:not(#b3d-0):not(#b3d-1){
+  box-shadow:
+    inset 0 0 0 2px rgba(47,107,85,.62),
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 2px 5px rgba(20,60,40,.22) !important;
+}
+
+/* 본문 바탕색 프리셋(흰색·아이보리·연한 초록·연한 회색) — 실제 색을 보여 주는 칸이라 색은 그대로 */
+html body .bg-choice:not(#b3d-0):not(#b3d-1){
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1.5px 2px rgba(40,60,50,.14),
+    0 1.5px 3px rgba(20,40,30,.14) !important;
+}
+html body .bg-choice.active:not(#b3d-0):not(#b3d-1){
+  box-shadow:
+    inset 0 0 0 2px rgba(47,107,85,.45),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 2px 5px rgba(20,60,40,.22) !important;
+}
+
+/* 형광펜 색 점 — 색 그대로 + 살짝 베벨 */
+html body .hl-dot:not(#b3d-0):not(#b3d-1){
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 2px rgba(0,0,0,.22), 0 1px 2px rgba(30,40,30,.25) !important;
+}
+
+/* 꺼진 토글 · 비활성 버튼 — 회색 펄(누를 수 없음이 보이게) */
+html body .tabs .tab:disabled:not(#b3d-0):not(#b3d-1),
+html body #ypClearBtn:disabled:not(#b3d-0):not(#b3d-1),
+html body #resetEvenVerseBackgroundColor:disabled:not(#b3d-0):not(#b3d-1),
+html body #resetEvenVerseTextColor:disabled:not(#b3d-0):not(#b3d-1),
+html body #bibleTtsTimerClear:disabled:not(#b3d-0):not(#b3d-1),
+html body .book-picker-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .navicon:disabled:not(#b3d-0):not(#b3d-1),
+html body .b137-arrow:disabled:not(#b3d-0):not(#b3d-1),
+html body .weight-choice:disabled:not(#b3d-0):not(#b3d-1),
+html body .rp-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .b72-top-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .b72-cl-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .qt-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .rp-jump:disabled:not(#b3d-0):not(#b3d-1),
+html body .rtb-jump:disabled:not(#b3d-0):not(#b3d-1),
+html body .rtb-done:disabled:not(#b3d-0):not(#b3d-1),
+html body .b126-tts-timer-add:disabled:not(#b3d-0):not(#b3d-1),
+html body .b139-switch:disabled:not(#b3d-0):not(#b3d-1),
+html body .rtb-addverse:disabled:not(#b3d-0):not(#b3d-1),
+html body .rp-today-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .rp-exception-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .b90-settings-nav-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .mem-btn:disabled:not(#b3d-0):not(#b3d-1),
+html body .qvp-ok:disabled:not(#b3d-0):not(#b3d-1),
+html body .b136-ow-apply:disabled:not(#b3d-0):not(#b3d-1),
+html body .b136-ow-pick:disabled:not(#b3d-0):not(#b3d-1),
+html body .b136-ow-addnew:disabled:not(#b3d-0):not(#b3d-1),
+html body .b136-ow-cancel:disabled:not(#b3d-0):not(#b3d-1),
+html body .b34-rename-save:disabled:not(#b3d-0):not(#b3d-1){
+  background: linear-gradient(180deg,#FCFDFC 0%,#F2F5F3 48%,#E4E9E6 100%) padding-box,
+              linear-gradient(135deg,#FFFFFF 0%,#D6DEDA 50%,#B9C4BF 100%) border-box !important;
+  color: #8E9B96 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(60,74,68,.08) !important;
+  text-shadow: none !important;
+}
+
+/* ══ 상태 토글 — 141판: 켜짐 = 펄 연두 3D / 꺼짐 = 세이지 3D (상태가 색으로 보이게) ═══════════ */
+
+/* 밑줄 켜짐(#hlToggleBtn[aria-pressed=true]) — 원래 빨간 테두리(1.5px) → 연두 3D. 테두리 두께 1.5px 유지 */
+html body #hlToggleBtn[aria-pressed="true"]:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background: linear-gradient(180deg,#FBFFFA 0%,#E9F8E4 48%,#CFEFC6 100%) padding-box, linear-gradient(135deg,#F0FFE9 0%,#8FD07F 50%,#4E9A42 100%) border-box !important;
+  color: #2A6624 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(58,124,44,.17), 0 2px 4px rgba(46,102,34,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+/* 자유 그리기 켜짐(.hl-free-btn[aria-pressed=true]) — 원래 빨간 테두리(1.5px) → 연두 3D */
+html body .hl-free-btn[aria-pressed="true"]:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background: linear-gradient(180deg,#FBFFFA 0%,#E9F8E4 48%,#CFEFC6 100%) padding-box, linear-gradient(135deg,#F0FFE9 0%,#8FD07F 50%,#4E9A42 100%) border-box !important;
+  color: #2A6624 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(58,124,44,.17), 0 2px 4px rgba(46,102,34,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+/* 형광펜 굵기 선택(.hl-size-btn[aria-pressed=true]) — 고른 조각(딥틸+금테). 테두리 두께 1.5px 유지 */
+html body .hl-size-btn[aria-pressed="true"]:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background: linear-gradient(180deg,#21536F 0%,#175569 42%,#0F3A50 72%,#0A2438 100%) padding-box, linear-gradient(135deg,#FFF6CE 0%,#DFB252 38%,#9A6B1E 70%,#F8DE8A 100%) border-box !important;
+  color: #FFF4C8 !important;
+  box-shadow: inset 0 1.5px 0 rgba(176,232,238,.42), inset 0 -2.5px 3px rgba(4,16,30,.48), 0 2.5px 6px rgba(8,28,46,.30) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+}
+
+/* 글씨체 펼침 목록(#b124FontList) — 항목 하나하나가 버튼. 꺼짐 = 세이지 3D / 고른 항목(aria-selected=true) = 딥틸+금테(1.5px) */
+html body #settings .b124-font-item:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg,#FFFFFF 0%,#F4F8F6 48%,#E4ECE8 100%) padding-box, linear-gradient(135deg,#FFFFFF 0%,#B7CCC3 50%,#86A397 100%) border-box !important;
+  color: #2F4F48 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1.5px 2px rgba(60,100,88,.15), 0 2px 4px rgba(38,68,58,.16) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+}
+html body #settings .b124-font-item .b124-font-item-name{ color: #2F4F48 !important; }
+html body #settings .b124-font-item .b124-font-item-sample{ color: #5E7A72 !important; }
+html body #settings .b124-font-item[aria-selected="true"]:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background: linear-gradient(180deg,#21536F 0%,#175569 42%,#0F3A50 72%,#0A2438 100%) padding-box, linear-gradient(135deg,#FFF6CE 0%,#DFB252 38%,#9A6B1E 70%,#F8DE8A 100%) border-box !important;
+  color: #FFF4C8 !important;
+  box-shadow: inset 0 1.5px 0 rgba(176,232,238,.42), inset 0 -2.5px 3px rgba(4,16,30,.48), 0 2.5px 6px rgba(8,28,46,.30) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+}
+html body #settings .b124-font-item[aria-selected="true"] .b124-font-item-name{ color: #FFF4C8 !important; }
+html body #settings .b124-font-item[aria-selected="true"] .b124-font-item-sample{ color: #EFE2B4 !important; }
+
+/* ══ 읽기표 창 — 연도 줄·월 줄은 '하나의 둥근 진주 세이지 펄 틀' ═══════════════════════════
+   · 틀(#b99YearBar · #b91MonthBar)에 하나의 배경·테두리·입체 베벨.
+   · 양옆 버튼(‹ › · 이전달/다음달)은 틀 안에 투명하게 — 141판: 노란 선택 버튼 양옆의 세로 구분선 없음.
+   · 가운데 노란 선택 칸(2026년▾ · 12월▾)은 그대로. */
+#readingPlanDialog .rp-year-row > #b99YearBar:not(#b3d-0):not(#b3d-1),
+#readingPlanDialog .rp-month-row > .b91-month-bar#b91MonthBar:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFFFF 0%,#F4F8F6 48%,#E4ECE8 100%) padding-box,
+    linear-gradient(135deg,#FFFFFF 0%,#B7CCC3 50%,#86A397 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.96),
+    inset 0 -1.5px 2px rgba(60,100,88,.15),
+    0 2px 4px rgba(38,68,58,.16) !important;
+}
+#readingPlanDialog #b99YearBar > #rpPrevYear:not(#b3d-0):not(#b3d-1),
+#readingPlanDialog #b99YearBar > #rpNextYear:not(#b3d-0):not(#b3d-1),
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpNextMonth:not(#b3d-0):not(#b3d-1) {
+  border: 0 !important;
+  background: transparent !important;
+  color: #2F4F48 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+/* 이전달 — 140판의 오른쪽 1px 테두리 자리는 너비 유지를 위해 투명 테두리로 두고, 보이는 선은 없앤다 */
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpPrevMonth:not(#b3d-0):not(#b3d-1) {
+  border: 0 !important; border-right: 1px solid transparent !important;
+  background: transparent !important;
+  color: #2F4F48 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpMonthLabel:not(#b3d-0):not(#b3d-1) {
+  border: 0 !important; border-right: 1px solid transparent !important;
+  background: linear-gradient(180deg,#FFFEF5 0%,#FFF6CF 48%,#FFEC9E 100%) !important;
+  color: #6E5200 !important;
+  box-shadow: inset 0 0 0 1.5px #D9AE2E, inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(160,120,10,.19) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75) !important;
+}
+#readingPlanDialog .rp-month-row > .b91-month-bar > #rpMonthLabel:not(#b3d-0):not(#b3d-1)::after { color: #8A6A10 !important; }
+
+/* 연도 통합 바 가운데 '2026년▾' 칸 — 월 바의 '12월▾'와 짝을 이루는 웜 골드 */
+#readingPlanDialog #b99YearBar > .b99-year-pick:not(#b3d-0):not(#b3d-1) {
+  background: linear-gradient(180deg,#FFFEF5 0%,#FFF6CF 48%,#FFEC9E 100%) !important;
+  box-shadow: inset 0 0 0 1.5px #D9AE2E, inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(160,120,10,.19) !important;
+}
+#readingPlanDialog #b99YearBar > .b99-year-pick .b99-year-label { color: #6E5200 !important; text-shadow: 0 1px 0 rgba(255,255,255,.75) !important; }
+
+/* ── 본문 절 옆 '참조'만 따뜻한 노란 계열 입체 (대조는 세이지 3D 그대로) ── */
+html body .verse-actions .b138-ref-toggle.active:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFF7D2 0%,#FFE88F 48%,#FFD35C 100%) padding-box,
+    linear-gradient(135deg,#FFF2A8 0%,#E0B23A 50%,#B07F10 100%) border-box !important;
+  color: #5A4000 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1.5px 2px rgba(150,110,10,.24), 0 2px 4px rgba(130,94,8,.22) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.65) !important;
+}
+
+/* ══ 2~4조각 '한 테두리' 세그먼트 묶음 — 틀 전체를 하나의 진주 세이지 펄 틀로 ══════════════
+     ① 세례|침례(#b91BaptismSeg)  ② 글씨 굵기 보통|약간 진하게|진하게(.weight-choice-grid)
+     ③ 선택박스 유지|초기화(#b116KeepSeg) ④ 읽기표 머리 [업로드 완료|해제](.b72-head-actions → 아래 앰버 틀)
+     ⑤ 이전 묵상 보기 창 연도·월 바(.b116/.b117-hist-pill)
+   · 고른 조각(.active — 딥틸+금테)은 그대로, 나머지 조각은 틀 안에 투명하게. */
+html body #settings .b35-panel-head .b91-baptism-seg:not(#b3d-0):not(#b3d-1),
+html body #settings .font-weight-row .weight-choice-grid:not(#b3d-0):not(#b3d-1),
+html body #settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y):not(#b3d-0):not(#b3d-1),
+html body .b116-hist-pill:not(#b3d-0):not(#b3d-1),
+html body .b117-hist-pill:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFFFF 0%,#F4F8F6 48%,#E4ECE8 100%) padding-box,
+    linear-gradient(135deg,#FFFFFF 0%,#B7CCC3 50%,#86A397 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.96),
+    inset 0 -1.5px 2px rgba(60,100,88,.15),
+    0 2px 4px rgba(38,68,58,.16) !important;
+}
+/* ① 세례|침례 — 안 고른 조각 */
+html body #settings .b35-panel-head .b91-baptism-seg .b91-bap-btn:not(.active):not(#b3d-0):not(#b3d-1) {
+  background: transparent !important;
+  color: #2F4F48 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border-left-color: rgba(134,163,151,.45) !important;
+}
+/* ② 글씨 굵기 — 안 고른 조각 */
+html body #settings .font-weight-row .weight-choice-grid .weight-choice:not(.active):not(#b3d-0):not(#b3d-1) {
+  background: transparent !important;
+  color: #44554E !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html body #settings .font-weight-row .weight-choice-grid .weight-choice:not(.active):not(:last-child):not(#b3d-0):not(#b3d-1) {
+  box-shadow: inset -1px 0 0 rgba(134,163,151,.40) !important;
+}
+/* ③ 선택박스 유지|초기화 — 안 고른 조각 */
+html body #settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z):not(.active):not(#b3d-0):not(#b3d-1) {
+  background: transparent !important;
+  color: #3C4F45 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  border-left-color: rgba(134,163,151,.45) !important;
+}
+/* ③ 고른 조각(.active) — 딥틸+금테 3D (앱의 짙은 초록 단색보다 명시도 높게) */
+html body #settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z).active:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background: linear-gradient(180deg,#21536F 0%,#175569 42%,#0F3A50 72%,#0A2438 100%) padding-box, linear-gradient(135deg,#FFF6CE 0%,#DFB252 38%,#9A6B1E 70%,#F8DE8A 100%) border-box !important;
+  color: #FFF4C8 !important;
+  box-shadow: inset 0 1.5px 0 rgba(176,232,238,.42), inset 0 -2.5px 3px rgba(4,16,30,.48), 0 2.5px 6px rgba(8,28,46,.30) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+}
+/* ⑤ 이전 묵상 보기 창 — 연도·월 통합 바: 양옆 화살표는 틀 안에 투명하게(구분선 없음) */
+html body .b116-hist-pill .b116-hist-arrow:not(#b3d-0):not(#b3d-1),
+html body .b117-hist-pill .b117-hist-arrow:not(#b3d-0):not(#b3d-1) {
+  border: 0 !important;
+  background: transparent !important;
+  color: #2F4F48 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+/* ⑤ 가운데 노란 선택 칸 — 테두리 2px 유지한 채 웜 골드 3D */
+html body .b116-hist-pill .b116-hist-center:not(#b3d-0):not(#b3d-1),
+html body .b117-hist-pill .b117-hist-center:not(#b3d-0):not(#b3d-1) {
+  border: 2px solid transparent !important;
+  background: linear-gradient(180deg,#FFFEF5 0%,#FFF6CF 48%,#FFEC9E 100%) padding-box, linear-gradient(135deg,#FFF9E0 0%,#F2CC4A 50%,#C99A14 100%) border-box !important;
+  color: #6E5200 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(160,120,10,.19), 0 2px 4px rgba(140,100,10,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75) !important;
+}
+html body .b116-hist-pill .b116-hist-center .b116-hist-caret,
+html body .b117-hist-pill .b117-hist-center .b117-hist-caret { color: #8A6A10 !important; }
+
+/* ── 읽기표 머리 [업로드 완료 | 해제] 묶음 — 이 묶음의 역할 색(주황)에 맞춘 펄 앰버 3D 통합 틀.
+      안쪽 두 버튼(연두 업로드 · 코랄 해제)은 그대로. */
+#readingPlanDialog .b72-head-actions:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFDF8 0%,#FFF0DC 48%,#FFDCAE 100%) padding-box,
+    linear-gradient(135deg,#FFF1DC 0%,#F2B05A 50%,#C67A1E 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1.5px 2px rgba(170,96,24,.17),
+    0 2px 4px rgba(150,86,24,.20) !important;
+}
+
+/* ── 1.5px 테두리 / 2px 테두리 버튼 — 원래 두께 유지(기하 0px) ─────────────────── */
+html body .b136-ow-apply:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background: linear-gradient(180deg,#21536F 0%,#175569 42%,#0F3A50 72%,#0A2438 100%) padding-box, linear-gradient(135deg,#FFF6CE 0%,#DFB252 38%,#9A6B1E 70%,#F8DE8A 100%) border-box !important;
+  color: #FFF4C8 !important;
+  box-shadow: inset 0 1.5px 0 rgba(176,232,238,.42), inset 0 -2.5px 3px rgba(4,16,30,.48), 0 2.5px 6px rgba(8,28,46,.30) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+}
+html body .b136-ow-pick:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background: linear-gradient(180deg,#FBFFFA 0%,#E9F8E4 48%,#CFEFC6 100%) padding-box, linear-gradient(135deg,#F0FFE9 0%,#8FD07F 50%,#4E9A42 100%) border-box !important;
+  color: #2A6624 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(58,124,44,.17), 0 2px 4px rgba(46,102,34,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+
+/* ── ⑨ 눌림(:active) — 1px 내려앉고 살짝 어두워진다 ─────────────────────────── */
+html body .header-settings-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .tabs .tab.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #compareTranslationBtn.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b35-panel-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .yp-pv-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .fp-pv-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .dialog-done:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b92-close-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hl-bar-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b58-ref-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .saved-color-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-hist-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qvp-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleEditClose:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b137CustomClose:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b140PackModalClose:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b90SettingsCloseBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b92NoteClose:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b92VHistClose:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b91-bap-btn.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-addverse.is-done:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .weight-choice.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .font-choice.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .translation-choice.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .chapter-option.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .book-option.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b116-keep-btn.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b63-dict-cat.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rpx-mo.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-month-opt.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-btn.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleTtsPlay:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #openBibleEditor:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b60ExportBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b51UpdateCheckBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b60ImportFileBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b60ImportApplyBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b60ConfirmOk:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b139PackAddBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b139PackManageBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b137CustomManageBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b92NoteBackupBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .previous-body-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #previousBodyBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #pwaInstallBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .v-copy-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .vcd-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .vcd-copy:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b59PeopleClose:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .mem-btn.mem-save:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b34-rename:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .back-to-top-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #searchBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b59PeopleSearchBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b63DictSearchBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleEditSave:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleEditExport:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b60ExportFileBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b90SettingsBottomBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b90SettingsTopBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-btn.qt-save:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b136-add-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .fp-upload-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b72-up-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-done:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rtb-done:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rtb-journal:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .fp-journal-head:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .fp-pv-apply:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .yp-pv-apply:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b92-restore-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b60-toast-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b139-switch[aria-checked="true"]:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b53-anim-toggle[aria-checked="true"]:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #ypUploadBtn.b72-up-btn.is-upload-active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #ypUploadBtn.b72-up-btn.b91-uploaded.b91-year:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #rpFileBox #fpUploadBtn.fp-upload-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #rpFileBox #fpJournalBtn.fp-journal-head:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .verse-compare-toggle.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleTtsContinuous.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleTtsRepeat.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b92-btn-save:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hsv-save:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b33c-save:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b33c-apply:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b34-rename-save:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b136-ow-addnew:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #qtVersePickDialog .qvp-ok.is-ready:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-btn.qt-jump:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-jump:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rtb-jump:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #memoryBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b126-tts-timer-add:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #rpFileBox .fp-go:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog #rpFileBox .fp-row.fp-today .fp-go:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .mem-btn.mem-go:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-btn.qt-share:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-history-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b60ExportShareBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-today-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b136-btn.b136-overwrite:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hl-size-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hl-free-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hl-bar-reset:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .header-read-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #verses .b59-people-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #scrollToTouchedVerseBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .verse-actions .b138-ref-toggle:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .vcd-share:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b116-hist-opt.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b117-hist-opt.active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .tabs .tab:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .book-picker-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #hlToggleBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .navicon:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b36-intro-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .verse-compare-toggle:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b92-circle:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b88TodayGauge:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b90-settings-nav-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b124-font-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b137-arrow:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .font-choice:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b116-keep-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b53-anim-toggle:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b139-switch:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b63-dict-cat:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b63-dict-rec-chip:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .chapter-option:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .book-option:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .translation-move:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b32-top:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-month-opt:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rpx-mo:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rpx-day:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .rp-exception-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .fp-pv-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .yp-pv-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-btn.qt-addverse:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .tts-voice-preview:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .btn.secondary:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .bible-tts-timer:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .bible-tts-restart:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-addverse:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .saved-color-new:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b92-hist-back:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-hist-back:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b92-hist-item:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qt-hist-item:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hsv-cancel:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b33c-cancel:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b52-cancel:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qvp-cancel:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .qvp-ok:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b136-ow-cancel:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b136-restore:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b116-hist-opt:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b117-hist-opt:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b139DeleteCancel:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #ypClearBtn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #resetEvenVerseBackgroundColor:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #resetEvenVerseTextColor:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleTtsTimerClear:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .yp-cl-ok:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .even-color-reset:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b72-cl-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b139-pack-del:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #b139DeleteOk:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b136-delete:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .mem-btn.mem-clear:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #hlToggleBtn[aria-pressed="true"]:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hl-free-btn[aria-pressed="true"]:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hl-size-btn[aria-pressed="true"]:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #settings .b124-font-item[aria-selected="true"]:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #settings .b116-keep-row:not(#b116-x) .b116-keep-seg:not(#b116-y) .b116-keep-btn:not(#b116-z).active:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b136-ow-apply:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b136-ow-pick:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b116-hist-pill .b116-hist-center:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b117-hist-pill .b117-hist-center:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  transform: translateY(1px) !important;
+  filter: brightness(.955) saturate(1.03) !important;
+  box-shadow: inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
+}
+html body .translation-choice:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b7-sb-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b76-sb-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hsv-cancel:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #rpMonthLabel:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .b52-danger:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body .hsv-save:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  transform: translateY(1px) !important;
+  filter: brightness(.955) saturate(1.03) !important;
+}
+html body .translation-choice:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  box-shadow: inset 0 0 0 1.5px #93ADA3, inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
+}
+html body .b7-sb-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  box-shadow: inset 0 0 0 1.5px #93ADA3, inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
+}
+html body .b76-sb-btn:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  box-shadow: inset 0 0 0 1.5px #93ADA3, inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
+}
+html body .hsv-cancel:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  box-shadow: inset 0 0 0 1.5px #93ADA3, inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
+}
+html body #rpMonthLabel:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  box-shadow: inset 0 0 0 1.5px #D9AE2E, inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
+}
+html body .b52-danger:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  box-shadow: inset 0 0 0 1.5px #D86A6A, inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
+}
+html body .hsv-save:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  box-shadow: inset 0 0 0 1.5px #D9A84A, inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
+}
+/* ══ v141 입체 그라데이션 버튼 끝 ══ */
 </style>
 
 <style id="phone-fit-overrides">
@@ -7069,7 +7890,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 140판 (v112)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 141판 (v113)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -21412,7 +22233,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'140판 (v112)',
+  appVersion:'141판 (v113)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -25316,8 +26137,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='140판';
- var SW_VERSION='v112';
+ var APP_VERSION='141판';
+ var SW_VERSION='v113';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -59866,7 +60687,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  window.__b140={
-  installed:true, version:'140판 (v112)',
+  installed:true, version:'141판 (v113)',
   openModal:openModal, closeModal:closeModal,
   render:renderAll, filter:applyFilter,
   packsNow:packsNow

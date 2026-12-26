@@ -711,6 +711,10 @@
  * 설치된 오디오팩 한 줄 요약 바 + [관리 ›] 창 #audioPackModal(검색·삭제) · 줄 간격 위 thin / 아래 thick 구분선)에서
  * v111 → v112 로 올렸습니다 — 140판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
+ * 141판(앱 전체 버튼 입체 그라데이션 — 딥틸+금테 테마의 3D 버튼: 두 겹 배경 그라데이션 + 금속 테두리 + 눌림.
+ * 메인 <style> 끝 v141 절 추가 · 기존 CSS·JS 로직 불변 · 읽기표 연도/월 줄 구분선 제거 · 켜짐 토글 = 연두 3D)에서
+ * v112 → v113 으로 올렸습니다 — 141판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
  *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
  *   저장할 수 있습니다(activate 는 SQL_CACHE 도 남기고 지웁니다).
@@ -722,7 +726,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v112';
+const CACHE = 'global-bible-pwa-v113';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
