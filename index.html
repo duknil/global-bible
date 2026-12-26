@@ -2281,6 +2281,774 @@ html body .hsv-save:active:not(:disabled):not(#b3d-0):not(#b3d-1){
   box-shadow: inset 0 0 0 1.5px #D9A84A, inset 0 1.5px 2px rgba(10,24,20,.20), 0 1px 2px rgba(8,28,46,.18) !important;
 }
 /* ══ v141 입체 그라데이션 버튼 끝 ══ */
+
+/* ══ v142 밑줄·자유 붉은 3D · 듣기 방식 설정 · 창 색 복원 시작 ══ */
+/* ══════════════════════════════════════════════════════════════════════════════
+   v142 (142판 · v114) — 2026-12-26 밤 확정 중 항목 1~10, 12 (항목 11 듣기 하단 바는 2026-12-27 04:50 사용자 변경으로 제외 — 141판 그대로)
+     ① 밑줄(#hlToggleBtn) · ② 자유(.hl-free-btn) 켜짐 = 붉은 계열 3D + ✓
+     ③ 상단 [설정] 열림 동안 약간 붉은 계열 3D (다시 누르면 닫힘 — book142-js)
+     ④~⑧ 설정 > 듣기 방식 (휴대폰 음성 듣기 카드 · 음성 속도 별도 박스 · 낭독 오디오팩 카드)
+     ⑨ 성경 선택 창(#bookDialog) 구약 크림/카라멜 · 신약 연한 초록/짙은 초록 복원
+     ⑩ 장 선택 창(#chapterDialog) 소개 = 연한 주황 3D · 인물 = 연한 노란 3D (+ 본문 카드 같은 톤)
+     ⑫ 듣기 중 노란 박스 세로 가운데 스크롤은 book142-js(__b142Center) — 스타일 없음
+   · 기존 CSS 원문은 건드리지 않고 이 절만 메인 스타일 끝에 더합니다.
+   · 부스터 `:not(#b3d-0):not(#b3d-1)` — 앱의 기존 !important 규칙보다 명시도만 올립니다(매칭 변화 0).
+   · 141판 입체 그라데이션 기법(두 겹 배경 padding-box/border-box · inset 하이라이트 · 바깥 그림자) 그대로.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── ①·② 밑줄 · 자유 켜짐 — 붉은 계열 3D + ✓ ───────────────────────────────── */
+html body #hlToggleBtn[aria-pressed="true"]:not(#b3d-0):not(#b3d-1),
+html body .hl-free-btn[aria-pressed="true"]:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid #B83A3A !important;
+  background: linear-gradient(180deg,#FFE4E4 0%,#F7AEAE 52%,#E26B6B 100%) !important;
+  color: #7A1414 !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.78), inset 0 -1.5px 0 rgba(145,28,28,.22), 0 2px 5px rgba(154,30,30,.24) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.55) !important;
+  font-weight: 800 !important;
+}
+html body #hlToggleBtn[aria-pressed="true"]:not(#b3d-0):not(#b3d-1)::after,
+html body .hl-free-btn[aria-pressed="true"]:not(#b3d-0):not(#b3d-1)::after {
+  content: "✓";
+  margin-left: 2px;
+  font-weight: 900 !important;
+  color: #8E1B1B !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.45) !important;
+}
+
+/* ── ③ 상단 [설정] — 설정 창이 열려 있는 동안 약간 붉은 계열 3D ─────────────── */
+html body .header-settings-btn[data-tab="settings"].active:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFF1EC 0%,#FFD6CC 48%,#F3AEA2 100%) padding-box,
+    linear-gradient(135deg,#FFE6DC 0%,#DE8B7B 50%,#B0503F 100%) border-box !important;
+  color: #7A1F17 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(150,50,40,.20), 0 2px 4px rgba(110,36,26,.22) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+
+/* ── ④~⑧ 설정 > 듣기 방식 ──────────────────────────────────────────────────── */
+/* 옛 읽기 방식 상자(audio-mode-box)는 이제 카드 둘 + 속도 박스를 감싸는 투명 틀 */
+html #settings #audioModeBox.audio-mode-box:not(#b3d-0):not(#b3d-1) {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+/* 선택 카드 (휴대폰 음성 듣기 · 낭독 오디오팩) */
+html #settings .b142-audio-card {
+  margin: 9px 0 0;
+  padding: 11px 11px 10px;
+  border: 1.5px solid #D5E2DA;
+  border-radius: 13px;
+  background: #FCFDFC;
+  box-sizing: border-box;
+}
+html #settings .b142-audio-card.is-active {
+  border-color: #248E88;
+  background: #FFFFFF;
+}
+html #settings .b142-audio-card > .b142-radio-head { margin: 0 0 4px; }
+html #settings .b142-radio-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 14.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.35px !important;
+  color: #20312d !important;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html #settings .b142-radio-head input[type="radio"] {
+  flex: 0 0 auto;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  accent-color: #165668;
+}
+html #settings .b142-radio-head .b142-radio-title { font: inherit !important; color: inherit !important; }
+html #settings .b142-radio-head .b139-mode-sub { flex: 0 0 auto; }
+
+/* 휴대폰 음성 듣기 카드 — 기본 목소리(자동) 고정 표시 · 미리 듣기 */
+html #settings .b142-voice-fixed {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-height: 36px !important;
+  margin: 6px 0 7px !important;
+  padding: 5px 11px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #D3E0D8 !important;
+  border-radius: 10px !important;
+  background: #F4F8F5 !important;
+}
+html #settings .b142-voice-fixed-name {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.2px !important;
+  color: #20312d !important;
+}
+html #settings .b142-voice-fixed-tag {
+  flex: 0 0 auto;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: #557065 !important;
+  background: #E7F0EA !important;
+  border-radius: 999px !important;
+  padding: 2px 8px !important;
+  white-space: nowrap;
+}
+html #settings #ttsVoicePreviewBtn.b142-preview-full {
+  width: 100% !important;
+  min-height: 38px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+}
+
+/* 음성 속도 — 두 카드 사이 별도 박스(위·아래 옅은 주황 선) */
+html #settings .b142-speed-box {
+  margin: 10px 0 10px !important;
+  padding: 10px 11px 8px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #EADFCB !important;
+  border-top: 2px solid #F6D8AE !important;
+  border-bottom: 2px solid #F6D8AE !important;
+  border-radius: 11px !important;
+  background: #FFFDF9 !important;
+}
+html #settings .b142-rate-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 0 4px !important;
+}
+html #settings .b142-rate-title {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.2px !important;
+  color: #20312d !important;
+}
+html #settings .b142-rate-val {
+  flex: 0 0 auto;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  color: #165668 !important;
+  background: #EAF4F3 !important;
+  border: 1px solid #C8DDD9 !important;
+  border-radius: 999px !important;
+  padding: 2px 9px !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+html #settings #bibleTtsRate,
+html #settings .b142-speed-box .b137-src-range {
+  display: none !important;
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html #settings .b142-speed-box .b137-ctrl {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+  min-width: 0 !important;
+}
+html #settings .b142-speed-box .b137-arrow {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 36px !important;
+  margin-top: 0 !important;
+}
+html #settings .b142-speed-box .b137-gauge {
+  pointer-events: auto !important;
+  touch-action: none !important;
+  cursor: pointer;
+}
+html #settings .b142-speed-box .b137-gauge-area { align-self: center !important; }
+html #settings .b142-speed-note {
+  margin: 6px 0 0 !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.42 !important;
+  letter-spacing: -.15px !important;
+  color: #7D8B84 !important;
+}
+
+/* 낭독 오디오팩 카드 안 — 기존 오디오팩 블록 간격만 카드에 맞춤 */
+html #settings .b142-audio-card #audioPackSettings { margin-top: 4px !important; padding-top: 0 !important; border-top: 0 !important; }
+html #settings .b142-audio-card #audioPackSettings .b139-pack-add-row { margin-top: 6px !important; }
+html #settings .b142-audio-card #audioPackSettings .b139-pack-add-btn { width: 100% !important; }
+html #settings .b142-audio-card #audioPackSettings[hidden] { display: none !important; }
+
+/* ── ⑨ 성경 선택 창(#bookDialog) — 구약 크림/카라멜 · 신약 연한 초록/짙은 초록 복원 ── */
+html body #bookDialog .book-groups > section:nth-of-type(1) .book-option:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFDF6 0%,#FAF3E2 52%,#F0E5CB 100%) padding-box,
+    linear-gradient(135deg,#F7EEDA 0%,#E8DBBE 50%,#CBB489 100%) border-box !important;
+  color: #5C4A28 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1.5px 2px rgba(120,95,45,.14), 0 1.5px 3px rgba(100,78,36,.14) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+html body #bookDialog .book-groups > section:nth-of-type(2) .book-option:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FAFDF8 0%,#EFF5EC 52%,#E1EDDF 100%) padding-box,
+    linear-gradient(135deg,#E8F2E5 0%,#CFE0CD 50%,#A8C2A5 100%) border-box !important;
+  color: #2C5343 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1.5px 2px rgba(45,90,70,.14), 0 1.5px 3px rgba(40,80,62,.14) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+html body #bookDialog .book-groups > section:nth-of-type(1) .book-option.active:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#B58545 0%,#9A6A2E 48%,#7E5420 100%) padding-box,
+    linear-gradient(135deg,#F2D9A8 0%,#C99246 50%,#8B5B1C 100%) border-box !important;
+  color: #FFFBF0 !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,236,200,.42), inset 0 -2px 3px rgba(60,36,8,.40), 0 2px 5px rgba(110,72,20,.28) !important;
+  text-shadow: 0 1px 1px rgba(60,36,8,.55) !important;
+}
+html body #bookDialog .book-groups > section:nth-of-type(2) .book-option.active:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#4B8E77 0%,#3E7C66 48%,#2F6452 100%) padding-box,
+    linear-gradient(135deg,#9ADDC7 0%,#5CA58C 50%,#285847 100%) border-box !important;
+  color: #FFFDF7 !important;
+  box-shadow: inset 0 1.5px 0 rgba(200,244,230,.42), inset 0 -2px 3px rgba(10,42,32,.42), 0 2px 5px rgba(16,56,44,.28) !important;
+  text-shadow: 0 1px 1px rgba(10,42,32,.55) !important;
+}
+
+/* ── ⑩ 장 선택 창(#chapterDialog) 소개 = 연한 주황 3D · 인물 = 연한 노란 3D ──── */
+html body #chapterDialog .b37-chapter-intro:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFDF8 0%,#FFEFD9 50%,#FFD9A8 100%) padding-box,
+    linear-gradient(135deg,#FFF0D8 0%,#F0A957 50%,#C4761C 100%) border-box !important;
+  color: #7A450C !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(176,104,30,.20), 0 2px 4px rgba(150,88,24,.20) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+html body #chapterDialog .b60-chapter-people:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFEF5 0%,#FFF3C8 50%,#FFE18A 100%) padding-box,
+    linear-gradient(135deg,#FFF7D6 0%,#EFC244 50%,#C0900E 100%) border-box !important;
+  color: #6A4A00 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(160,118,10,.20), 0 2px 4px rgba(140,100,10,.20) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+/* 본문 1절 앞 소개 카드(.b36-intro-btn) — 장 선택 창 '소개' 와 같은 연한 주황 톤 */
+html body #verses .b36-intro-btn:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFDF8 0%,#FFF2E0 52%,#FFE0B8 100%) padding-box,
+    linear-gradient(135deg,#FFF1DC 0%,#F0AB5C 50%,#C67A1E 100%) border-box !important;
+  color: #6E3F0A !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(176,104,30,.16), 0 2px 4px rgba(150,88,24,.16) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+html body #verses .b36-intro-btn .b36-intro-btn-ico {
+  border-color: #F3D3AB !important;
+  background: #FFFFFF !important;
+}
+html body #verses .b36-intro-btn .b36-intro-btn-title { color: #5C3308 !important; }
+html body #verses .b36-intro-btn .b36-intro-btn-sub { color: #8A6A44 !important; }
+html body #verses .b36-intro-btn .b36-intro-btn-go { color: #B05F14 !important; }
+/* 본문 1절 앞 인물 카드(.b59-people-btn) — v141 웜 골드(연한 노란) 그대로 장 선택 창 '인물' 과 같은 톤 */
+html body #verses .b59-people-btn:not(#b3d-0):not(#b3d-1) {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFEF5 0%,#FFF3C8 50%,#FFE18A 100%) padding-box,
+    linear-gradient(135deg,#FFF7D6 0%,#EFC244 50%,#C0900E 100%) border-box !important;
+  color: #6A4A00 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(160,118,10,.20), 0 2px 4px rgba(140,100,10,.20) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+html body #verses .b59-people-btn .b59-pb-tx { color: #5A3D00 !important; }
+html body #verses .b59-people-btn .b59-pb-n { color: #8C6C22 !important; }
+/* ══ v142 밑줄·자유 붉은 3D · 듣기 방식 설정 · 창 색 복원 끝 ══ */
+
+/* ══ v143 듣기 바·배속 팝오버·타이머·줄 색·듣는 중 주황·설정 여백·맨위/맨밑·확인창 시작 ══ */
+/* ══════════════════════════════════════════════════════════════════════════════
+   v143 (143판 · v115) — 2026-12-27 시안 A~G 승인 반영 + 타이머 1·5·10·30·60분
+     A  듣기 하단 바 1행 재설계: [배속] [▶ 재생 ↔ Ⅱ 일시정지] [[현재장▾ | 반복]] [닫기] (370×92)
+     A2 배속 팝오버 (#bibleTtsSpeedPop) — 하단 바 바로 위 · ◀ 게이지 노브 ▶ · 0.7×/1.5×
+     B  타이머 창 — 해제 오른쪽 [닫기] (딥틸+금테) · 1·5·10·30·60분 다섯 칩 (누적 더하기)
+     C  번역·성경·장 줄 — 라벨 딥틸 굵게 · 선택 버튼 3개 펄 틸 3D · ▾ 금색 · 31절 틸
+     F  헤더 [▶ 듣기] → [■ 듣는 중] 일 때 펄 주황 3D
+     E  설정 > '글자, 문단 모양' 영역 여백 압축 (.e143-compact — book143-js 가 붙임)
+     G  자유 모드 이동 바 위·아래 끝 버튼 글자 '맨위'·'맨밑' (색·모양은 기존 펄 세이지 3D 그대로)
+     G2 경건의 시간·오디오팩 확인창 (#b143ConfirmDialog) · 알림 띠 (#b143Toast)
+   · 기존 CSS 원문은 건드리지 않고 이 절만 메인 스타일 끝(v142 절 뒤)에 더합니다.
+   · 부스터 `:not(#b3d-0):not(#b3d-1)` — 앱의 기존 !important 규칙보다 명시도만 올립니다(매칭 변화 0).
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── A. 듣기 하단 바 1행 — 4칸 그리드 [배속 44][재생 84][묶음 1fr][닫기 48] · 높이 46 ── */
+html #bibleTtsPanel .b143-legacy:not(#b3d-0):not(#b3d-1) { display: none !important; }
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) {
+  display: grid !important;
+  grid-template-columns: 44px 84px minmax(0, 1fr) 48px !important;
+  gap: 5px !important;
+  align-items: stretch !important;
+  flex-wrap: nowrap !important;
+  min-width: 0 !important;
+}
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) > * { min-width: 0 !important; }
+
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-speed,
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-toggle,
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-group,
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-close {
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  box-sizing: border-box !important;
+  border-radius: 11px !important;
+  margin: 0 !important;
+}
+
+/* ① 배속 — 2줄: 1.0× / 배속 (펄 틸 3D) */
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-speed {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  padding: 2px 0 1px !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.2px !important;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#F3FBFC 0%,#D8EEF1 48%,#B8DFE3 100%) padding-box,
+    linear-gradient(135deg,#EEFAFC 0%,#7FC2CB 50%,#2F8896 100%) border-box !important;
+  color: #0E4450 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(22,86,104,.18), 0 2px 4px rgba(20,70,84,.20) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+html #bibleTtsPanel .b143-speed:not(#b3d-0):not(#b3d-1) .sp-val { font-size: 12px !important; font-weight: 900 !important; line-height: 1.05 !important; }
+html #bibleTtsPanel .b143-speed:not(#b3d-0):not(#b3d-1) .sp-lbl { font-size: 9.5px !important; font-weight: 700 !important; line-height: 1.05 !important; opacity: .92 !important; }
+
+/* ② 재생 / 일시정지 토글 — 84×46, 딥틸+금테 */
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 2px !important;
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.35px !important;
+  line-height: 1.05 !important;
+  white-space: nowrap !important;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#21536F 0%,#175569 42%,#0F3A50 72%,#0A2438 100%) padding-box,
+    linear-gradient(135deg,#FFF6CE 0%,#DFB252 38%,#9A6B1E 70%,#F8DE8A 100%) border-box !important;
+  color: #FFF4C8 !important;
+  box-shadow: inset 0 1.5px 0 rgba(176,232,238,.42), inset 0 -2.5px 3px rgba(4,16,30,.48), 0 2.5px 6px rgba(8,28,46,.30) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+}
+
+/* ③+④ 한 테두리 묶음: 범위 + 반복 */
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-group {
+  position: relative !important;
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 2px !important;
+  padding: 2px !important;
+  border: 1.5px solid #175569 !important;
+  border-radius: 13px !important;
+  background: linear-gradient(180deg,#FFFFFF 0%,#EEF5F3 55%,#DCEAE6 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 2px 5px rgba(22,86,104,.22) !important;
+  overflow: hidden !important;
+}
+html #bibleTtsPanel .b143-group:not(#b3d-0):not(#b3d-1) > .b143-scope,
+html #bibleTtsPanel .b143-group:not(#b3d-0):not(#b3d-1) > .b143-loop {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 2px !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+  letter-spacing: -.45px !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+}
+html #bibleTtsPanel .b143-group:not(#b3d-0):not(#b3d-1) > .b143-scope {
+  flex: 1.32 1 0 !important;
+  min-width: 0 !important;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#F4FCFC 0%,#DCF1F2 52%,#BFE3E5 100%) padding-box,
+    linear-gradient(135deg,#F2FCFD 0%,#8ACBD1 50%,#3A96A2 100%) border-box !important;
+  color: #0C4550 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(22,86,104,.16), 0 1.5px 3px rgba(20,70,84,.16) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+html #bibleTtsPanel .b143-scope:not(#b3d-0):not(#b3d-1) .b143-caret {
+  display: inline-block !important;
+  margin-left: 1px !important;
+  font-size: 8.5px !important;
+  line-height: 1 !important;
+  color: #A8771C !important;
+  text-shadow: none !important;
+  transform: translateY(1px) !important;
+}
+html #bibleTtsPanel .b143-group:not(#b3d-0):not(#b3d-1) > .b143-loop {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  border: 1px solid transparent !important;
+}
+html #bibleTtsPanel .b143-group:not(#b3d-0):not(#b3d-1) > .b143-loop.is-on {
+  background:
+    linear-gradient(180deg,#FFFEF5 0%,#FFF6CF 48%,#FFEC9E 100%) padding-box,
+    linear-gradient(135deg,#FFF9E0 0%,#F2CC4A 50%,#C99A14 100%) border-box !important;
+  color: #6E5200 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(160,120,10,.19), 0 2px 4px rgba(140,100,10,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75) !important;
+}
+html #bibleTtsPanel .b143-group:not(#b3d-0):not(#b3d-1) > .b143-loop.is-off {
+  background:
+    linear-gradient(180deg,#FFFFFF 0%,#F4F8F6 48%,#E4ECE8 100%) padding-box,
+    linear-gradient(135deg,#FFFFFF 0%,#B7CCC3 50%,#86A397 100%) border-box !important;
+  color: #2F4F48 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1.5px 2px rgba(60,100,88,.15), 0 2px 4px rgba(38,68,58,.16) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+}
+
+/* ⑤ 닫기 (= 기존 정지 기능 그대로) — 딥틸+금테 */
+html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-close {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 2px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.3px !important;
+  line-height: 1.05 !important;
+  white-space: nowrap !important;
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#21536F 0%,#175569 42%,#0F3A50 72%,#0A2438 100%) padding-box,
+    linear-gradient(135deg,#FFF6CE 0%,#DFB252 38%,#9A6B1E 70%,#F8DE8A 100%) border-box !important;
+  color: #FFF4C8 !important;
+  box-shadow: inset 0 1.5px 0 rgba(176,232,238,.42), inset 0 -2.5px 3px rgba(4,16,30,.48), 0 2.5px 6px rgba(8,28,46,.30) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+}
+/* 누를 때 — 다른 입체 버튼과 같은 손맛 */
+html body #bibleTtsPanel .b143-toggle:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleTtsPanel .b143-close:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleTtsPanel .b143-speed:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleTtsPanel .b143-scope:active:not(:disabled):not(#b3d-0):not(#b3d-1),
+html body #bibleTtsPanel .b143-loop:active:not(:disabled):not(#b3d-0):not(#b3d-1) {
+  transform: translateY(1px) !important;
+  filter: brightness(.955) saturate(1.03) !important;
+}
+/* 360px — 글자 잘림 없이 한 줄 (폭만 미세 조정, 높이 46 그대로) */
+@media (max-width: 380px) {
+  html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) {
+    grid-template-columns: 40px 76px minmax(0, 1fr) 44px !important;
+    gap: 4px !important;
+  }
+  html #bibleTtsPanel .b143-group:not(#b3d-0):not(#b3d-1) > .b143-scope,
+  html #bibleTtsPanel .b143-group:not(#b3d-0):not(#b3d-1) > .b143-loop { font-size: 11px !important; letter-spacing: -.5px !important; }
+  html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-toggle { font-size: 13px !important; }
+  html #bibleTtsPanel .bible-tts-actions.b143-bar:not(#b3d-0):not(#b3d-1) .b143-close { font-size: 12px !important; }
+}
+
+/* ── A2. 배속 팝오버 — 하단 바 바로 위 (absolute · left/right 1px → 390 에서 366px) ── */
+html #bibleTtsPanel #bibleTtsSpeedPop.b143-speed-pop:not(#b3d-0):not(#b3d-1) {
+  position: absolute !important;
+  left: 1px !important;
+  right: 1px !important;
+  bottom: calc(100% + 8px) !important;
+  z-index: 2005 !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 8px 10px 9px !important;
+  background: rgba(252, 253, 251, 0.98) !important;
+  border: 1.5px solid #248E88 !important;
+  border-radius: 13px !important;
+  box-shadow: 0 8px 22px rgba(12, 40, 66, 0.22) !important;
+  font-family: system-ui, -apple-system, 'Noto Sans KR', sans-serif !important;
+  color: #20312d !important;
+  text-align: left !important;
+}
+html #bibleTtsPanel #bibleTtsSpeedPop.b143-speed-pop[hidden] { display: none !important; }
+/* 넓은 화면(PC) — 팝오버가 하단 바 전체(1048px)로 늘어나지 않게 420px 가운데 정렬 */
+@media (min-width: 600px) {
+  html #bibleTtsPanel #bibleTtsSpeedPop.b143-speed-pop:not(#b3d-0):not(#b3d-1) {
+    left: 50% !important;
+    right: auto !important;
+    width: 420px !important;
+    max-width: calc(100% - 2px) !important;
+    transform: translateX(-50%) !important;
+  }
+}
+html #bibleTtsSpeedPop .b143-sp-head { display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 6px !important; }
+html #bibleTtsSpeedPop .b143-sp-title { font-size: 12px !important; font-weight: 800 !important; color: #164552 !important; display: flex !important; align-items: center !important; gap: 6px !important; }
+html #bibleTtsSpeedPop .b143-sp-badge { font-size: 11px !important; font-weight: 800 !important; color: #165668 !important; background: #EAF4F3 !important; border: 1px solid #C2DCD8 !important; border-radius: 999px !important; padding: 1px 7px !important; }
+html #bibleTtsSpeedPop .b143-sp-close {
+  font-family: inherit !important;
+  font-size: 11px !important; font-weight: 800 !important; color: #FFF4C8 !important;
+  background: linear-gradient(180deg, #21536F 0%, #175569 50%, #0E3A50 100%) !important;
+  border: 1px solid #DFB252 !important; border-radius: 7px !important; padding: 3px 9px !important;
+  box-shadow: inset 0 1px 0 rgba(176,232,238,.4), 0 1.5px 3px rgba(8,28,46,.28) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.5) !important;
+  line-height: 1.25 !important; cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html #bibleTtsSpeedPop .b143-sp-close:active { transform: translateY(1px) !important; filter: brightness(.955) !important; }
+html #bibleTtsSpeedPop .b143-slider-row { display: flex !important; align-items: center !important; gap: 9px !important; }
+html #bibleTtsSpeedPop .b143-arrow-btn {
+  flex: 0 0 36px !important; width: 36px !important; height: 36px !important; border-radius: 10px !important; border: 1.5px solid transparent !important;
+  background: linear-gradient(180deg,#FFFFFF 0%,#F4F8F6 48%,#E4ECE8 100%) padding-box,
+              linear-gradient(135deg,#FFFFFF 0%,#B7CCC3 50%,#86A397 100%) border-box !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1.5px 2px rgba(60,100,88,.15), 0 2px 4px rgba(38,68,58,.16) !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  color: #2F4F48 !important; font-size: 12px !important; line-height: 1 !important;
+  padding: 0 !important; margin: 0 !important; cursor: pointer !important;
+  font-family: inherit !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html #bibleTtsSpeedPop .b143-arrow-btn:disabled { opacity: .38 !important; cursor: default !important; box-shadow: none !important; }
+html #bibleTtsSpeedPop .b143-arrow-btn:active:not(:disabled) { transform: translateY(1px) !important; filter: brightness(.955) !important; }
+html #bibleTtsSpeedPop .b143-gauge-wrap { flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: 2px !important; }
+html #bibleTtsSpeedPop .b143-gauge-bar { position: relative !important; height: 28px !important; display: flex !important; align-items: center !important; touch-action: none !important; cursor: pointer !important; }
+html #bibleTtsSpeedPop .b143-track { position: relative !important; width: 100% !important; height: 8px !important; border-radius: 999px !important; background: #DFE7E2 !important; box-shadow: inset 0 1px 2px rgba(20,40,34,0.12) !important; }
+html #bibleTtsSpeedPop .b143-fill { position: absolute !important; left: 0 !important; top: 0 !important; bottom: 0 !important; width: 0 !important; border-radius: 999px !important; background: linear-gradient(90deg, #D9B45A 0%, #B88628 100%) !important; }
+html #bibleTtsSpeedPop .b143-knob {
+  position: absolute !important; left: 0 !important; top: 50% !important; transform: translateY(-50%) !important;
+  min-width: 34px !important; height: 26px !important; border-radius: 999px !important;
+  background: linear-gradient(180deg, #FFFBF0 0%, #F7E8C2 100%) !important;
+  border: 2px solid #9A6B1E !important; box-shadow: 0 2px 5px rgba(120,82,18,0.28) !important;
+  color: #4D350A !important; font-size: 11px !important; font-weight: 900 !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 0 5px !important;
+  box-sizing: border-box !important; line-height: 1 !important; white-space: nowrap !important;
+  pointer-events: none !important;
+}
+html #bibleTtsSpeedPop .b143-scale { display: flex !important; justify-content: space-between !important; font-size: 10px !important; font-weight: 600 !important; color: #6B7E75 !important; padding: 0 2px !important; }
+
+/* ── B. 타이머 창 — [해제] 오른쪽 [닫기] (딥틸+금테 3D) · 5칩 한 줄 ─────────────── */
+html #bibleTtsTimerPop .b126-tts-timer-head:not(#b3d-0):not(#b3d-1) { gap: 6px !important; }
+html #bibleTtsTimerPop .b143-timer-close:not(#b3d-0):not(#b3d-1) {
+  flex: 0 0 auto !important; margin: 0 !important;
+  height: 26px !important; min-height: 0 !important; max-height: 26px !important;
+  padding: 0 10px !important; box-sizing: border-box !important;
+  border: 1px solid transparent !important; border-radius: 999px !important;
+  background:
+    linear-gradient(180deg,#21536F 0%,#175569 42%,#0F3A50 72%,#0A2438 100%) padding-box,
+    linear-gradient(135deg,#FFF6CE 0%,#DFB252 38%,#9A6B1E 70%,#F8DE8A 100%) border-box !important;
+  color: #FFF4C8 !important;
+  font-family: inherit !important; font-size: 11px !important; font-weight: 800 !important;
+  line-height: 1 !important; letter-spacing: -.2px !important; white-space: nowrap !important;
+  cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  box-shadow: inset 0 1px 0 rgba(176,232,238,.42), inset 0 -1.5px 2px rgba(4,16,30,.40), 0 2px 4px rgba(8,28,46,.26) !important;
+  text-shadow: 0 1px 1px rgba(4,16,30,.55) !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+html #bibleTtsTimerPop .b143-timer-close:not(#b3d-0):not(#b3d-1):active { transform: translateY(1px) !important; filter: brightness(.955) !important; }
+html #bibleTtsTimerPop .b126-tts-timer-adds:not(#b3d-0):not(#b3d-1) { gap: 5px !important; }
+html #bibleTtsTimerPop .b126-tts-timer-add:not(#b3d-0):not(#b3d-1) {
+  padding: 0 2px !important;
+  font-size: 12.5px !important;
+  letter-spacing: -.4px !important;
+}
+@media (max-width: 380px) {
+  html #bibleTtsTimerPop .b126-tts-timer-adds:not(#b3d-0):not(#b3d-1) { gap: 4px !important; }
+  html #bibleTtsTimerPop .b126-tts-timer-add:not(#b3d-0):not(#b3d-1) { font-size: 11.5px !important; letter-spacing: -.5px !important; }
+}
+
+/* ── C. 번역 · 성경 · 장 줄 색 ─────────────────────────────────────────────── */
+/* ① 라벨 줄: 번역 · 성경 · 장 — 딥틸 · 굵게 */
+html body #read > .controls .field > label:not(#b3d-0):not(#b3d-1) {
+  color: #0F4A57 !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+}
+/* ② 선택 줄 3버튼(개역개정·창세기·1장) — 펄 틸 3D */
+html body #translationPickerBtn:not(#b3d-0):not(#b3d-1),
+html body #bookPickerBtn:not(#b3d-0):not(#b3d-1),
+html body #chapterPickerBtn:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#F6FDFD 0%,#DDF2F1 48%,#BFE3E1 100%) padding-box,
+    linear-gradient(135deg,#F3FDFD 0%,#7EC3C6 50%,#2A7D8A 100%) border-box !important;
+  color: #0C4550 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1.5px 2px rgba(22,86,104,.18), 0 2px 4px rgba(20,60,72,.20) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+/* ③ ▾ 화살표 — 금색 포인트 */
+html body #translationPickerBtn > span[aria-hidden="true"]:not(#b3d-0):not(#b3d-1),
+html body #bookPickerBtn > span[aria-hidden="true"]:not(#b3d-0):not(#b3d-1) {
+  color: #A8771C !important;
+  text-shadow: none !important;
+}
+/* ④ 장 버튼 안 '31절' — 틸 계열로 맞추되 본 글자보다 옅게 */
+html body #chapterPickerBtn .chapter-verse-count:not(#b3d-0):not(#b3d-1) {
+  color: #3B6E77 !important;
+}
+
+/* ── F. 헤더 [▶ 듣기] → [■ 듣는 중] 펄 주황 3D ─────────────────────────────── */
+html body #headerReadButton.is-reading:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFDF8 0%,#FFEFD8 48%,#FFD9A6 100%) padding-box,
+    linear-gradient(135deg,#FFF3E0 0%,#F2A64E 50%,#C26F14 100%) border-box !important;
+  color: #7A3E06 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(170,90,18,.22), 0 2px 5px rgba(150,80,16,.26) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.70) !important;
+}
+
+/* ── E. 설정 > '글자, 문단 모양' 영역 여백 압축 (.e143-compact) ──────────────── */
+html #settings .setting-group.e143-compact:not(#b3d-0):not(#b3d-1) { padding-top: 4px !important; padding-bottom: 4px !important; }
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) > .sg-head { margin-bottom: 4px !important; }
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) > .setting-row,
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) .setting-color-pair .setting-row {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) > .setting-row:has(#textColor) { padding-top: 5px !important; padding-bottom: 5px !important; }
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) .b137-ctl { margin-top: 4px !important; }
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) .b137-limits { margin-top: 2px !important; }
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) > .setting-divider { margin-top: 3px !important; margin-bottom: 3px !important; }
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) > .setting-subtitle { margin-top: 3px !important; margin-bottom: 1px !important; }
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) > .background-presets { margin-top: 3px !important; }
+html #settings .setting-group.e143-compact:not(#b3d-0):not(#b3d-1) > .b116-keep-row#b116KeepRow:not(#b116-x) { padding-top: 6px !important; padding-bottom: 6px !important; }
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) > .setting-subtitle + .setting-row { padding-top: 3px !important; padding-bottom: 3px !important; }
+
+/* ── G. 자유 모드 이동 바 — 위·아래 끝 버튼 글자 '맨위'·'맨밑' (색·모양은 기존 그대로) ── */
+html body #b61ScrollBar .b76-sb-end:not(#b3d-0):not(#b3d-1) {
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.6px !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+}
+
+/* ── G2-1. 확인창 (#b143ConfirmDialog) — 앱의 b60 확인 창 모양 · [취소](세이지) [바꾸기](펄 연두) ── */
+dialog#b143ConfirmDialog.b143-confirm-dialog {
+  width: min(100% - 28px, 360px) !important;
+  max-width: 360px !important;
+}
+dialog#b143ConfirmDialog .b143-cf-wrap { padding: 20px 18px 16px !important; text-align: center !important; }
+html body #b143ConfirmDialog .b143-cf-title {
+  margin: 0 0 7px !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.4px !important;
+  color: #173d35 !important;
+  word-break: keep-all !important;
+}
+html body #b143ConfirmDialog .b143-cf-text {
+  margin: 0 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.6 !important;
+  color: #3F554B !important;
+  letter-spacing: -.2px !important;
+  overflow-wrap: anywhere !important;
+  word-break: keep-all !important;
+}
+html body #b143ConfirmDialog .b143-cf-actions {
+  display: flex !important;
+  gap: 8px !important;
+  margin: 15px 0 0 !important;
+  min-width: 0 !important;
+}
+html body #b143ConfirmDialog .b143-cf-actions .btn {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  padding: 10px 8px !important;
+  border-radius: 11px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -.3px !important;
+  white-space: nowrap !important;
+  touch-action: manipulation !important;
+}
+html body #b143ConfirmDialog .b143-cf-cancel:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FFFFFF 0%,#F4F8F6 48%,#E4ECE8 100%) padding-box,
+    linear-gradient(135deg,#FFFFFF 0%,#B7CCC3 50%,#86A397 100%) border-box !important;
+  color: #2F4F48 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.96), inset 0 -1.5px 2px rgba(60,100,88,.15), 0 2px 4px rgba(38,68,58,.16) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.85) !important;
+}
+html body #b143ConfirmDialog .b143-cf-ok:not(#b3d-0):not(#b3d-1) {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(180deg,#FBFFFA 0%,#E9F8E4 48%,#CFEFC6 100%) padding-box,
+    linear-gradient(135deg,#F0FFE9 0%,#8FD07F 50%,#4E9A42 100%) border-box !important;
+  color: #2A6624 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(58,124,44,.17), 0 2px 4px rgba(46,102,34,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+}
+html body #b143ConfirmDialog .b143-cf-actions .btn:active:not(:disabled):not(#b3d-0):not(#b3d-1) {
+  transform: translateY(1px) !important;
+  filter: brightness(.955) saturate(1.03) !important;
+}
+
+/* ── G2-2. 알림 띠 (#b143Toast) — 듣기 바 위 ──────────────────────────────── */
+#b143Toast {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  transform: translate(-50%, 10px) !important;
+  z-index: 2100 !important;
+  max-width: calc(100vw - 32px) !important;
+  box-sizing: border-box !important;
+  padding: 9px 15px !important;
+  border-radius: 999px !important;
+  background: #173d35 !important;
+  color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-shadow: 0 8px 20px rgba(15, 40, 32, .28) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity .18s ease, transform .18s ease !important;
+}
+#b143Toast.show { opacity: 1 !important; transform: translate(-50%, 0) !important; }
+#b143Toast[hidden] { display: none !important; }
+/* ══ v143 듣기 바·배속 팝오버·타이머·줄 색·듣는 중 주황·설정 여백·맨위/맨밑·확인창 끝 ══ */
 </style>
 
 <style id="phone-fit-overrides">
@@ -3180,7 +3948,7 @@ header .brand-main{display:flex;align-items:center;gap:12px;min-width:0}
 
 
 <style id="audio-mode-ui-style">
-/* 140판 — 읽기 방식 상자(휴대폰 음성읽기 · 낭독 오디오팩) 기본 모양. 폴더 읽기 규칙은 걷어 냈습니다. */
+/* 140판 — 읽기 방식 상자(휴대폰 음성 듣기 · 낭독 오디오팩) 기본 모양. 폴더 읽기 규칙은 걷어 냈습니다. */
 .audio-mode-box{margin-top:13px;padding:12px;border:1px solid var(--line,#dce5df);border-radius:12px;background:var(--soft,#f7faf8)}
 .audio-mode-title{font-weight:700;margin-bottom:8px}.audio-mode-choice{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.audio-mode-choice input{width:17px;height:17px;accent-color:var(--accent,#287a55)}
 .audio-mode-box [hidden]{display:none!important}
@@ -4267,7 +5035,7 @@ dialog#memoryDialog .mem-done{
 #settings .tts-settings-options label{grid-template-columns:92px minmax(0,1fr)!important;gap:8px!important;font-size:12px!important}
 #settings .tts-settings-options select{min-height:32px!important;padding:3px 7px!important;font-size:12px!important;border-radius:8px!important}
 
-/* ── 읽기 방식(휴대폰 음성읽기 / 낭독 오디오팩) ────────────────────────────── */
+/* ── 읽기 방식(휴대폰 음성 듣기 / 낭독 오디오팩) ────────────────────────────── */
 #settings .audio-mode-box{margin-top:6px!important;padding:7px 8px 7px!important;border-radius:10px!important}
 #settings .audio-mode-title{font-size:12px!important;margin:0 0 3px!important;letter-spacing:-.2px!important}
 #settings .audio-mode-choice{margin:3px 0!important;font-size:12px!important;gap:6px!important}
@@ -7639,11 +8407,37 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 </dialog>
 <div class="chapterhead" hidden aria-hidden="true"><h2 id="chapterTitle">창세기 1장</h2><span id="chapterInfo"></span></div>
 <div id="bibleTtsPanel" class="bible-tts-panel" aria-label="성경 음성 듣기" hidden>
-  <div class="bible-tts-actions">
+  <div class="bible-tts-actions b143-bar" role="group" aria-label="듣기 조작">
+    <button type="button" id="bibleTtsSpeed" class="btn b143-speed" aria-haspopup="true" aria-expanded="false" aria-controls="bibleTtsSpeedPop" aria-label="배속 1.0배"><span class="sp-val" id="bibleTtsSpeedVal">1.0×</span><span class="sp-lbl">배속</span></button>
+    <button type="button" id="bibleTtsToggle" class="btn b143-toggle" aria-label="재생" aria-pressed="false">▶ 재생</button>
+    <div class="b143-group" role="group" aria-label="듣기 범위와 반복">
+      <button type="button" id="bibleTtsScope" class="btn b143-scope" aria-label="듣기 범위: 현재장"><span id="bibleTtsScopeTxt">현재장</span><span class="b143-caret" aria-hidden="true">▾</span></button>
+      <button type="button" id="bibleTtsLoop" class="btn b143-loop is-off" aria-pressed="false" aria-label="반복 없음">반복 없음</button>
+    </div>
+    <button type="button" id="bibleTtsClose" class="btn b143-close">닫기</button>
+  </div>
+  <div class="b143-legacy" hidden aria-hidden="true">
     <button type="button" id="bibleTtsPlay" class="btn">▶ 장 듣기</button>
     <button type="button" id="bibleTtsPause" class="btn secondary" disabled>Ⅱ 일시정지</button>
     <button type="button" id="bibleTtsStop" class="btn secondary" disabled>■ 정지</button>
-     <button type="button" id="bibleTtsContinuous" class="btn secondary" aria-pressed="false">연속듣기</button>
+    <button type="button" id="bibleTtsContinuous" class="btn secondary" aria-pressed="false">연속듣기</button>
+  </div>
+  <div id="bibleTtsSpeedPop" class="b143-speed-pop" role="dialog" aria-label="배속" aria-hidden="true" hidden>
+   <div class="b143-sp-head">
+    <div class="b143-sp-title">배속 <span class="b143-sp-badge" id="bibleTtsSpeedBadge">보통 · 1.0×</span></div>
+    <button type="button" class="b143-sp-close" id="bibleTtsSpeedClose">닫기</button>
+   </div>
+   <div class="b143-slider-row">
+    <button type="button" class="b143-arrow-btn" id="bibleTtsSpeedDec" aria-label="배속 한 칸 줄이기">◀</button>
+    <div class="b143-gauge-wrap">
+     <div class="b143-gauge-bar" id="bibleTtsSpeedGauge">
+      <div class="b143-track"><div class="b143-fill" id="bibleTtsSpeedFill"></div></div>
+      <div class="b143-knob" id="bibleTtsSpeedKnob">1.0</div>
+     </div>
+     <div class="b143-scale"><span>0.7×</span><span>1.5×</span></div>
+    </div>
+    <button type="button" class="b143-arrow-btn" id="bibleTtsSpeedInc" aria-label="배속 한 칸 늘리기">▶</button>
+   </div>
   </div>
   <div id="bibleTtsStatus" class="bible-tts-status" aria-live="polite">휴대폰에 설치된 무료 음성으로 읽습니다.</div>
 </div>
@@ -7806,31 +8600,40 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 </div>
 <div class="setting-group b53-split-group" id="b53SplitGroup"><div class="b53-split-col b53-split-left"><div class="sg-head"><h3>본문 편집</h3><p class="setting-help sg-desc">구절을 고쳐 BDB로 내보내기</p></div><button class="btn" id="openBibleEditor" type="button">본문 수정</button></div><div class="b53-split-col b53-split-right"><div class="sg-head"><h3 id="b53AnimTitle">애니메이션 효과</h3><p class="setting-help sg-desc">읽기 완료 축하 영상</p></div><button type="button" class="b53-anim-toggle" id="b53AnimToggle" role="switch" aria-checked="true" aria-labelledby="b53AnimTitle" title="읽기를 마치면 축하 영상이 나옵니다"><span class="b53-anim-track" aria-hidden="true"><span class="b53-anim-knob"></span></span><span class="b53-anim-state" id="b53AnimState">켜짐</span></button></div></div>
 <div class="setting-group" id="ttsSettingsGroup">
- <div class="sg-head"><h3>목소리 고르기</h3><p class="setting-help sg-desc">듣기(▶)에 쓸 목소리</p></div>
- <div class="tts-voice-block">
-  <div class="tts-voice-head">
-   <label class="tts-voice-label" for="ttsVoicePick">음성 목소리</label>
-   <span class="tts-voice-count" id="ttsVoiceCount" aria-live="polite">목소리를 찾는 중…</span>
-  </div>
-  <div class="tts-voice-row">
-   <select id="ttsVoicePick" class="tts-voice-select" aria-label="음성 목소리"><option value="">기본 목소리 (자동)</option></select>
-   <button type="button" class="btn secondary tts-voice-preview" id="ttsVoicePreviewBtn" aria-pressed="false">▶ 미리 듣기</button>
-  </div>
-  <p class="setting-help tts-voice-hint" id="ttsVoiceHint">폰 설정 → TTS에서 고품질 한국어 음성을 내려받으면 더 자연스럽습니다.</p>
-  <div class="tts-voice-status" id="ttsVoiceStatus" aria-live="polite"></div>
- </div>
- <div class="bible-tts-options tts-settings-options">
-  <label for="bibleTtsRate">읽기 속도 <select id="bibleTtsRate" aria-label="읽기 속도">
-   <option value="0.8">느리게</option><option value="1" selected>보통</option><option value="1.15">조금 빠르게</option><option value="1.3">빠르게</option>
-  </select></label>
-  <select id="bibleTtsVoice" hidden aria-hidden="true" tabindex="-1"><option value="">기기 기본 음성</option></select>
- </div>
-</div>
-
+ <div class="sg-head"><h3>듣기 방식</h3><p class="setting-help sg-desc">휴대폰 음성 또는 낭독 오디오팩</p></div>
  <div class="audio-mode-box" id="audioModeBox">
-  <div class="audio-mode-title">읽기 방식</div>
-  <label class="audio-mode-choice"><input type="radio" name="bibleAudioMode" value="phone"> 휴대폰 음성읽기</label>
-  <label class="audio-mode-choice"><input type="radio" name="bibleAudioMode" value="pack" checked> 낭독 오디오팩 <span class="b139-mode-sub">(ZIP · 영구 저장)</span></label>
+  <div class="b142-audio-card" id="b142PhoneCard" data-mode="phone">
+   <label class="b142-radio-head" for="b142ModePhone">
+    <input type="radio" id="b142ModePhone" name="bibleAudioMode" value="phone"> <span class="b142-radio-title">휴대폰 음성 듣기</span>
+   </label>
+   <div class="b142-voice-fixed">
+    <span class="b142-voice-fixed-name">기본 목소리 (자동)</span>
+    <span class="b142-voice-fixed-tag">고정</span>
+   </div>
+   <button type="button" class="btn secondary tts-voice-preview b142-preview-full" id="ttsVoicePreviewBtn" aria-pressed="false">▶ 미리 듣기</button>
+   <div class="tts-voice-status" id="ttsVoiceStatus" aria-live="polite"></div>
+  </div>
+  <div class="b142-speed-box" id="b142SpeedBox">
+   <div class="b142-rate-head">
+    <span class="b142-rate-title">음성 속도</span>
+    <span class="b142-rate-val" id="b142SpeedBadge" aria-live="polite">보통 (1.0×)</span>
+   </div>
+   <strong id="b142SpeedValue" class="b137-hidden-val" hidden>1.0×</strong>
+   <input id="bibleTtsRate" type="range" min="0.7" max="1.5" step="0.05" value="1" class="b137-src-range" tabindex="-1" aria-hidden="true">
+   <div class="b137-ctrl b142-speed-ctrl">
+    <button type="button" class="b137-arrow b137-prev" id="b142SpeedDec" aria-label="음성 속도 한 칸 줄이기"><span class="b137-tri b137-tri-left" aria-hidden="true"></span></button>
+    <div class="b137-gauge-area">
+     <div class="b137-gauge" id="b142SpeedGauge" aria-hidden="true"><span class="b137-track"><span class="b137-fill" id="b142SpeedFill"></span></span><span class="b137-knob" id="b142SpeedKnob">1.0</span></div>
+     <div class="b137-limits" id="b142SpeedLimits"><span id="b142SpeedMin">0.7×</span><span id="b142SpeedMax">1.5×</span></div>
+    </div>
+    <button type="button" class="b137-arrow b137-next" id="b142SpeedInc" aria-label="음성 속도 한 칸 늘리기"><span class="b137-tri b137-tri-right" aria-hidden="true"></span></button>
+   </div>
+   <p class="b142-speed-note">휴대폰 음성 · 낭독 오디오팩 공통 적용</p>
+  </div>
+  <div class="b142-audio-card is-active" id="b142PackCard" data-mode="pack">
+   <label class="b142-radio-head" for="b142ModePack">
+    <input type="radio" id="b142ModePack" name="bibleAudioMode" value="pack" checked> <span class="b142-radio-title">낭독 오디오팩</span> <span class="b139-mode-sub">(ZIP · 영구 저장)</span>
+   </label>
   <div id="audioPackSettings" hidden>
    <div class="b139-pack-add-row">
     <button class="upload-label b139-pack-add-btn" id="b139PackAddBtn" type="button">＋ 오디오 ZIP 추가</button>
@@ -7848,7 +8651,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
    <div class="b139-pack-toggle-row" id="b139PreferRow">
     <div class="b139-pack-toggle-text">
      <div class="b139-pack-toggle-title" id="b139PreferTitle">녹음 음성 우선 재생</div>
-     <div class="b139-pack-toggle-desc">설치된 장은 녹음 음성 · 없는 장은 휴대폰 음성읽기</div>
+     <div class="b139-pack-toggle-desc">설치된 장은 녹음 음성 · 없는 장은 휴대폰 음성 듣기</div>
     </div>
     <button type="button" class="b139-switch" id="b139PreferToggle" role="switch" aria-checked="true" aria-labelledby="b139PreferTitle"><span class="b139-switch-track" aria-hidden="true"><span class="b139-switch-knob"></span></span><span class="b139-switch-state" id="b139PreferState">켜짐</span></button>
    </div>
@@ -7859,9 +8662,12 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
     </div>
     <button type="button" class="b139-switch" id="b139CrossToggle" role="switch" aria-checked="true" aria-labelledby="b139CrossTitle"><span class="b139-switch-track" aria-hidden="true"><span class="b139-switch-knob"></span></span><span class="b139-switch-state" id="b139CrossState">켜짐</span></button>
    </div>
-   <p class="setting-help b139-pack-hint" id="b139PackHint">저장 위치: 앱 내부 저장소 (앱을 다시 열어도 유지됨) · 오디오가 없는 장은 휴대폰 음성읽기로 자동 이어 읽어요.</p>
+   <p class="setting-help b139-pack-hint" id="b139PackHint">저장 위치: 앱 내부 저장소 (앱을 다시 열어도 유지됨) · 오디오가 없는 장은 휴대폰 음성 듣기로 자동 이어 읽어요.</p>
   </div>
+  </div>
+  <select id="bibleTtsVoice" hidden aria-hidden="true" tabindex="-1"><option value="">기기 기본 음성</option></select>
  </div>
+</div>
 <div class="setting-group b136-connect-group" id="b136ConnectGroup">
  <div class="sg-head"><h3>성경 폴더 · 파일 연결</h3><p class="setting-help sg-desc">BDB · LFA 파일을 등록하거나 덮어쓰기</p></div>
  <div class="b136-add-row">
@@ -7890,7 +8696,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><h3>앱 버전</h3><p class="setting-help sg-desc">설치한 앱의 새 판 확인</p></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 141판 (v113)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 143판 (v115)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -10803,8 +11609,8 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   return (window.__b138&&window.__b138.pureText)?window.__b138.pureText(el):(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim();
  }
  try{
-  const savedVoice=localStorage.getItem(voiceStorageKey);
-  if(savedVoice!==null)voiceSelect.value=savedVoice;
+  /* 142판 — 목소리 고르기를 없애고 '기본 목소리(자동)'만 씁니다. 옛 voice 저장값은 무시합니다. */
+  voiceSelect.value='';
   const savedRate=localStorage.getItem(rateStorageKey);
   if(savedRate)rateSelect.value=savedRate;
  }catch(e){}
@@ -10839,16 +11645,22 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    if(String(v.lang||'').toLowerCase().startsWith('ko'))koreanIndex++;
    voiceSelect.append(o);
   });
-  const wanted=selected||saved;
-  if(wanted&&Array.from(voiceSelect.options).some(o=>o.value===wanted))voiceSelect.value=wanted;
-  else if(wanted&&/^\d+$/.test(wanted)&&voices[Number(wanted)]){
-   // 이전 버전에서 저장한 숫자 인덱스 설정을 새 voiceURI 설정으로 이전
-   voiceSelect.value=voiceKey(voices[Number(wanted)]);
-   try{localStorage.setItem(voiceStorageKey,voiceSelect.value)}catch(e){}
-  }else voiceSelect.value='';
+  /* 142판 — 늘 기본 목소리(자동)만 씁니다(옛 저장 목소리는 무시). */
+  voiceSelect.value='';
  }
  voiceSelect.addEventListener('change',()=>{try{localStorage.setItem(voiceStorageKey,voiceSelect.value)}catch(e){}});
- rateSelect.addEventListener('change',()=>{try{localStorage.setItem(rateStorageKey,rateSelect.value)}catch(e){}});
+ function saveRate(){try{localStorage.setItem(rateStorageKey,rateSelect.value)}catch(e){}}
+ function reapplyRate(){
+  /* 142판 — 재생 중 음성 속도를 바꾸면 지금 읽던 자리(마지막 경계 글자)부터 새 속도로 다시 읽습니다. */
+  if(!running||paused||!synth)return;
+  const t=++runToken;
+  try{synth.cancel();}catch(e){}
+  clearHighlight();
+  if(verses[index])markSpeaking(verses[index]);
+  setTimeout(()=>{if(t===runToken&&running&&!paused)speakNext(t);},60);
+ }
+ rateSelect.addEventListener('input',()=>{saveRate();reapplyRate();});
+ rateSelect.addEventListener('change',saveRate);
  function clearHighlight(){
   document.querySelectorAll('#verses .verse.tts-speaking').forEach(e=>{
    e.classList.remove('tts-speaking');
@@ -10881,20 +11693,44 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  function speakNext(token){
   if(token!==runToken||!running||paused)return;
   if(index>=verses.length){
-   if(continuousMode){
-    const nextButton=document.getElementById('next');
-    if(nextButton&&!nextButton.disabled){
+   /* 143판 — 범위(현재장/현재성경/전체) × 반복(켜짐/꺼짐) 여섯 조합은 __b143Listen.endAction() 이 정합니다. */
+   const b143act=(window.__b143Listen&&window.__b143Listen.endAction)?window.__b143Listen.endAction():'stop';
+   if(b143act==='repeat'){
+    index=0;resumeOffset=0;pendingVerseKey=null;clearHighlight();
+    setTimeout(()=>{if(token===runToken&&running&&!paused)speakNext(token);},70);
+    return;
+   }
+   if(b143act==='next'||b143act==='jump-book-start'||b143act==='jump-bible-start'){
+    if(b143act==='next'){
+     const nextButton=document.getElementById('next');
+     if(nextButton&&!nextButton.disabled){
+      setStatus('다음 장으로 이동하여 연속해서 듣습니다…');
+      nextButton.click();
+      setTimeout(()=>{
+       if(token!==runToken||!running||paused)return;
+       const nextRows=Array.from(document.querySelectorAll('#verses .verse'));
+       if(!nextRows.length){buttons();finish(token);return;}
+       verses=nextRows;index=0;resumeOffset=0;pendingVerseKey=null;speakNext(token);
+      },120);
+      return;
+     }
+    }else{
+     const jb=b143act==='jump-bible-start'?1:(Number((document.getElementById('book')||{}).value)||1);
+     const jPrefix=jb+':1:';
      setStatus('다음 장으로 이동하여 연속해서 듣습니다…');
-     nextButton.click();
-     setTimeout(()=>{
+     try{ if(typeof window.__bibleJumpToChapter==='function') window.__bibleJumpToChapter(jb,1); }catch(e){}
+     let jWaited=0;
+     const jWait=()=>{
       if(token!==runToken||!running||paused)return;
-      const nextRows=Array.from(document.querySelectorAll('#verses .verse'));
-      if(!nextRows.length){continuousMode=false;buttons();finish(token);return;}
-      verses=nextRows;index=0;resumeOffset=0;pendingVerseKey=null;speakNext(token);
-     },120);
+      const jRows=Array.from(document.querySelectorAll('#verses .verse'));
+      const jOk=jRows.length&&jRows[0].dataset&&String(jRows[0].dataset.verseKey||'').indexOf(jPrefix)===0;
+      if(!jOk&&jWaited<1200){ jWaited+=40; setTimeout(jWait,40); return; }
+      if(!jRows.length||!jOk){buttons();finish(token);return;}
+      verses=jRows;index=0;resumeOffset=0;pendingVerseKey=null;speakNext(token);
+     };
+     setTimeout(jWait,80);
      return;
     }
-    continuousMode=false;buttons();
    }
    finish(token);return;
   }
@@ -10906,7 +11742,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(!text){index++;resumeOffset=0;speakNext(token);return;}
   clearHighlight();
   markSpeaking(row);
-  try{row.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+  try{ if(window.__b142Center) window.__b142Center.follow(row); else row.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
   let utter;
   try{utter=new SpeechSynthesisUtterance(text);}
   catch(e){fail(token,'음성 문장을 만들지 못했습니다.');return;}
@@ -22233,7 +23069,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'141판 (v113)',
+  appVersion:'143판 (v115)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -23511,181 +24347,32 @@ html.b34-dragging body{
 })();
 </script>
 <script id="book40-voice-js">
-/* ── 40판 — 설정 > 목소리 고르기 (휴대폰의 무료 TTS 음성 고르기) ──────────────────
-   사용자(2026-12-16): "무료로 목소리 고르기 추가로"
-
-   앱의 듣기(▶)는 이미 휴대폰의 글자 읽어주기(TTS) 음성을 씁니다(bible-tts-engine).
-   그 엔진은 설정의 '음성 선택'(#bibleTtsVoice) 하나를 읽어 낭독하고, 고른 값은
-   globalBibleTtsVoiceV1 에 'voiceURI|이름|언어' 로 저장합니다. 40판은 그 자리에
-   사람이 읽기 쉬운 '목소리 고르기' 칸을 새로 두었습니다.
-
-   · 목록 — speechSynthesis.getVoices(). 안드로이드 크롬은 음성 목록을 늦게 채우므로
-     voiceschanged 를 듣고, 처음 몇 초 동안은 몇 번 더 다시 읽습니다(0·0.3·1.2·3초).
-     설정 탭을 열 때도 다시 읽습니다.
-   · 차례 — '기본 목소리 (자동)' → 한국어 음성(ko-*) → 그 밖의 언어(optgroup 으로 묶음).
-     이름 뒤에 (ko-KR) 같은 언어와 '기기에 설치'/'인터넷 음성' 표시를 붙입니다.
-   · 고른 값은 엔진과 같은 키(globalBibleTtsVoiceV1)에 같은 형식으로 저장하고,
-     엔진의 #bibleTtsVoice 값도 함께 맞춰 두어 다음 듣기부터 그 목소리로 읽습니다.
-     다른 기기에서 그 목소리가 없으면 '기본 목소리 (자동)'으로 조용히 물러납니다.
-   · 미리 듣기 — 지금 고른 목소리로 '태초에 하나님이 천지를 창조하시니라'를 읽어 봅니다.
-     듣던 본문이 있으면 먼저 멈춥니다(엔진의 [정지] 단추를 누른 것과 같음). */
+/* ── 142판 — 설정 > 듣기 방식 > 휴대폰 음성 듣기 카드 ───────────────────────────
+   140판까지의 '목소리 고르기'(음성 목록 드롭다운 #ttsVoicePick · 목소리 개수 · 폰 설정 안내)를
+   없애고 '기본 목소리 (자동)' 고정 표시 + [▶ 미리 듣기] 만 남깁니다.
+   · 미리 듣기 — 기본(자동) 음성(ko-KR)으로 '태초에 하나님이 천지를 창조하시니라'를
+     지금 음성 속도(#bibleTtsRate)로 읽어 봅니다.
+   · 듣던 본문이 있으면 먼저 멈춥니다(엔진의 [정지] 단추를 누른 것과 같음).
+   · 옛 목소리 저장값(globalBibleTtsVoiceV1)은 쓰지 않습니다(book142-js 가 정리). */
 (function(){
  'use strict';
  if(window.__b40Voice)return;
  window.__b40Voice=1;
 
- var KEY='globalBibleTtsVoiceV1';
  var SAMPLE='태초에 하나님이 천지를 창조하시니라';
-
- var pick=document.getElementById('ttsVoicePick');
  var previewBtn=document.getElementById('ttsVoicePreviewBtn');
- var countEl=document.getElementById('ttsVoiceCount');
  var statusEl=document.getElementById('ttsVoiceStatus');
- var legacy=document.getElementById('bibleTtsVoice');
  var rateEl=document.getElementById('bibleTtsRate');
- if(!pick)return;
+ if(!previewBtn)return;
 
  var synth=window.speechSynthesis||null;
  var sample=null;
- var watching=false;
 
- function keyOf(v){return String(v.voiceURI||'')+'|'+String(v.name||'')+'|'+String(v.lang||'');}
- function isKo(v){return /^ko(\b|-)/i.test(String(v.lang||''));}
- function readSaved(){try{return localStorage.getItem(KEY)||'';}catch(e){return '';}}
- function writeSaved(key){try{ if(key)localStorage.setItem(KEY,key); else localStorage.removeItem(KEY); }catch(e){}}
- function voices(){
-  try{return (synth&&synth.getVoices)?(synth.getVoices()||[]):[];}catch(e){return [];}
- }
- function findVoice(key){
-  if(!key)return null;
-  var list=voices();
-  for(var i=0;i<list.length;i++)if(keyOf(list[i])===key)return list[i];
-  /* 예전에 이름만 저장한 값이 있으면 이름으로 한 번 더 찾습니다. */
-  for(var j=0;j<list.length;j++)if(String(list[j].name||'')===String(key).split('|')[1])return list[j];
-  return null;
-}
- function labelOf(v){
-  var name=String(v.name||'').trim()||'이름 없는 음성';
-  var lang=String(v.lang||'');
-  var where=(v.localService===false)?'인터넷 음성':(v.localService===true?'기기에 설치':'');
-  return name+' ('+(lang||'언어 미정')+')'+(where?' · '+where:'');
- }
  function setStatus(message){if(statusEl)statusEl.textContent=message||'';}
-
- function selectedKey(){
-  return pick.value||'';
- }
-
- /* 목록 만들기 — 기본(자동) → 한국어 → 그 밖의 언어 */
- function build(){
-  var list=voices();
-  var ko=[],other=[],i;
-  for(i=0;i<list.length;i++)(isKo(list[i])?ko:other).push(list[i]);
-  var saved=readSaved();
-  var current=selectedKey();
-  pick.replaceChildren();
-
-  var auto=document.createElement('option');
-  auto.value='';
-  auto.textContent='기본 목소리 (자동)';
-  pick.appendChild(auto);
-
-  if(ko.length){
-   var gk=document.createElement('optgroup');
-   gk.label='한국어 음성 '+ko.length+'개';
-   for(i=0;i<ko.length;i++){
-    var ok=document.createElement('option');
-    ok.value=keyOf(ko[i]);
-    ok.textContent=labelOf(ko[i]);
-    gk.appendChild(ok);
-   }
-   pick.appendChild(gk);
-  }
-  if(other.length){
-   var go=document.createElement('optgroup');
-   go.label='다른 언어 '+other.length+'개';
-   for(i=0;i<other.length;i++){
-    var oo=document.createElement('option');
-    oo.value=keyOf(other[i]);
-    oo.textContent=labelOf(other[i]);
-    go.appendChild(oo);
-   }
-   pick.appendChild(go);
-  }
-
-  if(countEl){
-   countEl.textContent=list.length
-     ?('한국어 '+ko.length+' · 모두 '+list.length)
-     :'목소리 없음';
-  }
-
-  /* 고른 값 — 방금 고른 것 → 저장한 것 → 자동 */
-  var wanted=current||saved;
-  if(wanted&&Array.prototype.some.call(pick.options,function(o){return o.value===wanted;})){
-   pick.value=wanted;
-  }else if(saved){
-   pick.value='';
-   setStatus('저장해 둔 목소리가 이 기기에 없어 기본 목소리로 듣습니다.');
-  }
-  mirrorLegacy();
-
-  if(list.length){
-   var v=findVoice(pick.value);
-   setStatus(v?'이 목소리로 듣습니다: '+v.name:'기본 목소리로 듣습니다.');
-  }else{
-   setStatus('이 브라우저에서 음성 목록을 받지 못했습니다. 폰 설정 → 글자 읽어주기(TTS)에서 음성을 확인해 주세요.');
-  }
-  window.__b40VoiceState.count=list.length;
-  window.__b40VoiceState.koreanCount=ko.length;
-  window.__b40VoiceState.otherCount=other.length;
- }
-
- /* 엔진(#bibleTtsVoice)의 값을 우리 목록과 맞춥니다. */
- function mirrorLegacy(){
-  if(!legacy)return;
-  var want=selectedKey();
-  if(legacy.value!==want){
-   try{
-    legacy.value=want;
-    legacy.dispatchEvent(new Event('change',{bubbles:true}));
-   }catch(e){}
-  }
- }
-
- /* 엔진이 목록을 다시 만들며 값을 바꾸면(음성이 늦게 도착한 경우) 우리 칸도 따라갑니다. */
- function adoptLegacy(){
-  if(!legacy)return;
-  var v=legacy.value||'';
-  if(!v)return;
-  if(v===selectedKey())return;
-  if(!Array.prototype.some.call(pick.options,function(o){return o.value===v;}))return;
-  pick.value=v;
-  writeSaved(v);
-  setStatus('이 목소리로 듣습니다: '+((findVoice(v)||{}).name||'선택한 목소리'));
- }
-
- pick.addEventListener('change',function(){
-  var key=selectedKey();
-  writeSaved(key);
-  mirrorLegacy();
-  var v=findVoice(key);
-  if(!key)setStatus('기본 목소리로 듣습니다.');
-  else if(v)setStatus('이 목소리로 듣습니다: '+v.name);
-  else setStatus('이 기기에서 찾을 수 없는 목소리입니다. 기본 목소리로 듣습니다.');
-  window.__b40VoiceState.selected=key;
- });
-
- if(legacy){
-  legacy.addEventListener('change',adoptLegacy);
-  try{
-   new MutationObserver(function(){adoptLegacy();}).observe(legacy,{childList:true});
-  }catch(e){}
- }
-
- /* ── 미리 듣기 ──────────────────────────────────────────────────────────── */
  function stopSample(){
   if(sample){try{sample.onend=null;sample.onerror=null;}catch(e){} sample=null;}
-  if(previewBtn){previewBtn.classList.remove('is-playing');previewBtn.setAttribute('aria-pressed','false');}
+  previewBtn.classList.remove('is-playing');
+  previewBtn.setAttribute('aria-pressed','false');
  }
  function stopReading(){
   var stop=document.getElementById('bibleTtsStop');
@@ -23700,20 +24387,16 @@ html.b34-dragging body{
   stopReading();
   try{synth.cancel();}catch(e){}
   stopSample();
-  var key=selectedKey();
-  var v=findVoice(key);
   var u;
   try{u=new SpeechSynthesisUtterance(SAMPLE);}catch(e){
    setStatus('음성을 만들지 못했습니다.');return false;
   }
-  if(v){
-   try{u.voice=v;}catch(e){}          /* 목소리 객체를 받지 못하는 브라우저도 있음 */
-   u.lang=v.lang||'ko-KR';
-  }else{u.lang='ko-KR';}
+  u.lang='ko-KR';
   u.rate=rateEl?(Number(rateEl.value)||1):1;
   sample=u;
-  if(previewBtn){previewBtn.classList.add('is-playing');previewBtn.setAttribute('aria-pressed','true');}
-  setStatus(v?('미리 듣는 중 — '+v.name):'미리 듣는 중 — 기본 목소리');
+  previewBtn.classList.add('is-playing');
+  previewBtn.setAttribute('aria-pressed','true');
+  setStatus('미리 듣는 중 — 기본 목소리');
   u.onend=function(){
    stopSample();
    setStatus('미리 듣기를 마쳤습니다.');
@@ -23728,75 +24411,32 @@ html.b34-dragging body{
   try{synth.speak(u);}
   catch(e){stopSample();setStatus('미리 듣기를 시작하지 못했습니다.');return false;}
   window.__b40VoiceState.sampleText=SAMPLE;
-  window.__b40VoiceState.sampleVoice=v?v.name:null;
+  window.__b40VoiceState.sampleRate=u.rate;
   window.__b40VoiceState.sampleAt=Date.now();
   return true;
  }
- if(previewBtn){
-  previewBtn.addEventListener('click',function(e){
-   e.preventDefault();
-   e.stopPropagation();
-   playSample();
-  });
- }
+ previewBtn.addEventListener('click',function(e){
+  e.preventDefault();
+  e.stopPropagation();
+  playSample();
+ });
 
- /* ── 목록 새로 읽기 ─────────────────────────────────────────────────────── */
- function rebuild(){
-  build();
- }
- if(synth){
-  if(typeof synth.addEventListener==='function')synth.addEventListener('voiceschanged',rebuild);
-  else synth.onvoiceschanged=rebuild;
-  /* 안드로이드 크롬은 음성이 늦게 도착합니다 — 처음 몇 초는 몇 번 더 읽습니다. */
-  [0,300,1200,3000].forEach(function(ms){setTimeout(rebuild,ms);});
- }
- /* 검사용 상태 — build() 가 채우므로 먼저 만들어 둡니다. */
  window.__b40VoiceState={
-  key:KEY,
+  key:'globalBibleTtsVoiceV1',
   sampleText:SAMPLE,
   count:0,
   koreanCount:0,
   otherCount:0,
-  selected:selectedKey(),
+  selected:'',
   sampleAt:0,
   sampleEnded:0,
   sampleError:null,
-  sampleVoice:null,
-  rebuild:rebuild,
-  voices:function(){
-   return Array.prototype.map.call(pick.options,function(o){
-    return {value:o.value,label:o.textContent,group:o.parentNode&&o.parentNode.tagName==='OPTGROUP'?(o.parentNode.label||''):''};
-   });
-  },
-  koreanFirst:function(){
-   var opts=Array.prototype.slice.call(pick.options).slice(1);
-   var seenOther=false,ok=true;
-   opts.forEach(function(o){
-    var inKo=o.parentNode&&o.parentNode.tagName==='OPTGROUP'&&/한국어/.test(o.parentNode.label||'');
-    if(!inKo&&o.parentNode&&o.parentNode.tagName==='OPTGROUP')seenOther=true;
-    if(seenOther&&inKo)ok=false;
-   });
-   return ok;
-  },
-  selectedKey:selectedKey,
-  saved:readSaved,
-  find:findVoice,
+  sampleVoice:'auto',
+  sampleRate:1,
   playSample:playSample,
   stopSample:stopSample,
   status:function(){return statusEl?statusEl.textContent:'';}
  };
-/* 설정 탭으로 들어올 때 한 번 더(그 사이 음성이 추가됐을 수 있음) */
- document.addEventListener('click',function(e){
-  var t=e.target;
-  if(!t||!t.closest)return;
-  if(t.closest('.tab[data-tab="settings"]'))setTimeout(rebuild,120);
- },true);
- document.addEventListener('visibilitychange',function(){
-  if(!document.hidden)setTimeout(rebuild,200);
- });
-
- build();
-
 })();
 </script>
 <script id="book41-memory-js">
@@ -24578,7 +25218,7 @@ html.b34-dragging body{
     y:Math.round(window.scrollY||0)};
   window.__b41ListenRoomState.fixes=(window.__b41ListenRoomState.fixes||0)+1;
  }
- function check(){
+ function check(){ return; /* 142판 — 노란 박스 가운데 스크롤은 __b142Center 가 맡습니다 */
   var row=verses.querySelector('.verse.tts-speaking');
   if(!row){lastKey=null;return;}
   var key=row.dataset.verseKey||'';
@@ -26137,8 +26777,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='141판';
- var SW_VERSION='v113';
+ var APP_VERSION='143판';
+ var SW_VERSION='v115';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -32026,11 +32666,11 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
   bar.setAttribute('aria-label','본문 스크롤 막대');
   bar.setAttribute('aria-hidden','true');
   bar.innerHTML=
-    '<button type="button" class="b76-sb-btn b76-sb-end b76-sb-top" id="b61SbTop" aria-label="맨 위로" title="맨 위로">⤒</button>'
+    '<button type="button" class="b76-sb-btn b76-sb-end b76-sb-top" id="b61SbTop" aria-label="맨 위로" title="맨 위로">맨위</button>'
    +'<button type="button" class="b76-sb-btn b76-sb-arrow b76-sb-up" id="b61SbUp" aria-label="위로 4~5줄" title="위로">▲</button>'
    +'<div class="b76-sb-track b61-sb-track" id="b61SbTrack" aria-hidden="true"><span class="b76-sb-grip"><i></i><i></i><i></i></span></div>'
    +'<button type="button" class="b76-sb-btn b76-sb-arrow b76-sb-down" id="b61SbDown" aria-label="아래로 4~5줄" title="아래로">▼</button>'
-   +'<button type="button" class="b76-sb-btn b76-sb-end b76-sb-bottom" id="b61SbBottom" aria-label="맨 아래로" title="맨 아래로">⤓</button>';
+   +'<button type="button" class="b76-sb-btn b76-sb-end b76-sb-bottom" id="b61SbBottom" aria-label="맨 아래로" title="맨 아래로">맨밑</button>';
   (document.body||document.documentElement).appendChild(bar);
   topBtn=$('b61SbTop');upBtn=$('b61SbUp');downBtn=$('b61SbDown');bottomBtn=$('b61SbBottom');track=$('b61SbTrack');
  }
@@ -34915,6 +35555,8 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
      entry.versesText = e.versesText;
      if (Array.isArray(e.verseKeys)) entry.verseKeys = e.verseKeys.filter(function (x) { return typeof x === 'string' && x; });
     }
+    /* 143판 — 공유한 적 있음(공유 버튼을 누른 때) 표시 */
+    if (Number(e.sharedAt) > 0) entry.sharedAt = Number(e.sharedAt);
     out[k] = entry;
    });
   } catch (e) {}
@@ -35041,12 +35683,28 @@ var jumpBtn = el('qtJumpBtn');
    entry.versesText = prev.versesText;
    if (Array.isArray(prev.verseKeys) && prev.verseKeys.length) entry.verseKeys = prev.verseKeys.slice();
   }
+  /* 143판 — 이미 공유한 항목이면 공유 표시 유지 */
+  if (Number(prev.sharedAt) > 0) entry.sharedAt = Number(prev.sharedAt);
   map[iso] = entry;
   writeAll(map);
   if (notify) toast('묵상 기록을 저장했습니다');
   return true;
  }
  function saveToday() {
+  /* 143판 — 이미 저장된 내용(또는 공유한 내용)을 다른 내용으로 바꿔 저장할 때 한 번 확인 */
+  if (inputEl) {
+   var iso = todayIso(), bucket = readAll(), prev = bucket[iso];
+   var draft = String(inputEl.value || '').replace(/\r\n/g, '\n');
+   if (prev && String(prev.text || '').trim() && draft.trim() && String(prev.text || '') !== draft && window.__b143Confirm) {
+    var shared = Number(prev.sharedAt) > 0;
+    window.__b143Confirm.ask({
+     title: '경건의 시간을 바꿀까요?',
+     message: shared ? '이미 공유한 내용이에요. 바꾸면 다음에 공유할 때 새 내용이 나가요.' : '이미 저장한 내용이 있어요. 새 내용으로 바꾸면 지난 내용은 사라져요.',
+     okText: '바꾸기', cancelText: '취소'
+    }).then(function (ok) { if (ok) saveTodayToStorage(true); });
+    return true;
+   }
+  }
   return saveTodayToStorage(true);
  }
  /* ── 공유 / 클립보드 ────────────────────────────────────────────────────────── */
@@ -35117,6 +35775,8 @@ var jumpBtn = el('qtJumpBtn');
   /* 78판 — 공유 직전에 현재 입력 내용을 자동 저장 ([저장]과 같은 로직·같은 항목 보존: updatedAt·ref·versesText·verseKeys) */
   saveTodayToStorage(false);
   var map = readAll(), e = map[todayIso()];
+  /* 143판 — 공유한 항목 표시(sharedAt) — 다음에 바꿀 때 확인창 문구에 씀 */
+  if (e) { e.sharedAt = Date.now(); writeAll(map); }
   shareEntry({ date: todayIso(), ref: (e && e.ref) || todayFileRef(), text: text });
  }
  /* ── 이전 묵상 보기 창 ──────────────────────────────────────────────────────── */
@@ -35244,6 +35904,23 @@ var jumpBtn = el('qtJumpBtn');
   return e;
  }
  function saveDetail() {
+  /* 143판 — 기록 창에서 이미 저장된 내용을 다른 내용으로 바꿔 저장할 때 한 번 확인 */
+  if (detailDate) {
+   var ta = el('qtHistText');
+   var bucket = readAll(), cur = bucket[detailDate];
+   if (ta && cur) {
+    var draft = String(ta.value || '').replace(/\r\n/g, '\n');
+    if (String(cur.text || '').trim() && draft.trim() && String(cur.text || '') !== draft && window.__b143Confirm) {
+     var shared = Number(cur.sharedAt) > 0;
+     window.__b143Confirm.ask({
+      title: '경건의 시간을 바꿀까요?',
+      message: shared ? '이미 공유한 내용이에요. 바꾸면 다음에 공유할 때 새 내용이 나가요.' : '이미 저장한 내용이 있어요. 새 내용으로 바꾸면 지난 내용은 사라져요.',
+      okText: '바꾸기', cancelText: '취소'
+     }).then(function (ok) { if (ok) saveDetailToStorage(true); });
+     return;
+    }
+   }
+  }
   saveDetailToStorage(true);
  }
  function onBodyClick(e) {
@@ -37639,7 +38316,7 @@ dialog.b33-color-dialog .b33c-apply{
    try { var f = window.__b66FilePlanToday && window.__b66FilePlanToday(); if (f && f.has && f.text) ref = String(f.text); } catch (er) {}
   }
   if (!ref && prev) ref = prev.ref || '';
-  map[iso] = {
+  var b143entry = {
    date: iso,
    ref: ref,
    text: out,
@@ -37647,10 +38324,31 @@ dialog.b33-color-dialog .b33c-apply{
    verseKeys: (keys && keys.length) ? keys.slice().sort() : [],
    updatedAt: Date.now()
   };
+  /* 143판 — 이미 공유한 항목이면 공유 표시 유지 */
+  if (prev && Number(prev.sharedAt) > 0) b143entry.sharedAt = Number(prev.sharedAt);
+  map[iso] = b143entry;
   if (!writeMap(map)) return false;
   var inp = el('qtJournalInput');
   if (inp) inp.value = out;
   return true;
+ }
+ /* 143판 — 구절 선택으로 바꾸기 전에 '어떻게 바뀔지'만 미리 계산(저장 안 함) */
+ function previewVerses(newText, keys) {
+  var iso = todayIso();
+  var map = readMap();
+  var prev = map[iso] || null;
+  var base = currentDraftText(prev);
+  var oldV = prev && typeof prev.versesText === 'string' ? prev.versesText : '';
+  var out;
+  var idx = oldV ? base.indexOf(oldV) : -1;
+  if (oldV && idx >= 0) {
+   var rest = base.slice(idx + oldV.length);
+   if (rest.charAt(0) === '\n') rest = rest.slice(1);
+   out = base.slice(0, idx) + newText + '\n' + rest;
+  } else {
+   out = base ? (newText + '\n' + base) : (newText + '\n');
+  }
+  return { text: out, versesText: newText, prev: prev };
  }
  /* 말씀 블록 바로 아랫줄(줄바꿈 뒤) 위치 */
  function cursorPosIn(text, versesText) {
@@ -38073,6 +38771,24 @@ dialog.b33-color-dialog .b33c-apply{
   chosen.sort(function (a, b) { return (a.b - b.b) || (a.c - b.c) || (a.v - b.v); });
   var vt = textFromItems(chosen);
   if (!vt) return false;
+  /* 143판 — 이미 저장된(또는 공유한) 내용을 구절 선택으로 바꿀 때 한 번 확인 */
+  if (!window.__b143QtBypass && window.__b143Confirm) {
+   var pv = previewVerses(vt, chosenKeys);
+   var prv = pv && pv.prev;
+   if (prv && String(prv.text || '').trim() && (String(prv.text || '') !== pv.text || String(prv.versesText || '') !== pv.versesText)) {
+    var shared = Number(prv.sharedAt) > 0;
+    window.__b143Confirm.ask({
+     title: '경건의 시간을 바꿀까요?',
+     message: shared ? '이미 공유한 내용이에요. 바꾸면 다음에 공유할 때 새 내용이 나가요.' : '이미 저장한 내용이 있어요. 새 내용으로 바꾸면 지난 내용은 사라져요.',
+     okText: '바꾸기', cancelText: '취소'
+    }).then(function (ok) {
+     if (!ok) return;
+     window.__b143QtBypass = true;
+     try { submitPicker(); } finally { window.__b143QtBypass = false; }
+    });
+    return 'confirm';
+   }
+  }
   if (!applyVerses(vt, chosenKeys)) { toast('묵상 기록을 저장하지 못했습니다'); return false; }
   closePicker();
   stateAfterDialogInsert(chosenKeys, vt);
@@ -56201,11 +56917,11 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
 }
 </style>
 <style id="book126-tts-style">
-/* ── 126판 (v98) — 듣기(TTS) 창: 누적 취침 타이머 · 5버튼 글씨 크기 통일 ─────────────
-   ① 취침 타이머 [타이머] 버튼 — 하단 줄 [1절부터] 바로 왼쪽, 같은 둥근 알약(높이 24px).
+/* ── 126판 (v98) — 듣기(TTS) 창: 누적 타이머 · 5버튼 글씨 크기 통일 ─────────────
+   ① 타이머 [타이머] 버튼 — 하단 줄 [1절부터] 바로 왼쪽, 같은 둥근 알약(높이 24px).
       꺼짐: #eef5ef / #c8d6cc / #2e5b47 · 켜짐: #fff1e3 / #e8ad76 / #8a4b12 + 남은 시간.
       팝업(#bibleTtsTimerPop)은 듣기 창(position:fixed) 바로 위(absolute bottom:100%+8px).
-      연주황 추가 버튼 [+10분] [+30분] [+1시간] · 우측 [해제].
+      연주황 추가 버튼 [+1분] [+5분] [+10분] [+30분] [+60분] · 우측 [해제].
    ② 듣기 창 상단 5버튼(▶ 장 듣기 · Ⅱ 일시정지 · ■ 정지 · 장반복 · 연속듣기)의 글씨 크기를
       390·360 모두에서 정확히 같은 12px 로 통일합니다(연속듣기만 15px 로 크던 것을 고침).
       모두 같은 flex:1 폭 · 1줄 유지 · 잘림/줄바꿈 0. */
@@ -56453,12 +57169,12 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
 
 </script>
 <script id="book126-tts-js">
-/* ── 126판 (v98) — 듣기(TTS) 창 누적 취침 타이머 ─────────────────────────────────
+/* ── 126판 (v98) — 듣기(TTS) 창 누적 타이머 ─────────────────────────────────
    사용자 확정(2026-12-23 #18196 · #18207 · #18231):
      · 듣기 창 하단 줄 [1절부터] 바로 왼쪽에 [타이머] — 듣기 창 높이는 0px 증가.
      · [타이머]를 누르면 듣기 창 바로 위에 팝업(바깥 탭·재탭 닫힘):
-       상단 `취침 타이머` + 남은 시간(예: `1시간 10분 00초 정지` / `꺼짐`) + [해제],
-       하단 [+10분] [+30분] [+1시간] — 누를 때마다 누적 추가(연주황).
+       상단 `타이머` + 남은 시간(예: `1시간 10분 00초 정지` / `꺼짐`) + [해제],
+       하단 [+1분] [+5분] [+10분] [+30분] [+60분] — 누를 때마다 누적 추가(연주황).
      · 듣기 재생 중(머리말 [■ 듣는 중] aria-pressed=true)일 때만 카운트다운.
        일시정지하면 같이 멈추고, 이어 듣기/재생하면 남은 시간부터 이어서 감소.
        [■ 정지]·재생 중 머리말 정지로 완전히 멈추면 타이머를 해제합니다.
@@ -56515,7 +57231,7 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   timerBtn.setAttribute('aria-pressed','false');
   timerBtn.setAttribute('aria-expanded','false');
   timerBtn.setAttribute('aria-controls','bibleTtsTimerPop');
-  timerBtn.setAttribute('aria-label','취침 타이머');
+  timerBtn.setAttribute('aria-label','타이머');
  }
  if(!foot){
   foot=document.createElement('div');
@@ -56537,18 +57253,21 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   pop.id='bibleTtsTimerPop';
   pop.className='b126-tts-timer-pop';
   pop.setAttribute('role','dialog');
-  pop.setAttribute('aria-label','취침 타이머');
+  pop.setAttribute('aria-label','타이머');
   pop.hidden=true;
   pop.innerHTML=''+
    '<div class="b126-tts-timer-head">'+
-    '<span class="b126-tts-timer-title">취침 타이머</span>'+
+    '<span class="b126-tts-timer-title">타이머</span>'+
     '<span id="bibleTtsTimerRemain" aria-live="polite">꺼짐</span>'+
     '<button type="button" id="bibleTtsTimerClear">해제</button>'+
+    '<button type="button" id="bibleTtsTimerClose" class="b143-timer-close" aria-label="타이머 창 닫기">닫기</button>'+
    '</div>'+
    '<div class="b126-tts-timer-adds">'+
+    '<button type="button" class="b126-tts-timer-add" data-min="1">+1분</button>'+
+    '<button type="button" class="b126-tts-timer-add" data-min="5">+5분</button>'+
     '<button type="button" class="b126-tts-timer-add" data-min="10">+10분</button>'+
     '<button type="button" class="b126-tts-timer-add" data-min="30">+30분</button>'+
-    '<button type="button" class="b126-tts-timer-add" data-min="60">+1시간</button>'+
+    '<button type="button" class="b126-tts-timer-add" data-min="60">+60분</button>'+
    '</div>';
  }
  if(!pop.isConnected) panel.appendChild(pop);
@@ -56581,7 +57300,7 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   timerBtn.classList.toggle('is-on',active);
   timerBtn.setAttribute('aria-pressed',active?'true':'false');
   timerBtn.setAttribute('aria-expanded',popOpen?'true':'false');
-  timerBtn.setAttribute('aria-label',active?('취침 타이머 '+fmtKo(remainingMs)+' 남음'):'취침 타이머');
+  timerBtn.setAttribute('aria-label',active?('타이머 '+fmtKo(remainingMs)+' 남음'):'타이머');
   if(pop) pop.hidden=!popOpen;
   if(force||key!==lastPaintKey){
    lastPaintKey=key;
@@ -56634,8 +57353,8 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   window.__b126Timer.expires=expires;
   /* 듣기 정지 — 엔진 [■ 정지] (TTS cancel · 패널 닫힘 · 이어듣기 저장 삭제) */
   try{ stop.click(); }catch(e){}
-  try{ status.textContent='취침 타이머가 끝나 듣기를 정지했습니다.'; }catch(e){}
-  showToast('취침 타이머가 끝나 듣기를 정지했습니다.');
+  try{ status.textContent='타이머가 끝나 듣기를 정지했습니다.'; }catch(e){}
+  showToast('타이머가 끝나 듣기를 정지했습니다.');
 }
 
  function tick(){
@@ -56677,6 +57396,11 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
   if(t.closest('#bibleTtsTimerClear')){
    try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
    clear('release',true);    /* 팝업은 열어 둔 채 꺼짐 표시 */
+   return;
+  }
+  if(t.closest('#bibleTtsTimerClose')){
+   try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+   closePop();               /* 143판 — 타이머는 그대로 두고 창만 닫기 */
    return;
   }
  });
@@ -57235,6 +57959,45 @@ dialog#b136OverwriteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  var COUNT_KEY='globalBibleOverwriteCountV1';
  var BUILTIN={KRV:'개역개정',KRV_OLD:'개역한글'};
  var DIALOG_ID='b136OverwriteDialog';
+ /* 143판 — 추가 번역본(custom_) 덮어쓰기 직전 원본 백업 (IndexedDB · 번역본 id 별 1개) */
+ var CUSTOM_BACKUP_DB='globalBibleCustomOverwriteBackupsV1', CUSTOM_BACKUP_STORE='backups';
+ function cbOpen(){
+  return new Promise(function(resolve,reject){
+   var req=indexedDB.open(CUSTOM_BACKUP_DB,1);
+   req.onupgradeneeded=function(){ if(!req.result.objectStoreNames.contains(CUSTOM_BACKUP_STORE)) req.result.createObjectStore(CUSTOM_BACKUP_STORE,{keyPath:'id'}); };
+   req.onsuccess=function(){ resolve(req.result); };
+   req.onerror=function(){ reject(req.error||new Error('IndexedDB 오류')); };
+  });
+ }
+ function cbGet(id){
+  return cbOpen().then(function(db){ return new Promise(function(resolve,reject){
+   var rq=db.transaction(CUSTOM_BACKUP_STORE,'readonly').objectStore(CUSTOM_BACKUP_STORE).get(id);
+   rq.onsuccess=function(){ resolve(rq.result||null); };
+   rq.onerror=function(){ reject(rq.error); };
+  }); });
+ }
+ function cbPut(rec){
+  return cbOpen().then(function(db){ return new Promise(function(resolve,reject){
+   var tx=db.transaction(CUSTOM_BACKUP_STORE,'readwrite');
+   tx.objectStore(CUSTOM_BACKUP_STORE).put(rec);
+   tx.oncomplete=function(){ resolve(); };
+   tx.onerror=function(){ reject(tx.error); };
+  }); });
+ }
+ function cbDel(id){
+  return cbOpen().then(function(db){ return new Promise(function(resolve,reject){
+   var tx=db.transaction(CUSTOM_BACKUP_STORE,'readwrite');
+   tx.objectStore(CUSTOM_BACKUP_STORE).delete(id);
+   tx.oncomplete=function(){ resolve(); };
+   tx.onerror=function(){ reject(tx.error); };
+  }); });
+ }
+ function backupVersesOf(arr){
+  var out=[],i,r;
+  if(!Array.isArray(arr)) return out;
+  for(i=0;i<arr.length;i++){ r=arr[i]; if(r) out.push({b:Number(r.b),c:Number(r.c),v:Number(r.v),t:String(r.t==null?'':r.t)}); }
+  return out;
+ }
 
  function $(id){return document.getElementById(id);}
  function tidy(s){return String(s==null?'':s).replace(/\s+/g,' ').trim();}
@@ -57475,6 +58238,14 @@ dialog#b136OverwriteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    dl.setAttribute('data-act','delete');
    dl.setAttribute('aria-label',(t.name||'')+' 삭제');
    dl.addEventListener('click',function(){deleteCustom(t);});
+   if(n>0){
+    row.classList.add('b136-row-mod');
+    var rs=makeBtn('b136-restore','원래대로');
+    rs.setAttribute('data-act','restore');
+    rs.setAttribute('aria-label',(t.name||'')+' 원래대로');
+    rs.addEventListener('click',function(){ restoreCustom(t.id); });
+    acts.appendChild(rs);
+   }
    acts.append(ow,rn,dl);
    row.append(info,acts);
    list.appendChild(row);
@@ -57488,6 +58259,8 @@ dialog#b136OverwriteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(!t)return;
   if(!confirm("'"+t.name+"' 번역본을 삭제할까요?"))return;
   Promise.resolve().then(function(){return deleteCustomTranslation(t.id);}).then(function(){
+   try{return cbDel(t.id);}catch(e){}
+  }).then(function(){
    try{customTranslations=customList().filter(function(x){return x.id!==t.id;});}catch(e){}
    setCount(t.id,0);
    refreshTranslationOptions();
@@ -57538,6 +58311,11 @@ dialog#b136OverwriteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    var item=t.item||customItem(id);
    if(!item)throw new Error('대상 번역본을 찾지 못했습니다.');
    var old=item.verses;
+   /* 143판 — 덮어쓰기 직전 원본을 IndexedDB 에 백업(id 별 1개 · 이미 있으면 그대로 둠) */
+   try{
+    var prevBk=await cbGet(id);
+    if(!prevBk){ await cbPut({id:id, name:item.name||'', verses:backupVersesOf(old), backedUpAt:Date.now()}); }
+   }catch(_eBk){}
    item.verses=verses;
    try{await saveCustomTranslation(item);}
    catch(err){item.verses=old;throw err;}
@@ -57563,6 +58341,30 @@ dialog#b136OverwriteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   }catch(err){
    try{console.error('원래대로 되돌리기 실패',err);}catch(_){}
    setUploadStatus('원래대로 되돌리지 못했습니다: '+errText(err));
+  }
+ }
+
+ /* 143판 — 추가 번역본(custom_) 원래대로: 덮어쓰기 전 백업 본문으로 되돌리고 수정 N회 0 · 배지 제거 */
+ async function restoreCustom(id){
+  var item=customItem(id);
+  if(!item){ var _ti=targetInfo(id); item=_ti&&_ti.item?_ti.item:null; }
+  var name=(item&&item.name)||'추가 번역본';
+  if(!item){ setUploadStatus('원래대로 되돌릴 번역본을 찾지 못했습니다.'); return false; }
+  try{
+   var bk=await cbGet(id);
+   if(!bk||!Array.isArray(bk.verses)||!bk.verses.length) throw new Error('덮어쓰기 전 백업이 없습니다.');
+   var old=item.verses;
+   item.verses=normalizeVerses(bk.verses);
+   try{ await saveCustomTranslation(item); }catch(err){ item.verses=old; throw err; }
+   setCount(id,0);
+   try{ await cbDel(id); }catch(_eD){}
+   afterOverwrite(id);
+   setUploadStatus("'"+name+"' 추가 번역본을 원래 본문으로 되돌렸습니다.");
+   return true;
+  }catch(err){
+   try{console.error('추가 번역본 원래대로 실패',err);}catch(_){}
+   setUploadStatus('원래대로 되돌리지 못했습니다: '+errText(err));
+   return false;
   }
  }
 
@@ -57957,7 +58759,7 @@ dialog#b136OverwriteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   countOf:countOf,setCount:setCount,
   open:openModal,close:closeModal,
   parseOne:parseOne,diffCount:diffCount,
-  apply:applyOverwrite,restoreBuiltin:restoreBuiltin,
+  apply:applyOverwrite,restoreBuiltin:restoreBuiltin,restoreCustom:restoreCustom,customBackup:cbGet,backupDb:CUSTOM_BACKUP_DB,
   renderList:renderList,findExistingForFile:findExistingForFile,
   targetInfo:targetInfo,dialog:function(){return dlg;},
   state:function(){return state;}
@@ -58987,7 +59789,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
 <script id="book139-js">
 /* ── 139판 (v111 · 2026-12-25) ────────────────────────────────────────────────
    사용자 요청(2026-12-25 19:25): "좋아 그럼 앱도 수정해야지?"
-     + 140판: 읽기 방식에서 폴더 읽기를 걷어 내고 휴대폰 음성읽기 · 낭독 오디오팩 두 가지만 남김
+     + 140판: 읽기 방식에서 폴더 읽기를 걷어 내고 휴대폰 음성 듣기 · 낭독 오디오팩 두 가지만 남김
      + 추가(19:28): 설정 글자 색 네모칸을 대조1 글자 네모칸과 같은 열로
      + 최종(19:38): 글자 크기 → 글자 색 → (구분선) → 대조 글자 → 대조1·2 글자 색 → (구분선) → 줄 간격
 
@@ -59002,7 +59804,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
      ③ 설정 > 읽기 방식 > 낭독 오디오팩 패널
         [＋ 오디오 ZIP 추가](여러 개) · 진행 상태 · 설치된 권 목록(권·목소리·장수·용량·[삭제] 확인 창) ·
         녹음 음성 우선 재생 토글(기본 켜짐) · 다른 번역본에서도 개역한글 낭독 토글 ·
-        "저장 위치: 앱 내부 저장소 (앱을 다시 열어도 유지됨) · 오디오가 없는 장은 휴대폰 음성읽기로 자동 이어 읽어요."
+        "저장 위치: 앱 내부 저장소 (앱을 다시 열어도 유지됨) · 오디오가 없는 장은 휴대폰 음성 듣기로 자동 이어 읽어요."
      ④ 듣기 연동 — pack 모드에서 오디오가 있는 장은 HTMLAudioElement(URL.createObjectURL)로 재생.
         manifest 시간표로 timeupdate + requestAnimationFrame 싱크:
         0 <= t < 1절 start → 장 제목 인트로(노란 박스 없음), verses[i].start <= t < verses[i+1].start(또는 duration)
@@ -59010,7 +59812,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
         일시정지 · 이어 듣기 · 정지 · 배속(#bibleTtsRate → playbackRate) · 절 탭 점프 · 이전/다음 절 ·
         장 끝 → 다음 장(오디오 있으면 이어 재생, 없으면 기존 TTS 연속듣기로 넘김) · MediaSession ·
         ObjectURL 누수 방지. 오디오가 없는 장은 기존 TTS 엔진을 한 글자도 고치지 않고 그대로 씁니다.
-     ⑤ 이어듣기 저장(globalBibleTtsResumeV1) · 장반복 · 취침 타이머 · 화면 꺼짐 방지 등 41·99~103·106·126판
+     ⑤ 이어듣기 저장(globalBibleTtsResumeV1) · 장반복 · 타이머 · 화면 꺼짐 방지 등 41·99~103·106·126판
         바깥 장치들과는 header aria-pressed / .tts-speaking / 상태 문구로 그대로 맞물립니다. */
 (function(){
  'use strict';
@@ -59267,6 +60069,16 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   renderProgress();
  }
 
+ function confirmPackOverwrite(bookLabel){
+  if(window.__b143Confirm&&typeof window.__b143Confirm.ask==='function'){
+   return window.__b143Confirm.ask({
+    title:'오디오팩 덮어쓰기',
+    message:'이미 있는 '+bookLabel+' 오디오팩이 있어요. 덮어쓸까요?',
+    okText:'덮어쓰기', cancelText:'취소'
+   });
+  }
+  return Promise.resolve(true);
+ }
  async function installZipFile(file, onProgress){
   var fileName=(file&&file.name)||'오디오팩';
   if(!file||!file.size) throw new Error('파일이 비어 있습니다.');
@@ -59296,6 +60108,11 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   var bookIndex=manifest.bookIndex;
   var existing=null;
   try{ existing=await idbGet('packs', bookIndex); }catch(e){}
+  /* 143판 — 같은 성경(bookIndex) 오디오팩이 이미 있으면 한 번 확인 */
+  if(existing){
+   var okOw=await confirmPackOverwrite(String(manifest.book||existing.book||'이'));
+   if(!okOw){ return {cancelled:true, book:String(manifest.book||existing.book||''), bookIndex:bookIndex}; }
+  }
   var oldChapters=(existing&&existing.chaptersMeta)?existing.chaptersMeta.map(function(c){return c.chapter;}):null;
   var chs=manifest.chapters.slice().sort(function(a,b){ return a.chapter-b.chapter; });
   var total=chs.length;
@@ -59342,7 +60159,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   var files=Array.prototype.slice.call(fileList||[]);
   progressEntries=[]; progressLog=[];
   renderProgress();
-  var results=[], errors=[];
+  var results=[], errors=[], cancelledCount=0;
   for(var i=0;i<files.length;i++){
    var f=files[i];
    try{
@@ -59351,6 +60168,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
      else if(p.phase==='save') setRunLine(p.book+' 1~'+p.total+'장 저장 중... ('+(p.index+1)+'/'+p.total+'장)');
      if(onProgress) onProgress(p, i, files.length);
     });
+    if(pack&&pack.cancelled){ cancelledCount++; pushLine('ok','취소 — '+pack.book+' 오디오팩은 그대로 두었습니다.'); continue; }
     results.push(pack);
     pushLine('ok','✓ '+pack.book+' 저장 완료 — '+pack.voiceLabel+' · '+pack.chapterCount+'장 · '+pack.verseCount+'절 · '+fmtMB(pack.totalBytes));
    }catch(e){
@@ -59361,7 +60179,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   }
   await refreshPacks();
   if(results.length){ setMode('pack', true); }      /* ZIP 설치 시 자동 활성 */
-  return {packs:results, errors:errors};
+  return {packs:results, errors:errors, cancelled:cancelledCount};
  }
  function normalizeFileLabel(f){ return (f&&f.name)||'파일'; }
 
@@ -59395,7 +60213,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  }
 
  /* ════════════════════════════════════════════════════════════════════════
-    읽기 방식 (휴대폰 음성읽기 / 낭독 오디오팩) · 환경 설정
+    읽기 방식 (휴대폰 음성 듣기 / 낭독 오디오팩) · 환경 설정
     ════════════════════════════════════════════════════════════════════════ */
  function modeBox(){ return $('audioModeBox'); }
  function modeRadios(){
@@ -59599,7 +60417,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(idx>=0&&S.meta&&S.meta.verses[idx]){
    var v=S.meta.verses[idx].verse;
    var row=rowForVerse(v);
-   if(row){ markSpeaking(row); if(!opts.noScroll){ try{ row.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} } }
+   if(row){ markSpeaking(row); if(!opts.noScroll){ try{ if(window.__b142Center) window.__b142Center.follow(row); else row.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} } }
    if(S.running&&!S.paused) setStatus(playingStatus(v));
   }
  }
@@ -59778,7 +60596,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   S.pendingVerse=0; S.index=idx;
   clearHighlight();
   var row=rowForVerse(v);
-  if(row){ markSpeaking(row); try{ row.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
+  if(row){ markSpeaking(row); try{ if(window.__b142Center) window.__b142Center.follow(row); else row.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
   if(S.running&&!S.paused) setStatus(playingStatus(v));
   else setStatus('선택한 절부터 이어 듣습니다.');
   return true;
@@ -59792,7 +60610,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   S.index=0;
   clearHighlight();
   var row=rowForVerse(vs[0].verse);
-  if(row){ markSpeaking(row); try{ row.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
+  if(row){ markSpeaking(row); try{ if(window.__b142Center) window.__b142Center.follow(row); else row.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
   if(S.paused){
    S.paused=false; syncButtons(); updateMediaSessionState();
    setStatus('멈춘 부분부터 이어 듣는 중입니다.');
@@ -59843,8 +60661,47 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  /* ── 장 끝 → 다음 장(오디오 이어 재생 또는 TTS 연속듣기로 넘김) ─────────── */
  function onEnded(){
   if(!S.active) return;
-  if(S.continuous){ goNextContinuous(); return; }
+  /* 143판 — 범위 × 반복 여섯 조합 */
+  var act=(window.__b143Listen&&window.__b143Listen.endAction)?window.__b143Listen.endAction():'stop';
+  if(act==='repeat'){ repeatChapter(); return; }
+  if(act==='next'){ goNextContinuous(); return; }
+  if(act==='jump-book-start'||act==='jump-bible-start'){ goJumpChapter(act); return; }
   finishSession();
+ }
+ /* 143판 — 현재장+반복: 끝난 장을 1절부터 다시 재생 */
+ function repeatChapter(){
+  var vs=versesOf(); if(!vs.length){ finishSession(); return; }
+  S.pendingVerse=0; S.index=0;
+  seekTo(vs[0].start);
+  clearHighlight();
+  var row=rowForVerse(vs[0].verse);
+  if(row){ markSpeaking(row); try{ if(window.__b142Center) window.__b142Center.follow(row); else row.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} }
+  if(S.running&&!S.paused){
+   setStatus(playingStatus(vs[0].verse));
+   if(S.audio&&S.audio.readyState>=1) startPlayback(S.token);
+  }
+ }
+ /* 143판 — 현재성경+반복(이 성경 1장) · 전체+반복(창세기 1장)으로 옮겨 계속 */
+ function goJumpChapter(act){
+  var token=S.token;
+  var nb=act==='jump-bible-start'?1:S.bookIndex, nc=1;
+  S.navigating=true;
+  setStatus('다음 장으로 이동하여 연속해서 듣습니다…');
+  if(S.audio){ try{ S.audio.pause(); }catch(e){} }
+  try{ if(typeof window.__bibleJumpToChapter==='function') window.__bibleJumpToChapter(nb,nc); }catch(e){}
+  var jPrefix=nb+':1:', jTries=0;
+  setTimeout(function pollJump(){
+   if(token!==S.token||!S.active){ return; }
+   var first=document.querySelector('#verses .verse');
+   var ok=!!(first&&first.dataset&&String(first.dataset.verseKey||'').indexOf(jPrefix)===0);
+   if(!ok&&jTries<1200){ jTries+=40; setTimeout(pollJump,40); return; }
+   S.navigating=false;
+   if(token!==S.token||!S.active) return;
+   var b=currentBook(), c=currentChapter();
+   var avail=audioAvailable(b,c);
+   if(avail){ beginChapter(b, c, 0, {continuous:true, render:true}); return; }
+   handoverToTTS();
+  },120);
  }
  function goNextContinuous(){
   var nextBtn=$('next');
@@ -59895,7 +60752,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   var b=currentBook(), c=currentChapter();
   if(b!==S.bookIndex||c!==S.chapter){
    if(S.navigating) return;
-   if(S.continuous){
+   if(window.__b143Listen?window.__b143Listen.wantsContinue():S.continuous){
     if(audioAvailable(b,c)){ beginChapter(b, c, 0, {continuous:true, render:false}); return; }
     handoverToTTS(); return;
    }
@@ -60099,7 +60956,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
     syncModePanels();
    });
   }
-  if(rateSel) rateSel.addEventListener('change', function(){ if(S.audio){ try{ S.audio.playbackRate=rateNow(); }catch(e){} } });
+  if(rateSel){ ['input','change'].forEach(function(_ev){ rateSel.addEventListener(_ev, function(){ if(S.audio){ try{ S.audio.playbackRate=rateNow(); }catch(e){} } }); }); }
   syncModePanels();
   paintPrefs();
  }
@@ -60182,7 +61039,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    사용자 요청(2026-12-25 23:15)
      "성경 앱에서 설정창 안에 글자들이 각 부분에 맞게 크기들이 서로 같으면 좋겠어.
       큰제목들끼리, 작은제목들끼리, 세부항목들끼리... 확인해서 수정해줘."
-   + 추가(23:16): 읽기 방식에서 폴더 읽기 완전 제거 — 휴대폰 음성읽기 · 낭독 오디오팩 두 가지만
+   + 추가(23:16): 읽기 방식에서 폴더 읽기 완전 제거 — 휴대폰 음성 듣기 · 낭독 오디오팩 두 가지만
    + 추가(23:21): 설치된 오디오팩도 `추가 번역본`처럼 한 줄 요약 바 + [관리 ›] 창(#audioPackModal)
    + 추가(23:23): 줄 간격 위 구분선은 옅은 선(2px #F0B66D) · 줄 간격 아래는 진한 주황(3px #E58E2B)
 
@@ -60194,7 +61051,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
       L3 항목 라벨        13px / 600   글자 크기 · 글자 색 · 대조 글자 · 대조1·2 글자 · 줄 간격 ·
                                       바탕색 직접 선택 · 짝수절/선택절 · 선택박스 유지 · 음성 목소리 ·
                                       읽기 속도 · 기본 번역본 · 개역개정/개역한글 · 추가 번역본 관리 이름 ·
-                                      글씨체 이름 · 휴대폰 음성읽기 · 낭독 오디오팩 · 녹음 음성 우선 재생 ·
+                                      글씨체 이름 · 휴대폰 음성 듣기 · 낭독 오디오팩 · 녹음 음성 우선 재생 ·
                                       다른 번역본에서도 개역한글 낭독 · 앱 버전 값 · 설치된 권 이름
       L4 세부 설명·안내    11.5px / 500 sg-desc · setting-help · 토글 설명 · 저장 위치 · 기본 본문 ·
                                       용량/장수 메타 · 글씨체 미리보기 · 막대 양 끝 수치 · (ZIP · 영구 저장)
@@ -60687,7 +61544,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  window.__b140={
-  installed:true, version:'141판 (v113)',
+  installed:true, version:'143판 (v115)',
   openModal:openModal, closeModal:closeModal,
   render:renderAll, filter:applyFilter,
   packsNow:packsNow
@@ -60696,6 +61553,885 @@ dialog#audioPackModal:focus{outline:none!important}
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
  else boot();
  window.addEventListener('load', function(){ renderAll(); }, {once:true});
+})();
+</script>
+<script id="book142-js">
+/* ── 142판 (v114 · 2026-12-26 밤 · 2026-12-27 04:50 변경) — 항목 1~10, 12 중 JS 쪽 ──
+   ③ 상단 [설정] — 설정 창(#settings)이 열려 있으면 한 번 더 누를 때 설정 창을 닫습니다(showTab('read')).
+      (열려 있는 동안의 붉은 계열 3D 모양은 v142 CSS)
+   ④~⑧ 듣기 방식 카드(.b142-audio-card) — 지금 고른 읽기 방식(phone/pack) 카드에 is-active.
+   ⑥ 음성 속도 — #bibleTtsRate(range 0.7~1.5, step 0.05) 하나를 설정의 '음성 속도' 컨트롤
+      (글자 크기 #b137FontRow .b137-ctrl 과 같은 모양: ◀ 게이지+노브 ▶ · 양 끝 0.7×/1.5×)이
+      읽고 씁니다. 바꿀 때마다 input/change 이벤트 → TTS 엔진(utterance.rate · 재생 중이면 읽던
+      자리부터 새 속도로)과 낭독 오디오팩(audio.playbackRate)이 즉시 따라갑니다.
+      저장 키는 141판 그대로 'globalBibleTtsRateV1'.
+   ⑫ 듣기 중 노란 박스(.tts-speaking) 세로 가운데 스크롤 — 위 경계 = 고정 줄(#read > .controls)의
+      아래쪽, 아래 경계 = #bibleTtsPanel 위쪽(getBoundingClientRect 실측 — 141판 하단 바 그대로),
+      400ms ease-out. 손으로 스크롤(터치·휠·키) 뒤 2.5초 동안은 끌어오지 않고 다음 절 전환 때
+      다시 맞춥니다. 문서 처음(0)보다 위로는 스크롤하지 않습니다.
+   · 옛 목소리 저장값(globalBibleTtsVoiceV1)은 이제 쓰지 않으므로 처음 열 때 정리합니다.
+   · 항목 11(듣기 하단 바 4단 순환·속도 단추·팝오버)은 이번 판에 넣지 않았습니다 — 141판 듣기 바
+     (경 듣기 | 일시정지 | 정지 | 장반복 | 연속듣기)와 그 스크립트는 그대로입니다. */
+(function(){
+ 'use strict';
+ if(window.__b142) return;
+ window.__b142 = {installed:false};
+
+ var RATE_KEY='globalBibleTtsRateV1';
+ var OLD_VOICE_KEY='globalBibleTtsVoiceV1';
+
+ function $(id){ return document.getElementById(id); }
+
+ /* ════════════════════════════════════════════════════════════════════════
+    ⑥ 음성 속도 — #bibleTtsRate(range)와 설정 컨트롤
+    ════════════════════════════════════════════════════════════════════════ */
+ var R_MIN=0.7, R_MAX=1.5, R_STEP=0.05;
+ function rateInput(){ return $('bibleTtsRate'); }
+ function snapRate(v){
+  v=Number(v);
+  if(!isFinite(v)||v<=0) v=1;
+  v=Math.round((v-R_MIN)/R_STEP)*R_STEP+R_MIN;
+  v=Math.round(v*1000)/1000;
+  if(v<R_MIN-1e-9) v=R_MIN;
+  if(v>R_MAX+1e-9) v=R_MAX;
+  return Math.round(v*100)/100;
+ }
+ function fmtRate(v){
+  var s=(Math.round(v*100)/100).toFixed(2);
+  if(s.charAt(s.length-1)==='0') s=s.slice(0,-1);
+  return s;
+ }
+ function rateWord(v){
+  if(v<=0.825) return '느리게';
+  if(v<0.975) return '조금 느리게';
+  if(v<=1.025) return '보통';
+  if(v<1.25) return '조금 빠르게';
+  return '빠르게';
+ }
+ function currentRate(){ var inp=rateInput(); return snapRate(inp?inp.value:1); }
+ function paintGauge(gauge, fill, knob, ratio){
+  if(!gauge||!knob) return;
+  ratio=Math.max(0,Math.min(1,ratio));
+  var gw=gauge.clientWidth;
+  if(gw>0&&fill){
+   var kw=knob.offsetWidth||34;
+   var travel=Math.max(0,gw-kw);
+   var left=Math.round(ratio*travel*100)/100;
+   /* 143판 — book137-style 의 left:0!important · width:0!important 를 이기도록 important 로 */
+   knob.style.setProperty('left',left+'px','important');
+   fill.style.setProperty('width',Math.max(0,Math.round((left+kw/2)*100)/100)+'px','important');
+  }else if(fill){
+   fill.style.setProperty('width',(ratio*100)+'%','important');
+  }
+ }
+ function paintRate(){
+  var v=currentRate(), txt=fmtRate(v), w=rateWord(v);
+  var ratio=(R_MAX>R_MIN)?(v-R_MIN)/(R_MAX-R_MIN):0;
+  var badge=$('b142SpeedBadge'); if(badge) badge.textContent=w+' ('+txt+'×)';
+  var valEl=$('b142SpeedValue'); if(valEl) valEl.textContent=txt+'×';
+  var knob=$('b142SpeedKnob'); if(knob) knob.textContent=txt;
+  paintGauge($('b142SpeedGauge'), $('b142SpeedFill'), knob, ratio);
+  var dec=$('b142SpeedDec'), inc=$('b142SpeedInc');
+  if(dec) dec.disabled=(v<=R_MIN+1e-9);
+  if(inc) inc.disabled=(v>=R_MAX-1e-9);
+ }
+ function setRate(v){
+  var inp=rateInput(); if(!inp) return false;
+  var nv=snapRate(v);
+  var cur=snapRate(inp.value);
+  if(Math.abs(cur-nv)>1e-9){
+   inp.value=String(nv);
+   try{
+    inp.dispatchEvent(new Event('input',{bubbles:true}));
+    inp.dispatchEvent(new Event('change',{bubbles:true}));
+   }catch(e){}
+  }
+  paintRate();
+  return true;
+ }
+ function nudgeRate(dir){
+  var cur=currentRate();
+  return setRate(cur+(dir<0?-R_STEP:R_STEP));
+ }
+ function initRate(){
+  var inp=rateInput(); if(!inp) return;
+  var saved=null;
+  try{ saved=localStorage.getItem(RATE_KEY); }catch(e){}
+  var v=saved!=null&&saved!==''?parseFloat(saved):parseFloat(inp.value);
+  v=snapRate(v);
+  inp.value=String(v);
+  try{ localStorage.setItem(RATE_KEY, String(v)); }catch(e){}
+  paintRate();
+ }
+ function fromPointerX(gauge, knob, clientX){
+  var r=gauge.getBoundingClientRect(); if(r.width<=0) return R_MIN;
+  var kw=knob?(knob.offsetWidth||34):34;
+  var travel=Math.max(1,r.width-kw);
+  var x=clientX-r.left-kw/2;
+  var ratio=Math.max(0,Math.min(1,x/travel));
+  return R_MIN+ratio*(R_MAX-R_MIN);
+ }
+ function bindGaugeDrag(gauge, knob){
+  if(!gauge||gauge.__b142Drag) return;
+  gauge.__b142Drag=1;
+  var dragging=false;
+  gauge.addEventListener('pointerdown', function(e){
+   dragging=true;
+   try{ if(gauge.setPointerCapture) gauge.setPointerCapture(e.pointerId); }catch(_){}
+   try{ e.preventDefault(); }catch(_){}
+   setRate(fromPointerX(gauge, knob, e.clientX));
+  });
+  gauge.addEventListener('pointermove', function(e){
+   if(!dragging) return;
+   setRate(fromPointerX(gauge, knob, e.clientX));
+  });
+  function up(){ dragging=false; }
+  gauge.addEventListener('pointerup', up);
+  gauge.addEventListener('pointercancel', up);
+  gauge.addEventListener('lostpointercapture', up);
+ }
+
+ /* ════════════════════════════════════════════════════════════════════════
+    ⑫ 듣기 중 노란 박스 — 보이는 읽기 영역의 세로 가운데로 400ms ease-out
+    ════════════════════════════════════════════════════════════════════════ */
+ var cent={anim:0, animating:false, cooldownUntil:0, ignoreScrollUntil:0, follows:0, skipped:0, lastTarget:null, lastKey:''};
+ function bandTop(){
+  var c=document.querySelector('#read > .controls');
+  if(c){
+   var r=c.getBoundingClientRect();
+   if(r.height>4) return Math.max(0, Math.round(r.bottom+2));
+  }
+  var t=document.querySelector('nav.tabs');
+  if(t){ var rt=t.getBoundingClientRect(); if(rt.bottom>0) return Math.round(rt.bottom+2); }
+  return 0;
+ }
+ function bandBottom(){
+  var p=$('bibleTtsPanel');
+  if(p&&!p.hidden){
+   var r=p.getBoundingClientRect();
+   if(r.height>4&&r.top>0) return Math.min(window.innerHeight-4, Math.round(r.top-6));
+  }
+  return window.innerHeight-6;
+ }
+ function scrollTopNow(){ return window.scrollY||document.body.scrollTop||0; }
+ function maxScroll(){
+  var se=document.scrollingElement||document.body;
+  var sh=Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, se?se.scrollHeight:0);
+  return Math.max(0, sh - window.innerHeight);
+ }
+ function targetFor(row){
+  if(!row) return null;
+  var r=row.getBoundingClientRect();
+  var cy=r.top + r.height/2;
+  var mid=(bandTop()+bandBottom())/2;
+  var want=scrollTopNow() + (cy - mid);
+  return Math.max(0, Math.min(maxScroll(), Math.round(want)));
+ }
+ function cancelAnim(){
+  if(cent.anim){ try{ cancelAnimationFrame(cent.anim); }catch(e){} cent.anim=0; }
+  cent.animating=false;
+ }
+ function animateTo(y, ms, onDone){
+  cancelAnim();
+  var start=scrollTopNow();
+  var dist=y-start;
+  if(Math.abs(dist)<1){ if(onDone) onDone(); return; }
+  var t0=0;
+  cent.animating=true;
+  function step(ts){
+   if(!t0) t0=ts;
+   var p=Math.min(1,(ts-t0)/ms);
+   var e=1-Math.pow(1-p,3);
+   try{ window.scrollTo(0, Math.round(start+dist*e)); }catch(_){}
+   cent.ignoreScrollUntil=Date.now()+140;
+   if(p<1){ cent.anim=requestAnimationFrame(step); }
+   else{ cent.anim=0; cent.animating=false; cent.ignoreScrollUntil=Date.now()+180; if(onDone) onDone(); }
+  }
+  cent.anim=requestAnimationFrame(step);
+ }
+ function follow(row){
+  if(!row||!row.isConnected) return false;
+  var now=Date.now();
+  if(now<cent.cooldownUntil){ cent.skipped++; return false; }
+  var y=targetFor(row);
+  if(y==null) return false;
+  cent.lastTarget=y;
+  cent.lastKey=row.dataset?row.dataset.verseKey||'':'';
+  cent.follows++;
+  animateTo(y, 400, function(){
+   /* 스크롤이 시작되면 고정 머리줄이 낮아지며 보이는 영역의 가운데가 조금 올라갑니다(문서 맨 위 168 → 62 등).
+      그래서 끝난 뒤 한 번 더 재어 가운데와 4px 넘게 다르면 160ms 로 마저 맞춥니다. */
+   if(!row.isConnected||Date.now()<cent.cooldownUntil) return;
+   var y2=targetFor(row);
+   if(y2==null) return;
+   if(Math.abs(y2-scrollTopNow())>4){ cent.lastTarget=y2; animateTo(y2, 160); }
+  });
+  return true;
+ }
+ function userScroll(){ cent.cooldownUntil=Date.now()+2500; cancelAnim(); }
+ function bindUserScroll(){
+  ['touchstart','pointerdown'].forEach(function(t){
+   document.addEventListener(t, function(e){
+    var tg=e.target;
+    if(tg&&tg.closest&&tg.closest('button,input,select,textarea,a,label,dialog,#bibleTtsPanel,#hlStickyBar')) return;
+    userScroll();
+   }, {capture:true, passive:true});
+  });
+  document.addEventListener('wheel', function(){ userScroll(); }, {capture:true, passive:true});
+  document.addEventListener('keydown', function(e){
+   var k=e.key;
+   if(k===' '||k==='Spacebar'||k==='PageUp'||k==='PageDown'||k==='ArrowUp'||k==='ArrowDown'||k==='Home'||k==='End') userScroll();
+  }, true);
+  window.addEventListener('scroll', function(){
+   if(cent.animating) return;
+   if(Date.now()<cent.ignoreScrollUntil) return;
+   cent.cooldownUntil=Math.max(cent.cooldownUntil, Date.now()+1500);
+  }, {passive:true});
+ }
+
+ /* ════════════════════════════════════════════════════════════════════════
+    ③ 상단 [설정] — 설정이 열려 있으면 다시 누를 때 닫기
+    ════════════════════════════════════════════════════════════════════════ */
+ function settingsOpen(){
+  var s=$('settings');
+  return !!(s&&!s.classList.contains('hidden'));
+ }
+ function bindSettingsBtn(){
+  document.addEventListener('click', function(e){
+   var t=e.target;
+   if(!t||!t.closest) return;
+   var b=t.closest('.header-settings-btn[data-tab="settings"]');
+   if(!b) return;
+   if(!settingsOpen()) return;          /* 닫혀 있으면 원래 탭 열기(showTab('settings')) 그대로 */
+   try{ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }catch(_){}
+   try{ if(typeof window.showTab==='function') window.showTab('read'); }catch(_){}
+  }, true);
+ }
+
+ /* ════════════════════════════════════════════════════════════════════════
+    ④~⑧ 읽기 방식 카드 활성 표시 (휴대폰 음성 듣기 / 낭독 오디오팩)
+    ════════════════════════════════════════════════════════════════════════ */
+ function checkedAudioMode(){
+  var box=$('audioModeBox'); if(!box) return '';
+  var r=box.querySelector('input[name="bibleAudioMode"]:checked');
+  return r?r.value:'';
+ }
+ function paintAudioCards(){
+  var m=checkedAudioMode();
+  var pc=$('b142PhoneCard'), kc=$('b142PackCard');
+  if(pc) pc.classList.toggle('is-active', m==='phone');
+  if(kc) kc.classList.toggle('is-active', m==='pack');
+ }
+ function selectAudioMode(modeName){
+  var box=$('audioModeBox'); if(!box) return false;
+  var inp=box.querySelector('input[name="bibleAudioMode"][value="'+modeName+'"]');
+  if(!inp||inp.checked) return false;
+  inp.checked=true;
+  try{ inp.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){}
+  paintAudioCards();
+  return true;
+ }
+ function bindAudioCards(){
+  var box=$('audioModeBox'); if(!box) return;
+  var rs=box.querySelectorAll('input[name="bibleAudioMode"]');
+  for(var i=0;i<rs.length;i++) rs[i].addEventListener('change', paintAudioCards);
+  ['b142PhoneCard','b142PackCard'].forEach(function(id){
+   var card=$(id); if(!card) return;
+   card.addEventListener('click', function(e){
+    var t=e.target;
+    if(t&&t.closest&&t.closest('button,input,select,textarea,a,label')) return;
+    if(card.getAttribute('data-mode')) selectAudioMode(card.getAttribute('data-mode'));
+   });
+  });
+ }
+
+ /* ════════════════════════════════════════════════════════════════════════
+    시작 · 연결
+    ════════════════════════════════════════════════════════════════════════ */
+ function bind(){
+  bindSettingsBtn();
+  bindAudioCards();
+  paintAudioCards();
+  var ps=$('audioPackSettings');
+  if(ps&&typeof MutationObserver==='function'){
+   try{ new MutationObserver(paintAudioCards).observe(ps,{attributes:true,attributeFilter:['hidden']}); }catch(e){}
+  }
+  var inp=rateInput();
+  if(inp){
+   inp.addEventListener('input', paintRate);
+   inp.addEventListener('change', paintRate);
+  }
+  bindGaugeDrag($('b142SpeedGauge'), $('b142SpeedKnob'));
+  /* 설정 창이 보이기 시작하면 게이지 너비가 생기므로 노브 자리를 다시 잡습니다(숨은 동안에는 너비 0). */
+  var st=$('settings');
+  if(st&&typeof MutationObserver==='function'){
+   try{ new MutationObserver(function(){ if(!st.classList.contains('hidden')) paintRate(); }).observe(st,{attributes:true,attributeFilter:['class','style']}); }catch(e){}
+  }
+  window.addEventListener('resize', function(){ paintRate(); });
+  var sdec=$('b142SpeedDec'); if(sdec) sdec.addEventListener('click', function(e){ try{e.preventDefault();}catch(_){} nudgeRate(-1); });
+  var sinc=$('b142SpeedInc'); if(sinc) sinc.addEventListener('click', function(e){ try{e.preventDefault();}catch(_){} nudgeRate(1); });
+  bindUserScroll();
+ }
+
+ function boot(){
+  /* 옛 목소리 고르기 저장값은 이제 쓰지 않습니다(기본 목소리 자동 고정). */
+  try{ localStorage.removeItem(OLD_VOICE_KEY); }catch(e){}
+  initRate();
+  paintAudioCards();
+  bind();
+  window.__b142.installed=true;
+  window.__b142.ready=Date.now();
+ }
+
+ window.__b142Center={
+  follow:follow,
+  targetFor:targetFor,
+  band:function(){ return {top:bandTop(), bottom:bandBottom()}; },
+  state:cent,
+  cancel:cancelAnim
+ };
+ window.__b142.rate={
+  get:currentRate,
+  set:setRate,
+  fmt:fmtRate,
+  word:rateWord,
+  min:R_MIN, max:R_MAX, step:R_STEP
+ };
+ window.__b142.paintRate=paintRate;
+ window.__b142.paintAudioCards=paintAudioCards;
+ window.__b142.selectAudioMode=selectAudioMode;
+
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
+ else boot();
+ window.addEventListener('load', function(){ paintRate(); paintAudioCards(); }, {once:true});
+})();
+</script>
+<script id="book143-js">
+/* ── 143판 (v115 · 2026-12-27) — 시안 A~G 승인 반영 + 경건의 시간 확인창 · 타이머 칩 ──────
+   A  듣기 하단 바 새 설계 — 보이는 단추 5개(배속 · 재생/일시정지 · 범위 · 반복 · 닫기)가
+      141판 엔진 단추들(#bibleTtsPlay · #bibleTtsPause · #bibleTtsStop · #bibleTtsContinuous)을
+       숨은 자리(.b143-legacy)에 그대로 남겨 두고 그것들을 눌러 줍니다. 그래서 휴대폰 음성(TTS)과
+      낭독 오디오팩 두 엔진, 41판 장치(이어듣기·장반복·화면꺼짐방지·절 이동), 126판 타이머가
+      한 글자도 바뀌지 않고 그대로 동작합니다.
+   · 범위(현재장 → 현재성경 → 전체) × 반복(켜짐/꺼짐) 여섯 조합: 엔진의 '장이 끝났다' 자리에서
+     window.__b143Listen.endAction() 을 물어 repeat(같은 장 1절부터) · next(다음 장) ·
+     jump-book-start(이 성경 1장) · jump-bible-start(창세기 1장) · stop 중 하나로 갈립니다.
+     상태는 localStorage 'globalBibleTtsRangeV1' 에 저장(globalBible* → 설정 백업에도 담김).
+     이관: 이어듣기 저장(globalBibleTtsResumeV1)의 repeat:true → {현재장, 반복 켜짐},
+     옛 4단계 키(globalBibleTtsModeV1: once/chap/book/cont) → 각각 {현재장,꺼짐}{현재장,켜짐}
+     {현재성경,켜짐}{전체,꺼짐}.
+   A2 배속 팝오버(#bibleTtsSpeedPop) — #bibleTtsRate(0.7~1.5 · step .05)와 설정의 '음성 속도'
+      컨트롤(#b142Speed*)과 같은 값 · 양방향 실시간 동기화(◀ ▶ · 게이지 끌기 · 설정 값 변경 모두).
+   G2 확인창(#b143ConfirmDialog) — 경건의 시간(저장·구절 선택·기록 수정저장) 덮어쓰기 확인 ·
+      오디오팩 같은 이름 확인. window.__b143Confirm.ask({title,message,okText,cancelText}) → Promise<boolean>.
+   E  설정 > '글자, 문단 모양' 그룹에 .e143-compact 클래스 (여백 압축 CSS 는 v143 절).
+   D  1절 선택·듣기 박스의 윗선이 위 고정 줄(.controls) 흰 띠에 가릴 때 — 스크롤을 올릴 수 있으면
+      올리고, 맨 위라 못 올리면 #verses padding-top 을 직접 더해 상자 윗선을 내립니다(112판 빈 칸
+      #b112BoxPush 와 별개 · 겹치지 않음: 이미 보이면 아무것도 안 함).
+   · window.__b143 · window.__b143Listen · window.__b143Confirm · window.__b143BoxEnsure 검사용. */
+(function(){
+ 'use strict';
+ if(window.__b143) return;
+ window.__b143={installed:false,version:'143판 (v115)'};
+
+ var RANGE_KEY='globalBibleTtsRangeV1';
+ var SCOPES=['chapter','book','all'];
+ var SCOPE_LABEL={chapter:'현재장',book:'현재성경',all:'전체'};
+ var state={scope:'chapter',loop:false};
+
+ function $(id){ return document.getElementById(id); }
+ function toastEl(){ return $('b143Toast'); }
+ var toastTimer=0;
+ function toast(msg){
+  var el=toastEl();
+  if(!el){
+   el=document.createElement('div');
+   el.id='b143Toast';
+   el.setAttribute('role','status');
+   el.setAttribute('aria-live','polite');
+   document.body.appendChild(el);
+  }
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove('show'); },2400);
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    상태 — 범위(scope) + 반복(loop) · 저장 · 옛 상태 이관
+    ══════════════════════════════════════════════════════════════════════════ */
+ function save(){
+  try{ localStorage.setItem(RANGE_KEY, JSON.stringify({scope:state.scope,loop:!!state.loop})); }catch(e){}
+ }
+ function layoutText(sc,lo){
+  if(sc==='chapter') return lo?'현재 장을 반복해서 들어요':'현재 장만 한 번 들어요';
+  if(sc==='book') return lo?'현재 성경을 반복해서 들어요':'현재 성경이 끝나면 멈춰요';
+  return lo?'전체 성경을 끝없이 이어 들어요':'전체 성경을 끝까지 들어요';
+ }
+ function load(){
+  try{
+   var raw=localStorage.getItem(RANGE_KEY);
+   if(raw){
+    var o=JSON.parse(raw);
+    if(o&&SCOPES.indexOf(o.scope)>=0){ state.scope=o.scope; state.loop=!!o.loop; return; }
+   }
+  }catch(e){}
+  /* 이관 ① — 이어듣기 저장(globalBibleTtsResumeV1)의 장반복(repeat) 플래그 */
+  try{
+   var rs=JSON.parse(localStorage.getItem('globalBibleTtsResumeV1')||'null');
+   if(rs&&rs.repeat){ state.scope='chapter'; state.loop=true; save(); return; }
+  }catch(e){}
+  /* 이관 ② — 옛 4단계 모드 키(있으면): 한번듣기 · 장반복 · 성경반복 · 연속듣기 */
+  try{
+   var m=localStorage.getItem('globalBibleTtsModeV1')||localStorage.getItem('globalBibleTtsRepeatModeV1')||'';
+   if(m==='once'||m==='한번듣기'){ state.scope='chapter'; state.loop=false; save(); return; }
+   if(m==='chap'||m==='장반복'){ state.scope='chapter'; state.loop=true; save(); return; }
+   if(m==='book'||m==='성경반복'){ state.scope='book'; state.loop=true; save(); return; }
+   if(m==='cont'||m==='continuous'||m==='연속듣기'){ state.scope='all'; state.loop=false; save(); return; }
+  }catch(e){}
+ }
+ function chapterTotal(b){
+  try{
+   if(typeof chapterCounts!=='undefined'&&chapterCounts) return Number(chapterCounts[b])||0;
+  }catch(e){}
+  try{
+   if(window.__b74Qt&&typeof window.__b74Qt.chapterCountOf==='function') return Number(window.__b74Qt.chapterCountOf(b))||0;
+  }catch(e){}
+  return 0;
+ }
+ function curBook(){ var s=$('book'); return Number(s&&s.value)||1; }
+ function curChapter(){ var s=$('chapter'); return Number(s&&s.value)||1; }
+ /* 장이 끝났을 때 — 지금 상태로 무엇을 할지 */
+ function endAction(){
+  var b=curBook(), c=curChapter();
+  var total=chapterTotal(b);
+  var lastCh= total? (c>=total) : false;
+  if(state.scope==='chapter') return state.loop?'repeat':'stop';
+  if(state.scope==='book'){
+   if(!lastCh) return 'next';
+   return state.loop?'jump-book-start':'stop';
+  }
+  if(!lastCh) return 'next';
+  if(b<66) return 'next';
+  return state.loop?'jump-bible-start':'stop';
+ }
+ function wantsContinue(){ return state.scope!=='chapter'; }
+ function setScope(sc,quiet){
+  if(SCOPES.indexOf(sc)<0) return false;
+  state.scope=sc; save(); paintBar();
+  if(!quiet) toast(layoutText(state.scope,state.loop));
+  return true;
+ }
+ function setLoop(lo,quiet){
+  state.loop=!!lo; save(); paintBar();
+  if(!quiet) toast(layoutText(state.scope,state.loop));
+  return true;
+ }
+ function cycleScope(){
+  var i=SCOPES.indexOf(state.scope);
+  state.scope=SCOPES[(i+1)%SCOPES.length]; save(); paintBar(); toast(layoutText(state.scope,state.loop));
+  window.__b143Listen.changes=(window.__b143Listen.changes||0)+1;
+  return state.scope;
+ }
+ function toggleLoop(){
+  state.loop=!state.loop; save(); paintBar(); toast(layoutText(state.scope,state.loop));
+  window.__b143Listen.changes=(window.__b143Listen.changes||0)+1;
+  return state.loop;
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    A. 보이는 듣기 바 — 상태 그리기
+    ══════════════════════════════════════════════════════════════════════════ */
+ function fmtRate(v){
+  var s=(Math.round(Number(v)*100)/100).toFixed(2);
+  if(s.charAt(s.length-1)==='0') s=s.slice(0,-1);
+  return s;
+ }
+ function rateWord(v){
+  if(v<=0.825) return '느리게';
+  if(v<0.975) return '조금 느리게';
+  if(v<=1.025) return '보통';
+  if(v<1.25) return '조금 빠르게';
+  return '빠르게';
+ }
+ function rateInput(){ return $('bibleTtsRate'); }
+ function currentRate(){ var inp=rateInput(); var v=inp?parseFloat(inp.value):1; if(!isFinite(v)||v<=0) v=1; return v; }
+ function snapRate(v){
+  v=Number(v); if(!isFinite(v)||v<=0) v=1;
+  v=Math.round((v-0.7)/0.05)*0.05+0.7;
+  v=Math.round(v*1000)/1000;
+  if(v<0.7-1e-9) v=0.7;
+  if(v>1.5+1e-9) v=1.5;
+  return Math.round(v*100)/100;
+ }
+ function setRate(v){
+  var nv=snapRate(v);
+  var inp=rateInput();
+  if(inp && Math.abs((parseFloat(inp.value)||1)-nv)>1e-9){
+   inp.value=String(nv);
+   try{ inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){}
+  }
+  paintBar();
+  return nv;
+ }
+ function isPlaying(){ var h=$('headerReadButton'); return !!(h&&h.getAttribute('aria-pressed')==='true'); }
+
+ function paintBar(){
+  var scopeBtn=$('bibleTtsScope'), scTxt=$('bibleTtsScopeTxt'), loopBtn=$('bibleTtsLoop'), toggle=$('bibleTtsToggle'), spd=$('bibleTtsSpeedVal'), sb=$('bibleTtsSpeed');
+  if(scTxt) scTxt.textContent=SCOPE_LABEL[state.scope];
+  if(scopeBtn) scopeBtn.setAttribute('aria-label','듣기 범위: '+SCOPE_LABEL[state.scope]);
+  if(loopBtn){
+   var lt=state.loop?'반복':'반복 없음';
+   if(loopBtn.textContent!==lt) loopBtn.textContent=lt;
+   loopBtn.classList.toggle('is-on',!!state.loop);
+   loopBtn.classList.toggle('is-off',!state.loop);
+   loopBtn.setAttribute('aria-pressed',state.loop?'true':'false');
+   loopBtn.setAttribute('aria-label',state.loop?'반복 켜짐':'반복 없음');
+  }
+  if(toggle){
+   var playing=isPlaying();
+   var tt=playing?'Ⅱ 일시정지':'▶ 재생';
+   if(toggle.textContent!==tt) toggle.textContent=tt;
+   toggle.setAttribute('aria-label',playing?'일시정지':'재생');
+   toggle.setAttribute('aria-pressed',playing?'true':'false');
+  }
+  if(spd){
+   var v=currentRate(); var st=fmtRate(v)+'×';
+   if(spd.textContent!==st) spd.textContent=st;
+   if(sb) sb.setAttribute('aria-label','배속 '+fmtRate(v)+'배');
+  }
+  paintPop();
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    A2. 배속 팝오버 — ◀ 게이지 노브 ▶ · 0.7× / 1.5× · #bibleTtsRate 와 같은 값
+    ══════════════════════════════════════════════════════════════════════════ */
+ var popOpen=false;
+ function popEl(){ return $('bibleTtsSpeedPop'); }
+ function paintPop(){
+  var v=currentRate(), txt=fmtRate(v);
+  var badge=$('bibleTtsSpeedBadge'); if(badge) badge.textContent=rateWord(v)+' · '+txt+'×';
+  var knob=$('bibleTtsSpeedKnob'); if(knob) knob.textContent=txt;
+  var g=$('bibleTtsSpeedGauge'), fill=$('bibleTtsSpeedFill');
+  if(g&&knob){
+   var ratio=Math.max(0,Math.min(1,(v-0.7)/(1.5-0.7)));
+   var gw=g.clientWidth;
+   if(gw>0){
+    var kw=knob.offsetWidth||34;
+    var travel=Math.max(0,gw-kw);
+    var left=Math.round(ratio*travel*100)/100;
+    try{ knob.style.setProperty('left',left+'px','important'); }catch(e){ knob.style.left=left+'px'; }
+    if(fill) try{ fill.style.setProperty('width',Math.max(0,Math.round((left+kw/2)*100)/100)+'px','important'); }catch(e){ fill.style.width=(ratio*100)+'%'; }
+   }else if(fill){
+    fill.style.setProperty('width',(ratio*100)+'%','important');
+   }
+  }
+  var dec=$('bibleTtsSpeedDec'), inc=$('bibleTtsSpeedInc');
+  if(dec) dec.disabled=(v<=0.7+1e-9);
+  if(inc) inc.disabled=(v>=1.5-1e-9);
+ }
+ function setPop(open){
+  var pop=popEl(), btn=$('bibleTtsSpeed');
+  popOpen=!!open;
+  if(pop){ pop.hidden=!popOpen; try{ pop.setAttribute('aria-hidden',popOpen?'false':'true'); }catch(e){} }
+  if(btn){ btn.setAttribute('aria-expanded',popOpen?'true':'false'); btn.classList.toggle('is-open',popOpen); }
+  if(popOpen){
+   paintPop();
+   try{ requestAnimationFrame(paintPop); }catch(e){}
+   setTimeout(paintPop,60);
+  }
+ }
+ function nudgeRate(dir){ return setRate(currentRate()+(dir<0?-0.05:0.05)); }
+ function fromPointerX(clientX){
+  var g=$('bibleTtsSpeedGauge'), knob=$('bibleTtsSpeedKnob'); if(!g) return 0.7;
+  var r=g.getBoundingClientRect(); if(r.width<=0) return 0.7;
+  var kw=knob?(knob.offsetWidth||34):34;
+  var travel=Math.max(1,r.width-kw);
+  var x=clientX-r.left-kw/2;
+  var ratio=Math.max(0,Math.min(1,x/travel));
+  return 0.7+ratio*(1.5-0.7);
+ }
+ function bindPopDrag(){
+  var g=$('bibleTtsSpeedGauge'); if(!g||g.__b143Drag) return; g.__b143Drag=1;
+  var dragging=false;
+  g.addEventListener('pointerdown', function(e){
+   dragging=true;
+   try{ if(g.setPointerCapture) g.setPointerCapture(e.pointerId); }catch(_){}
+   try{ e.preventDefault(); }catch(_){}
+   setRate(fromPointerX(e.clientX));
+  });
+  g.addEventListener('pointermove', function(e){ if(dragging) setRate(fromPointerX(e.clientX)); });
+  function up(){ dragging=false; }
+  g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up); g.addEventListener('lostpointercapture', up);
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    G2-1. 확인창 — 경건의 시간 · 오디오팩 같은 이름 덮어쓰기
+    ══════════════════════════════════════════════════════════════════════════ */
+ var cfDlg=null, cfResolve=null;
+ function cfFinish(v){
+  var r=cfResolve; cfResolve=null;
+  if(cfDlg&&cfDlg.open){ try{ cfDlg.close(); }catch(e){} }
+  else if(cfDlg&&cfDlg.hasAttribute('open')){ try{ cfDlg.removeAttribute('open'); }catch(e){} }
+  if(r) r(!!v);
+ }
+ function ensureConfirm(){
+  if(cfDlg&&cfDlg.isConnected) return cfDlg;
+  cfDlg=document.createElement('dialog');
+  cfDlg.id='b143ConfirmDialog';
+  cfDlg.className='b60-dialog b143-confirm-dialog';
+  cfDlg.setAttribute('role','dialog');
+  cfDlg.setAttribute('aria-modal','true');
+  cfDlg.setAttribute('aria-labelledby','b143ConfirmTitle');
+  cfDlg.setAttribute('aria-describedby','b143ConfirmText');
+  cfDlg.innerHTML='<div class="b60-dlg-wrap b143-cf-wrap">'
+   +'<h2 class="b143-cf-title" id="b143ConfirmTitle"></h2>'
+   +'<p class="b143-cf-text" id="b143ConfirmText"></p>'
+   +'<div class="b143-cf-actions">'
+   +'<button type="button" class="btn secondary b143-cf-cancel" id="b143ConfirmCancel">취소</button>'
+   +'<button type="button" class="btn b143-cf-ok" id="b143ConfirmOk">바꾸기</button>'
+   +'</div></div>';
+  document.body.appendChild(cfDlg);
+  cfDlg.querySelector('#b143ConfirmCancel').addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} cfFinish(false); });
+  cfDlg.querySelector('#b143ConfirmOk').addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} cfFinish(true); });
+  cfDlg.addEventListener('cancel', function(e){ try{ e.preventDefault(); }catch(_){} cfFinish(false); });
+  cfDlg.addEventListener('close', function(){ if(cfResolve) cfFinish(false); });
+  var down=null;
+  cfDlg.addEventListener('pointerdown', function(e){
+   if(e.isPrimary===false) return;
+   if(e.target!==cfDlg){ down=null; return; }
+   var r=cfDlg.getBoundingClientRect();
+   var inside=(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);
+   down={x:e.clientX,y:e.clientY,t:Date.now(),outside:!inside};
+  }, true);
+  cfDlg.addEventListener('click', function(e){
+   if(e.target!==cfDlg||!down||!down.outside) return;
+   if(Date.now()-down.t>700) return;
+   if(Math.abs((e.clientX||0)-down.x)>14||Math.abs((e.clientY||0)-down.y)>14) return;
+   down=null; cfFinish(false);
+  });
+  return cfDlg;
+ }
+ function ask(opts){
+  opts=opts||{};
+  var d=ensureConfirm();
+  if(cfResolve) cfFinish(false);
+  d.querySelector('#b143ConfirmTitle').textContent=opts.title||'';
+  d.querySelector('#b143ConfirmText').textContent=opts.message||'';
+  d.querySelector('#b143ConfirmOk').textContent=opts.okText||'확인';
+  d.querySelector('#b143ConfirmCancel').textContent=opts.cancelText||'취소';
+  return new Promise(function(resolve){
+   cfResolve=resolve;
+   try{
+    if(typeof d.showModal==='function') d.showModal(); else { d.setAttribute('open',''); cfFinish(true); }
+   }catch(e){ try{ d.setAttribute('open',''); cfFinish(true); }catch(_){ cfFinish(true); } }
+  });
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    E. 설정 > '글자, 문단 모양' 그룹에 .e143-compact
+    ══════════════════════════════════════════════════════════════════════════ */
+ function markCompactGroup(){
+  try{
+   var s=$('settings'); if(!s) return false;
+   var gs=s.querySelectorAll('.setting-group'), hit=null;
+   for(var i=0;i<gs.length;i++){
+    var h=gs[i].querySelector('.sg-head h3')||gs[i].querySelector('h3');
+    if(h&&h.textContent.replace(/\s+/g,' ').trim()==='글자, 문단 모양'){ hit=gs[i]; break; }
+   }
+   if(!hit) return false;
+   hit.classList.add('e143-compact');
+   return true;
+  }catch(e){ return false; }
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    D. 1절 선택·듣기 박스 윗선 보정 — 위 고정 줄 흰 띠에 가리지 않게
+    ══════════════════════════════════════════════════════════════════════════ */
+ var bf={timers:[],pad:0,selfAt:0};
+ function bfRow(){
+  var t=document.querySelector('#verses .verse.tts-speaking');
+  if(t&&t.getBoundingClientRect().height>0) return t;
+  var s=document.querySelector('#verses .verse.b106-last-sel.verse-highlighted');
+  if(s&&s.getBoundingClientRect().height>0) return s;
+  return null;
+ }
+ function bfCover(){
+  var bot=0;
+  try{
+   var c=document.querySelector('#read > .controls');
+   if(c){ var cr=c.getBoundingClientRect(); if(cr.height>2&&cr.bottom>0&&cr.top<260) bot=Math.max(bot, cr.bottom+5); }
+  }catch(e){}
+  return bot;
+ }
+ function bfVerses(){ return $('verses'); }
+ function bfNow(){ try{ return (window.performance&&performance.now)?performance.now():Date.now(); }catch(_){ return Date.now(); } }
+ function bfClear(){
+  var v=bfVerses();
+  if(v){ try{ v.style.removeProperty('padding-top'); }catch(e){} }
+  bf.pad=0;
+ }
+ function bfEnsure(){
+  try{
+   var row=bfRow();
+   if(!row){ if(bf.pad>0) bfClear(); return false; }
+   var cover=bfCover(); if(cover<=0) return false;
+   var r=row.getBoundingClientRect();
+   var need=(cover+3)-(r.top-2);      /* 112판 기준과 같은 선(top = 고정 줄 아래끝 + 띠 5px + 3px) — 112판이 놓친 순간에만 1px 도 더 안 움직이게 */
+   if(need<=0.5) return false;
+   var y=Math.max(0,window.scrollY||window.pageYOffset||0);
+   if(y>1){
+    bf.selfAt=bfNow();
+    try{ window.scrollTo(0, Math.max(0, Math.round(y-need))); }catch(e){}
+    return true;
+   }
+   var add=Math.ceil(need);
+   bf.pad+=add;
+   var v=bfVerses();
+   if(v){ try{ v.style.setProperty('padding-top', bf.pad+'px', 'important'); }catch(e){} }
+   return true;
+  }catch(e){ return false; }
+ }
+ function bfSchedule(){
+  bfEnsure();
+  bf.timers.forEach(function(t){ clearTimeout(t); });
+  bf.timers=[];
+  [60,200,450,800].forEach(function(ms){ bf.timers.push(setTimeout(bfEnsure, ms)); });
+ }
+ function bfOnScroll(){
+  try{
+   if(bf.pad<=0) return;
+   if(bfNow()-bf.selfAt<160) return;
+   var y=Math.max(0,window.scrollY||window.pageYOffset||0);
+   var row=bfRow();
+   if(!row){ bfClear(); return; }
+   if(y>bf.pad+2){
+    var h=bf.pad; bfClear();
+    bf.selfAt=bfNow();
+    try{ window.scrollTo(0, Math.max(0, Math.round(y-h))); }catch(e){}
+   }
+  }catch(e){}
+ }
+ function bindBoxFix(){
+  var v=bfVerses(); if(!v||!window.MutationObserver) return;
+  try{
+   new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+     var m=muts[i];
+     if(m.type==='attributes'&&m.attributeName==='class'){ bfSchedule(); return; }
+     if(m.type==='childList'){ bfSchedule(); return; }
+    }
+   }).observe(v,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
+  }catch(e){}
+  window.addEventListener('scroll', bfOnScroll, {passive:true});
+  window.addEventListener('resize', function(){ setTimeout(bfEnsure, 120); }, {passive:true});
+ }
+
+ /* ══════════════════════════════════════════════════════════════════════════
+    연결
+    ══════════════════════════════════════════════════════════════════════════ */
+ function hideLegacyFromA11y(){
+  var leg=document.querySelector('#bibleTtsPanel .b143-legacy');
+  if(leg){ leg.setAttribute('aria-hidden','true'); }
+ }
+ function bindBar(){
+  var toggle=$('bibleTtsToggle'), scopeBtn=$('bibleTtsScope'), loopBtn=$('bibleTtsLoop'), closeBtn=$('bibleTtsClose'), spdBtn=$('bibleTtsSpeed');
+  if(toggle) toggle.addEventListener('click', function(e){
+   try{ e.preventDefault(); }catch(_){}
+   var target=$(isPlaying()?'bibleTtsPause':'bibleTtsPlay');
+   if(target) try{ target.click(); }catch(_){}
+  });
+  if(closeBtn) closeBtn.addEventListener('click', function(e){
+   try{ e.preventDefault(); }catch(_){}
+   var target=$('bibleTtsStop');
+   if(target) try{ target.click(); }catch(_){}
+  });
+  if(scopeBtn) scopeBtn.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} cycleScope(); });
+  if(loopBtn) loopBtn.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} toggleLoop(); });
+  if(spdBtn) spdBtn.addEventListener('click', function(e){
+   try{ e.preventDefault(); e.stopPropagation(); }catch(_){}
+   setPop(!popOpen);
+  });
+  var sc=$('bibleTtsSpeedClose'); if(sc) sc.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} setPop(false); });
+  var dec=$('bibleTtsSpeedDec'); if(dec) dec.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} nudgeRate(-1); });
+  var inc=$('bibleTtsSpeedInc'); if(inc) inc.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} nudgeRate(1); });
+  /* 바깥 탭 → 팝오버 닫기 (배속 단추 자체는 단추의 click 이 토글) */
+  document.addEventListener('pointerdown', function(e){
+   if(!popOpen) return;
+   var t=e.target;
+   var pop=popEl();
+   if(pop&&pop.contains(t)) return;
+   if(t&&t.closest&&t.closest('#bibleTtsSpeed')) return;
+   setPop(false);
+  }, true);
+  document.addEventListener('keydown', function(e){
+   if(popOpen&&(e.key==='Escape'||e.key==='Esc')) setPop(false);
+  }, true);
+ }
+ function bindWatches(){
+  var hdr=$('headerReadButton'), panel=$('bibleTtsPanel'), inp=rateInput();
+  if(hdr&&window.MutationObserver){
+   try{ new MutationObserver(function(){ paintBar(); }).observe(hdr,{attributes:true,attributeFilter:['aria-pressed','class']}); }catch(e){}
+  }
+  if(panel&&window.MutationObserver){
+   try{
+    new MutationObserver(function(){
+     if(panel.hidden) setPop(false);
+     paintBar();
+    }).observe(panel,{attributes:true,attributeFilter:['hidden']});
+   }catch(e){}
+  }
+  if(inp){
+   inp.addEventListener('input', function(){ paintBar(); });
+   inp.addEventListener('change', function(){ paintBar(); });
+  }
+  window.addEventListener('resize', function(){ if(popOpen) paintPop(); paintBar(); }, {passive:true});
+ }
+
+ function boot(){
+  try{ load(); }catch(e){}
+  hideLegacyFromA11y();
+  bindBar();
+  bindPopDrag();
+  bindWatches();
+  bindBoxFix();
+  paintBar();
+  setTimeout(function(){ markCompactGroup(); paintBar(); }, 0);
+  setTimeout(function(){ markCompactGroup(); }, 600);
+  window.__b143.installed=true;
+  window.__b143.ready=Date.now();
+ }
+
+ window.__b143Listen={
+  key:RANGE_KEY,
+  get:function(){ return {scope:state.scope,loop:!!state.loop}; },
+  label:function(){ return SCOPE_LABEL[state.scope]; },
+  text:function(){ return layoutText(state.scope,state.loop); },
+  setScope:setScope,
+  setLoop:setLoop,
+  cycleScope:cycleScope,
+  toggleLoop:toggleLoop,
+  endAction:endAction,
+  wantsContinue:wantsContinue,
+  changes:0
+ };
+ window.__b143Confirm={
+  ask:ask,
+  dialog:function(){ return cfDlg; },
+  isOpen:function(){ return !!(cfDlg&&(cfDlg.open||cfDlg.hasAttribute('open'))); },
+  answer:function(v){ cfFinish(v); }
+ };
+ window.__b143Speed={
+  get:currentRate, set:setRate, nudge:nudgeRate, fmt:fmtRate, word:rateWord,
+  isOpen:function(){ return popOpen; }, open:function(){ setPop(true); }, close:function(){ setPop(false); }
+ };
+ window.__b143BoxEnsure=bfEnsure;
+ window.__b143BoxState=function(){ return {pad:bf.pad, cover:bfCover()}; };
+ window.__b143Compact=markCompactGroup;
+
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
+ else boot();
+ window.addEventListener('load', function(){ paintBar(); markCompactGroup(); }, {once:true});
 })();
 </script>
 </html>
