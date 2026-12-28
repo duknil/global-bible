@@ -740,6 +740,11 @@
  * 설정 `＋ 파일 추가`(`.bdb · .lfa · .txt`) 버튼 두 줄 · .txt 묶음(global-bible-translation-bundle-v1)·단일 번역본 JSON 불러오기 ·
  * 경건의 시간 묵상 기록 [이 기록만 보내기]·[기록 받기] 기기 간 동기화)에서
  * v117 → v118 로 올렸습니다 — 146판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * 147판(앱 공유 MIME 정확 일치(text/plain) · 45 MB 자동 분할(글로벌바이블.txt / 글로벌바이블_1.txt·_2.txt…) · 순차 공유 한 버튼 [공유 (k/N)] → [공유 완료 ✓] · 격자 머리 [N/M개] [전체 선택] [전체 해제] ·
+ * `＋ 성경 폴더 연결` .txt 묶음 자동 추가(일반 메모 .txt 건너뜀) · 경건의 시간 기록 보내기/받기를 메인 카드에서 이전 묵상 보기 창 안으로 이동
+ * (상단 [기록 받기] .txt·.json · 날짜 카드 [공유] [이 기록만 보내기] 경건의시간_기록_YYYY-MM-DD.txt text/plain))에서
+ * v118 → v119 로 올렸습니다 — 147판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
  *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
@@ -752,7 +757,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v118';
+const CACHE = 'global-bible-pwa-v119';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
