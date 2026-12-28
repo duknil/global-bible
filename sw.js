@@ -749,6 +749,12 @@
  * 앱 공유는 파일만 전송({files:[file]} · 주소 text 없음 · 자동 클립보드 복사 없음) · 버튼 [파일 공유] / [파일 공유 (k/N)] → [공유 완료 ✓])에서
  * v119 → v120 로 올렸습니다 — 148판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
+ * 149판(책장 넘김 착지 잔상 0 · 복귀 착지 [복사] 지연 0 — 넘길 장을 그리기 전에 옛 장 복제판(접힌 종이·뒷면·캔버스)을 숨기고
+ * 새 장 렌더 직후 같은 태스크에서 겹침 판을 걷음 · [복사] 단추를 감시기·절 누르기에서 곧바로(같은 태스크) 자리 잡게 ·
+ * 설정 음성 속도는 모양 그대로 게이지 막대·노브 손 조작만 막고 ◄/► 단추로만 조절(본문 듣기 바 배속 창은 그대로) ·
+ * 앱 공유 창에 선택 용량 MB 띠(#b149SizeBand: '선택 용량 · 약 14.2 MB (파일 1개)' / 45 MB 초과 주황 '파일 N개로 자동 분할') ·
+ * [파일 공유] 실패 시 (오류 이름: 사유 · 파일 MB · type · name) 진단 · 내려받기 폴백에 (canShare=false …) 표시)에서
+ * v120 → v121 로 올렸습니다 — 149판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
  *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
@@ -761,7 +767,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v120';
+const CACHE = 'global-bible-pwa-v121';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다

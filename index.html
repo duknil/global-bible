@@ -9290,7 +9290,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><div class="b144-sg-left"><h3>앱 관리</h3><p class="setting-help sg-desc">새 판·공유</p></div><button type="button" class="b144-app-share-btn" id="b144AppShareBtn" aria-haspopup="dialog" aria-controls="b144ShareDialog">앱 공유</button></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 148판 (v120)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 149판 (v121)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -9322,20 +9322,19 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
      <button type="button" class="b147-mini-btn" id="b147SelectNone">전체 해제</button>
     </div>
    </div>
+   <div class="b149-size-band" id="b149SizeBand" aria-live="polite" hidden>선택 용량 · 0 MB</div>
    <div class="b144-tr-scroll" id="b144TrScroll">
     <div class="b144-tr-grid" id="b144TrGrid"></div>
     <div class="b144-tr-empty" id="b144TrEmpty" hidden>추가로 등록한 번역본이 없어요.</div>
    </div>
-   <div class="b144-tr-hint">체크한 번역본은 45 MB를 넘지 않게 <b>글로벌바이블.txt</b> 파일로 나눠 묶여요.</div>
+   <div class="b144-tr-hint">체크한 번역본이 <b>글로벌바이블.txt</b> 파일 1개로 저장돼요. · 위치: 내 파일 › Download (PC는 다운로드 폴더)</div>
   </div>
-  <div class="b144-sd-actions b146-sd-actions">
+  <div class="b144-sd-actions b146-sd-actions b149-sd-actions">
    <button type="button" class="b144-copy-btn" id="b144CopyUrlBtn">주소만 공유</button>
-   <div class="b146-share-group" id="b146ShareGroup" data-phase="idle">
-    <button type="button" class="b146-prep-btn" id="b146PrepBtn" data-state="idle">준비하기</button>
-    <button type="button" class="b146-all-btn" id="b146ShareAllBtn" data-state="off" disabled>파일 공유</button>
-   </div>
+   <button type="button" class="b146-all-btn b149-save-btn" id="b146SaveBtn" data-state="idle">파일 저장</button>
   </div>
   <p class="b144-sd-status" id="b144ShareStatus" aria-live="polite"></p>
+  <p class="b149-save-path" id="b149SavePath">저장 위치: 내 파일 › Download (PC는 다운로드 폴더)</p>
  </div>
 </dialog>
 <dialog id="b137CustomDialog" class="b137-custom-dialog" role="dialog" aria-modal="true" aria-labelledby="b137CustomTitle">
@@ -17957,7 +17956,14 @@ function canTurnDir(dir){
    if(s.rafSettle){try{window.cancelAnimationFrame(s.rafSettle);}catch(_){} s.rafSettle=0;}
    if(overlay&&overlay.parentNode)overlay.parentNode.removeChild(overlay);
   };
+  /* 149판 — 착지 잔상 0: 넘길 장을 그리기 전에 옛 장 복제판(접힌 종이 .ipc-sheet · 뒷면 .ipc-flap-back · 캔버스)을
+     먼저 숨기고, 새 장 렌더(button.click())가 끝나면 같은 태스크에서 겹침 판을 곧바로 걷습니다.
+     (148판까지는 두 rAF 뒤에 걸어, 그 두 프레임 동안 옛 장의 선택 고리·접힌 종이 조각이 새 장 위에 남았습니다.) */
+  var sheetEl=s.sheet, flapEl=s.flapWrap, canvasEl=s.canvas;
   if(commit){
+   try{ if(sheetEl) sheetEl.style.visibility="hidden"; }catch(_){}
+   try{ if(flapEl) flapEl.style.display="none"; }catch(_){}
+   try{ if(canvasEl) canvasEl.style.visibility="hidden"; }catch(_){}
    var button=$(dir==="next"?"next":"prev");
    if(button&&!button.disabled){
     // renderChapter 가 부르는 기존 책장 넘김 애니메이션은 겹치지 않게 잠시 끕니다.
@@ -17965,17 +17971,11 @@ function canTurnDir(dir){
     try{button.click();}
     catch(err){s.lastError=String((err&&err.message)||err);}
     window.__suppressBiblePageTurn=false;
-    /* 68판 — 넘긴 화면은 맨 위(scroll 0). 겹침 판의 자름선을 새 고정바 아래끝에 맞춰
-       (고정바는 판 위에 그대로) 2프레임 뒤 겹침 판을 걷을 때 화면이 1px도 튀지 않게 합니다. */
-    fitOverlayToBar(overlay);
    }
    window.__ipcCommitCount=(window.__ipcCommitCount||0)+1;
-   // 진짜 화면(첫 절로 옮긴)이 먼저 그려진 뒤 겹침 화면을 걷어, 넘김 끝에 글이 튀지 않게 합니다.
-   if(typeof window.requestAnimationFrame==="function"){
-    window.requestAnimationFrame(function(){window.requestAnimationFrame(dropNow);});
-   }else{
-    setTimeout(dropNow,32);
-   }
+   /* 149판 — 새 장이 그려진 바로 그 태스크에서 겹침 판을 걷습니다.
+      새 장이 보이는 첫 프레임부터 옛 장 복제판(선택 테두리·접힌 종이)이 0프레임도 겹치지 않습니다. */
+   dropNow();
   }else{
    window.__ipcCancelCount=(window.__ipcCancelCount||0)+1;
    dropNow();
@@ -23805,7 +23805,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'148판 (v120)',
+  appVersion:'149판 (v121)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -25022,29 +25022,25 @@ html.b34-dragging body{
   });
  }
 
- /* ── 절 누르기 — 강조가 바뀐 뒤에 단추 자리를 다시 잡습니다 ─────────────────── */
+ /* ── 절 누르기 — 강조가 바뀐 뒤에 단추 자리를 다시 잡습니다 ───────────────────
+   149판 — setTimeout(0) 대신 곧바로(같은 태스크) placeButton() 을 불러, 고른 그 프레임에 [복사] 단추도 함께 보입니다. */
  verses.addEventListener('click',function(e){
   var t=e.target;
   if(!t||!t.closest)return;
   if(t.closest('button'))return;                 /* ★·대조·복사 단추는 그대로 */
   var row=t.closest('.verse');
   if(!row)return;
-  setTimeout(placeButton,0);
+  placeButton();
  },false);
 
  /* 본문을 다시 그리거나 장을 넘기면 단추도 다시 자리를 잡습니다.
    (단추를 넣고 빼는 것도 DOM 변화라 감시기가 다시 돌지만, 자리가 같으면 아무 것도 바꾸지
-    않으므로 끝없이 돌지 않습니다.) */
- var queued=false;
- function schedule(){
-  if(queued)return;
-  queued=true;
-  var run=function(){queued=false;placeButton();};
-  if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);
-  else setTimeout(run,16);
- }
+    않으므로 끝없이 돌지 않습니다.)
+   149판 — 감시기 콜백에서 requestAnimationFrame 으로 미루지 않고 곧바로(같은 태스크) placeButton() 을 불러,
+   되돌아온 장이 그려진 첫 프레임부터 선택한 절의 [복사] 단추가 함께 보입니다
+   (148판까지는 rAF 로 한 프레임 늦게 나타났습니다). */
  try{
-  new MutationObserver(function(){schedule();})
+  new MutationObserver(function(){placeButton();})
     .observe(verses,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
  }catch(e){}
 
@@ -27526,8 +27522,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='148판';
- var SW_VERSION='v120';
+ var APP_VERSION='149판';
+ var SW_VERSION='v121';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -61628,12 +61624,13 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(!avail) return false;
   if(opts.render!==false) prepareReadView();
   /* 이전 오디오를 곧바로 떼어 내 새 장 시간표와 옛 오디오 currentTime 이 잠깐 엇갈리지 않게 합니다. */
-  stopRaf();
+  stopRaf(); S.pausedByUser=false;   /* 149판 — 새 장 준비는 사용자 일시정지 상태가 아님 */
   if(S.audio){ try{ S.audio.pause(); }catch(e){} try{ S.audio.removeAttribute('src'); S.audio.load(); }catch(e){} S.audio=null; }
   revokeUrl();
   clearHighlight();
   var token=++S.token;
-  S.active=true; S.running=true; S.paused=false;
+  S.active=true; S.running=true; S.paused=false; S.pausedByUser=false;
+  if(opts.keepPaused) S.paused=true;   /* 149판 — 일시정지 상태로 장을 옮긴 경우: 재생하지 않고 일시정지 유지 */
   S.bookIndex=b; S.chapter=c; S.pack=avail.pack; S.meta=avail.meta;
   if(typeof opts.continuous==='boolean') S.continuous=opts.continuous;
   S.pendingVerse=0; S.index=-1;
@@ -61647,6 +61644,10 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(token!==S.token||!S.active) return true;
   if(!rec||!rec.blob){ failSession(avail.pack.book+' '+c+'장 오디오파일을 찾지 못했습니다. ZIP을 다시 추가해 주세요.'); return true; }
   setupAudio(token, rec.blob, avail, startSec);
+  if(opts.keepPaused){
+   S.paused=true; syncButtons(); updateMediaSessionState();
+   setStatus('일시정지했습니다. 이어 듣기를 누르면 계속됩니다.');
+  }
   return true;
  }
  function setupAudio(token, blob, avail, startSec){
@@ -61675,6 +61676,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    if(a.ended) return;
    externalPaused=true;
    try{ pauseAudio(); }catch(e){}
+   S.pausedByUser=false;   /* 149판 — 외부 사유(통화·알림) 정지는 사용자 일시정지가 아님 — 복귀 때 자동 재개 대상 */
    try{ setStatus('통화·알림 등으로 멈췄습니다. 돌아오면 이어서 재생합니다.'); }catch(e){}
   });
   a.addEventListener('error', function(){
@@ -61724,6 +61726,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  function pauseAudio(){
   if(!S.active||!S.running||S.paused) return;
   S.paused=true;
+  S.pausedByUser=true;   /* 149판 — 사용자가 직접 [일시정지] (자동 재개 대상 아님) */
   if(S.audio){ try{ S.audio.pause(); }catch(e){} }
   keepHighlight();
   syncButtons(); updateMediaSessionState();
@@ -61732,6 +61735,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  function resumeAudio(){
   if(!S.active||!S.running) return;
   S.paused=false;
+  S.pausedByUser=false;
   syncButtons(); updateMediaSessionState();
   setStatus('멈춘 부분부터 이어 듣는 중입니다.');
   if(S.pendingVerse>0){
@@ -61783,7 +61787,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  /* ── 끝 · 정지 · 실패 ───────────────────────────────────────────────────── */
  function finishSession(){
   S.token++;
-  S.running=false; S.paused=false; S.continuous=false; S.navigating=false;
+  S.running=false; S.paused=false; S.pausedByUser=false; S.continuous=false; S.navigating=false;
   S.active=false;
   cleanupAudio();
   clearHighlight();
@@ -61795,7 +61799,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  function stopAudioSession(message, opts){
   opts=opts||{};
   S.token++;
-  S.running=false; S.paused=false; S.continuous=false; S.navigating=false;
+  S.running=false; S.paused=false; S.pausedByUser=false; S.continuous=false; S.navigating=false;
   S.active=false;
   cleanupAudio();
   clearHighlight();
@@ -61808,7 +61812,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  }
  function failSession(message){
   S.token++;
-  S.running=false; S.paused=false; S.continuous=false; S.navigating=false;
+  S.running=false; S.paused=false; S.pausedByUser=false; S.continuous=false; S.navigating=false;
   S.active=false;
   cleanupAudio();
   clearHighlight();
@@ -61912,6 +61916,13 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   var b=currentBook(), c=currentChapter();
   if(b!==S.bookIndex||c!==S.chapter){
    if(S.navigating) return;
+   /* 149판 — 사용자가 [일시정지]로 멈춘 상태에서 다른 화면·다른 장으로 옮기면 자동 재생하지 않고
+      일시정지 상태를 그대로 유지합니다(그 장의 처음에서 멈춘 채로). */
+   if(S.paused){
+    if(audioAvailable(b,c)){ beginChapter(b, c, 0, {continuous:false, render:false, keepPaused:true}); return; }
+    stopAudioSession('장이 바뀌어 듣기를 정지했습니다.', {clear:true, why:'chapter-change'});
+    return;
+   }
    if(window.__b143Listen?window.__b143Listen.wantsContinue():S.continuous){
     if(audioAvailable(b,c)){ beginChapter(b, c, 0, {continuous:true, render:false}); return; }
     handoverToTTS(); return;
@@ -62148,6 +62159,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(!externalPaused) return false;
   externalPaused=false;
   if(!S.active||!S.running||!S.paused) return false;
+  if(S.pausedByUser) return false;   /* 149판 — 사용자가 누른 일시정지는 자동 재개하지 않음 */
   if(S.pendingVerse>0){ try{ resumeAudio(); return true; }catch(e){} }
   var a=S.audio;
   if(!a) return false;
@@ -62732,7 +62744,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  window.__b140={
-  installed:true, version:'148판 (v120)',
+  installed:true, version:'149판 (v121)',
   openModal:openModal, closeModal:closeModal,
   render:renderAll, filter:applyFilter,
   packsNow:packsNow
@@ -63049,7 +63061,8 @@ dialog#audioPackModal:focus{outline:none!important}
    inp.addEventListener('input', paintRate);
    inp.addEventListener('change', paintRate);
   }
-  bindGaugeDrag($('b142SpeedGauge'), $('b142SpeedKnob'));
+  /* 149판 — 설정의 음성 속도 게이지(#b142SpeedGauge)는 손으로 끌지 못합니다(pointer-events:none · v149 CSS).
+     ◄/► 단추(#b142SpeedDec · #b142SpeedInc)로만 조절합니다. 본문 듣기 바 배속 창(#bibleTtsSpeedGauge)은 그대로 끌 수 있습니다. */
   /* 설정 창이 보이기 시작하면 게이지 너비가 생기므로 노브 자리를 다시 잡습니다(숨은 동안에는 너비 0). */
   var st=$('settings');
   if(st&&typeof MutationObserver==='function'){
@@ -63120,7 +63133,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b143) return;
- window.__b143={installed:false,version:'148판 (v120)'};
+ window.__b143={installed:false,version:'149판 (v121)'};
 
  var RANGE_KEY='globalBibleTtsRangeV1';
  var SCOPES=['chapter','book','all'];
@@ -63621,24 +63634,21 @@ dialog#audioPackModal:focus{outline:none!important}
 })();
 </script>
 <script id="book144-js">
-/* ── 148판 (v120 · 2026-12-28) — 147판 기능 그대로 + 책장 넘김 복제판 선택 박스·형광펜 색·[복사] 뒷면·잔상 수정 · 앱 공유 파일만 전송 ──
-   A  책장 넘김(curl) 복제판(#interactivePageCurlOverlay · #biblePageTurnOverlay):
-      · 미리보기(.ipc-under) 강조 절은 본문 #verses 와 같은 색(--reader-verse-highlight) — 노란 #fff3c4 번쩍임 0
-      · 이어 고른 묶음(vh-run/vh-first/vh-last) 테두리·안쪽 구분선까지 본문과 1:1 동일
-      · [복사] 단추(.v-copy-btn)는 복제본에서 제거(접힌 책장 뒷면·앞면에 찍히지 않음)
-      · 배경색 transition 제거 — 장 전환·복귀 시 색이 서서히 바뀌는 잔상 0
-      · 장 넘김 시작 직전 구절 넣기 팝오버(#rtbVersePop) 닫기
-   B  앱 공유 148 — 파일 공유는 언제나 {files:[file]}만 전송(주소 text 없음) · 자동 클립보드 복사 없음
-      · 파일 1개: [준비완료 ✓ | 파일 공유] → '공유 창을 열었어요.'
-      · 파일 N개: [파일 공유 (1/N)] → [파일 공유 (2/N)] → … → [공유 완료 ✓]
-        '1/N 완료! [파일 공유 (2/N)]를 눌러 다음 파일을 보내 주세요.' / '모든 파일 공유를 마쳤어요!'
-      · [주소만 공유] 는 그대로 navigator.share({text:APP_URL})
-      · 미지원 폴백: 글로벌바이블.txt 내려받기 + '이 브라우저는 파일 공유를 지원하지 않아 …를 내려받았어요.' (복사 문구 없음)
+/* ── 149판 (v121 · 2026-12-28) — 148판 기능 그대로 + 책장 넘김 착지 잔상·[복사] 지연 수정 · 설정 음성 속도 손 조작 잠금 · 앱 공유 선택 용량 띠·실패 진단 ──
+   A  책장 넘김 착지 잔상 0 · 복귀 착지 [복사] 지연 0:
+      · finish(commit) — 넘길 장을 그리기 전에 옛 장 복제판(.ipc-sheet · .ipc-flap-back · 캔버스)을 숨기고,
+        renderChapter(button.click()) 직후 같은 태스크에서 겹침 판을 곧바로 걷습니다.
+        (148판은 두 rAF 뒤에 걸어, 그 두 프레임 동안 옛 장의 선택 테두리(보라 고리)가 새 장 위에 남았습니다.)
+      · book40-verse-copy — MutationObserver 와 절 누르기에서 placeButton() 을 같은 태스크에서 곧바로 불러,
+        새 장이 그려진 첫 프레임부터 [복사] 단추가 함께 보입니다(148판은 rAF 로 한 프레임 늦음).
+   B  설정 음성 속도 — 모양은 그대로, 게이지 막대·노브(#b142SpeedGauge)·숨은 range(#bibleTtsRate)의
+      손 터치·드래그·클릭 이동만 막고(pointer-events:none) ◄/► 단추로만 조절. 본문 듣기 바 배속 창은 그대로.
+   C  앱 공유 — 선택 용량 MB 띠(#b149SizeBand) · [파일 공유] 실패 진단(오류 이름·사유·파일 MB·type·name).
    · window.__b144 · __b144Share · __b144Listening · __b144BlockFlip · __b144Prune · __b144TtsState (검사용) */
 (function(){
  'use strict';
  if(window.__b144) return;
- window.__b144={installed:false, version:'148판 (v120)', pruned:0, shared:0};
+ window.__b144={installed:false, version:'149판 (v121)', pruned:0, shared:0};
 
  function $(id){ return document.getElementById(id); }
  var APP_URL='https://duknil.github.io/global-bible/';
@@ -63835,32 +63845,25 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  /* ══════════════════════════════════════════════════════════════════════════
-    148판 — 앱 공유: 파일만 전송({files:[file]} · 주소 text 없음) · 자동 클립보드 복사 없음 · [파일 공유 (k/N)]
-      · [주소만 공유] : navigator.share({text:APP_URL}) (title 없음) · 미지원·오류 시 클립보드 복사 + 안내
-      · [준비하기]    : 체크한 번역본을 JSON 묶음(global-bible-translation-bundle-v1)으로 담다가
-                        다음 번역본을 더하면 45 MB(45*1024*1024 B)를 넘을 것 같으면 새 파일로 분할
-                        1개면 글로벌바이블.txt · 2개 이상이면 글로벌바이블_1.txt · _2.txt …
-                        (단일 번역본이 45 MB를 넘어도 파일 하나로 묶고 경고 표시)
-                        파일 형식은 정확히 text/plain (Chromium Web Share FILE_TYPES 정확 일치 검사 —
-                        뒤에 부가 형식이 붙으면 거절됨)
-                        1단계(준비 전) → 2단계(준비 중...) → 3단계(준비완료 ✓ · 공유 버튼 활성 · 깜빡임 없음)
-      · [파일 공유]  : (파일 1개) 클릭과 같은 태스크에서 곧바로 navigator.share({files:[txt]}) — files만
-                        canShare({files:[txt]}) → 아니면 내려받기 폴백(주소·복사 없음)
-      · [파일 공유 (k/N)] : (파일 2개 이상) 한 버튼으로 순서대로 — 1/N → 2/N → … → 완료 ✓
-                        모든 파일을 {files:[partK]}만 전송(주소 text 없음 · 자동 복사 없음)
-                        성공(resolve) 시 다음 번호로 · AbortError 는 번호 유지 · NotAllowedError 는
-                        '공유 창을 열지 못했어요. 한 번 더 눌러 주세요.'(내려받기 없음)
-      · 체크(번역본·주소)가 바뀌면 키가 달라져 1단계([준비하기] · 인덱스 0)로 돌아가고,
-        같은 키면 IndexedDB 에 저장해 둔 분할 파일 배열(part metadata + blobs)을 재사용(재빌드 0)
-        — IndexedDB b144Share / zips / key 1 · 형식 gbparts-v1 (txtKey gbtxt-v2)
+    149판 — 앱 공유 (두 버튼: [주소만 공유] · [파일 저장]) — 사용자 확정 #30312 · #30323
+      · [주소만 공유]  : navigator.share({text:APP_URL}) — 미지원·실패 시 클립보드 복사 (그대로)
+      · [파일 저장]    : 체크한 번역본 전체를 언제나 글로벌바이블.txt 파일 1개로(JSON 묶음 global-bible-translation-bundle-v1 ·
+                        분할 없음) 다운로드 폴더에 곧바로 저장(downloadBlob · 파일 형식 정확히 text/plain).
+                        저장 중 '저장 중...' → 저장한 뒤 '저장 완료 ✓' · 안내
+                        '저장 완료! 위치: 내 파일 › Download (다운로드 폴더) — 카톡 [＋ → 파일]에서 글로벌바이블.txt를 보내 주세요.'
+                        같은 선택이면 IndexedDB 캐시(gbsingle-v1 · txtKey gbtxt-v3)로 다시 묶지 않고 바로 저장
+                        선택이 바뀌면 '파일 저장'(idle)으로 돌아감 · 체크 0개면 안내
+      · 선택 용량 MB 띠(#b149SizeBand): '선택 용량 · 약 14.2 MB' / 0개 '선택 용량 · 0 MB' / 계산 중 '선택 용량 · 계산 중...'
+        (번역본 항목 JSON 바이트를 처음 한 번만 재어 캐시 globalBibleShareSizeV1 — IndexedDB 전체 로드·압축 없이 가볍게)
+      · 웹 공유(navigator.share)의 파일 전송과 148판의 두 단계 버튼은 없앴습니다(카톡 빈 말풍선 문제).
      ══════════════════════════════════════════════════════════════════════════ */
  var TXT_NAME='글로벌바이블.txt';
  var TXT_TYPE='text/plain';
  var BUNDLE_FMT='global-bible-translation-bundle-v1';
- var TXT_FMT='gbtxt-v2';
- var SPLIT_LIMIT=45*1024*1024;
- var MSG_IDLE='글로벌바이블.txt 준비가 필요해요 (눌러서 시작)';
+ var TXT_FMT='gbtxt-v3';   /* 149판 — 분할 없이 늘 파일 1개 · 묶음 형식 바뀐 캐시와 구분 */
+ var MSG_IDLE='';
  var MSG_BUILDING='선택한 번역본을 글로벌바이블.txt로 묶는 중이에요...';
+ var MSG_NONE='저장할 번역본을 하나 이상 체크해 주세요.';
 
  function bundleVerses(it){
   return (it&&Array.isArray(it.verses)?it.verses:[]).map(function(r){
@@ -63906,50 +63909,14 @@ dialog#audioPackModal:focus{outline:none!important}
   return bundleHead(exportedAt, entryStrs.length) + entryStrs.join(',') + ']}';
  }
 
- /* 공유용 분할 제한 — 기본 45 MB · 검사용 setSplitLimit 으로 작은 임계값 가능 */
- var shareSplitLimit=SPLIT_LIMIT;
- function splitLimitNow(){ return (shareSplitLimit>0)?shareSplitLimit:SPLIT_LIMIT; }
-
- /* ── 45 MB 자동 분할 — 순서대로 담다가 다음 번역본을 더하면 제한을 넘을 때 새 파일 ── */
- function buildSplitFiles(items){
+  /* 149판 — 분할 없음: 체크한 번역본 전체를 언제나 글로벌바이블.txt 파일 1개로 묶습니다. */
+ function buildSingleFile(items){
   var list=(items||[]);
   var exportedAt=new Date().toISOString();
-  var limit=splitLimitNow();
-  var entries=[], ebytes=[];
-  for(var i=0;i<list.length;i++){
-   var es=JSON.stringify(bundleEntryOf(list[i]));
-   entries.push(es); ebytes.push(byteLen(es));
-  }
-  function payloadSize(idxs){
-   var k=idxs.length, sum=0;
-   for(var j=0;j<k;j++) sum+=ebytes[idxs[j]];
-   return byteLen(bundleHead(exportedAt, k)) + sum + (k>0?k-1:0) + 2;
-  }
-  var groups=[], cur=[];
-  for(var n=0;n<list.length;n++){
-   if(cur.length){
-    var cand=cur.concat([n]);
-    if(payloadSize(cand) > limit){ groups.push(cur); cur=[n]; continue; }
-    cur=cand;
-   }else{
-    cur=[n];
-   }
-  }
-  if(cur.length) groups.push(cur);
-  if(!groups.length) groups=[[]];
-  var N=groups.length, out=[], oversize=false, total=0, count=0;
-  for(var g=0;g<N;g++){
-   var idxs=groups[g], strs=[];
-   for(var q=0;q<idxs.length;q++) strs.push(entries[idxs[q]]);
-   var text=buildPayloadTextFromEntries(strs, exportedAt);
-   var size=byteLen(text);
-   if(size>limit) oversize=true;
-   var name=(N>1)?('글로벌바이블_'+(g+1)+'.txt'):TXT_NAME;
-   var file=makeTxtFile(text, name);
-   out.push({name:name, file:file, size:size, count:idxs.length});
-   total+=size; count+=idxs.length;
-  }
-  return {parts:out, count:count, total:total, oversize:oversize, exportedAt:exportedAt, limit:limit, fileCount:N};
+  var text=JSON.stringify(buildBundlePayload(list));
+  var size=byteLen(text);
+  var file=makeTxtFile(text, TXT_NAME);
+  return {parts:[{name:TXT_NAME, file:file, size:size, count:list.length}], count:list.length, total:size, exportedAt:exportedAt, fileCount:1};
  }
 
  function downloadBlob(blob, name){
@@ -63981,35 +63948,22 @@ dialog#audioPackModal:focus{outline:none!important}
   if(el) el.textContent=msg||'';
  }
  function shareBtnInfo(){
-  var N=shareParts.length;
-  if(sharePhase!=='ready' || !N) return {text:'파일 공유', state:'off', disabled:true};
-  if(N<=1) return {text:'파일 공유', state:'on', disabled:false};
-  if(sharePartDone) return {text:'공유 완료 ✓', state:'done', disabled:false};
-  return {text:'파일 공유 ('+(sharePartIndex+1)+'/'+N+')', state:'on', disabled:false};
+  if(sharePhase==='building') return {text:'저장 중...', state:'building', disabled:true};
+  if(sharePhase==='ready') return {text:'저장 완료 ✓', state:'done', disabled:false};
+  return {text:'파일 저장', state:'idle', disabled:false};
  }
- function readyMessage(){
-  var N=shareParts.length;
-  if(!N) return MSG_IDLE;
-  var sizes=shareParts.map(function(p){ return formatMB(p.size); });
-  var msg=(N<=1)?('준비 끝! ('+shareCount+'개 · '+sizes[0]+')'):('준비 끝! ('+shareCount+'개 · '+N+'개 파일: '+sizes.join(' / ')+')');
-  if(shareOversize) msg+=' · 45 MB를 넘는 번역본이 있어 파일 하나로 묶었어요.';
-  return msg;
+ /* 149판 — [파일 저장] 완료 안내(저장 경로 포함) */
+ function savedMessage(){
+  return '저장 완료! 위치: 내 파일 › Download (다운로드 폴더) — 카톡 [＋ → 파일]에서 글로벌바이블.txt를 보내 주세요.';
  }
  function paintShareUI(){
-  var group=$('b146ShareGroup'), prep=$('b146PrepBtn'), all=$('b146ShareAllBtn'), cb=$('b144CopyUrlBtn'), cl=$('b144ShareClose');
-  if(group) group.setAttribute('data-phase', sharePhase);
-  if(prep){
-   prep.setAttribute('data-state', sharePhase);
-   prep.textContent = sharePhase==='building' ? '준비 중...' : (sharePhase==='ready' ? '준비완료 ✓' : '준비하기');
-   prep.disabled = (sharePhase==='building');
-   prep.setAttribute('aria-disabled', sharePhase==='building' ? 'true' : 'false');
-  }
-  if(all){
+  var btn=$('b146SaveBtn'), cb=$('b144CopyUrlBtn'), cl=$('b144ShareClose');
+  if(btn){
    var info=shareBtnInfo();
-   all.setAttribute('data-state', info.state);
-   all.textContent=info.text;
-   all.disabled=!!info.disabled;
-   all.setAttribute('aria-disabled', info.disabled ? 'true' : 'false');
+   btn.setAttribute('data-state', info.state);
+   btn.textContent=info.text;
+   btn.disabled=!!info.disabled;
+   btn.setAttribute('aria-disabled', info.disabled ? 'true' : 'false');
   }
   if(cb) cb.disabled=false;
   if(cl) cl.disabled=false;
@@ -64033,6 +63987,80 @@ dialog#audioPackModal:focus{outline:none!important}
   if(cnt) cnt.textContent=st.checked+'/'+st.n+'개';
   if(sAll){ sAll.disabled=(st.n===0||st.all); sAll.setAttribute('aria-disabled', (st.n===0||st.all)?'true':'false'); }
   if(sNone){ sNone.disabled=(st.checked===0); sNone.setAttribute('aria-disabled', (st.checked===0)?'true':'false'); }
+  try{ paintSizeBand(); }catch(e){}
+ }
+
+ /* ── 149판 — 선택 용량(MB) 띠 ───────────────────────────────────────────────
+    체크한 번역본 전체를 글로벌바이블.txt 한 파일로 담았을 때의 '약 용량'을 보여 줍니다
+    ('선택 용량 · 약 14.2 MB'). 번역본 항목 하나의 JSON(UTF-8) 바이트를 처음 한 번만 재어
+    id~updatedAt~절수 서명으로 캐시(localStorage globalBibleShareSizeV1)하고,
+    계산은 setTimeout 으로 나눠 화면을 막지 않습니다. */
+ var SIZE_CACHE_KEY='globalBibleShareSizeV1';
+ var SIZE_SAMPLE_ISO='2000-01-01T00:00:00.000Z';
+ var sizeCache={};
+ try{ var _sc=JSON.parse(localStorage.getItem(SIZE_CACHE_KEY)||'{}'); if(_sc&&typeof _sc==='object'&&!Array.isArray(_sc)) sizeCache=_sc; }catch(e){}
+ var sizeCalcBusy=false, sizeCalcToken=0;
+ function sizeSigOf(it){
+  return String((it&&it.id)||'')+'~'+String(it&&it.updatedAt!=null?it.updatedAt:'')+'~'+(it&&Array.isArray(it.verses)?it.verses.length:0);
+ }
+ function sizeEntryBytes(it){ return byteLen(JSON.stringify(bundleEntryOf(it))); }
+ function persistSizeCache(){ try{ localStorage.setItem(SIZE_CACHE_KEY, JSON.stringify(sizeCache)); }catch(e){} }
+ function sizeTotalOf(bytesArr){
+  var n=bytesArr.length, sum=0;
+  if(!n) return 0;
+  for(var i=0;i<n;i++) sum+=bytesArr[i];
+  /* 글로벌바이블.txt 한 파일: 머리말 + 번역본들(쉼표로 이어 붙임) + 끝 */
+  return byteLen(bundleHead(SIZE_SAMPLE_ISO, n)) + sum + (n>0?n-1:0) + 2;
+ }
+ function sizeLookup(ids){
+  var bytes=[], pending=false;
+  for(var i=0;i<ids.length;i++){
+   var it=null;
+   for(var j=0;j<shareItems.length;j++){ if(String(shareItems[j].id)===String(ids[i])){ it=shareItems[j]; break; } }
+   if(!it){ pending=true; continue; }
+   var sig=sizeSigOf(it);
+   if(typeof sizeCache[sig]!=='number'||!(sizeCache[sig]>=0)){ pending=true; continue; }
+   bytes.push(sizeCache[sig]);
+  }
+  if(pending) return {pending:true};
+  return {pending:false, total:sizeTotalOf(bytes)};
+ }
+ function sizeBandText(res){
+  var mb=formatMB(res.total).replace(' MB','');
+  return '선택 용량 · 약 '+mb+' MB';
+ }
+ function paintSizeBand(){
+  var band=$('b149SizeBand'); if(!band) return;
+  var st=allState();
+  if(!st.n){ band.hidden=true; return; }
+  band.hidden=false;
+  band.className='b149-size-band';
+  if(!st.checked){ band.textContent='선택 용량 · 0 MB'; return; }
+  var ids=checkedIds();
+  var res=sizeLookup(ids);
+  if(res.pending){
+   band.textContent='선택 용량 · 계산 중...';
+   band.className='b149-size-band is-calc';
+   scheduleSizeCalc(ids);
+   return;
+  }
+  band.textContent=sizeBandText(res);
+ }
+ function scheduleSizeCalc(ids){
+  if(sizeCalcBusy) return;
+  sizeCalcBusy=true;
+  var tok=++sizeCalcToken;
+  var want=(ids||[]).map(String);
+  var list=shareItems.filter(function(it){ return want.indexOf(String(it.id))>=0; });
+  var i=0;
+  function step(){
+   if(tok!==sizeCalcToken){ sizeCalcBusy=false; return; }
+   if(i>=list.length){ sizeCalcBusy=false; persistSizeCache(); paintSizeBand(); return; }
+   var it=list[i++], sig=sizeSigOf(it);
+   if(typeof sizeCache[sig]!=='number'){ try{ sizeCache[sig]=sizeEntryBytes(it); }catch(e){ sizeCache[sig]=0; } }
+   setTimeout(step, 0);
+  }
+  setTimeout(step, 0);
  }
  function renderList(list){
   var grid=$('b144TrGrid'), empty=$('b144TrEmpty'), tools=$('b147TrTools');
@@ -64043,6 +64071,7 @@ dialog#audioPackModal:focus{outline:none!important}
    grid.hidden=true;
    if(empty) empty.hidden=false;
    if(tools) tools.hidden=true;
+   try{ var _band=$('b149SizeBand'); if(_band) _band.hidden=true; }catch(e){}
    return;
   }
   grid.hidden=false;
@@ -64097,7 +64126,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
  function buildTxtKey(ids){
   var sorted=(ids||[]).map(String).slice().sort();
-  var parts=[TXT_FMT+'-l'+splitLimitNow(), String(sorted.length)];
+  var parts=[TXT_FMT, String(sorted.length)];
   for(var i=0;i<sorted.length;i++){
    var id=sorted[i], it=null;
    for(var j=0;j<shareItems.length;j++){ if(String(shareItems[j].id)===id){ it=shareItems[j]; break; } }
@@ -64149,11 +64178,11 @@ dialog#audioPackModal:focus{outline:none!important}
   if(!built || !built.parts || !built.parts.length) return Promise.resolve(false);
   try{
    var rec={
-    fmt:'gbparts-v1', key:key, txtKey:txtKey,
+    fmt:'gbsingle-v1', key:key, txtKey:txtKey,
     name:built.parts[0].name,
     files:built.parts.map(function(p){ return p.file; }),
     meta:built.parts.map(function(p){ return {name:p.name, size:p.size, count:p.count}; }),
-    count:built.count, total:built.total, oversize:!!built.oversize, savedAt:Date.now()
+    count:built.count, total:built.total, oversize:false, savedAt:Date.now()
    };
    return idbTxtPut(rec);
   }catch(e){ return Promise.resolve(false); }
@@ -64204,20 +64233,39 @@ dialog#audioPackModal:focus{outline:none!important}
  function resetPartsState(){
   shareParts=[]; sharePartIndex=0; sharePartDone=false; shareOversize=false; shareTotal=0; shareCount=0;
  }
- function prepareNow(){
+ /* 149판 — [파일 저장]: 체크한 번역본 전체를 글로벌바이블.txt 파일 1개로 묶어(분할 없음)
+    다운로드 폴더에 곧바로 저장합니다(downloadBlob). 웹 공유 파일 전송(navigator.share files) 없음. */
+ function errBrief(err){
+  var nm=(err&&err.name)?String(err.name):'Error';
+  var msg=(err&&err.message)?String(err.message):(err==null?'':String(err));
+  msg=String(msg).replace(/\s+/g,' ').trim().slice(0,70);
+  return nm+(msg?(': '+msg):'');
+ }
+ function savePartsToDownloads(){
+  var parts=shareParts||[];
+  if(!parts.length) return 0;
+  for(var i=0;i<parts.length;i++){ try{ downloadBlob(parts[i].file, parts[i].name); }catch(e){} }
+  try{ window.__b144.saved=(window.__b144.saved||0)+parts.length; }catch(e){}
+  sharePartIndex=0; sharePartDone=(parts.length>1);
+  paintShareUI();
+  setStatus(savedMessage());
+  return parts.length;
+ }
+ function saveFilesNow(){
   if(sharePhase==='building') return Promise.resolve(false);
   var addrEl=$('b144ShareAddr');
   var useAddr=!!(addrEl&&addrEl.checked);
   var ids=checkedIds();
   if(!ids.length){
-   if(sharePhase==='ready'){ sharePhase='idle'; resetPartsState(); paintShareUI(); }
-   setStatus('함께 보낼 번역본을 하나 이상 체크해 주세요.');
+   setStatus(MSG_NONE);
    return Promise.resolve(false);
   }
   var key=shareKeyOf(useAddr, ids);
   var txtKey=buildTxtKey(ids);
   if(sharePhase==='ready' && shareCache.has && shareCache.key===key && shareCache.txtKey===txtKey){
-   setStatus(readyMessage());
+   /* 같은 선택 — 다시 묶지 않고 저장만 다시 */
+   try{ window.__b144Share.state().saves=(window.__b144.saves||0); }catch(e){}
+   savePartsToDownloads();
    return Promise.resolve(true);
   }
   var token=++shareToken;
@@ -64233,105 +64281,38 @@ dialog#audioPackModal:focus{outline:none!important}
     if(rec && rec.key===key && rec.txtKey===txtKey){
      var rp=partsFromRec(rec);
      if(rp){
-      /* 저장해 둔 분할 파일 배열이 있고 선택이 그대로면 빌드 없이 바로 3단계 */
       shareParts=rp; sharePartIndex=0; sharePartDone=false;
-      shareOversize=!!rec.oversize; shareTotal=Number(rec.total||0); shareCount=Number(rec.count||0);
+      shareOversize=false; shareTotal=Number(rec.total||0); shareCount=Number(rec.count||0);
       shareCache={key:key, txtKey:txtKey, parts:rp, has:true};
       shareFromStore=true; shareLastMs=0;
-      sharePhase='ready'; paintShareUI(); setStatus(readyMessage());
+      sharePhase='ready'; paintShareUI(); savePartsToDownloads();
       return true;
      }
     }
     return selectionForIds(ids).then(function(selected){
      if(!selected.length) throw new Error('선택한 번역본을 찾지 못했어요.');
-     return buildSplitFiles(selected);
+     return buildSingleFile(selected);
     }).then(function(built){
      if(token!==shareToken || !isShareOpen()) return false;
      shareParts=built.parts; sharePartIndex=0; sharePartDone=false;
-     shareOversize=!!built.oversize; shareTotal=built.total; shareCount=built.count;
+     shareOversize=false; shareTotal=built.total; shareCount=built.count;
      shareCache={key:key, txtKey:txtKey, parts:built.parts, has:true};
      shareBuildCount++; shareFromStore=false;
      shareLastMs=Math.round(((window.performance&&performance.now)?performance.now():Date.now())-t0);
      try{ storeParts(key, txtKey, built); }catch(e){}
-     sharePhase='ready'; paintShareUI(); setStatus(readyMessage());
+     sharePhase='ready'; paintShareUI(); savePartsToDownloads();
      return true;
     });
    });
   }).catch(function(err){
    if(token===shareToken && isShareOpen()){
     sharePhase='idle'; resetPartsState(); paintShareUI();
-    setStatus('글로벌바이블.txt를 만들지 못했어요. 준비하기를 다시 눌러 주세요.');
+    setStatus('글로벌바이블.txt를 만들지 못했어요. ('+errBrief(err)+') [파일 저장]을 다시 눌러 주세요.');
    }
    return false;
   });
  }
-
- /* ── 파일 공유 버튼 — 148판: 언제나 {files:[file]}만 · 주소(text) 없음 · 자동 클립보드 복사 없음 ──
-    파일 1개: [파일 공유] {files:[글로벌바이블.txt]}
-    파일 N개: [파일 공유 (k/N)] 한 버튼으로 순서대로 → [공유 완료 ✓] ─────────────── */
- function shareAllNow(){
-  if(sharePhase!=='ready' || !shareParts.length) return Promise.resolve(false);
-  if(shareBusy) return Promise.resolve(false);
-  var key=currentShareKey();
-  var txtKey=currentTxtKey();
-  if(!(shareCache.key===key && shareCache.txtKey===txtKey)){
-   onSelectionChanged();
-   return Promise.resolve(false);
-  }
-  var N=shareParts.length;
-  if(N>1 && sharePartDone){ sharePartDone=false; sharePartIndex=0; paintShareUI(); }
-  var idx=(N<=1)?0:sharePartIndex;
-  if(idx>=N) idx=0;
-  var part=shareParts[idx];
-  if(!part||!part.file) return Promise.resolve(false);
-  var file=part.file, fname=part.name;
-  shareBusy=true;
-  setStatus('');
-  function done(v){ shareBusy=false; return v; }
-  function advance(){
-   if(N<=1) return;
-   if(idx+1<N){ sharePartIndex=idx+1; sharePartDone=false; }
-   else{ sharePartIndex=N; sharePartDone=true; }
-   paintShareUI();
-  }
-  function fallback(){
-   downloadBlob(file, fname);
-   setStatus('이 브라우저는 파일 공유를 지원하지 않아 '+fname+'를 내려받았어요.');
-   advance();
-   return false;
-  }
-  function okStatus(){
-   if(N<=1) return '공유 창을 열었어요.';
-   if(idx+1<N) return (idx+1)+'/'+N+' 완료! [파일 공유 ('+(idx+2)+'/'+N+')]를 눌러 다음 파일을 보내 주세요.';
-   return '모든 파일 공유를 마쳤어요!';
-  }
-  function onShared(){
-   window.__b144.shared=(window.__b144.shared||0)+1;
-   advance();
-   setStatus(okStatus());
-  }
-  var hasShare=!!(typeof navigator.share==='function');
-  var hasCan=(typeof navigator.canShare==='function');
-  function can(d){ try{ return !!navigator.canShare(d); }catch(e){ return false; } }
-  if(!hasShare) return Promise.resolve(done(fallback()));
-  if(hasCan && !can({files:[file]})) return Promise.resolve(done(fallback()));
-  var payload={files:[file]};
-  var shareP;
-  try{ shareP=Promise.resolve(navigator.share(payload)); }
-  catch(err){ shareP=Promise.reject(err); }
-  return shareP.then(function(){
-   onShared();
-   return done(true);
-  }, function(err){
-   var nm=err&&err.name;
-   if(nm==='AbortError'||nm==='NotShared'){ return done(false); }
-   if(nm==='NotAllowedError'){
-    setStatus('공유 창을 열지 못했어요. 한 번 더 눌러 주세요.');
-    return done(false);
-   }
-   return done(fallback());
-  });
- }
+ /* (149판 끝 — 웹 공유 파일 전송·단계 버튼 없음: [주소만 공유] · [파일 저장] 둘뿐입니다.) */
 
  /* ── [주소만 공유] — navigator.share({text:APP_URL}) · title 없음 ───────────── */
  function shareOnlyUrl(){
@@ -64436,10 +64417,8 @@ dialog#audioPackModal:focus{outline:none!important}
   });
   var addrCb=$('b144ShareAddr');
   if(addrCb) addrCb.addEventListener('change', function(){ onSelectionChanged(); });
-  var prepBtn=$('b146PrepBtn');
-  if(prepBtn) prepBtn.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} prepareNow(); });
-  var shareAllBtn=$('b146ShareAllBtn');
-  if(shareAllBtn) shareAllBtn.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} shareAllNow(); });
+  var saveBtn=$('b146SaveBtn');
+  if(saveBtn) saveBtn.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} saveFilesNow(); });
   var copyBtn=$('b144CopyUrlBtn');
   if(copyBtn) copyBtn.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} shareOnlyUrl(); });
   dlg.addEventListener('cancel', function(e){ try{ e.preventDefault(); }catch(_){} closeShare(); });
@@ -64538,43 +64517,46 @@ dialog#audioPackModal:focus{outline:none!important}
   window.__b144.ready=Date.now();
  }
  window.__b144Share={
-  url:APP_URL, txtName:TXT_NAME, txtType:TXT_TYPE, bundleFormat:BUNDLE_FMT, splitLimit:SPLIT_LIMIT,
+  url:APP_URL, txtName:TXT_NAME, txtType:TXT_TYPE, bundleFormat:BUNDLE_FMT,
   open:openShare, close:closeShare, isOpen:isShareOpen,
   items:function(){ return shareItems.slice(); },
   checkedIds:checkedIds,
-  prepare:prepareNow, shareAll:shareAllNow, shareAddress:shareOnlyUrl,
-  buildTxt:buildTxtFile, buildParts:buildSplitFiles, bundlePayload:buildBundlePayload,
+  saveFiles:saveFilesNow, shareAddress:shareOnlyUrl,
+  buildTxt:buildTxtFile, buildBundle:buildSingleFile, bundlePayload:buildBundlePayload,
   phase:function(){ return sharePhase; },
-  /* 148판 — 3단계·분할·캐시 상태(검사용) · 파일 공유는 files만 */
+  /* 149판 — [파일 저장] 3단계(저장 전 → 저장 중... → 저장 완료 ✓) · 선택 용량 띠 검사용 */
   state:function(){
-   var group=$('b146ShareGroup'), prep=$('b146PrepBtn'), all=$('b146ShareAllBtn'), st=$('b144ShareStatus');
+   var save=$('b146SaveBtn'), st=$('b144ShareStatus');
    var sel=allState();
-   return {phase:sharePhase, dataPhase:group?group.getAttribute('data-phase'):null,
-           prepText:prep?prep.textContent:null, prepDisabled:prep?!!prep.disabled:null, prepState:prep?prep.getAttribute('data-state'):null,
-           allText:all?all.textContent:null, allDisabled:all?!!all.disabled:null, allState:all?all.getAttribute('data-state'):null,
-           status:st?st.textContent:'', key:shareCache.key, txtKey:shareCache.txtKey, has:shareCache.has,
+   return {phase:sharePhase, saveText:save?save.textContent:null, saveDisabled:save?!!save.disabled:null,
+           saveState:save?save.getAttribute('data-state'):null, status:st?st.textContent:'',
+           key:shareCache.key, txtKey:shareCache.txtKey, has:shareCache.has,
            size:shareTotal, name:(shareParts[0]?shareParts[0].name:null),
            parts:shareParts.map(function(p){ return {name:p.name, size:p.size, count:p.count}; }),
-           partCount:shareParts.length, partIndex:sharePartIndex, partDone:sharePartDone,
-           oversize:shareOversize, total:shareTotal, count:shareCount,
-           splitLimit:splitLimitNow(), selCount:sel.checked, selTotal:sel.n,
-           building:(sharePhase==='building'), builds:shareBuildCount, fromStore:shareFromStore, ms:shareLastMs};
+           partCount:shareParts.length, oversize:shareOversize, total:shareTotal, count:shareCount,
+           selCount:sel.checked, selTotal:sel.n, building:(sharePhase==='building'),
+           builds:shareBuildCount, fromStore:shareFromStore, ms:shareLastMs,
+           saved:(window.__b144.saved||0)};
   },
   key:currentShareKey,
   txtKey:currentTxtKey,
   buildCount:function(){ return shareBuildCount; },
   resetBuildCount:function(){ shareBuildCount=0; },
   invalidate:function(){ onSelectionChanged(); },
-  /* 검사용 — 분할 임계값 훅(0 이면 기본 45 MB) */
-  setSplitLimit:function(n){ shareSplitLimit=(n&&n>0)?Math.floor(n):SPLIT_LIMIT; },
-  getSplitLimit:function(){ return splitLimitNow(); },
   partsInfo:function(){ return shareParts.map(function(p){ return {name:p.name, size:p.size, count:p.count}; }); },
   /* 검사용: 영구 캐시 읽기·지우기 */
   storeGet:function(){ return idbTxtGet().then(function(rec){ return rec?{key:rec.key, txtKey:rec.txtKey, size:rec.total||0,
                     name:rec.name||((rec.meta&&rec.meta[0]&&rec.meta[0].name)||''),
                     names:(rec.meta||[]).map(function(m){ return m.name; }),
-                    files:(rec.meta||[]).slice(), count:rec.count||0, oversize:!!rec.oversize, savedAt:rec.savedAt}:null; }); },
-  storeClear:function(){ return idbTxtOpen().then(function(db){ if(!db) return false; return new Promise(function(res){ try{ var tx=db.transaction(TXT_STORE,'readwrite'); tx.objectStore(TXT_STORE).delete(TXT_ID); tx.oncomplete=function(){ try{db.close();}catch(e){} res(true); }; tx.onerror=tx.onabort=function(){ try{db.close();}catch(e){} res(false); }; }catch(e){ try{db.close();}catch(_){} res(false); } }); }); }
+                    files:(rec.meta||[]).slice(), count:rec.count||0, fmt:rec.fmt||null, savedAt:rec.savedAt}:null; }); },
+  storeClear:function(){ return idbTxtOpen().then(function(db){ if(!db) return false; return new Promise(function(res){ try{ var tx=db.transaction(TXT_STORE,'readwrite'); tx.objectStore(TXT_STORE).delete(TXT_ID); tx.oncomplete=function(){ try{db.close();}catch(e){} res(true); }; tx.onerror=tx.onabort=function(){ try{db.close();}catch(e){} res(false); }; }catch(e){ try{db.close();}catch(_){} res(false); } }); }); },
+  /* 149판 — 선택 용량 MB 띠(#b149SizeBand) 검사용 */
+  sizeBand:function(){ var b=$('b149SizeBand'); if(!b) return null;
+   return {text:b.textContent, hidden:!!b.hidden, cls:String(b.className||''), calc:/is-calc/.test(String(b.className||'')),
+           rect:(function(){ var r=b.getBoundingClientRect(); return [+r.x.toFixed(1),+r.y.toFixed(1),+r.width.toFixed(1),+r.height.toFixed(1)]; })()}; },
+  sizeCacheCount:function(){ return Object.keys(sizeCache).length; },
+  sizeClearCache:function(){ try{ sizeCache={}; localStorage.removeItem(SIZE_CACHE_KEY); }catch(e){} },
+  sizeOf:function(ids){ return sizeLookup(ids||checkedIds()); }
  };
 
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
@@ -65074,6 +65056,284 @@ html #settings #b136BuiltinList .b136-sub{
 }
 /* ══ v148 끝 ══ */
 </style>
+<style id="book149-style">
+/* ══ v149 책장 넘김 착지 잔상 · [복사] 지연 · 설정 음성 속도 손 조작 잠금 · 앱 공유 선택 용량 띠 시작 ══
+   사용자 영상 제보(2026-12-28 13:35): 16장 2절 선택 → 17장으로 넘긴 착지 순간, 16장 선택 테두리(보라 고리)가
+     잠깐 남았다가 사라짐 · 16장으로 되돌아온 착지 프레임에서 [복사] 단추가 한 프레임 늦게 나타남
+   원인:
+     ① finish(commit) 이 새 장 렌더(button.click()) 뒤 두 rAF 를 기다렸다가 겹침 판을 걷어,
+        그 두 프레임 동안 옛 장 복제판(.ipc-sheet 의 선택 고리 · 접힌 종이 조각)이 새 장 위에 남음
+     ② [복사] 단추 자리 계산(book40-verse-copy)이 MutationObserver → requestAnimationFrame 으로
+        한 프레임 늦게 돌아, 새 장이 그려진 첫 프레임에 단추가 없었음
+   해결(JS 패치 — build149.py): ① 넘길 장을 그리기 전에 옛 장 복제판을 숨기고, 새 장 렌더 직후 같은
+     태스크에서 겹침 판을 바로 걷음 ② 감시기·절 누르기에서 placeButton() 을 곧바로(같은 태스크) 호출
+   +
+
+   설정 음성 속도(사용자 지시 #30163·#30175·#30184·#30194):
+     · 모양은 그대로 두고, 설정의 게이지 막대·노브(#b142SpeedGauge)와 원래 range(#bibleTtsRate)의
+       손 터치·드래그·클릭 이동만 막습니다(pointer-events:none — 세로 스크롤은 그대로 통과).
+       ◄ / ► 단추(#b142SpeedDec · #b142SpeedInc)로만 조절합니다.
+     · 본문 듣기 바의 배속 창(#bibleTtsSpeedPop 안 #bibleTtsSpeedGauge)은 그대로 손으로 끌 수 있습니다.
+
+   앱 공유 선택 용량 띠(#b149SizeBand) — 시안(성경_시안_149판_앱공유_용량표시_비교_390.png):
+     · 45 MB 이하: 연초록 띠 '선택 용량 · 약 14.2 MB (파일 1개)'
+     · 45 MB 초과로 나뉘면: 연주황 띠 '선택 용량 · 약 52.3 MB (파일 2개로 자동 분할)' */
+
+/* ① 설정 음성 속도 — 게이지 막대·노브·숨은 range 는 손 조작을 받지 않습니다(모양·크기 그대로) */
+html body #settings #b142SpeedGauge:not(#b3d-0):not(#b3d-1),
+html body #settings #b142SpeedGauge *:not(#b3d-0):not(#b3d-1),
+html body #settings #b142SpeedGauge:not(#b3d-0):not(#b3d-1)::before,
+html body #settings #b142SpeedGauge:not(#b3d-0):not(#b3d-1)::after,
+html body #settings #bibleTtsRate:not(#b3d-0):not(#b3d-1){
+  pointer-events:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  touch-action:pan-y!important;
+}
+html body #settings .b142-speed-box .b137-gauge-area:not(#b3d-0):not(#b3d-1){
+  touch-action:pan-y!important;
+}
+
+/* ② 앱 공유 — 선택 용량 MB 띠 */
+html body #b144ShareDialog #b149SizeBand:not(#b3d-0):not(#b3d-1){
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  max-width:100%!important;
+  height:26px!important;
+  min-height:26px!important;
+  margin:0 0 7px 0!important;
+  padding:0 12px!important;
+  border-radius:999px!important;
+  border:1px solid #B7D6A6!important;
+  background:linear-gradient(180deg,#F1F9EC 0%,#E2F1D9 100%)!important;
+  color:#2C6A42!important;
+  font-family:inherit!important;
+  font-size:11.5px!important;
+  font-weight:850!important;
+  line-height:1!important;
+  letter-spacing:-.25px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.85) inset!important;
+}
+html body #b144ShareDialog #b149SizeBand[hidden]{ display:none!important; }
+html body #b144ShareDialog #b149SizeBand.is-calc:not(#b3d-0):not(#b3d-1){
+  border-color:#D9D2C2!important;
+  background:linear-gradient(180deg,#FBFAF6 0%,#F1EEE6 100%)!important;
+  color:#7A6A50!important;
+  font-weight:750!important;
+}
+html body #b144ShareDialog #b149SizeBand.is-over:not(#b3d-0):not(#b3d-1){
+  border-color:#E9B170!important;
+  background:linear-gradient(180deg,#FFF4E3 0%,#FCE6C6 100%)!important;
+  color:#A9550A!important;
+}
+
+/* ③ 앱 공유 — [주소만 공유] · [파일 저장] 두 버튼 (148판 [준비하기 | 파일 공유] 묶음 자리) */
+html body #b144ShareDialog #b146SaveBtn:not(#b3d-0):not(#b3d-1){
+  flex:1 1 auto!important;
+  min-width:0!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  height:38px!important;
+  min-height:38px!important;
+  margin:0!important;
+  padding:0 8px!important;
+  box-sizing:border-box!important;
+  border-radius:12px!important;
+  border:1.5px solid transparent!important;
+  font-family:inherit!important;
+  font-size:13px!important;
+  font-weight:850!important;
+  line-height:1!important;
+  letter-spacing:-.3px!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+  animation:none!important;
+  transition:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+/* 저장 전 · 저장 완료 ✓ — 펄 연두 3D (저장 계열 색) */
+html body #b144ShareDialog #b146SaveBtn[data-state="idle"]:not(#b3d-0):not(#b3d-1),
+html body #b144ShareDialog #b146SaveBtn[data-state="done"]:not(#b3d-0):not(#b3d-1){
+  background:linear-gradient(180deg,#F7FFF2 0%,#E1F6D5 48%,#C0EBA9 100%) padding-box,linear-gradient(135deg,#E7F8DC 0%,#7DC25B 50%,#3E8B36 100%) border-box!important;
+  color:#1F5B22!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(48,110,44,.18),0 2px 4px rgba(40,96,40,.18)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.72)!important;
+}
+/* 저장 중... — 연노랑 (비활성) */
+html body #b144ShareDialog #b146SaveBtn[data-state="building"]:not(#b3d-0):not(#b3d-1){
+  background:linear-gradient(180deg,#FFFDF2 0%,#FFF3C4 48%,#FFE58C 100%) padding-box,linear-gradient(135deg,#FFF8D8 0%,#E8BA3C 50%,#B98713 100%) border-box!important;
+  color:#6E5200!important;
+  cursor:default!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(160,120,10,.19),0 2px 4px rgba(140,100,10,.18)!important;
+}
+html body #b144ShareDialog #b146SaveBtn:not(:disabled):active:not(#b3d-0):not(#b3d-1){
+  transform:translateY(1px)!important;
+  filter:brightness(.955) saturate(1.03)!important;
+}
+/* 창 하단 작은 안내 줄 — 저장 위치 */
+html body #b144ShareDialog #b149SavePath:not(#b3d-0):not(#b3d-1){
+  margin:8px 0 0!important;
+  padding:0!important;
+  font-size:10.5px!important;
+  font-weight:700!important;
+  line-height:1.35!important;
+  letter-spacing:-.2px!important;
+  color:#6D8077!important;
+  text-align:center!important;
+}
+
+/* ④ 설정 — 기본 번역본 카드(개역개정·개역한글) · [덮어쓰기] 버튼 · 추가 번역본(관리 ›) 바 슬림 (#30361)
+   한 줄 글씨에 맞춰 안팎 여백만 줄임 — 글자 크기·색·순서·기능 불변 */
+html #settings #b136BuiltinList .b136-row:not(#b3d-0):not(#b3d-1){
+  padding:5px 10px!important;
+  min-height:0!important;
+  margin:0 0 6px!important;
+}
+html #settings #b136BuiltinList .b136-row#b136BuiltinList:not(#b3d-0):not(#b3d-1) .b136-actions,
+html #settings #b136BuiltinList .b136-row:not(#b3d-0):not(#b3d-1) .b136-actions .b136-btn:not(#b3d-0):not(#b3d-1){
+  min-height:0!important;
+  height:auto!important;
+  padding:5px 10px!important;
+  line-height:1!important;
+}
+html #settings #b137CustomBar:not(#b3d-0):not(#b3d-1){
+  padding:5px 10px 5px 13px!important;
+  min-height:0!important;
+}
+html #settings #b137CustomBar:not(#b3d-0):not(#b3d-1) .b137-custom-manage:not(#b3d-0):not(#b3d-1){
+  min-height:0!important;
+  height:auto!important;
+  padding:4px 10px!important;
+  line-height:1!important;
+}
+
+/* ⑤ 설정 — 노란 진도 박스 [묵상기록] ↔ 오늘의 경건의 시간 저장·공유 상태 (#30400) */
+html body #readTodayBar .rtb-journal.is-done:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-journal.is-done:hover:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-journal.is-done:active:not(#b3d-0):not(#b3d-1){
+  background:#1B6B3F!important;
+  border-color:#145330!important;
+  color:#FFFFFF!important;
+}
+
+/* ⑥ 설정 전체 세로 높이 — 한 줄로 바꾼 제목 줄(.sg-head)과 그룹 위아래 빈 여백 정리 (#30372 · #30375)
+   구성·항목·버튼·순서·글자 크기는 그대로, 빈 세로 여백·min-height 만 줄임 */
+html #settings .setting-group:not(#b3d-0):not(#b3d-1){
+  padding-top:5px!important;
+  padding-bottom:5px!important;
+}
+html #settings .setting-group.sg-font-top:not(#b3d-0):not(#b3d-1){
+  padding-top:7px!important;
+  padding-bottom:5px!important;
+}
+html #settings .sg-head:not(#b3d-0):not(#b3d-1){
+  margin:0 0 3px!important;
+}
+html #settings #b136ConnectGroup .b136-sec-title:not(#b3d-0):not(#b3d-1){
+  margin:7px 0 3px!important;
+}
+/* 앱 관리 — 제목·설명 한 줄 + [앱 공유] · [업데이트 확인] 버튼 높이·사이 여백 타이트 */
+html #settings #b51VersionGroup:not(#b3d-0):not(#b3d-1) .sg-head:not(#b3d-0):not(#b3d-1){
+  margin:0 0 2px!important;
+  align-items:baseline!important;
+  gap:6px!important;
+}
+html #settings #b51VersionGroup .sg-head .b144-sg-left:not(#b3d-0):not(#b3d-1){
+  flex-direction:row!important;
+  align-items:baseline!important;
+  flex-wrap:wrap!important;
+  gap:5px!important;
+}
+html #settings #b51VersionGroup .sg-head .b144-sg-left>.sg-desc:not(#b3d-0):not(#b3d-1){
+  display:inline!important;
+  line-height:1.25!important;
+}
+html #settings #b144AppShareBtn:not(#b3d-0):not(#b3d-1){
+  height:24px!important;
+  min-height:24px!important;
+  max-height:24px!important;
+  padding:0 9px!important;
+}
+html #settings #b51VersionGroup .b51-version-row:not(#b3d-0):not(#b3d-1){
+  gap:6px!important;
+}
+html #settings #b51VersionGroup .b51-version-row #b51UpdateCheckBtn:not(#b3d-0):not(#b3d-1){
+  padding:4px 10px!important;
+  min-height:0!important;
+  height:auto!important;
+}
+/* ══ v149 끝 ══ */
+</style>
+<script id="book149-js">
+/* ── 149판 — 본문 노란 진도 박스(#readTodayBar) [묵상기록] 단추 ↔ 오늘의 경건의 시간 상태 연동 (#30400)
+   오늘 날짜 경건의 시간 묵상 기록(localStorage globalBibleQtJournalV1)이 저장되었거나(본문 있음)
+   공유되었으면(sharedAt>0) 단추 글자를 '기록완료'(진녹색 is-done — [넣기완료] 와 같은 기준)로,
+   아니면 '묵상기록' 그대로 둡니다. 누를 때 동작(묵상 기록 탭 맨 위 카드로 이동)은 67판 그대로입니다. */
+(function(){
+ 'use strict';
+ if(window.__b149Journal) return;
+ var KEY='globalBibleQtJournalV1';
+ var IDLE='묵상기록', DONE='기록완료';
+ function isoToday(){
+  try{ if(window.__b67Journal&&typeof window.__b67Journal.todayIso==='function') return window.__b67Journal.todayIso(); }catch(e){}
+  try{ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }catch(e){ return ''; }
+ }
+ function readAll(){
+  try{ if(window.__b67Journal&&typeof window.__b67Journal.readAll==='function') return window.__b67Journal.readAll()||{}; }catch(e){}
+  try{ var j=JSON.parse(localStorage.getItem(KEY)||'{}'); return (j&&typeof j==='object'&&!Array.isArray(j))?j:{}; }catch(e){ return {}; }
+ }
+ function todayEntry(){
+  var iso=isoToday(); if(!iso) return null;
+  var m=readAll(); var e=m&&m[iso];
+  return (e&&typeof e==='object')?e:null;
+ }
+ function isRecorded(){
+  var e=todayEntry(); if(!e) return false;
+  var hasText=String(e.text==null?'':e.text).trim().length>0;
+  var shared=(Number(e.sharedAt)>0);
+  return hasText||shared;
+ }
+ function paint(){
+  var b=null; try{ b=document.querySelector('#readTodayBar .rtb-journal'); }catch(e){}
+  if(!b) return false;
+  var done=isRecorded();
+  var label=done?DONE:IDLE;
+  if(b.textContent!==label) b.textContent=label;
+  if(b.classList.contains('is-done')!==done) b.classList.toggle('is-done', done);
+  var pr=done?'true':'false';
+  if(b.getAttribute('aria-pressed')!==pr) b.setAttribute('aria-pressed', pr);
+  var aria=done?'오늘의 경건의 시간 묵상 기록을 저장했습니다':'경건의 시간 묵상 기록 열기';
+  if(b.getAttribute('aria-label')!==aria) b.setAttribute('aria-label', aria);
+  return true;
+ }
+ window.__b149Journal={ KEY:KEY, isRecorded:isRecorded, paint:paint, label:function(){ var b=document.querySelector('#readTodayBar .rtb-journal'); return b?b.textContent:null; } };
+ var queued=false;
+ function later(){ if(queued) return; queued=true; setTimeout(function(){ queued=false; try{ paint(); }catch(e){} }, 0); }
+ function init(){
+  try{ paint(); }catch(e){}
+  try{
+   var bar=document.getElementById('readTodayBar');
+   if(bar&&window.MutationObserver) new MutationObserver(later).observe(bar,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+  }catch(e){}
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+ else init();
+ try{ document.addEventListener('click', function(){ setTimeout(function(){ try{ paint(); }catch(e){} }, 0); }, true); }catch(e){}
+ try{ document.addEventListener('input', function(e){ if(e&&e.target&&e.target.id==='qtJournalInput') later(); }, true); }catch(e){}
+ try{ window.addEventListener('storage', function(e){ if(!e||!e.key||e.key===KEY) later(); }); }catch(e){}
+ try{ document.addEventListener('visibilitychange', function(){ if(!document.hidden) later(); }); }catch(e){}
+ try{ window.addEventListener('pageshow', later); }catch(e){}
+ try{ window.addEventListener('bible-file-plan-changed', later); }catch(e){}
+ setTimeout(function(){ try{ paint(); }catch(e){} }, 300);
+ setTimeout(function(){ try{ paint(); }catch(e){} }, 900);
+})();
+</script>
 <script id="book147-js">
 /* ── 147판 (v119 · 2026-12-28) — 경건의 시간 기록 보내기·받기: 이전 묵상 보기 창 안으로 이동
    확정 시안: downloads/성경_시안_147판_이전묵상_기록동기화_390.png
@@ -65297,7 +65557,7 @@ html #settings #b136BuiltinList .b136-sub{
  function boot(){ try{ bind(); }catch(e){} window.__b147Qt.installed=true; }
 
  window.__b147Qt={
-  installed:false, version:'148판 (v120)', fileType:QT_TYPE,
+  installed:false, version:'149판 (v121)', fileType:QT_TYPE,
   sendDate:sendDate, shareTextDate:shareTextDate, receiveFile:receiveFile, importObj:importObj,
   buildPayload:buildPayloadFor, payloadText:payloadText, fileName:fileNameOf,
   lastSend:null, lastSent:null, shared:0, sharedText:0
