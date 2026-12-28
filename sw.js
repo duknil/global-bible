@@ -756,6 +756,11 @@
  * [파일 공유] 실패 시 (오류 이름: 사유 · 파일 MB · type · name) 진단 · 내려받기 폴백에 (canShare=false …) 표시)에서
  * v120 → v121 로 올렸습니다 — 149판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *
+ * 151판(2독 게이지 2개 나란히 · 추가 번역본 관리 창 [삭제] 붉은 3D · 앱 관리 [앱 공유]↔[업데이트 확인] 간격 8px ·
+ * 본문 바탕색 프리셋↔짝수절 바탕/글자 줄 간격 9px · 설치된 오디오팩 관리 창 [삭제] 잘림 수정·정보 2줄 줄바꿈 ·
+ * 가로 책장 넘김 좌우 흰 여백 복원(보라 고리 0픽셀 유지 · html.ipc-gesture) · 절 선택 상태에서도 위아래 이어 읽기 장 넘김 수정)
+ * 에서 v122 → v123 로 올렸습니다 — 151판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  * 150판(가로 책장 넘김 — 좌우 가장자리 보라 세로선 잔상 원천 차단: 넘김 판 clip-path 좌우를 #verses 경계에서 3px 더 넓혀
  * 카드 가장자리 1px 안쪽까지 옛 장을 통째로 덮음 · 손짓 동안 html.ipc-gesture 로 뒤에 남은 옛 장 #verses 의 선택 고리·듣기
  * 테두리를 잠시 감춤(dropNow·removeOverlay 가 해제) · finish() 에서 s.sheet 등을 비우기 전에 요소 참조를 잡도록 순서 수정)
@@ -772,7 +777,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v122';
+const CACHE = 'global-bible-pwa-v123';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다

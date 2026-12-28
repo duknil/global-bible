@@ -9290,7 +9290,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><div class="b144-sg-left"><h3>앱 관리</h3><p class="setting-help sg-desc">새 판·공유</p></div><button type="button" class="b144-app-share-btn" id="b144AppShareBtn" aria-haspopup="dialog" aria-controls="b144ShareDialog">앱 공유</button></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 150판 (v122)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 151판 (v123)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -14009,6 +14009,32 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   const q=best.iso.split('-').map(Number);
   return {iso:best.iso,year:q[0],month:q[1],day:q[2],md:q[1]+'/'+q[2],refs:best.refs};
  };
+ /* ── 151판 (#30742) — 현재 장(b,c)이 들어 있는 날짜를 '모두' 돌려줍니다(날짜 오름차순 · iso 중복 제거).
+      2독 읽기표는 같은 장이 1회차 날짜와 2회차 날짜 두 곳에 들어 있어, 하단 진도 게이지가 두 날짜를
+      나란히 보여 줄 수 있게 합니다. 150판 __readingPlanFindChapterDate 와 같은 범위(planYears104·datesForYear104·
+      refsForIso104)를 쓰고, 오늘 날짜 정렬만 게이지 쪽에서 합니다. */
+ window.__readingPlanFindChapterDates=function(b,c,nearIso){
+  b=Number(b);c=Number(c);
+  if(!(b>=1&&b<=66)||!(c>=1))return [];
+  const near=nearIso?new Date(String(nearIso)+'T12:00:00'):new Date();
+  const years=planYears104(near.getFullYear());
+  const out=[],seen={};
+  for(const y of years){
+   if(!isFinite(y))continue;
+   for(const iso of datesForYear104(y)){
+    if(seen[iso])continue;
+    const refs=refsForIso104(iso);
+    let has=false;
+    for(let i=0;i<refs.length;i++){if(refs[i].b===b&&refs[i].c===c){has=true;break;}}
+    if(!has)continue;
+    seen[iso]=1;
+    const q=iso.split('-').map(Number);
+    out.push({iso:iso,year:q[0],month:q[1],day:q[2],md:q[1]+'/'+q[2],refs:refs});
+   }
+  }
+  out.sort(function(a,b){return a.iso<b.iso?-1:(a.iso>b.iso?1:0);});
+  return out;
+ };
  /* ── 26판: 오늘 완료 — 진도 막대의 [완료] 와 읽기표의 오늘 줄 완료 단추 ──────────
     사용자: "오늘 읽기범위에서 구절 끝에 완료버튼도 만들어 줘서 읽기표 안의 완료버튼과
              연동이 되게 해줘."
@@ -17483,16 +17509,16 @@ html,body{overscroll-behavior-y:contain}
     if(r.height>0)top=Math.max(0,Math.min(viewportHeight(),r.bottom+5));
    }
    /* 96판 — 좌우도 본문 칸(#verses) 안쪽으로: 카드 좌우 흰 여백은 말림 종이가 덮지 않습니다.
-      150판 — 선택 절 고리(box-shadow 0 0 0 2px)·듣기 테두리(outline 2px)는 본문 칸 밖으로 2px 더 나오므로,
-      #verses 경계에서 그대로 자르면 그 2px 띠가 넘김 판에 덮이지 않아 뒤에 남아 있는 옛 장의 보라 고리가
-      좌우 세로선으로 비칩니다(사용자 실기기 영상 13:35 · 149판도 그대로). 좌우를 3px 더 넓혀(카드 가장자리 1px 안쪽)
-      넘김 판이 옛 장을 통째로 덮습니다. 종이 그림(.ipc-sheet·.ipc-flap-back)은 그대로 본문 칸 안에서만 그려집니다. */
+      151판 (#30949 "장넘기니 양쪽 흰여백이 없어졌다 나타나는데 확인되나?") — 150판의 3px 확장은 카드 안쪽 흰 여백
+      (약 3px)까지 넘김 판이 덮어, 넘길 때 흰 여백이 사라졌다가 끝나면 다시 나타났습니다. 원래 #verses 경계로 되돌립니다.
+      옛 장 선택 절 고리(box-shadow 0 0 0 2px)·듣기 테두리가 좌우 2px 띠로 비치던 문제는 150판의 html.ipc-gesture 규칙이
+      손짓 동안 실제 #verses 의 고리·테두리를 완전히 감춰 이미 막고 있으므로, 흰 여백과 보라 0픽셀을 함께 지킵니다. */
    var v=versesEl();
    var vr=v&&v.getBoundingClientRect?v.getBoundingClientRect():null;
    var er=el.getBoundingClientRect?el.getBoundingClientRect():null;
    if(vr&&er&&vr.width>0&&er.width>0&&vr.left>=er.left-0.5&&vr.right<=er.right+0.5){
-    insetL=Math.max(0,vr.left-er.left-3);
-    insetR=Math.max(0,er.right-vr.right-3);
+    insetL=Math.max(0,vr.left-er.left);
+    insetR=Math.max(0,er.right-vr.right);
    }
   }catch(_){top=0;insetL=0;insetR=0;}
   var clip="inset("+px(top)+" "+px(insetR)+" 0px "+px(insetL)+")";
@@ -23817,7 +23843,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'150판 (v122)',
+  appVersion:'151판 (v123)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -27534,8 +27560,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='150판';
- var SW_VERSION='v122';
+ var APP_VERSION='151판';
+ var SW_VERSION='v123';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -45132,6 +45158,20 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
  var dateEl=btn.querySelector(".b88-date");
  var pctEl=btn.querySelector(".b88-pct");
  var fillEl=btn.querySelector(".b88-fill");
+ /* 151판 — 두 번째 날짜 게이지(2독 등 같은 장이 두 날짜에 있을 때만 .b151-on 으로 보임)와
+   컴팩트 표기용 가운뎃점(.b151-dot). 1개(1독)일 때는 #b88TodayGauge DOM 을 150판과 똑같이 두려고
+   가운뎃점은 2개(컴팩트)로 그릴 때만 잠시 넣습니다(paint 참고). */
+ var topEl=btn.querySelector(".b88-top");
+ var dotEl=document.createElement("span"); dotEl.className="b151-dot"; dotEl.setAttribute("aria-hidden","true"); dotEl.textContent="·";
+ var g2=document.createElement("button");
+ g2.type="button"; g2.id="b151Gauge2"; g2.className="b88-gauge b151-g2";
+ g2.setAttribute("aria-label","");
+ g2.innerHTML='<span class="b88-top"><span class="b88-date"></span><span class="b151-dot" aria-hidden="true">·</span><b class="b88-pct">0%</b></span><span class="b88-bar"><i class="b88-fill"></i></span>';
+ if(btn.parentNode)btn.parentNode.insertBefore(g2,btn.nextSibling);
+ var date2El=g2.querySelector(".b88-date");
+ var pct2El=g2.querySelector(".b88-pct");
+ var fill2El=g2.querySelector(".b88-fill");
+ var dockEl=btn.parentNode;
  var lastIso="",readMap=null,lastSig="",schedTimer=0;
 
  function pad2(n){return n<10?"0"+n:String(n);}
@@ -45199,45 +45239,11 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
   saveReadMap();
   return true;
  }
- function compute(){
-  /* 89판(#11302) — 누적 방문(globalBibleTodayReadV1)이 아니라 **지금 보고 있는 장의 위치** 로
-     진도를 셉니다. 사용자: "진도 백을 갔더라도 다시 첫장으로 오면 진도가 0이 돼야 돼."
-     ㆍ104판(#13262 · #13273) — 지금 보고 있는 책·장이 오늘 배정 범위에 없으면, 지금 선택된
-       읽기표(1독·2독·신약추가 / 업로드한 1년 읽기표)에서 그 장이 속한 날짜를 찾아
-       그 날짜의 `M/D` 와 그 날 범위 안에서의 위치 비율(%)로 보여 줍니다.
-       (같은 장이 여러 날에 걸치면 오늘과 가장 가까운 날짜 우선. 목표를 바꾸면 바로 다시 셉니다.)
-       어느 날에도 속하지 않으면 예전처럼 오늘 기준(휴일이면 'M/D 휴일', 아니면 0%).
-       · 현재 장 = 배정 목록(refs)의 i번째(0-based)
-         i === 0            → 0%   (첫 장이면 0%)
-         0 < i < refs.length-1 → 앞 장들(0..i-1) 글자 수 합 / 전체 글자 수 (반올림, 1~99%)
-         i === refs.length-1   → 100% (마지막 장)
-       · refs 가 한 장뿐이면 그 장에서 100%. · 범위 밖이면 0%. · 배정 없는 날은 'M/D 휴일'. */
-  var now=new Date(),iso=isoOf(now),md=(now.getMonth()+1)+"/"+now.getDate();
-  var info=null;
-  try{if(typeof window.__readingPlanToday==="function")info=window.__readingPlanToday();}catch(e){}
-  var todayList=todayRefs();
-  if(todayList.length)recordCurrent(iso,todayList);   /* '오늘 읽음' 기록은 남겨 두되 % 계산에는 쓰지 않음 */
-  var hasToday=todayList.length>0&&(!info||!!info.hasReading);
-  var cur=activeChapter();
-  var useIso=iso,useMd=md,refs=todayList,fromPlan=false;
-  if(cur&&!(hasToday&&inRefs(todayList,cur.b,cur.c))&&typeof window.__readingPlanFindChapterDate==="function"){
-   try{
-    var hit=window.__readingPlanFindChapterDate(cur.b,cur.c,iso);
-    if(hit&&hit.refs&&hit.refs.length){useIso=hit.iso;useMd=hit.md;refs=hit.refs;fromPlan=true;}
-   }catch(e){}
-  }
-  var hasReading=hasToday||(fromPlan&&refs.length>0);
-  if(!hasReading){
-   return {iso:iso,md:md,rest:true,hasReading:false,pct:0,checked:false,done:false,total:0,read:0,n:0,idx:-1,refs:[],fromPlan:false};
-  }
-  var checked=false;
-  if(!fromPlan){
-   try{var ds=(typeof window.__readingPlanTodayDone==="function")?window.__readingPlanTodayDone():null;checked=!!(ds&&ds.checked);}catch(e){}
-  }
+ function pctOf(refs,cur){
   var total=0;
   for(var i=0;i<refs.length;i++){
    var w=chapterChars(refs[i].b,refs[i].c);
-   if(!(w>0))w=1;                         /* 글자 수를 못 재면 장 수 비례 */
+   if(!(w>0))w=1;
    total+=w;
   }
   var idx=-1;
@@ -45259,13 +45265,101 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
    n=idx;
   }
   if(!isFinite(pct)||pct<0)pct=0;
-  return {iso:useIso,md:useMd,rest:false,hasReading:true,pct:pct,checked:checked,done:!fromPlan&&pct>=100,total:total,read:read,n:n,idx:idx,
+  return {pct:pct,total:total,read:read,n:n,idx:idx};
+ }
+ function compute(){
+  var now=new Date(),iso=isoOf(now),md=(now.getMonth()+1)+"/"+now.getDate();
+  var info=null;
+  try{if(typeof window.__readingPlanToday==="function")info=window.__readingPlanToday();}catch(e){}
+  var todayList=todayRefs();
+  if(todayList.length)recordCurrent(iso,todayList);   /* '오늘 읽음' 기록은 남겨 두되 % 계산에는 쓰지 않음 */
+  var hasToday=todayList.length>0&&(!info||!!info.hasReading);
+  var cur=activeChapter();
+  /* 151판 (#30742) — 현재 장이 읽기표의 여러 날짜(2독 등)에 들어 있으면 날짜를 모두 찾아 게이지를 나란히 둘입니다.
+     오늘이 그 장의 날짜에 있으면 오늘을 왼쪽 첫 번째로, 아니면 날짜 오름차순 첫 두 날짜(예 1.2 · 7.3). */
+  var matches=[];
+  if(cur&&typeof window.__readingPlanFindChapterDates==="function"){
+   try{matches=window.__readingPlanFindChapterDates(cur.b,cur.c,iso)||[];}catch(e){matches=[];}
+  }
+  if(cur&&matches.length>=2){
+   var todayHit=!!(hasToday&&inRefs(todayList,cur.b,cur.c));
+   var ordered=[],mi;
+   if(todayHit)ordered.push({iso:iso,md:md,refs:todayList,fromPlan:false});
+   for(mi=0;mi<matches.length&&ordered.length<2;mi++){
+    if(todayHit&&matches[mi].iso===iso)continue;
+    ordered.push({iso:matches[mi].iso,md:matches[mi].md,refs:matches[mi].refs,fromPlan:true});
+   }
+   if(ordered.length>=2){
+    var checkedToday=false;
+    if(hasToday){
+     try{var dsT=(typeof window.__readingPlanTodayDone==="function")?window.__readingPlanTodayDone():null;checkedToday=!!(dsT&&dsT.checked);}catch(e){}
+    }
+    var gs=[];
+    for(mi=0;mi<ordered.length;mi++){
+     var o=ordered[mi],p=pctOf(o.refs,cur);
+     gs.push({iso:o.iso,md:o.md,rest:false,hasReading:true,pct:p.pct,checked:o.fromPlan?false:checkedToday,done:!o.fromPlan&&p.pct>=100,
+      total:p.total,read:p.read,n:p.n,idx:p.idx,chapter:{b:cur.b,c:cur.c},refs:o.refs,fromPlan:o.fromPlan,todayIso:iso});
+    }
+    var stD={};
+    for(var sk in gs[0]){if(Object.prototype.hasOwnProperty.call(gs[0],sk))stD[sk]=gs[0][sk];}
+    stD.dual=true; stD.count=gs.length; stD.gauges=gs;
+    return stD;
+   }
+  }
+  var useIso=iso,useMd=md,refs=todayList,fromPlan=false;
+  if(cur&&!(hasToday&&inRefs(todayList,cur.b,cur.c))&&matches.length===1){
+   useIso=matches[0].iso;useMd=matches[0].md;refs=matches[0].refs;fromPlan=true;
+  }
+  var hasReading=hasToday||(fromPlan&&refs.length>0);
+  if(!hasReading){
+   return {iso:iso,md:md,rest:true,hasReading:false,pct:0,checked:false,done:false,total:0,read:0,n:0,idx:-1,refs:[],fromPlan:false};
+  }
+  var checked=false;
+  if(!fromPlan){
+   try{var ds=(typeof window.__readingPlanTodayDone==="function")?window.__readingPlanTodayDone():null;checked=!!(ds&&ds.checked);}catch(e){}
+  }
+  var P=pctOf(refs,cur);
+  return {iso:useIso,md:useMd,rest:false,hasReading:true,pct:P.pct,checked:checked,done:!fromPlan&&P.pct>=100,total:P.total,read:P.read,n:P.n,idx:P.idx,
    chapter:cur?{b:cur.b,c:cur.c}:null,refs:refs,fromPlan:fromPlan,todayIso:iso};
  }
+ function paintGaugeCore(el,dateNode,pctNode,fillNode,g){
+  el.classList.remove("is-rest");
+  el.classList.toggle("is-done",!!g.done);
+  dateNode.textContent=g.md;
+  pctNode.textContent=g.pct+"%";
+  fillNode.style.width=g.pct+"%";
+  el.setAttribute("aria-label",g.md+" 성경 읽기 진도 "+g.pct+"% — 누르면 오늘의 진도 막대 열기");
+  try{
+   el.setAttribute("data-pct",String(g.pct));
+   el.setAttribute("data-rest","0");
+   el.setAttribute("data-checked",g.checked?"1":"0");
+   el.setAttribute("data-idx",String(g.idx==null?-1:g.idx));
+   el.setAttribute("data-iso",g.iso||"");
+  }catch(e){}
+ }
  function paint(st){
+  var dual=!!(st.dual&&st.gauges&&st.gauges.length>=2);
   var sig=st.iso+"|"+(st.md||"")+"|"+(st.fromPlan?1:0)+"|"+(st.rest?1:0)+"|"+(st.hasReading?1:0)+"|"+st.pct+"|"+(st.checked?1:0)+"|"+(st.idx==null?-1:st.idx);
+  if(dual){for(var di=0;di<st.gauges.length;di++)sig+="|D"+st.gauges[di].iso+":"+st.gauges[di].pct+":"+(st.gauges[di].checked?1:0);}
   if(sig===lastSig)return false;
   lastSig=sig;
+  if(dual){
+   /* 151판 — 두 날짜 나란히: 왼쪽(#b88TodayGauge) · 오른쪽(#b151Gauge2) 모두 컴팩트 'M.D · 0%' + 4px 막대 */
+   btn.classList.remove("is-rest");
+   btn.classList.add("b151-compact");
+   if(topEl&&pctEl&&dotEl.parentNode!==topEl)topEl.insertBefore(dotEl,pctEl);
+   paintGaugeCore(btn,dateEl,pctEl,fillEl,st.gauges[0]);
+   g2.classList.add("b151-on");
+   g2.classList.add("b151-compact");
+   paintGaugeCore(g2,date2El,pct2El,fill2El,st.gauges[1]);
+   try{ if(dockEl)dockEl.classList.add("b151-dual"); }catch(e){}
+   return true;
+  }
+  /* 한 개(1독 등) — 150판 그대로 (가운뎃점도 넣지 않아 DOM·모양이 150판과 100% 같음) */
+  if(dotEl.parentNode)dotEl.parentNode.removeChild(dotEl);
+  btn.classList.remove("b151-compact");
+  if(g2.classList.contains("b151-on")||g2.classList.contains("b151-compact")||g2.classList.contains("is-done"))g2.classList.remove("b151-on","b151-compact","is-done");
+  try{ if(dockEl)dockEl.classList.remove("b151-dual"); }catch(e){}
   btn.classList.toggle("is-rest",!!st.rest);
   btn.classList.toggle("is-done",!!st.done&&!st.rest);
   if(st.rest){
@@ -45304,7 +45398,7 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
  }
 
  /* ── 게이지를 누르면 — 노란 '오늘의 진도' 박스 열기 → 이미 열려 있으면 읽기표 창 ── */
- btn.addEventListener("click",function(e){
+ function gaugeClick(e){
   try{e.preventDefault();e.stopPropagation();}catch(_){}
   try{
    var b67=window.__b67Bar;
@@ -45316,7 +45410,10 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
    var openBtn=document.getElementById("readingPlanOpenBtn");
    if(openBtn)openBtn.click();
   }catch(err){}
- });
+ }
+ btn.addEventListener("click",gaugeClick);
+ /* 151판 — 두 번째 게이지를 눌러도 같은 동작(오늘의 진도 막대 열기/닫기 → 읽기표 창) */
+ g2.addEventListener("click",gaugeClick);
 
  /* ── 바뀌는 순간마다 — 이벤트 + 0.7초마다 가볍게 확인(이어 읽기 활성 장 · 자정 날짜 변경) ── */
  window.addEventListener("bible-reading-plan-done-changed",schedule);
@@ -45353,7 +45450,9 @@ dialog#memoryDialog .mem-actions .mem-btn.mem-go{
   compute:compute,
   state:function(){return window.__b88TodayGaugeState||null;},
   recorded:function(){return readMap?JSON.parse(JSON.stringify(readMap)):null;},
-  activeChapter:activeChapter
+  activeChapter:activeChapter,
+  gauge2:function(){return g2;},
+  dual:function(){return !!(window.__b88TodayGaugeState&&window.__b88TodayGaugeState.dual);}
  };
  refresh();
 })();
@@ -62802,7 +62901,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  window.__b140={
-  installed:true, version:'150판 (v122)',
+  installed:true, version:'151판 (v123)',
   openModal:openModal, closeModal:closeModal,
   render:renderAll, filter:applyFilter,
   packsNow:packsNow
@@ -63191,7 +63290,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b143) return;
- window.__b143={installed:false,version:'150판 (v122)'};
+ window.__b143={installed:false,version:'151판 (v123)'};
 
  var RANGE_KEY='globalBibleTtsRangeV1';
  var SCOPES=['chapter','book','all'];
@@ -63532,10 +63631,19 @@ dialog#audioPackModal:focus{outline:none!important}
  }
  function bfEnsure(){
   try{
+   /* 151판 (#30960·#30969 "선택하고 아래로 스크롤 해서 장이 안넘겨져" "위아래로") —
+      이어 읽기(pull-up/pull-down) 손짓이 장을 붙이는 중에는 보정하지 않습니다.
+      붙인 다음 장이 #verses 에 추가되면 이 감시기(MutationObserver)가 곧바로 돌아, 화면 위로 지나간 선택 절을
+      다시 끌어올리려고 스크롤을 위로 당겼고(예 1040 → 237) 방금 붙인 장이 화면 밖으로 밀려
+      pruneOffscreenChapters 가 그 장을 떼어 내 — 절을 선택한 채 아래로 스크롤해 장을 넘길 수 없었습니다. */
+   if(window.__pullUpNextChapterState){var _pg151=window.__pullUpNextChapterState.gesture;if(_pg151&&(_pg151.consuming||_pg151.committed))return false;}
    var row=bfRow();
    if(!row){ if(bf.pad>0) bfClear(); return false; }
    var cover=bfCover(); if(cover<=0) return false;
    var r=row.getBoundingClientRect();
+   /* 151판 — 박스가 고정 줄에 '걸쳐' 있을 때만(윗선이 가려졌고 아랫부분은 아직 화면에 보일 때) 보정합니다.
+      이미 화면 위로 다 지나간 박스(r.bottom <= cover)는 읽던 자리에서 한참 벗어난 것이라 건드리지 않습니다. */
+   if(r.bottom<=cover+0.5) return false;
    var need=cover-(r.top-2);      /* 112판 기준과 같은 선(top = 고정 줄 아래끝 + 띠 5px + 3px) — 112판이 놓친 순간에만 1px 도 더 안 움직이게 */
    if(need<=0.5) return false;
    var y=Math.max(0,window.scrollY||window.pageYOffset||0);
@@ -63706,7 +63814,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b144) return;
- window.__b144={installed:false, version:'150판 (v122)', pruned:0, shared:0};
+ window.__b144={installed:false, version:'151판 (v123)', pruned:0, shared:0};
 
  function $(id){ return document.getElementById(id); }
  var APP_URL='https://duknil.github.io/global-bible/';
@@ -65355,6 +65463,115 @@ html.ipc-gesture #verses .verse.tts-speaking.verse-highlighted:not(#b3d-0):not(#
 }
 /* ══ v150 끝 ══ */
 </style>
+<style id="book151-style">
+/* ══ v151 — 2독 게이지 2개 · 추가 번역본 삭제 붉은 3D · 설정 여백 · 오디오팩 삭제 잘림 · 책장 넘김 흰 여백 복원 — 시작 ══
+   151판 (v123 · 2026-12-28)
+     ① 2독 등 같은 장이 읽기표 두 날짜에 있을 때 — 하단 #b88TodayGauge 옆에 두 번째 게이지(#b151Gauge2)를 나란히,
+        둘 다 컴팩트(.b151-compact: 'M.D · 0%' + 4px 막대)로. 매칭 1개(1독)면 기존 #b88TodayGauge 모양·폭·글씨 100% 그대로.
+     ② 추가 번역본 관리 창(#b137CustomDialog)의 각 [삭제] — 141판 통일 '소프트 코랄-레드 3D'(해제·삭제) 그대로.
+        (136판 단추에 .btn.secondary 가 함께 붙어 141판 .btn.secondary 규칙(세이지 3D)이 이기던 것을 이 절에서 되돌립니다.)
+     ③ 설정 '앱 관리' [앱 공유] ↔ [업데이트 확인] 버튼 세로 간격 2px → 8px.
+     ④ 설정 '본문 바탕색' 배경 프리셋 버튼 줄 ↔ '짝수절 바탕/짝수절 글자' 줄 세로 간격 9px.
+     ⑤ 설치된 낭독 오디오팩 관리 창(#audioPackModal) — 목록 그리드 열을 minmax(0,1fr)로 묶어 행이 창 밖으로 넓어지지 않게 하고,
+        왼쪽 정보(권·목소리·장·절·용량)는 자연스럽게 2줄 줄바꿈. [삭제] 버튼 크기는 그대로, 카드 안쪽 여유 8px 이상.
+   ⑥(JS build151.py) 150판 fitOverlayToBar 의 좌우 3px 확장을 #verses 경계로 되돌림 — 넘김 중 양쪽 흰 여백 유지.
+        보라 고리 0픽셀은 150판 html.ipc-gesture 규칙이 그대로 지킵니다.
+   ⑦(JS build151.py) bfEnsure(선택·듣기 박스 윗선 보정)이 화면 위로 지나간 박스·이어 읽기 손짓 중에는 스크롤을 당기지 않게. */
+
+/* ── ① 2독 게이지 2개 나란히 ─────────────────────────────────────────────────── */
+html body .back-to-top-wrap .b88-gauge.b151-g2:not(#b3d-0):not(#b3d-1){ display:none!important; }
+html body .back-to-top-wrap .b88-gauge.b151-g2.b151-on:not(#b3d-0):not(#b3d-1){ display:flex!important; }
+html body .back-to-top-wrap.b83-dock .b88-gauge .b151-dot{ display:none!important; }
+
+/* 컴팩트 게이지 — 두 날짜가 나란히 설 때만 (원래 #b88TodayGauge/복제본 모두) */
+html body .back-to-top-wrap.b83-dock .b88-gauge.b151-compact:not(#b3d-0):not(#b3d-1){
+  display:flex!important;
+  flex:0 0 auto!important;
+  width:auto!important; min-width:0!important; max-width:none!important;
+  padding:0 4px!important;
+  gap:2px!important;
+  justify-content:center!important;
+  align-items:stretch!important;
+}
+html body .back-to-top-wrap.b83-dock .b88-gauge.b151-compact.b151-g2:not(#b3d-0):not(#b3d-1){
+  margin-left:0!important;
+}
+html body .back-to-top-wrap.b83-dock .b88-gauge.b151-compact:not(.b151-g2):not(#b3d-0):not(#b3d-1){
+  margin-left:auto!important;
+}
+html body .back-to-top-wrap.b83-dock .b88-gauge.b151-compact .b88-top:not(#b3d-0):not(#b3d-1){
+  justify-content:center!important;
+  align-items:baseline!important;
+  gap:2px!important;
+}
+html body .back-to-top-wrap.b83-dock .b88-gauge.b151-compact .b151-dot:not(#b3d-0):not(#b3d-1){
+  display:inline-block!important;
+  flex:0 0 auto!important;
+  color:#2c4a38!important;
+  font-size:9px!important; font-weight:800!important; line-height:1!important;
+  letter-spacing:0!important;
+}
+html body .back-to-top-wrap.b83-dock .b88-gauge.b151-compact .b88-date:not(#b3d-0):not(#b3d-1){
+  color:#2c4a38!important;
+  font-size:9px!important; font-weight:800!important; line-height:1!important;
+  letter-spacing:-.35px!important;
+  white-space:nowrap!important;
+}
+html body .back-to-top-wrap.b83-dock .b88-gauge.b151-compact .b88-pct:not(#b3d-0):not(#b3d-1){
+  color:#1b6b3f!important;
+  font-size:9.5px!important; font-weight:900!important; line-height:1!important;
+  letter-spacing:-.35px!important;
+  white-space:nowrap!important;
+}
+
+/* ── ② 추가 번역본 관리 창 [삭제] — 통일된 소프트 코랄-레드 3D (해제·삭제와 같은 색·테두리·그림자) ── */
+html body #b137CustomDialog #customTranslationList .b136-actions .b136-delete:not(#b3d-0):not(#b3d-1){
+  border:1px solid transparent!important;
+  background:linear-gradient(180deg,#FFF5F5 0%,#FFE0E0 50%,#F8BCBC 100%) padding-box,linear-gradient(135deg,#FFD6D6 0%,#E07878 50%,#B44040 100%) border-box!important;
+  color:#9A1E1E!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1.5px 2px rgba(168,38,38,.18),0 2px 4px rgba(140,30,30,.18)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.8)!important;
+}
+html body #b137CustomDialog #customTranslationList .b136-actions .b136-delete:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  transform:translateY(1px)!important;
+  filter:brightness(.955) saturate(1.03)!important;
+  box-shadow:inset 0 1.5px 2px rgba(10,24,20,.20),0 1px 2px rgba(8,28,46,.18)!important;
+}
+
+/* ── ③ 앱 관리 [앱 공유] ↔ [업데이트 확인] 세로 간격 8px ──────────────────────── */
+html #settings #b51VersionGroup:not(#b3d-0):not(#b3d-1) .sg-head:not(#b3d-0):not(#b3d-1){
+  margin-bottom:8px!important;
+}
+
+/* ── ④ 본문 바탕색 프리셋 버튼 줄 ↔ 짝수절 바탕/글자 줄 간격 9px ─────────────── */
+html #settings .e143-compact:not(#b3d-0):not(#b3d-1) > .background-presets + .setting-color-pair{
+  margin-top:9px!important;
+}
+
+/* ── 05 설치된 낭독 오디오팩 관리 창 — 삭제 단추 카드 안쪽 · 정보 2줄 줄바꿈 ──── */
+#audioPackModal .b140-pm-list{ grid-template-columns:minmax(0,1fr)!important; }
+#audioPackModal .b140-pm-scroll{ padding-right:4px!important; }
+#audioPackModal .b140-pm-row{
+  min-width:0!important; max-width:100%!important;
+  padding:8px 10px 8px 9px!important;
+}
+#audioPackModal .b139-pack-main{
+  display:block!important;
+  min-width:0!important; flex:1 1 auto!important;
+  white-space:normal!important; overflow:visible!important;
+  line-height:1.4!important;
+  word-break:keep-all!important; overflow-wrap:anywhere!important;
+}
+#audioPackModal .b139-pack-book{ white-space:nowrap!important; }
+#audioPackModal .b139-pack-voice{ vertical-align:middle!important; }
+#audioPackModal .b139-pack-meta{
+  white-space:normal!important;
+  word-break:keep-all!important; overflow-wrap:anywhere!important;
+  overflow:visible!important; text-overflow:clip!important;
+  vertical-align:middle!important;
+}
+/* ══ v151 끝 ══ */
+</style>
 <script id="book149-js">
 /* ── 149판 — 본문 노란 진도 박스(#readTodayBar) [묵상기록] 단추 ↔ 오늘의 경건의 시간 상태 연동 (#30400)
    오늘 날짜 경건의 시간 묵상 기록(localStorage globalBibleQtJournalV1)이 저장되었거나(본문 있음)
@@ -65642,7 +65859,7 @@ html.ipc-gesture #verses .verse.tts-speaking.verse-highlighted:not(#b3d-0):not(#
  function boot(){ try{ bind(); }catch(e){} window.__b147Qt.installed=true; }
 
  window.__b147Qt={
-  installed:false, version:'150판 (v122)', fileType:QT_TYPE,
+  installed:false, version:'151판 (v123)', fileType:QT_TYPE,
   sendDate:sendDate, shareTextDate:shareTextDate, receiveFile:receiveFile, importObj:importObj,
   buildPayload:buildPayloadFor, payloadText:payloadText, fileName:fileNameOf,
   lastSend:null, lastSent:null, shared:0, sharedText:0
