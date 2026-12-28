@@ -734,6 +734,13 @@
  * 복원이 이동 위치를 덮어쓰던 144판 회귀 수정 — 같은 탭 재진입은 복원 안 함 · 이동 직전 hold() 로 탭 복원 보류)에서
  * v116 → v117 로 올렸습니다 — 145판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
+ * 146판(앱 공유 창 — `.txt` 묶음 `글로벌바이블.txt` + 한 테두리 [준비하기 | 모두 공유]: 1단계 준비하기 → 2단계 준비 중... →
+ * 3단계 준비완료 ✓ · 모두 공유 활성(깜빡임 없음) · [주소만 복사]→[주소만 공유] navigator.share({text}) · [모두 공유]는 클릭과 같은 태스크에서
+ * 곧바로 navigator.share({files:[txt], text}) · 체크가 바뀌면 1단계로 · 같은 키면 캐시된 .txt 재사용 ·
+ * 설정 `＋ 파일 추가`(`.bdb · .lfa · .txt`) 버튼 두 줄 · .txt 묶음(global-bible-translation-bundle-v1)·단일 번역본 JSON 불러오기 ·
+ * 경건의 시간 묵상 기록 [이 기록만 보내기]·[기록 받기] 기기 간 동기화)에서
+ * v117 → v118 로 올렸습니다 — 146판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
  *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
  *   저장할 수 있습니다(activate 는 SQL_CACHE 도 남기고 지웁니다).
@@ -745,7 +752,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v117';
+const CACHE = 'global-bible-pwa-v118';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
