@@ -775,9 +775,12 @@
  *   · activate 는 CACHE_PREFIX 로 시작하는 캐시 중 CACHE 와 FONT_CACHE 만 남기고 지웁니다.
  *   · 옛 껍데기 캐시에 들어 있던 CDN 글씨체는 지우기 전에 FONT_CACHE 로 옮겨 둡니다.
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
- */
+* 152판(장 넘김 Y축 2px 튐 0 · [복사] 단추·선택박스 좌우 세로 선 넘김 중에도 끊김 0 · 전체 버튼 터치 반응 즉시)에서
+ * v123 → v124 로 올렸습니다 — 152판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
+*/
 
-const CACHE = 'global-bible-pwa-v123';
+const CACHE = 'global-bible-pwa-v124';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
