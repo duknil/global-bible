@@ -744,6 +744,10 @@
  * `＋ 성경 폴더 연결` .txt 묶음 자동 추가(일반 메모 .txt 건너뜀) · 경건의 시간 기록 보내기/받기를 메인 카드에서 이전 묵상 보기 창 안으로 이동
  * (상단 [기록 받기] .txt·.json · 날짜 카드 [공유] [이 기록만 보내기] 경건의시간_기록_YYYY-MM-DD.txt text/plain))에서
  * v118 → v119 로 올렸습니다 — 147판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * 148판(책장 넘김 복제판 선택 박스·형광펜 색·[복사] 뒷면·잔상 수정 — 미리보기(.ipc-under) 강조 절이 본문과 같은 사용자 지정 색,
+ * 이어 고른 묶음(vh-run) 테두리까지 1:1 일치 · 복제본에서 [복사] 단추 제거 · 배경색 transition 제거 · 장 넘김 시작 직전 구절 넣기 팝오버 닫기 ·
+ * 앱 공유는 파일만 전송({files:[file]} · 주소 text 없음 · 자동 클립보드 복사 없음) · 버튼 [파일 공유] / [파일 공유 (k/N)] → [공유 완료 ✓])에서
+ * v119 → v120 로 올렸습니다 — 148판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
@@ -757,7 +761,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v119';
+const CACHE = 'global-bible-pwa-v120';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
