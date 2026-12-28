@@ -728,6 +728,12 @@
  * 모든 창 뒤로 가기 = 창만 닫고 직전 화면 유지(오디오팩 관리·앱 공유·배속/타이머 팝오버 포함) · 탭별 스크롤 자리 기억)에서
  * v115 → v116 으로 올렸습니다 — 144판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
+ * 145판(앱 공유 — [공유하기]를 누르면 압축만 되고 공유 창이 뜨지 않던 144판 결함 수정: 창을 열 때·선택이 바뀔 때 250ms 디바운스로
+ * 추가 번역본 ZIP을 미리 압축해 두고 클릭과 같은 태스크에서 곧바로 navigator.share 호출 · ZIP 항목 crc32·deflateRaw 4개 동시 병렬 ·
+ * 압축 보류(NotAllowedError)면 내려받기 대신 '한 번 더 눌러 주세요' 안내 · 읽기표·묵상노트·검색·진행 막대 등 본문 이동 뒤 탭 스크롤
+ * 복원이 이동 위치를 덮어쓰던 144판 회귀 수정 — 같은 탭 재진입은 복원 안 함 · 이동 직전 hold() 로 탭 복원 보류)에서
+ * v116 → v117 로 올렸습니다 — 145판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
  * ★ 133판 — sql.js(SQLite) 엔진(sql-wasm.js · sql-wasm.wasm)을 전용 영구 캐시
  *   global-bible-sql-v1 에 한 번 받아 두어, 다음부터는 오프라인에서도 .bdb 수정본을
  *   저장할 수 있습니다(activate 는 SQL_CACHE 도 남기고 지웁니다).
@@ -739,7 +745,7 @@
  *   · 화면이 보내는 {type:'CACHE_FONT', urls:[…]} 메시지로 고른 글씨체를 미리 받아 둡니다.
  */
 
-const CACHE = 'global-bible-pwa-v116';
+const CACHE = 'global-bible-pwa-v117';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
