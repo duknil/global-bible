@@ -9290,7 +9290,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><div class="b144-sg-left"><h3>앱 관리</h3><p class="setting-help sg-desc">새 판·공유</p></div><button type="button" class="b144-app-share-btn" id="b144AppShareBtn" aria-haspopup="dialog" aria-controls="b144ShareDialog">앱 공유</button></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 149판 (v121)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 150판 (v122)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -17412,6 +17412,10 @@ html,body{overscroll-behavior-y:contain}
   fitPreviewLanding(overlay);   /* 71판 — 짧은 장이면 실제 최대 스크롤에 맞춰 미리보기 위치 보정 */
   updateVisual();
   fitOverlayToBar();
+  /* 150판 — 넘김 판이 떠 있는 동안 뒤에 남아 있는 옛 장 #verses 의 선택 고리·듣기 테두리를 잠시 감춥니다(v150 CSS).
+     고정 줄 아래 5px 띠·가장자리 틈처럼 넘김 판이 덮지 못하는 곳으로도 옛 장의 보라 고리가 비치지 않게.
+     넘김·취소가 끝나면 dropNow · removeOverlay 가 곧바로 되돌립니다. */
+  try{ document.documentElement.classList.add("ipc-gesture"); }catch(_){}
   return true;
  }
 
@@ -17478,13 +17482,17 @@ html,body{overscroll-behavior-y:contain}
     /* 96판 — 고정 줄 아래끝 + 5px: 고정 줄 밑 5px 흰 여백은 넘김 판이 덮지 않습니다. */
     if(r.height>0)top=Math.max(0,Math.min(viewportHeight(),r.bottom+5));
    }
-   /* 96판 — 좌우도 본문 칸(#verses) 안쪽으로: 카드 좌우 흰 여백은 말림 종이가 덮지 않습니다. */
+   /* 96판 — 좌우도 본문 칸(#verses) 안쪽으로: 카드 좌우 흰 여백은 말림 종이가 덮지 않습니다.
+      150판 — 선택 절 고리(box-shadow 0 0 0 2px)·듣기 테두리(outline 2px)는 본문 칸 밖으로 2px 더 나오므로,
+      #verses 경계에서 그대로 자르면 그 2px 띠가 넘김 판에 덮이지 않아 뒤에 남아 있는 옛 장의 보라 고리가
+      좌우 세로선으로 비칩니다(사용자 실기기 영상 13:35 · 149판도 그대로). 좌우를 3px 더 넓혀(카드 가장자리 1px 안쪽)
+      넘김 판이 옛 장을 통째로 덮습니다. 종이 그림(.ipc-sheet·.ipc-flap-back)은 그대로 본문 칸 안에서만 그려집니다. */
    var v=versesEl();
    var vr=v&&v.getBoundingClientRect?v.getBoundingClientRect():null;
    var er=el.getBoundingClientRect?el.getBoundingClientRect():null;
    if(vr&&er&&vr.width>0&&er.width>0&&vr.left>=er.left-0.5&&vr.right<=er.right+0.5){
-    insetL=Math.max(0,vr.left-er.left);
-    insetR=Math.max(0,er.right-vr.right);
+    insetL=Math.max(0,vr.left-er.left-3);
+    insetR=Math.max(0,er.right-vr.right-3);
    }
   }catch(_){top=0;insetL=0;insetR=0;}
   var clip="inset("+px(top)+" "+px(insetR)+" 0px "+px(insetL)+")";
@@ -17901,6 +17909,7 @@ function canTurnDir(dir){
   var s=state;
   if(s.rafSettle){try{window.cancelAnimationFrame(s.rafSettle);}catch(_){} s.rafSettle=0;}
   if(s.overlay&&s.overlay.parentNode)s.overlay.parentNode.removeChild(s.overlay);
+  try{ document.documentElement.classList.remove("ipc-gesture"); }catch(_){}
   s.overlay=null;
   s.sheet=null;
   s.bandPath=null;
@@ -17933,6 +17942,9 @@ function canTurnDir(dir){
  function finish(commit,dir){
   var s=state;
   var overlay=s.overlay;
+  /* 150판 — 149판은 아래에서 s.sheet · s.flapWrap · s.canvas 를 null 로 비운 뒤 요소 참조를 읽어
+     늘 null 이었습니다(겹침 판 사전 숨김이 아무 일도 하지 않음). 비우기 전에 요소를 먼저 잡아 둡니다. */
+  var sheetEl=s.sheet, flapEl=s.flapWrap, canvasEl=s.canvas;
   s.phase="idle";
   s.gesture=null;
   s.travel=0;
@@ -17955,11 +17967,11 @@ function canTurnDir(dir){
   var dropNow=function(){
    if(s.rafSettle){try{window.cancelAnimationFrame(s.rafSettle);}catch(_){} s.rafSettle=0;}
    if(overlay&&overlay.parentNode)overlay.parentNode.removeChild(overlay);
+   try{ document.documentElement.classList.remove("ipc-gesture"); }catch(_){}
   };
   /* 149판 — 착지 잔상 0: 넘길 장을 그리기 전에 옛 장 복제판(접힌 종이 .ipc-sheet · 뒷면 .ipc-flap-back · 캔버스)을
      먼저 숨기고, 새 장 렌더(button.click())가 끝나면 같은 태스크에서 겹침 판을 곧바로 걷습니다.
      (148판까지는 두 rAF 뒤에 걸어, 그 두 프레임 동안 옛 장의 선택 고리·접힌 종이 조각이 새 장 위에 남았습니다.) */
-  var sheetEl=s.sheet, flapEl=s.flapWrap, canvasEl=s.canvas;
   if(commit){
    try{ if(sheetEl) sheetEl.style.visibility="hidden"; }catch(_){}
    try{ if(flapEl) flapEl.style.display="none"; }catch(_){}
@@ -23805,7 +23817,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'149판 (v121)',
+  appVersion:'150판 (v122)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -27522,8 +27534,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='149판';
- var SW_VERSION='v121';
+ var APP_VERSION='150판';
+ var SW_VERSION='v122';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -61253,43 +61265,89 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   var bookIndex=manifest.bookIndex;
   var existing=null;
   try{ existing=await idbGet('packs', bookIndex); }catch(e){}
-  /* 143판 — 같은 성경(bookIndex) 오디오팩이 이미 있으면 한 번 확인 */
-  if(existing){
+  var chs=manifest.chapters.slice().sort(function(a,b){ return a.chapter-b.chapter; });
+  var total=chs.length;
+  /* 150판 — 부분 오디오팩 병합(사용자 제보 #30690 "시편낭독은 세개 파일이 다 덮어 써져서 확인하면 50편 한 개밖에 저장이 안 돼 있어"):
+     같은 책(bookIndex)의 기존 팩에 이 ZIP 이 담지 않은 '다른 장'이 남아 있으면(예: 시편 1~50 · 51~100 · 101~150장을 따로 넣음),
+     기존 장의 오디오 파일·항목을 지우지 않고 유지한 채, 이 ZIP 의 장만 겹치는 장 교체 + 새 장 추가로 합칩니다(장 번호 오름차순). */
+  var newSet={}; for(var ni=0;ni<chs.length;ni++) newSet[chs[ni].chapter]=1;
+  var oldMetaList=(existing&&existing.chaptersMeta)?existing.chaptersMeta.slice():[];
+  var keptOld=[];
+  for(var oi=0;oi<oldMetaList.length;oi++){ if(!newSet[oldMetaList[oi].chapter]) keptOld.push(oldMetaList[oi]); }
+  var merging=!!existing&&keptOld.length>0;      /* 남겨야 할 다른 장이 있음 = 전체 덮어쓰기가 아닌 부분 병합 */
+  /* 143판 — 같은 성경(bookIndex) 오디오팩을 전체(또는 같은 범위)로 다시 넣을 때만 한 번 확인 */
+  if(existing&&!merging){
    var okOw=await confirmPackOverwrite(String(manifest.book||existing.book||'이'));
    if(!okOw){ return {cancelled:true, book:String(manifest.book||existing.book||''), bookIndex:bookIndex}; }
   }
   var oldChapters=(existing&&existing.chaptersMeta)?existing.chaptersMeta.map(function(c){return c.chapter;}):null;
-  var chs=manifest.chapters.slice().sort(function(a,b){ return a.chapter-b.chapter; });
-  var total=chs.length;
-  var fileRecords=[]; var totalBytes=0; var totalVerses=0; var totalDuration=0;
+  var fileRecords=[]; var newBytes=0; var bytesByChapter={}; var newVerses=0; var newDuration=0;
   for(var k=0;k<total;k++){
    var ch=chs[k];
    onProgress&&onProgress({phase:'save', book:manifest.book, bookIndex:bookIndex, chapter:ch.chapter, index:k, total:total});
    var ent=findEntry(ch.file);
    var data=await zipInflateEntry(u8, ent);
    if(data.length<512) throw new Error(ch.chapter+'장 오디오 파일('+ch.file+')이 너무 작아 재생할 수 없습니다.');
-   totalBytes+=data.length;
-   totalVerses+=ch.verses.length;
-   totalDuration+=ch.duration;
+   newBytes+=data.length; bytesByChapter[ch.chapter]=data.length;
+   newVerses+=ch.verses.length;
+   newDuration+=ch.duration;
    fileRecords.push({key:bookIndex+':'+ch.chapter, value:{
     bookIndex:bookIndex, chapter:ch.chapter, file:ch.file,
     blob:new Blob([data],{type:'audio/mpeg'}), mimeType:'audio/mpeg', size:data.length
    }});
   }
+  /* 이 ZIP 의 장 항목 — 장별 목소리(voice·voiceLabel)와 용량(bytes)도 함께 보관합니다 */
+  var newMetaList=chs.map(function(c){
+   var o={chapter:c.chapter, title:String(c.title||''), file:String(c.file), duration:c.duration, bytes:bytesByChapter[c.chapter]||0, verses:c.verses.map(function(v){return {verse:v.verse,start:v.start,end:v.end};})};
+   if(isNum(c.titleStart)) o.titleStart=c.titleStart;
+   if(isNum(c.titleEnd)) o.titleEnd=c.titleEnd;
+   if(typeof c.voice==='string'&&c.voice) o.voice=c.voice;
+   if(typeof c.voiceLabel==='string'&&c.voiceLabel) o.voiceLabel=c.voiceLabel;
+   return o;
+  });
+  /* 병합 결과 — 기존에 남길 장(keptOld) + 이 ZIP 의 장(newMetaList) → 장 번호 오름차순 · 겹치는 장은 이 ZIP 것으로 교체(중복 0) */
+  var mergedList=merging?keptOld.concat(newMetaList).slice().sort(function(a,b){ return a.chapter-b.chapter; }):newMetaList;
+  /* 장수 · 절수 · 길이 · 장별 목소리(chapterVoices) · 용량을 병합 결과 전체로 다시 계산 */
+  var totalVerses=0, totalDuration=0, chapterVoices=[], voiceSeen={}, labelsUsed=[];
+  for(var mi=0;mi<mergedList.length;mi++){
+   var mm=mergedList[mi];
+   totalVerses+=(mm.verses&&mm.verses.length)||0;
+   totalDuration+=Number(mm.duration)||0;
+   var oldCv=null;
+   if(existing&&existing.chapterVoices){ for(var ci=0;ci<existing.chapterVoices.length;ci++){ if(existing.chapterVoices[ci].chapter===mm.chapter){ oldCv=existing.chapterVoices[ci]; break; } } }
+   var vv=(typeof mm.voice==='string'&&mm.voice)?mm.voice:String((oldCv&&oldCv.voice)||manifest.voice||'');
+   var vl=(typeof mm.voiceLabel==='string'&&mm.voiceLabel)?mm.voiceLabel:String((oldCv&&oldCv.label)||manifest.voiceLabel||'');
+   chapterVoices.push({chapter:mm.chapter, voice:vv, label:vl});
+   if(vv) voiceSeen['v:'+vv]=1;
+   if(vl&&labelsUsed.indexOf(vl)<0) labelsUsed.push(vl);
+  }
+  var voiceKeys=Object.keys(voiceSeen).map(function(s){return s.slice(2);});
+  var mixed=voiceKeys.length>1||manifest.voice==='mixed'||(merging&&existing&&existing.voice==='mixed');
+  var outVoice=mixed?'mixed':(voiceKeys[0]||String(manifest.voice||''));
+  var outVoiceLabel=mixed?((merging&&existing&&existing.voice==='mixed'&&existing.voiceLabel)?existing.voiceLabel:(manifest.voiceLabel||'혼합')):(labelsUsed[0]||String(manifest.voiceLabel));
+  var totalBytes=newBytes;
+  if(merging){
+   for(var ki=0;ki<keptOld.length;ki++){
+    var kch=keptOld[ki];
+    try{
+     if(typeof kch.bytes==='number'&&kch.bytes>0){ totalBytes+=kch.bytes; }
+     else{ var oldRec=await idbGet('files', bookIndex+':'+kch.chapter); totalBytes+=(oldRec&&((Number(oldRec.size)||0)||(oldRec.blob&&oldRec.blob.size)||0))||0; }
+    }catch(_){}
+   }
+  }
   var pack={
-   bookIndex:bookIndex, book:String(manifest.book), voice:String(manifest.voice||''), voiceLabel:String(manifest.voiceLabel),
+   bookIndex:bookIndex, book:String(manifest.book), voice:outVoice, voiceLabel:outVoiceLabel,
    translation:String(manifest.translation), translationLabel:String(manifest.translationLabel||''),
-   chapterCount:total, verseCount:totalVerses, totalDuration:Number(manifest.totalDuration)||totalDuration,
+   chapterCount:mergedList.length, verseCount:totalVerses,
+   totalDuration:merging?totalDuration:(Number(manifest.totalDuration)||totalDuration),
    totalBytes:totalBytes,
-   chaptersMeta:chs.map(function(c){
-    var o={chapter:c.chapter, title:String(c.title||''), file:String(c.file), duration:c.duration, verses:c.verses.map(function(v){return {verse:v.verse,start:v.start,end:v.end};})};
-    if(isNum(c.titleStart)) o.titleStart=c.titleStart;
-    if(isNum(c.titleEnd)) o.titleEnd=c.titleEnd;
-    return o;
-   }),
-   installedAt:Date.now()
+   chaptersMeta:mergedList,
+   chapterVoices:chapterVoices,
+   partRange:mergedList.length?(mergedList[0].chapter+'-'+mergedList[mergedList.length-1].chapter):'',
+   merged:merging, addedCount:total, installedAt:Date.now()
   };
-  try{ await idbSavePack(pack, fileRecords, oldChapters); }
+  /* 병합일 때는 기존 다른 장 파일을 지우지 않음(oldChapterList=null) — 겹치는 장은 put 으로 새 ZIP 것으로 교체됩니다 */
+  try{ await idbSavePack(pack, fileRecords, merging?null:oldChapters); }
   catch(e){
    var nm=e&&String(e.name||'')||'', msg=String(e&&e.message||'');
    if(nm==='QuotaExceededError'||/quota/i.test(nm+' '+msg)) throw new Error('저장 공간이 부족해 오디오팩을 저장하지 못했습니다. 기기 저장 공간을 조금 비우고 다시 추가해 주세요.');
@@ -61315,7 +61373,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
     });
     if(pack&&pack.cancelled){ cancelledCount++; pushLine('ok','취소 — '+pack.book+' 오디오팩은 그대로 두었습니다.'); continue; }
     results.push(pack);
-    pushLine('ok','✓ '+pack.book+' 저장 완료 — '+pack.voiceLabel+' · '+pack.chapterCount+'장 · '+pack.verseCount+'절 · '+fmtMB(pack.totalBytes));
+    pushLine('ok','✓ '+pack.book+' 저장 완료 — '+pack.voiceLabel+' · '+pack.chapterCount+'장 · '+pack.verseCount+'절 · '+fmtMB(pack.totalBytes)+(pack.merged?' (기존 장 유지 · 이 ZIP '+pack.addedCount+'장 합침)':''));
    }catch(e){
     var msg=(e&&e.message)?e.message:kerr(e);
     errors.push(normalizeFileLabel(f)+': '+msg);
@@ -62744,7 +62802,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  window.__b140={
-  installed:true, version:'149판 (v121)',
+  installed:true, version:'150판 (v122)',
   openModal:openModal, closeModal:closeModal,
   render:renderAll, filter:applyFilter,
   packsNow:packsNow
@@ -63133,7 +63191,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b143) return;
- window.__b143={installed:false,version:'149판 (v121)'};
+ window.__b143={installed:false,version:'150판 (v122)'};
 
  var RANGE_KEY='globalBibleTtsRangeV1';
  var SCOPES=['chapter','book','all'];
@@ -63648,7 +63706,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b144) return;
- window.__b144={installed:false, version:'149판 (v121)', pruned:0, shared:0};
+ window.__b144={installed:false, version:'150판 (v122)', pruned:0, shared:0};
 
  function $(id){ return document.getElementById(id); }
  var APP_URL='https://duknil.github.io/global-bible/';
@@ -65270,6 +65328,33 @@ html #settings #b51VersionGroup .b51-version-row #b51UpdateCheckBtn:not(#b3d-0):
 }
 /* ══ v149 끝 ══ */
 </style>
+<style id="book150-style">
+/* ══ v150 가로 책장 넘김 — 좌우 가장자리 보라 세로선 잔상 원천 차단 시작 ══
+   사용자 실기기(삼성 브라우저) 확인: 148·149판 모두 16장 2절 선택 → 가로로 넘겨 17장이 보이는 동안
+   화면 왼쪽·오른쪽 가장자리(2절 높이~3절 윗부분)에 16장 선택 고리의 보라색 세로선 2px 이 남았습니다.
+   진짜 원인(영상 141프레임 픽셀 분석 + 헤드리스 실측):
+     · fitOverlayToBar 가 넘김 판(#interactivePageCurlOverlay)의 clip-path 를 본문 칸(#verses) 경계에서
+       딱 자릅니다(inset(… 4px 0 4px)). 그런데 선택 절 고리(box-shadow 0 0 0 2px)는 본문 칸 밖으로 2px 더
+       나오므로, 그 2px 띠(카드 여백 쪽)는 넘김 판에 덮이지 않고 뒤에 그대로 남아 있는 옛 장 #verses 가
+       비칩니다 — 넘김 판이 17장 미리보기를 보여 주는 내내(손을 뗀 뒤 620ms 마무리 애니메이션까지)
+       옛 장 16:2 의 보라 고리 좌우 세로 변만 가장자리에 남아 '착지 잔상'처럼 보였습니다.
+     · 영상에서 보라 세로선은 겹침 판 위가 아니라 양 끝 2px 띠에서만 보였고, 장이 실제로 바뀌는
+       commit 순간(renderChapter) 딱 그 띠만 흰색으로 바뀌었습니다.
+   고치는 방법(두 겹):
+     ① fitOverlayToBar — 넘김 판 좌우를 3px 더 넓혀(카드 가장자리 1px 안쪽) 옛 장을 통째로 덮습니다.
+     ② 가로 손짓이 시작되어 넘김 판이 떠 있는 동안(html.ipc-gesture)에는 뒤에 남은 옛 장 #verses 의
+        선택 고리·듣기 테두리를 잠시 감춥니다 — 넘김 판이 덮지 못하는 고정 줄 아래 5px 띠·가장자리 틈으로도
+        비치지 않게. 넘김·취소가 끝나면 dropNow·removeOverlay 가 클래스를 바로 떼어 되돌립니다.
+   두 규칙 모두 넘김 판 안의 복제본(.ipc-sheet·.ipc-flap-back·.ipc-under)에는 걸리지 않습니다(복제본은 id 가 없는 요소).
+   :not(#b3d-0):not(#b3d-1) 로 명시도를 올립니다 — :not(.vh-run):not(.tts-speaking) 을 단 고리 규칙보다 세야 실제로 이깁니다. */
+html.ipc-gesture #verses .verse.verse-highlighted:not(#b3d-0):not(#b3d-1),
+html.ipc-gesture #verses .verse.tts-speaking:not(#b3d-0):not(#b3d-1),
+html.ipc-gesture #verses .verse.tts-speaking.verse-highlighted:not(#b3d-0):not(#b3d-1){
+  box-shadow:none!important;
+  outline:0!important;
+}
+/* ══ v150 끝 ══ */
+</style>
 <script id="book149-js">
 /* ── 149판 — 본문 노란 진도 박스(#readTodayBar) [묵상기록] 단추 ↔ 오늘의 경건의 시간 상태 연동 (#30400)
    오늘 날짜 경건의 시간 묵상 기록(localStorage globalBibleQtJournalV1)이 저장되었거나(본문 있음)
@@ -65557,7 +65642,7 @@ html #settings #b51VersionGroup .b51-version-row #b51UpdateCheckBtn:not(#b3d-0):
  function boot(){ try{ bind(); }catch(e){} window.__b147Qt.installed=true; }
 
  window.__b147Qt={
-  installed:false, version:'149판 (v121)', fileType:QT_TYPE,
+  installed:false, version:'150판 (v122)', fileType:QT_TYPE,
   sendDate:sendDate, shareTextDate:shareTextDate, receiveFile:receiveFile, importObj:importObj,
   buildPayload:buildPayloadFor, payloadText:payloadText, fileName:fileNameOf,
   lastSend:null, lastSent:null, shared:0, sharedText:0
