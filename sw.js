@@ -791,9 +791,13 @@
  * 전용 <audio> 1개 재사용 · 성경 듣기/오디오팩 재생·일시정지·정지와 자동 연동 · IndexedDB globalBibleBgmV1)에서
  * v126 → v127 로 올렸습니다 — 155판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   배경음악 MP3 는 앱 안 IndexedDB(globalBibleBgmV1)에 들어가 판이 올라가도 그대로 유지됩니다.
-*/
+ * 156판(선택박스·책장 넘김·흰 여백 단일 좌표계 전체 재정렬 — 모든 선택 고리 ::before inset 0px 바깥 돌출 · 손짓 중 실제 #verses 숨김 · ipcClip152 밴드 확장 제거 ·
+ * 뒤로 가기·닫기로 듣기 닫은 뒤 재실행 시 하단 듣기 바 잔존 수정)에서
+ * v127 → v128 로 올렸습니다 — 156판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ */
 
-const CACHE = 'global-bible-pwa-v127';
+
+const CACHE = 'global-bible-pwa-v128';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
