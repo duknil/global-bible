@@ -778,9 +778,13 @@
 * 152판(장 넘김 Y축 2px 튐 0 · [복사] 단추·선택박스 좌우 세로 선 넘김 중에도 끊김 0 · 전체 버튼 터치 반응 즉시)에서
  * v123 → v124 로 올렸습니다 — 152판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
+ * 153판(본문 동그라미 다중 구절 묵상노트 · 다른 장에 갔다 와도 선택 절 ○ 동그라미 복원 · 오디오팩 `<audio>` 1개 재사용 ·
+ * 경건의 시간 중복 배지 '경' + 경건의 시간 첫 등장 뒤 읽기표 첫 연속 구간에만 1회 표시)에서
+ * v124 → v125 로 올렸습니다 — 153판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
 */
 
-const CACHE = 'global-bible-pwa-v124';
+const CACHE = 'global-bible-pwa-v125';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
