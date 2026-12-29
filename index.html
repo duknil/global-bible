@@ -9290,7 +9290,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><div class="b144-sg-left"><h3>앱 관리</h3><p class="setting-help sg-desc">새 판·공유</p></div><button type="button" class="b144-app-share-btn" id="b144AppShareBtn" aria-haspopup="dialog" aria-controls="b144ShareDialog">앱 공유</button></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 153판 (v125)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 154판 (v126)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -9363,7 +9363,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
   <button type="button" class="b35-panel-close b140-pm-close" id="b140PackModalClose" aria-label="오디오팩 관리 창 닫기">닫기</button>
  </div>
  <div class="b140-pm-search">
-  <input type="search" id="b140PackModalSearch" class="b140-pm-search-input" placeholder="권 이름 · 목소리 검색 (예: 룻기, 남성)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="설치된 오디오팩 검색">
+  <input type="search" id="b140PackModalSearch" class="b140-pm-search-input" placeholder="권 이름 · 번역본 · 목소리 검색 (예: 룻기, 새번역, 남성)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="설치된 오디오팩 검색">
  </div>
  <div class="b140-pm-scroll" id="b140PackModalScroll">
   <div id="b140PackModalList" class="b140-pm-list"></div>
@@ -11216,7 +11216,7 @@ if(turning){
  if(window.__b116KeepSel&&typeof window.__b116KeepSel.active==="function"&&window.__b116KeepSel.active()){}else{highlightedVerses.clear();saveVerseHighlights();}expandedCompareVerses.clear();}
 lastRenderedChapterKey=chapterKey;$("chapterTitle").textContent=BOOKS[b-1]+" "+c+window.__b81Unit(b)+" · "+getDisplayedTranslationName(b,c,list);$("chapterInfo").textContent=list.length+"절";updateChapterPicker();updateBookPicker();$("prev").disabled=(b===1&&c===1);$("next").disabled=(b===66&&c===chapterCounts[66]);
 const compareBible1=getCompareBible(compareTranslation1);const compareBible2=getCompareBible(compareTranslation2);const compareMap1=compareBible1?new Map(compareBible1.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareMap2=compareBible2?new Map(compareBible2.filter(x=>x.b===b&&x.c===c).map(x=>[x.v,x])):null;const compareName1=getTranslationName(compareTranslation1);const compareName2=getTranslationName(compareTranslation2);
-$("verses").innerHTML="";if(c===1&&typeof window.__b36IntroButton==="function"){const ib=window.__b36IntroButton(b);if(ib)$("verses").append(window.__b59People?window.__b59People.wrapRow(ib):ib);}for(const r of list){const key=verseKey(r);const row=document.createElement("div");row.className="verse"+(highlightedVerses.has(key)?" verse-highlighted":"")+(r.v%2===0?" even-verse":"");row.dataset.verseKey=key;const n=document.createElement("div");n.className="vnum";n.textContent=r.v;n.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");const t=document.createElement("div");t.className="vtext";t.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(r.t):r.t);try{if(window.__b58Refs&&window.__b58Refs.applyVerse)window.__b58Refs.applyVerse(t,r);}catch(e){}const other1=compareMap1?.get(r.v);const other2=compareMap2?.get(r.v);const isExpanded=compareVisible||expandedCompareVerses.has(key);if(isExpanded&&other1){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-1";label.textContent=(compareName1||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-1";text.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(other1.t):other1.t);if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}if(isExpanded&&other2){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-2";label.textContent=(compareName2||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-2";text.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(other2.t):other2.t);if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}const actions=document.createElement("div");actions.className="verse-actions";const btn=(window.__b99CircleButton?window.__b99CircleButton(key,r.v):Object.assign(document.createElement("button"),{type:"button",className:"b92-circle",title:"묵상노트"}));actions.append(btn);{const _rb138=window.__b138?window.__b138.refButton(b,c,r.v,key):null;if(_rb138)actions.append(_rb138);}const compareBtnSmall=document.createElement("button");compareBtnSmall.type="button";compareBtnSmall.className="verse-compare-toggle"+(isExpanded&&(other1||other2)?" active":"");compareBtnSmall.textContent="대조";compareBtnSmall.title=(compareTranslation1||compareTranslation2)?"선택한 대조 번역 본문 보기":"대조 번역 선택";compareBtnSmall.onclick=()=>{if(!compareTranslation1&&!compareTranslation2){buildCompareTranslationChoices();$("compareDialog").showModal();return;}if(!other1&&!other2){compareBtnSmall.disabled=true;compareBtnSmall.title="선택한 번역에 해당 절이 없습니다.";return;}if(expandedCompareVerses.has(key))expandedCompareVerses.delete(key);else expandedCompareVerses.add(key);renderChapter();};actions.append(compareBtnSmall);row.append(n,t,actions);$("verses").append(row);try{if(window.__b138&&window.__b138.applyOpen)window.__b138.applyOpen(row,key);}catch(e){}t.style.fontSize="var(--reader-font-size,16px)";t.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");row.style.backgroundColor=(!highlightedVerses.has(key)&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";t.style.lineHeight="var(--reader-line-spacing,1.9)";}$("verses").style.background="var(--reader-background,#fff)";
+$("verses").innerHTML="";if(c===1&&typeof window.__b36IntroButton==="function"){const ib=window.__b36IntroButton(b);if(ib)$("verses").append(window.__b59People?window.__b59People.wrapRow(ib):ib);}for(const r of list){const key=verseKey(r);const row=document.createElement("div");row.className="verse"+(highlightedVerses.has(key)?" verse-highlighted":"")+(r.v%2===0?" even-verse":"");row.dataset.verseKey=key;const n=document.createElement("div");n.className="vnum";n.textContent=r.v;n.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");const t=document.createElement("div");t.className="vtext";t.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(r.t):r.t);try{if(window.__b58Refs&&window.__b58Refs.applyVerse)window.__b58Refs.applyVerse(t,r);}catch(e){}const other1=compareMap1?.get(r.v);const other2=compareMap2?.get(r.v);const isExpanded=compareVisible||expandedCompareVerses.has(key);if(isExpanded&&other1){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-1";label.textContent=(compareName1||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-1";text.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(other1.t):other1.t);if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}if(isExpanded&&other2){const comparison=document.createElement("div");comparison.className="compare-verse";const label=document.createElement("div");label.className="compare-label compare-label-2";label.textContent=(compareName2||"").trim();const text=document.createElement("span");text.className="compare-text compare-text-2";text.textContent=(window.__b75CleanVerseText?window.__b75CleanVerseText(other2.t):other2.t);if(label.textContent)comparison.append(label);comparison.append(text);t.append(comparison);}const actions=document.createElement("div");actions.className="verse-actions";const btn=(window.__b99CircleButton?window.__b99CircleButton(key,r.v):Object.assign(document.createElement("button"),{type:"button",className:"b92-circle",title:"묵상노트"}));actions.append(btn);{const _rb138=window.__b138?window.__b138.refButton(b,c,r.v,key):null;if(_rb138)actions.append(_rb138);}const compareBtnSmall=document.createElement("button");compareBtnSmall.type="button";compareBtnSmall.className="verse-compare-toggle"+(isExpanded&&(other1||other2)?" active":"");compareBtnSmall.textContent="대조";compareBtnSmall.title=(compareTranslation1||compareTranslation2)?"선택한 대조 번역 본문 보기":"대조 번역 선택";compareBtnSmall.onclick=()=>{if(!compareTranslation1&&!compareTranslation2){buildCompareTranslationChoices();$("compareDialog").showModal();return;}if(!other1&&!other2){compareBtnSmall.disabled=true;compareBtnSmall.title="선택한 번역에 해당 절이 없습니다.";return;}if(expandedCompareVerses.has(key))expandedCompareVerses.delete(key);else expandedCompareVerses.add(key);renderChapter();};actions.append(compareBtnSmall);row.append(n,t,actions);$("verses").append(row);try{if(window.__b138&&window.__b138.applyOpen)window.__b138.applyOpen(row,key);}catch(e){}t.style.fontSize="var(--reader-font-size,16px)";t.style.color=highlightedVerses.has(key)?"var(--reader-verse-highlight-text,#20312d)":(r.v%2===0?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"var(--reader-text-color,var(--ink))");row.style.backgroundColor=(!highlightedVerses.has(key)&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";t.style.lineHeight="var(--reader-line-spacing,1.9)";}$("verses").style.background="var(--reader-background,#fff)";try{ if(window.__b154SelPaint) window.__b154SelPaint($("verses")); }catch(_b154sel){}   /* 154판 — 이어 고른 묶음(vh-run…)과 마지막 선택 절(b106-last-sel ○)을 장을 그린 이 태스크에서 곧바로 */
  /* 65판 — 장을 새로 고르고 넘길 때(opts.goTop): 새 장을 다 그린 이 자리에서 곧바로 맨 위로 옮깁니다.
     (다음 프레임으로 미루거나 넘김 종이를 먼저 띄우면 첫 프레임이 옛 스크롤 자리에서 그려져
      고정바와 본문이 움직였다 돌아옵니다.) 넘김 종이는 그 다음 — 이미 맨 위에 선 화면 위에서 시작합니다. */
@@ -11927,6 +11927,7 @@ $("verses").addEventListener("click",e=>{
  row.style.backgroundColor=(!row.classList.contains("verse-highlighted")&&row.classList.contains("even-verse"))?"var(--reader-even-verse-bg,transparent)":"";
  const verseNumber=row.querySelector(".vnum");if(verseNumber)verseNumber.style.color=row.classList.contains("verse-highlighted")?"var(--reader-verse-highlight-text,#20312d)":(row.classList.contains("even-verse")?"var(--reader-even-verse-text,var(--reader-text-color,var(--ink)))":"");
  saveVerseHighlights();
+ try{ if(window.__b154SelPaint) window.__b154SelPaint($("verses")); }catch(_b154sel){}   /* 154판 — 누른 그 순간 묶음 표시·마지막 선택 절을 한 함수로 바로 */
 });
 // 40판 — 절 복사는 book40-verse-copy-js 가 맡습니다(절 번호 밑 [복사] 단추).
 
@@ -16754,6 +16755,8 @@ html,body{overscroll-behavior-y:contain}
    clone.style.pointerEvents="none";
    clone.setAttribute("aria-hidden","true");
    host.appendChild(clone);
+   /* 154판 — 복제본도 본문과 같은 한 함수로 묶음 표시·마지막 선택 절(b106-last-sel)을 맞춥니다(그대로 복사돼 있으면 아무 일도 없음). */
+   if(src.id==="verses"){ try{ if(window.__b154SelPaint) window.__b154SelPaint(clone); }catch(_e154cl){} }
   });
  }
 
@@ -16908,24 +16911,10 @@ html,body{overscroll-behavior-y:contain}
    row.style.backgroundColor=(!isHighlighted&&r.v%2===0)?"var(--reader-even-verse-bg,transparent)":"";
    list.appendChild(row);
   });
-  /* 148판 — 이어서 강조된 절 묶음(vh-run/vh-first/vh-last)을 본문 #verses 와 똑같이 표시 */
-  (function markPreviewRuns(){
-   var rows=list.querySelectorAll(".verse"), i=0;
-   while(i<rows.length){
-    if(!rows[i].classList.contains("verse-highlighted")){ i++; continue; }
-    var j=i;
-    while(j+1<rows.length && rows[j+1].classList.contains("verse-highlighted")) j++;
-    if(j>i){
-     for(var k=i;k<=j;k++){
-      rows[k].classList.add("vh-run");
-      if(k===i) rows[k].classList.add("vh-first");
-      if(k===j) rows[k].classList.add("vh-last");
-      if(k>i&&k<j) rows[k].classList.add("vh-mid");
-     }
-    }
-    i=j+1;
-   }
-  })();
+  /* 154판 — 미리보기의 묶음 표시(vh-run…)와 마지막 선택 절(b106-last-sel ○ 동그라미)을 본문 #verses 와
+     같은 한 함수(__b154SelPaint)로 한 번에 붙입니다(148판의 복제 구현 markPreviewRuns 는 걷어냄).
+     이제 가로로 넘기는 동안 미리보기에서도 ○ 동그라미·[복사] 가 첫 프레임부터 보입니다. */
+  try{ if(window.__b154SelPaint) window.__b154SelPaint(list); }catch(_e154pv){}
   /* 152판 — 다음 장 미리보기에도 선택 절(유지된 선택)의 [복사] 단추를 실제 착지 화면과 같은 자리에 그립니다 */
   try{
    var hl152=list.querySelectorAll(".verse.verse-highlighted");
@@ -17605,7 +17594,11 @@ html,body{overscroll-behavior-y:contain}
   try{
    var er=el.getBoundingClientRect(); var W=er.width,H=er.height;
    if(!(W>0&&H>0))return base;
-   var found=el.querySelectorAll(".ipc-sheet-inner .verse.verse-highlighted, .ipc-sheet-inner .verse.tts-speaking, .ipc-under-verses .verse.verse-highlighted, .ipc-under-verses .verse.tts-speaking");
+   /* 154판 — 좌우 2px 확장은 고리·테두리가 #verses 밖으로 나오는 절에만: 한 절 선택(:not(.vh-run) 바깥 고리) · 듣기(outline).
+      이어 고른 묶음(.vh-run)은 좌우 선이 안쪽 그림자(inset)라 #verses 밖으로 나오지 않습니다.
+      152판은 묶음 절까지 좌우를 2px 넓혀 넘김 판 바탕(본문 바탕색)이 카드의 흰 여백을 덮어
+      '양쪽 흰 여백이 얇아졌다 돌아온다'로 보였습니다(실측: 흰 여백 9px → 3px). */
+   var found=el.querySelectorAll(".ipc-sheet-inner .verse.verse-highlighted:not(.vh-run), .ipc-sheet-inner .verse.tts-speaking, .ipc-under-verses .verse.verse-highlighted:not(.vh-run), .ipc-under-verses .verse.tts-speaking");
    var rows=[];
    for(var i=0;i<found.length;i++){
     if(found[i].closest&&found[i].closest(".ipc-flap-back"))continue;   /* 152판 — 접힌 종이 뒷면 복제(거울)는 세로 선 확장 대상에서 뺍니다 */
@@ -23943,7 +23936,23 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
   b.textContent='수정본 저장';
   b.addEventListener('click',function(e){
    e.preventDefault();e.stopPropagation();
-   run();
+   /* 154판 (#32625) — [수정본 저장] 을 누르면 곧바로 저장하지 않고, 실제 저장될 파일 이름을 보여 주며
+      앱 안 확인 창(#b143ConfirmDialog · __b143Confirm.ask)으로 '"이름" 으로 저장하시겠습니까?' [취소]/[저장] 을 먼저 묻습니다.
+      [취소]는 아무것도 만들지 않고 닫힘, [저장]은 기존 run() 그대로. */
+   var id154='KRV'; try{ id154=(typeof getBibleEditTranslationId==='function')?getBibleEditTranslationId():'KRV'; }catch(_e154){}
+   var pick154=peekName(id154);
+   var msg154='"'+pick154.name+'" 으로 저장하시겠습니까?';
+   window.__b38LastConfirm={name:pick154.name, message:msg154, at:Date.now(), answered:null, result:null};
+   var ask154=(window.__b143Confirm&&typeof window.__b143Confirm.ask==='function')?window.__b143Confirm.ask:null;
+   if(!ask154){
+    if(window.confirm&&window.confirm(msg154)) run();
+    return;
+   }
+   ask154({title:'수정본 저장', message:msg154, okText:'저장', cancelText:'취소'}).then(function(ok){
+    window.__b38LastConfirm.answered=Date.now();
+    window.__b38LastConfirm.result=!!ok;
+    if(ok) run(); else say('수정본 저장을 취소했습니다.');
+   });
   });
  }
  function boot(){attach();}
@@ -23954,7 +23963,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'153판 (v125)',
+  appVersion:'154판 (v126)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -25365,6 +25374,7 @@ html.b34-dragging body{
  window.__b40Memory=1;
 
  var KEY='globalBibleMemorySlotsV1';
+ var ORDER_KEY='globalBibleMemoryOrderV1';   /* 154판 — 끌어 바꾼 슬롯 줄 순서(슬롯 번호 배열) */
  var SLOTS=[1,2,3,4,5];
  var GAP=4;            /* 절 칸 위와 붙박이 줄 아래끝 사이 — 41판은 4px(40판 8px) */
  var HOLD_MS=800;      /* 착지 뒤 붙잡는 시간 */
@@ -25539,19 +25549,36 @@ html.b34-dragging body{
   return dialog;
  }
 
+ /* 154판 — '가장 마지막에 저장한 자리' = 저장 시각(at)이 가장 큰 슬롯(하나라도 가장 최근).
+    render() 가 저장·덮어쓰기·해제 직후와 창을 열 때 모두 다시 계산해, 그 자리에만 연노랑 박스(.is-latest)를
+    붙입니다. at 은 저장소에 남으므로 새로고침·앱 재시작 뒤에도 그대로입니다. */
+ function latestSlotOf(saved){
+  var best=null, bestAt=-1;
+  SLOTS.forEach(function(n){
+   var s=saved[String(n)]; if(!s)return;
+   var at=Number(s.at)||0; if(!(at>0))return;
+   if(at>bestAt){ bestAt=at; best=String(n); }
+  });
+  return best;
+ }
  function render(){
   build();
   var saved=read();
+  var latest154=latestSlotOf(saved);
   listEl.innerHTML='';
-  SLOTS.forEach(function(n){
+  readOrder().forEach(function(n){       /* 154판 — 끌어 바꾼 순서(readOrder)대로 줄을 그립니다 */
    var s=saved[String(n)]||null;
    var row=document.createElement('div');
-   row.className='mem-slot'+(s?' is-filled':'');
+   var isLatest154=!!(s&&String(n)===latest154);
+   row.className='mem-slot'+(s?' is-filled':'')+(isLatest154?' is-latest':'');
+   if(isLatest154)row.setAttribute('data-latest','1');
    row.id='memorySlot'+n;
    row.dataset.slot=String(n);
+   /* 154판 — 저장 단추 글씨를 두 줄(위 저장 · 아래 해제) 토글로. 빈 자리면 저장, 저장된 자리면 한 번 더 누르면 해제. */
+   var saveLabel=s?'N번 자리 저장/해제 — 지금 누르면 해제':'N번 자리 저장';
    row.innerHTML='<div class="mem-head">'
      +'<span class="mem-no">'+n+'번</span>'
-     +'<button type="button" class="mem-btn mem-save" id="memorySave'+n+'" data-slot="'+n+'">저장</button>'
+     +'<button type="button" class="mem-btn mem-save" id="memorySave'+n+'" data-slot="'+n+'" aria-label="'+saveLabel.replace('N',String(n))+'"><span class="mem-tgl-a">저장</span><span class="mem-tgl-b">해제</span></button>'
      +'<span class="mem-ref" id="memoryRef'+n+'">'+refHTML(s)+'</span>'
      +'</div>'
      +'<div class="mem-actions">'
@@ -25561,6 +25588,7 @@ html.b34-dragging body{
    listEl.appendChild(row);
   });
   window.__b40MemoryState.filled=Object.keys(saved).length;
+  window.__b40MemoryState.latest=latest154;   /* 154판 — 지금 연노랑 박스인 슬롯 번호(문자열) 또는 null */
   return saved;
  }
 
@@ -25595,7 +25623,10 @@ html.b34-dragging body{
  function save(slot){
   var pos=openPos||currentPosition();
   var saved=read();
-  saved[String(slot)]={b:pos.b,c:pos.c,v:pos.v,name:pos.name,at:Date.now(),
+  /* 154판 — 같은 밀리초에 두 번 저장해도 마지막 저장이 늘 가장 최신이 되게, 앞선 저장 시각의 최댓값+1 이상으로 찍습니다. */
+  var prevAt154=0;
+  SLOTS.forEach(function(k){ var q=saved[String(k)]; var qa=q?(Number(q.at)||0):0; if(qa>prevAt154)prevAt154=qa; });
+  saved[String(slot)]={b:pos.b,c:pos.c,v:pos.v,name:pos.name,at:Math.max(Date.now(),prevAt154+1),
                        translation:pos.translation,translationName:pos.translationName};
   write(saved);
   render();
@@ -25608,7 +25639,7 @@ html.b34-dragging body{
   delete saved[String(slot)];
   write(saved);
   render();
-  toast(slot+'번을 지웠습니다.');
+  toast(slot+'번 자리를 해제했습니다.');
   window.__b40MemoryState.lastCleared=slot;
   return true;
  }
@@ -25721,12 +25752,114 @@ html.b34-dragging body{
   var t=e.target;
   if(!t||!t.closest)return;
   var saveBtn=t.closest('.mem-btn.mem-save');
-  if(saveBtn){e.preventDefault();e.stopPropagation();save(Number(saveBtn.dataset.slot));return;}
+  if(saveBtn){
+   e.preventDefault();e.stopPropagation();
+   var slotN=Number(saveBtn.dataset.slot);
+   /* 154판 — 저장/해제 두 줄 토글: 빈 자리면 지금 위치를 저장, 저장된 자리면 한 번 더 누르면 해제(비우기).
+      해제하면 render() 가 남은 자리 가운데 가장 마지막에 저장한 자리를 다시 연노랑 박스로 고릅니다. */
+   if(read()[String(slotN)]) clear(slotN); else save(slotN);
+   return;
+  }
   var goBtn=t.closest('.mem-btn.mem-go');
   if(goBtn){e.preventDefault();e.stopPropagation();if(!goBtn.disabled)goTo(Number(goBtn.dataset.slot));return;}
   var clearBtn=t.closest('.mem-btn.mem-clear');
   if(clearBtn){e.preventDefault();e.stopPropagation();if(!clearBtn.disabled)clear(Number(clearBtn.dataset.slot));return;}
  },true);
+
+ /* ── 154판 — 슬롯을 꾹 눌러(손가락 320ms) 또는 마우스로 끌어 자리 순서 바꾸기 ─────────────
+    · 손가락: 320ms 동안 거의 안 움직이면 끌기 시작 — 그 전에 9px 넘게 움직이면 스크롤로 보고 취소합니다.
+      (끌기 중에는 touchmove 기본 동작을 막아 창이 스크롤되지 않게 합니다)
+    · 마우스: 5px 넘게 움직이면 바로 끌기 시작.
+    · 끌고 있는 줄에는 .is-dragging(색이 진해짐 — 연노랑은 더 진한 노랑, 일반은 더 진한 세이지)을 붙이고
+      손을 놓으면 곧바로 뗍니다(원래 색). 놓을 때 순서가 바뀌었으면 localStorage(ORDER_KEY)에 저장 —
+      다음에 열거나 새로고침해도 그 순서 그대로입니다.
+    · 버튼(저장/해제 · 이동)에서 시작한 손짓은 그대로 누르기로 동작합니다. */
+ var drag=null;            /* {row, slot, pid, startX, startY, active, timer, before, fromTouch} */
+ var suppressClickUntil=0;
+ function readOrder(){
+  var out=[];
+  try{
+   var raw=localStorage.getItem(ORDER_KEY); var arr=raw?JSON.parse(raw):null;
+   if(Array.isArray(arr)) arr.forEach(function(x){ var n=Number(x); if(SLOTS.indexOf(n)>=0&&out.indexOf(n)<0) out.push(n); });
+  }catch(e){}
+  SLOTS.forEach(function(n){ if(out.indexOf(n)<0) out.push(n); });
+  return out;
+ }
+ function writeOrder(arr){ try{ localStorage.setItem(ORDER_KEY, JSON.stringify(arr)); }catch(e){} }
+ function dragRows(){ return listEl?Array.prototype.slice.call(listEl.querySelectorAll('.mem-slot')):[]; }
+ function dragOrderNow(){ return dragRows().map(function(r){ return Number(r.dataset.slot); }); }
+ function dragEnd(commit){
+  if(!drag) return;
+  var d=drag; drag=null;
+  if(d.timer){ clearTimeout(d.timer); d.timer=0; }
+  try{ d.row.classList.remove('is-dragging'); }catch(e){}
+  try{ if(dialog) dialog.classList.remove('mem-reordering'); }catch(e){}
+  try{ if(d.pid!=null&&d.row.releasePointerCapture){ d.row.releasePointerCapture(d.pid); } }catch(e){}
+  if(d.active){
+   suppressClickUntil=Date.now()+420;
+   if(commit){
+    var ord=dragOrderNow();
+    if(ord.join(',')!==d.before.join(',')){
+     writeOrder(ord);
+     window.__b40MemoryState.order=ord;
+     window.__b40MemoryState.reorders=(window.__b40MemoryState.reorders||0)+1;
+     toast('메모리 자리 순서를 바꿨습니다.');
+    }
+   }
+  }
+ }
+ function dragActivate(){
+  if(!drag||drag.active) return;
+  drag.active=true;
+  try{ drag.row.classList.add('is-dragging'); if(dialog) dialog.classList.add('mem-reordering'); }catch(e){}
+  window.__b40MemoryState.dragging=true;
+ }
+ function memDown(e){
+  if(!e||drag) return;
+  if(e.pointerType==='mouse'&&e.button!==0) return;
+  var t=e.target; if(!t||!t.closest) return;
+  var row=t.closest('#memoryDialog .mem-slot'); if(!row) return;
+  if(t.closest('button')) return;               /* 저장/해제 · 이동 단추는 그대로 누르기 */
+  var touchy=(e.pointerType==='touch'||e.pointerType==='pen');
+  drag={row:row, slot:Number(row.dataset.slot), pid:e.pointerId, startX:e.clientX, startY:e.clientY,
+        active:false, timer:0, before:dragOrderNow(), fromTouch:touchy};
+  if(touchy){ drag.timer=setTimeout(function(){ if(drag&&!drag.active) dragActivate(); }, 320); }
+  try{ if(row.setPointerCapture) row.setPointerCapture(e.pointerId); }catch(_e){}
+ }
+ function memMove(e){
+  if(!drag||(e&&e.pointerId!==undefined&&e.pointerId!==drag.pid)) return;
+  var dy=Math.abs(e.clientY-drag.startY), dx=Math.abs(e.clientX-drag.startX);
+  if(!drag.active){
+   if(drag.fromTouch){
+    if(dy>9||dx>9){ dragEnd(false); return; }   /* 손가락이 먼저 움직임 = 스크롤/누르기 취소 */
+    return;
+   }
+   if(dy>4||dx>4) dragActivate();               /* 마우스는 살짝(5px) 움직이면 바로 끌기 시작 */
+   else return;
+  }
+  if(e&&e.cancelable){ try{ e.preventDefault(); }catch(_){} }
+  var row=drag.row, y=e.clientY, rows=dragRows(), next=null;
+  for(var i=0;i<rows.length;i++){
+   var r=rows[i]; if(r===row) continue;
+   var b=r.getBoundingClientRect();
+   if(y<b.top+b.height/2){ next=r; break; }
+  }
+  if(next){ if(row.nextElementSibling!==next) listEl.insertBefore(row,next); }
+  else if(listEl.lastElementChild!==row) listEl.appendChild(row);
+ }
+ function memUp(e){
+  if(!drag) return;
+  if(e&&e.pointerId!==undefined&&e.pointerId!==drag.pid) return;
+  dragEnd(!!e&&e.type==='pointerup');
+ }
+ try{
+  document.addEventListener('pointerdown', memDown, true);
+  document.addEventListener('pointermove', memMove, {passive:false});
+  document.addEventListener('pointerup', memUp, true);
+  document.addEventListener('pointercancel', memUp, true);
+  document.addEventListener('touchmove', function(e){ if(drag&&drag.active&&e.cancelable){ try{ e.preventDefault(); }catch(_){} } }, {passive:false});
+  document.addEventListener('click', function(e){ if(Date.now()<suppressClickUntil){ try{ e.preventDefault(); e.stopPropagation(); }catch(_){} } }, true);
+ }catch(e){}
 
  /* ── 검사용 ────────────────────────────────────────────────────────────── */
  window.__b40MemoryState={
@@ -25735,6 +25868,7 @@ html.b34-dragging body{
   filled:0,
   holding:false,
   lastSaved:null,
+  latest:null,   /* 154판 — 지금 연노랑 박스인(가장 최근에 저장한) 슬롯 번호 */
   lastCleared:null,
   lastMoved:null,
   switchedTo:null,
@@ -25760,6 +25894,7 @@ html.b34-dragging body{
   isOpen:function(){return !!(dialog&&dialog.open);},
   slots:function(){
    var saved=read();
+   var latest154=latestSlotOf(saved);
    return SLOTS.map(function(n){
     var s=saved[String(n)]||null;
     var refEl=document.getElementById('memoryRef'+n);
@@ -25767,7 +25902,8 @@ html.b34-dragging body{
     var clearEl=document.getElementById('memoryClear'+n);
     return {n:n,text:refEl?refEl.textContent.trim():null,empty:!s,
             go:goEl?!goEl.disabled:null,clear:clearEl?!clearEl.disabled:null,
-            value:s};
+            value:s, latest:(String(n)===latest154),
+            latestClass:(function(){ var r=document.getElementById('memorySlot'+n); return !!(r&&r.classList.contains('is-latest')); })()};
    });
   },
   read:read,
@@ -25778,6 +25914,8 @@ html.b34-dragging body{
   save:save,
   goTo:goTo,
   clear:clear,
+  order:function(){ return readOrder(); },
+  dragState:function(){ return drag?{slot:drag.slot,active:!!drag.active}:null; },
   alignTo:alignTo,
   stuckBottom:stuckBottom,
   drift:drift,
@@ -27674,8 +27812,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='153판';
- var SW_VERSION='v125';
+ var APP_VERSION='154판';
+ var SW_VERSION='v126';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -52416,6 +52554,9 @@ body:has(#settings:not(.hidden)) #settings .b35-panel-head{
     document 버블 리스너에서 상태를 읽어, 119판(#15854 · #15872)부터는 남은 선택 절 가운데
     문서 차례 맨 마지막 절(복사 단추가 붙는 절)에 b106-last-sel 로 표시합니다. */
  function markLastSel(row){
+  /* 154판 — 마지막 선택 절(b106-last-sel)은 book154-js 의 __b154SelPaint 한 곳에서 정합니다.
+     (누를 때 · 장을 그릴 때 · 미리보기 · 복제본 모두 같은 함수 — 153판의 사후 MutationObserver 는 걷어냄) */
+  if(window.__b154SelPaint){ try{ window.__b154SelPaint(document.getElementById("verses")); }catch(_e154ml){} return; }
   /* 119판 (#15854 · #15872) — 2줄 → 1줄로 한 절을 풀어도 남은 선택 절이 있으면
      빈 동그라미(○)를 그대로 보여 줍니다. 기준은 복사 단추(placeButton)와 같은 자리 —
      #verses 안에서 강조된 절(.verse-highlighted) 가운데 문서 차례 맨 마지막 절 — 입니다.
@@ -61547,6 +61688,84 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
     ② IndexedDB 'globalBibleAudioV1' — packs(키 bookIndex) · files(키 `${bookIndex}:${chapter}`)
     ════════════════════════════════════════════════════════════════════════ */
  var dbPromise=null;
+ /* ── 154판 (#32830) — 오디오팩을 번역본별로 분리 저장 ───────────────────────────
+    팩 키: 'txKey|bookIndex' (예: 'KRV_OLD|19' · 'RNKSV|19') · 파일 키: 'txKey|bookIndex:chapter'
+    153판까지의 레코드는 packs 키가 숫자 bookIndex 하나뿐이라 다른 번역본의 같은 책 팩이 서로 덮어썼습니다.
+    숫자 키 레코드는 refreshPacks(boot) 때 txKey(없으면 translation) 기준 'txKey|bookIndex' 로 옮기고
+    파일 레코드('bookIndex:chapter')도 새 키로 함께 옮깁니다(하위 호환). */
+ function txKeyOfPack(p){ if(!p) return 'KRV_OLD'; var k=(typeof p.txKey==='string'&&p.txKey.trim())?p.txKey.trim():String(p.translation||'KRV_OLD').trim(); return k||'KRV_OLD'; }
+ function normTxKey(s){ return String(s==null?'':s).trim(); }
+ function packKeyOf(txKey, bookIndex){ return normTxKey(txKey)+'|'+Number(bookIndex); }
+ function fileKeyOf(txKey, bookIndex, chapter){ return normTxKey(txKey)+'|'+Number(bookIndex)+':'+Number(chapter); }
+ function normLabel(s){ return String(s==null?'':s).replace(/\s+/g,'').toLowerCase(); }
+ function currentTranslationLabel(){ try{ var tr=translationNow(); return (typeof getTranslationName==='function'&&tr)?String(getTranslationName(tr)||''):''; }catch(e){ return ''; } }
+ /* 현재 번역본(select 값 · 표시 이름 getTranslationName)과 팩의 translation · translationLabel 을 맞춰 봅니다(#32830). */
+ function packMatchesTranslation(pack, tr, label){
+  if(!pack) return false;
+  var trv=(tr===undefined)?translationNow():String(tr||'');
+  var lab=(label===undefined)?currentTranslationLabel():String(label||'');
+  if(String(pack.translation||'')===trv) return true;
+  if(normTxKey(txKeyOfPack(pack)).toLowerCase()===normTxKey(trv).toLowerCase()) return true;
+  var nl=normLabel(lab);
+  if(nl){
+   if(pack.translationLabel&&normLabel(pack.translationLabel)===nl) return true;
+   if(pack.translation&&normLabel(pack.translation)===nl) return true;
+  }
+  var nl2=normLabel(pack.translationLabel||'');
+  if(nl2&&normLabel(trv)===nl2) return true;
+  return false;
+ }
+ function packsForBook(b){
+  var out=[]; var bb=Number(b);
+  for(var k in packsCache){ if(!Object.prototype.hasOwnProperty.call(packsCache,k)) continue; var p=packsCache[k]; if(p&&Number(p.bookIndex)===bb) out.push(p); }
+  out.sort(function(x,y){ var lx=String(x.translationLabel||x.translation||''), ly=String(y.translationLabel||y.translation||''); if(lx!==ly) return lx<ly?-1:1; return (Number(x.installedAt)||0)-(Number(y.installedAt)||0); });
+  return out;
+ }
+ function findPackKeyByBook(b){
+  var bb=Number(b); var list=[];
+  for(var k in packsCache){ if(Object.prototype.hasOwnProperty.call(packsCache,k)&&packsCache[k]&&Number(packsCache[k].bookIndex)===bb) list.push(k); }
+  list.sort(); return list.length?list[0]:null;
+ }
+ function idbMigrateLegacy(){
+  /* 153판까지의 숫자 키 팩(bookIndex 단독) → 'txKey|bookIndex' 로 옮기고 파일 키도 옮김. 이미 새 키가 있으면 옛 레코드만 지웁니다. */
+  return openDB().then(function(db){
+   return new Promise(function(resolve,reject){
+    var tx=db.transaction(['packs','files'],'readwrite');
+    var ps=tx.objectStore('packs'), fs=tx.objectStore('files');
+    var moved=0;
+    var rq=ps.openCursor();
+    rq.onsuccess=function(){
+     var cur=rq.result;
+     if(!cur) return;
+     var k=cur.key, p=cur.value;
+     if(typeof k!=='number'){ try{ cur.continue(); }catch(e){} return; }
+     var txk=txKeyOfPack(p), b=Number(p.bookIndex||k), nk=packKeyOf(txk,b);
+     var g=ps.get(nk);
+     g.onsuccess=function(){
+      try{
+       if(!g.result){
+        p.txKey=txk; p.packKey=nk; p.translation=String(p.translation||txk); if(p.translationLabel==null) p.translationLabel='';
+        ps.put(p, nk);
+        var meta=p.chaptersMeta||[];
+        for(var i=0;i<meta.length;i++){
+         (function(c){ var ok=k+':'+c, nfk=fileKeyOf(txk,b,c); var fr=fs.get(ok);
+          fr.onsuccess=function(){ if(fr.result){ var rec=fr.result; rec.txKey=txk; fs.put(rec, nfk); try{ fs.delete(ok); }catch(e){} } };
+         })(meta[i].chapter);
+        }
+       }
+       ps.delete(k); moved++;
+      }catch(e){}
+      try{ cur.continue(); }catch(e){}
+     };
+     g.onerror=function(){ try{ cur.continue(); }catch(e){} };
+    };
+    tx.oncomplete=function(){ resolve(moved); };
+    tx.onerror=function(){ reject(tx.error||new Error('저장소 정리 실패')); };
+    tx.onabort=function(){ reject(tx.error||new Error('저장소 정리 중단')); };
+   });
+  });
+ }
+
  function openDB(){
   if(dbPromise) return dbPromise;
   var p=new Promise(function(resolve,reject){
@@ -61592,7 +61811,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    });
   });
  }
- function idbSavePack(pack, fileRecords, oldChapterList){
+ function idbSavePack(pack, fileRecords, oldFileKeys, deletePackKeys){
   return openDB().then(function(db){
    return new Promise(function(resolve,reject){
     var tx;
@@ -61604,13 +61823,17 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
       newKeys[fileRecords[i].key]=1;
       fs.put(fileRecords[i].value, fileRecords[i].key);
      }
-     if(oldChapterList&&oldChapterList.length){
-      for(var j=0;j<oldChapterList.length;j++){
-       var k=pack.bookIndex+':'+oldChapterList[j];
+     if(oldFileKeys&&oldFileKeys.length){
+      for(var j=0;j<oldFileKeys.length;j++){
+       var k=oldFileKeys[j];
        if(!newKeys[k]) fs.delete(k);
       }
      }
-     ps.put(pack, pack.bookIndex);
+     var pk=(pack.packKey||packKeyOf(txKeyOfPack(pack), pack.bookIndex));
+     ps.put(pack, pk);
+     if(deletePackKeys){
+      for(var d=0;d<deletePackKeys.length;d++){ if(deletePackKeys[d]!==pk) ps.delete(deletePackKeys[d]); }
+     }
     }catch(e){ reject(e); return; }
     tx.oncomplete=function(){ resolve(); };
     tx.onerror=function(){ reject(tx.error||new Error('저장에 실패했습니다.')); };
@@ -61618,13 +61841,13 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    });
   });
  }
- function idbDeletePack(bookIndex, chapters){
+ function idbDeletePack(packKeyToDelete, fileKeys){
   return openDB().then(function(db){
    return new Promise(function(resolve,reject){
     var tx=db.transaction(['packs','files'],'readwrite');
     var ps=tx.objectStore('packs'), fs=tx.objectStore('files');
-    for(var i=0;i<(chapters||[]).length;i++) fs.delete(bookIndex+':'+chapters[i]);
-    ps.delete(bookIndex);
+    for(var i=0;i<(fileKeys||[]).length;i++) fs.delete(fileKeys[i]);
+    ps.delete(packKeyToDelete);
     tx.oncomplete=function(){ resolve(); };
     tx.onerror=function(){ reject(tx.error||new Error('삭제에 실패했습니다.')); };
     tx.onabort=function(){ reject(tx.error||new Error('삭제가 중단되었습니다.')); };
@@ -61635,7 +61858,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  /* ════════════════════════════════════════════════════════════════════════
     오디오팩 설치 · 목록
     ════════════════════════════════════════════════════════════════════════ */
- var packsCache={};        /* bookIndex → pack 레코드 */
+ var packsCache={};        /* 154판 — 'txKey|bookIndex' 번역본별 분리 팩 레코드 (예: 'KRV_OLD|19') */
  var progressEntries=[];   /* 이 설정 화면에서 보여 줄 진행 줄들 */
  var progressLog=[];       /* 검증용 기록 */
  var urlStats={created:0, revoked:0};
@@ -61705,8 +61928,16 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(bad) throw new Error(bad);
 
   var bookIndex=manifest.bookIndex;
+  /* 154판 (#32830) — 같은 책이라도 번역본별로 따로 보관: 키 'txKey|bookIndex' (개역한글 'KRV_OLD|19' · 새번역 'RNKSV|19') */
+  var txKey154=normTxKey(manifest.translation)||'KRV_OLD';
+  var txLabel154=String(manifest.translationLabel||'').trim();
+  var pk154=packKeyOf(txKey154, bookIndex);
   var existing=null;
-  try{ existing=await idbGet('packs', bookIndex); }catch(e){}
+  try{ existing=await idbGet('packs', pk154); }catch(e){}
+  var legacyExisting154=null;
+  if(!existing){
+   try{ var lg154=await idbGet('packs', bookIndex); if(lg154&&typeof lg154.bookIndex==='number'&&txKeyOfPack(lg154)===txKey154){ legacyExisting154=lg154; existing=lg154; } }catch(e){}
+  }
   var chs=manifest.chapters.slice().sort(function(a,b){ return a.chapter-b.chapter; });
   var total=chs.length;
   /* 150판 — 부분 오디오팩 병합(사용자 제보 #30690 "시편낭독은 세개 파일이 다 덮어 써져서 확인하면 50편 한 개밖에 저장이 안 돼 있어"):
@@ -61719,10 +61950,10 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   var merging=!!existing&&keptOld.length>0;      /* 남겨야 할 다른 장이 있음 = 전체 덮어쓰기가 아닌 부분 병합 */
   /* 143판 — 같은 성경(bookIndex) 오디오팩을 전체(또는 같은 범위)로 다시 넣을 때만 한 번 확인 */
   if(existing&&!merging){
-   var okOw=await confirmPackOverwrite(String(manifest.book||existing.book||'이'));
+   var okOw=await confirmPackOverwrite(((txLabel154||String((existing&&existing.translationLabel)||'')||txKey154)+' '+String(manifest.book||existing.book||'이')).trim());
    if(!okOw){ return {cancelled:true, book:String(manifest.book||existing.book||''), bookIndex:bookIndex}; }
   }
-  var oldChapters=(existing&&existing.chaptersMeta)?existing.chaptersMeta.map(function(c){return c.chapter;}):null;
+  var oldFileKeys=(existing&&existing.chaptersMeta)?existing.chaptersMeta.map(function(c){return fileKeyOf(txKeyOfPack(existing), bookIndex, c.chapter);}):null;
   var fileRecords=[]; var newBytes=0; var bytesByChapter={}; var newVerses=0; var newDuration=0;
   for(var k=0;k<total;k++){
    var ch=chs[k];
@@ -61733,8 +61964,8 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    newBytes+=data.length; bytesByChapter[ch.chapter]=data.length;
    newVerses+=ch.verses.length;
    newDuration+=ch.duration;
-   fileRecords.push({key:bookIndex+':'+ch.chapter, value:{
-    bookIndex:bookIndex, chapter:ch.chapter, file:ch.file,
+   fileRecords.push({key:fileKeyOf(txKey154, bookIndex, ch.chapter), value:{
+    bookIndex:bookIndex, chapter:ch.chapter, txKey:txKey154, file:ch.file,
     blob:new Blob([data],{type:'audio/mpeg'}), mimeType:'audio/mpeg', size:data.length
    }});
   }
@@ -61773,13 +62004,14 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
     var kch=keptOld[ki];
     try{
      if(typeof kch.bytes==='number'&&kch.bytes>0){ totalBytes+=kch.bytes; }
-     else{ var oldRec=await idbGet('files', bookIndex+':'+kch.chapter); totalBytes+=(oldRec&&((Number(oldRec.size)||0)||(oldRec.blob&&oldRec.blob.size)||0))||0; }
+     else{ var oldRec=await idbGet('files', fileKeyOf(txKey154, bookIndex, kch.chapter)); if(!oldRec){ try{ oldRec=await idbGet('files', bookIndex+':'+kch.chapter); }catch(_e154l){} } totalBytes+=(oldRec&&((Number(oldRec.size)||0)||(oldRec.blob&&oldRec.blob.size)||0))||0; }
     }catch(_){}
    }
   }
   var pack={
    bookIndex:bookIndex, book:String(manifest.book), voice:outVoice, voiceLabel:outVoiceLabel,
-   translation:String(manifest.translation), translationLabel:String(manifest.translationLabel||''),
+   txKey:txKey154, packKey:pk154,
+   translation:String(manifest.translation), translationLabel:(txLabel154||String((legacyExisting154&&legacyExisting154.translationLabel)||(existing&&existing.translationLabel)||'')),
    chapterCount:mergedList.length, verseCount:totalVerses,
    totalDuration:merging?totalDuration:(Number(manifest.totalDuration)||totalDuration),
    totalBytes:totalBytes,
@@ -61789,7 +62021,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    merged:merging, addedCount:total, installedAt:Date.now()
   };
   /* 병합일 때는 기존 다른 장 파일을 지우지 않음(oldChapterList=null) — 겹치는 장은 put 으로 새 ZIP 것으로 교체됩니다 */
-  try{ await idbSavePack(pack, fileRecords, merging?null:oldChapters); }
+  try{ await idbSavePack(pack, fileRecords, merging?null:oldFileKeys, legacyExisting154?[bookIndex]:null); }
   catch(e){
    var nm=e&&String(e.name||'')||'', msg=String(e&&e.message||'');
    if(nm==='QuotaExceededError'||/quota/i.test(nm+' '+msg)) throw new Error('저장 공간이 부족해 오디오팩을 저장하지 못했습니다. 기기 저장 공간을 조금 비우고 다시 추가해 주세요.');
@@ -61815,7 +62047,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
     });
     if(pack&&pack.cancelled){ cancelledCount++; pushLine('ok','취소 — '+pack.book+' 오디오팩은 그대로 두었습니다.'); continue; }
     results.push(pack);
-    pushLine('ok','✓ '+pack.book+' 저장 완료 — '+pack.voiceLabel+' · '+pack.chapterCount+'장 · '+pack.verseCount+'절 · '+fmtMB(pack.totalBytes)+(pack.merged?' (기존 장 유지 · 이 ZIP '+pack.addedCount+'장 합침)':''));
+    pushLine('ok','✓ '+(pack.translationLabel?pack.translationLabel+' · ':'')+pack.book+' 저장 완료 — '+pack.voiceLabel+' · '+pack.chapterCount+'장 · '+pack.verseCount+'절 · '+fmtMB(pack.totalBytes)+(pack.merged?' (기존 장 유지 · 이 ZIP '+pack.addedCount+'장 합침)':''));
    }catch(e){
     var msg=(e&&e.message)?e.message:kerr(e);
     errors.push(normalizeFileLabel(f)+': '+msg);
@@ -61828,22 +62060,31 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  }
  function normalizeFileLabel(f){ return (f&&f.name)||'파일'; }
 
- async function deletePackByIndex(bookIndex){
-  var idx=Number(bookIndex);
-  var pack=packsCache[idx]||await idbGet('packs', idx);
+ async function deletePackByRef(ref){
+  var pk=String(ref);
+  var pack=packsCache[pk]||null;
+  if(!pack){ try{ pack=await idbGet('packs', pk); }catch(e){} }
+  if(!pack){ pk=findPackKeyByBook(ref); pack=pk?packsCache[pk]:null; }
   if(!pack) return false;
-  if(S.active&&S.bookIndex===idx) stopAudioSession('오디오팩을 삭제해 듣기를 정지했습니다.', {clear:true});
-  var chapters=(pack.chaptersMeta||[]).map(function(c){return c.chapter;});
-  await idbDeletePack(idx, chapters);
+  var key=pack.packKey||pk;
+  if(S.active&&S.pack&&(S.pack.packKey===key||(Number(S.pack.bookIndex)===Number(pack.bookIndex)&&txKeyOfPack(S.pack)===txKeyOfPack(pack)))) stopAudioSession('오디오팩을 삭제해 듣기를 정지했습니다.', {clear:true});
+  var tx=txKeyOfPack(pack), bb=Number(pack.bookIndex);
+  var fkeys=(pack.chaptersMeta||[]).map(function(c){ return fileKeyOf(tx, bb, c.chapter); });
+  await idbDeletePack(key, fkeys);
   await refreshPacks();
   return true;
  }
 
  function refreshPacks(){
   if(!window.indexedDB) return Promise.resolve([]);
-  return idbGetAll('packs').then(function(list){
+  return idbMigrateLegacy().catch(function(){}).then(function(){ return idbGetAll('packs'); }).then(function(list){
    packsCache={};
-   for(var i=0;i<list.length;i++) packsCache[list[i].bookIndex]=list[i];
+   for(var i=0;i<list.length;i++){
+    var p=list[i]; if(!p) continue;
+    if(!p.txKey) p.txKey=txKeyOfPack(p);
+    if(!p.packKey) p.packKey=packKeyOf(p.txKey, p.bookIndex);
+    packsCache[p.packKey]=p;
+   }
    renderPackList();
    return list;
   }).catch(function(e){
@@ -61924,7 +62165,19 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  function currentBook(){ var s=$('book'); return Number(s&&s.value)||1; }
  function currentChapter(){ var s=$('chapter'); return Number(s&&s.value)||1; }
  function translationNow(){ var s=$('translation'); return s?String(s.value||'KRV'):'KRV'; }
- function packFor(b){ return packsCache[b]||null; }
+ function packFor(b, tr){
+  /* 154판 — 지금 번역본에 맞는 팩을 먼저 고릅니다:
+     ① translation 값(또는 txKey)이 같거나 ② 번역본 표시 이름(getTranslationName, 예 '새번역')이 translationLabel · translation 과 같으면 그 팩.
+     맞는 팩이 없으면 '다른 번역본에서도 듣기(crossTranslation)'가 켜졌을 때만 다른 번역본 팩을 빌려 줍니다(개역한글 우선). */
+  tr=(tr===undefined)?translationNow():tr;
+  var list=packsForBook(b); if(!list.length) return null;
+  var lab=currentTranslationLabel();
+  for(var i=0;i<list.length;i++){ if(packMatchesTranslation(list[i], tr, lab)) return list[i]; }
+  if(!prefs.crossTranslation) return null;
+  var krvOld=null;
+  for(var j=0;j<list.length;j++){ if(txKeyOfPack(list[j])==='KRV_OLD'){ krvOld=list[j]; break; } }
+  return krvOld||list[0];
+ }
  function chapterMetaOf(pack, c){
   if(!pack||!pack.chaptersMeta) return null;
   for(var i=0;i<pack.chaptersMeta.length;i++) if(pack.chaptersMeta[i].chapter===c) return pack.chaptersMeta[i];
@@ -61935,11 +62188,8 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(currentMode()!=='pack') return null;
   var pack=packFor(b); if(!pack) return null;
   var meta=chapterMetaOf(pack,c); if(!meta) return null;
-  var tr=translationNow(), pt=pack.translation||'KRV_OLD';
-  if(tr!==pt&&!prefs.crossTranslation) return null;
   return {pack:pack, meta:meta};
  }
-
  /* ════════════════════════════════════════════════════════════════════════
     ④ 듣기 엔진 — HTMLAudioElement + manifest 시간표 절 싱크
     ════════════════════════════════════════════════════════════════════════ */
@@ -62008,13 +62258,14 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  }
  function updateBadge(){
   if(!badge) return;
-  var cross=!!(S.active&&S.pack&&translationNow()!==(S.pack.translation||'KRV_OLD')&&prefs.crossTranslation);
+  var cross=!!(S.active&&S.pack&&!packMatchesTranslation(S.pack)&&prefs.crossTranslation);
+  if(cross) badge.textContent=String(S.pack.translationLabel||'개역한글')+' 낭독';
   badge.hidden=!cross;
  }
  function rateNow(){ return Number(rateSel&&rateSel.value)||1; }
  function playingStatus(v){
-  var cross=S.pack&&translationNow()!==(S.pack.translation||'KRV_OLD');
-  return (cross?'개역한글 녹음으로 듣고 있습니다. ':'녹음 낭독을 듣고 있습니다. ')+'('+v+'/'+versesOf().length+')';
+  var cross=!!(S.pack&&!packMatchesTranslation(S.pack));
+  return (cross?String(S.pack.translationLabel||'개역한글')+' 녹음으로 듣고 있습니다. ':'녹음 낭독을 듣고 있습니다. ')+'('+v+'/'+versesOf().length+')';
  }
 
  /* ── MediaSession ───────────────────────────────────────────────────────── */
@@ -62146,7 +62397,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   syncButtons(); updateBadge();
   setStatus('녹음 낭독을 준비하고 있습니다…');
   var rec=null;
-  try{ rec=await idbGet('files', b+':'+c); }
+  try{ rec=await idbGet('files', fileKeyOf(txKeyOfPack(avail.pack), b, c)); }
   catch(e){ if(token===S.token) failSession('오디오파일을 불러오지 못했습니다: '+kerr(e)); return true; }
   if(token!==S.token||!S.active) return true;
   if(!rec||!rec.blob){ failSession(avail.pack.book+' '+c+'장 오디오파일을 찾지 못했습니다. ZIP을 다시 추가해 주세요.'); return true; }
@@ -62488,9 +62739,14 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
    return;
   }
   if(S.pack){
-   var tr=translationNow(), pt=S.pack.translation||'KRV_OLD';
-   if(tr!==pt&&!prefs.crossTranslation){
-    stopAudioSession('번역본이 바뀌어 듣기를 정지했습니다.', {clear:true, why:'translation-change'});
+   /* 154판 — 번역본마다 자기 오디오팩이 있으면 그 팩으로 자동 전환 · 맞는 팩이 없으면(crossTranslation 꺼짐) 정지 */
+   var want=packFor(b);
+   if(!want){ stopAudioSession('번역본이 바뀌어 듣기를 정지했습니다.', {clear:true, why:'translation-change'}); return; }
+   if(want!==S.pack){
+    if(S.paused){ beginChapter(b, c, 0, {continuous:false, render:false, keepPaused:true}); return; }
+    var contNow=!!(window.__b143Listen?window.__b143Listen.wantsContinue():S.continuous);
+    beginChapter(b, c, 0, {continuous:contNow, render:false});
+    return;
    }
   }
  }
@@ -62616,14 +62872,18 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   $('b139DeleteOk').addEventListener('click', function(){ confirmDeleteDialog(); });
   return d;
  }
- function openDeleteDialog(bookIndex){
-  var pack=packsCache[bookIndex]; if(!pack) return false;
-  pendingDelete=bookIndex;
+ function openDeleteDialog(ref){
+  var pk=typeof ref==='string'?ref:null;
+  var pack=pk?packsCache[pk]:null;
+  if(!pack){ pk=findPackKeyByBook(ref); pack=pk?packsCache[pk]:null; }
+  if(!pack) return false;
+  pendingDelete=pk;
   var d=ensureDeleteDialog();
+  var label=((pack.translationLabel?pack.translationLabel+' · ':'')+pack.book);
   var msg=$('b139DeleteMsg');
-  if(msg) msg.textContent=pack.book+' 오디오팩을 삭제할까요?\n'+pack.voiceLabel+' · '+pack.chapterCount+'장 · '+pack.verseCount+'절 · '+fmtMB(pack.totalBytes)+'\n삭제하면 이 권의 녹음 낭독을 들으려면 ZIP을 다시 추가해야 합니다.';
+  if(msg) msg.textContent=label+' 오디오팩을 삭제할까요?\n'+pack.voiceLabel+' · '+pack.chapterCount+'장 · '+pack.verseCount+'절 · '+fmtMB(pack.totalBytes)+'\n삭제하면 이 번역본·이 권의 녹음 낭독을 들으려면 ZIP을 다시 추가해야 합니다. 다른 번역본의 오디오팩은 그대로 남습니다.';
   var title=$('b139DeleteTitle');
-  if(title) title.textContent=pack.book+' 오디오팩 삭제';
+  if(title) title.textContent=label+' 오디오팩 삭제';
   if(!d.open){ try{ d.showModal(); }catch(e){ try{ d.setAttribute('open',''); }catch(_){} } }
   return true;
  }
@@ -62639,9 +62899,9 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   pendingDelete=null;
   if(idx==null) return false;
   var pack=packsCache[idx];
-  var label=pack?pack.book:'오디오팩';
+  var label=pack?((pack.translationLabel?pack.translationLabel+' · ':'')+pack.book):'오디오팩';
   try{
-   await deletePackByIndex(idx);
+   await deletePackByRef(idx);
    progressEntries=[]; pushLine('ok','✓ '+label+' 오디오팩을 삭제했습니다.');
    return true;
   }catch(e){
@@ -62667,7 +62927,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(listEl) listEl.addEventListener('click', function(ev){
    var t=ev.target; if(!t||!t.closest) return;
    var del=t.closest('.b139-pack-del');
-   if(del){ ev.preventDefault(); openDeleteDialog(Number(del.getAttribute('data-del-book'))); }
+   if(del){ ev.preventDefault(); openDeleteDialog(del.getAttribute('data-del-key')||del.getAttribute('data-del-book')); }
   });
   var pT=$('b139PreferToggle');
   if(pT) pT.addEventListener('click', function(){ setPref('preferRecorded', !prefs.preferRecorded); });
@@ -62745,10 +63005,18 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   installZipFile:installZipFile,
   installFiles:installFiles,
   listPacks:function(){ return idbGetAll('packs'); },
-  getFileRecord:function(b,c){ return idbGet('files', b+':'+c); },
-  deletePack:deletePackByIndex,
+  getFileRecord:function(b,c,txKey){ var pk=txKey||txKeyOfPack(packFor(b)||{}); return idbGet('files', fileKeyOf(pk, b, c)); },
+  getFileRecordLegacy:function(b,c){ return idbGet('files', b+':'+c); },
+  deletePack:deletePackByRef,
   refreshPacks:refreshPacks,
   packs:function(){ return packsCache; },
+  packsForBook:packsForBook,
+  packFor:function(b,tr){ return packFor(b,tr); },
+  availInfo:function(b,c){ var a=audioAvailable(b,c); return a?{txKey:txKeyOfPack(a.pack), translation:String(a.pack.translation||''), translationLabel:String(a.pack.translationLabel||''), packKey:packKeyOf(txKeyOfPack(a.pack), a.pack.bookIndex), chapter:a.meta.chapter}:null; },
+  packKeyOf:function(p){ return p?(p.packKey||packKeyOf(txKeyOfPack(p),p.bookIndex)):null; },
+  matchesTranslation:function(pack,tr,label){ return packMatchesTranslation(pack,tr,label); },
+  translationOf:function(){ return {value:translationNow(), label:currentTranslationLabel()}; },
+  migrateLegacy:idbMigrateLegacy,
   prefs:prefs,
   setPref:setPref,
   mode:currentMode,
@@ -62764,7 +63032,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
     playbackRate:S.audio?S.audio.playbackRate:null,
     pausedAttr:S.audio?S.audio.paused:null,
     src:S.url?S.url.slice(0,5):'', pendingVerse:S.pendingVerse, continuous:S.continuous,
-    translating:(S.pack&&translationNow()!==(S.pack.translation||'KRV_OLD'))
+    translating:!!(S.pack&&!packMatchesTranslation(S.pack))
    };
   },
   audio:function(){ return S.audio; },
@@ -63138,15 +63406,19 @@ dialog#audioPackModal:focus{outline:none!important}
  function packsNow(){
   try{
    var c=(window.__b139&&window.__b139.packs)?window.__b139.packs():{};
-   var ks=Object.keys(c).map(Number).sort(function(a,b){ return a-b; });
-   var out=[];
+   var ks=Object.keys(c); var out=[];
    for(var i=0;i<ks.length;i++) if(c[ks[i]]) out.push(c[ks[i]]);
+   out.sort(function(a,b){ var ba=Number(a.bookIndex)||0, bb=Number(b.bookIndex)||0; if(ba!==bb) return ba-bb;
+    var la=String(a.translationLabel||a.translation||''), lb=String(b.translationLabel||b.translation||''); if(la!==lb) return la<lb?-1:1;
+    return (Number(a.installedAt)||0)-(Number(b.installedAt)||0); });
    return out;
   }catch(e){ return []; }
  }
  function bytesOf(ps){ var n=0; for(var i=0;i<ps.length;i++) n+=Number(ps[i].totalBytes||0); return n; }
+ function txNameOf(p){ return String((p&&(p.translationLabel||p.translation))||'').trim(); }
+ function titleOf(p){ var t=txNameOf(p); return (t?t+' · ':'')+String((p&&p.book)||''); }
  function searchTextOf(p){
-  return [p.book||'', p.voiceLabel||'', p.voice||'', p.translationLabel||''].join(' ').toLowerCase();
+  return [p.book||'', p.voiceLabel||'', p.voice||'', p.translationLabel||'', p.translation||'', txNameOf(p)].join(' ').toLowerCase();
  }
 
  /* ════ ③-1  설정 창 — 한 줄 요약 바 ════════════════════════════════════════ */
@@ -63164,13 +63436,15 @@ dialog#audioPackModal:focus{outline:none!important}
  /* ════ ③-2  관리 창 — 목록 · 검색 ══════════════════════════════════════════ */
  function modalEl(){ return $('audioPackModal'); }
  function rowHtml(p){
-  return '<div class="b140-pm-row b139-pack-row" data-book="'+p.bookIndex+'" data-search="'+esc(searchTextOf(p))+'">'+
+  var tx=txNameOf(p), title=titleOf(p);
+  var pk=(window.__b139&&window.__b139.packKeyOf)?(window.__b139.packKeyOf(p)||''):'';
+  return '<div class="b140-pm-row b139-pack-row" data-book="'+p.bookIndex+'" data-pack-key="'+esc(pk)+'" data-search="'+esc(searchTextOf(p))+'">'+
    '<div class="b139-pack-main">'+
-    '<span class="b139-pack-book">'+esc(p.book)+'</span>'+
+    '<span class="b139-pack-book'+(tx?' b154-withtx':'')+'">'+esc(title)+'</span>'+
     '<span class="b139-pack-voice">'+esc(p.voiceLabel||'')+'</span>'+
     '<span class="b139-pack-meta">'+Number(p.chapterCount||0)+'장 · '+Number(p.verseCount||0)+'절 · '+esc(fmtMB(p.totalBytes))+'</span>'+
    '</div>'+
-   '<button type="button" class="b139-pack-del" data-del-book="'+p.bookIndex+'" aria-label="'+esc(p.book)+' 오디오팩 삭제">삭제</button>'+
+   '<button type="button" class="b139-pack-del" data-del-key="'+esc(pk)+'" data-del-book="'+p.bookIndex+'" aria-label="'+esc(title)+' 오디오팩 삭제">삭제</button>'+
   '</div>';
  }
  function applyFilter(){
@@ -63259,8 +63533,8 @@ dialog#audioPackModal:focus{outline:none!important}
    var del=t.closest('.b139-pack-del');
    if(del){
     ev.preventDefault();
-    var idx=Number(del.getAttribute('data-del-book'));
-    if(window.__b139&&window.__b139.openDeleteDialog) window.__b139.openDeleteDialog(idx);
+    var ref=del.getAttribute('data-del-key')||del.getAttribute('data-del-book');
+    if(window.__b139&&window.__b139.openDeleteDialog) window.__b139.openDeleteDialog(ref);
    }
   });
   var d=modalEl();
@@ -63299,7 +63573,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  window.__b140={
-  installed:true, version:'153판 (v125)',
+  installed:true, version:'154판 (v126)',
   openModal:openModal, closeModal:closeModal,
   render:renderAll, filter:applyFilter,
   packsNow:packsNow
@@ -63688,7 +63962,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b143) return;
- window.__b143={installed:false,version:'153판 (v125)'};
+ window.__b143={installed:false,version:'154판 (v126)'};
 
  var RANGE_KEY='globalBibleTtsRangeV1';
  var SCOPES=['chapter','book','all'];
@@ -64215,7 +64489,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b144) return;
- window.__b144={installed:false, version:'153판 (v125)', pruned:0, shared:0};
+ window.__b144={installed:false, version:'154판 (v126)', pruned:0, shared:0};
 
  function $(id){ return document.getElementById(id); }
  var APP_URL='https://duknil.github.io/global-bible/';
@@ -66065,6 +66339,153 @@ html body #b124FontBtn:not(#b3d-0):not(#b3d-1){
 }
 /* ══ v153 끝 ══ */
 </style>
+<style id="book154-style">
+
+/* ══ v154 — 메모리 가장 마지막에 저장한 자리 연노랑 박스 · ○ 동그라미 즉시 표시 — 시작 ══
+   154판 (v126 · 2026-12-29)
+   ① 메모리 창(dialog#memoryDialog) — 저장해 둔 자리 가운데 가장 마지막에 저장한 슬롯(.mem-slot.is-latest)만
+      연노랑 박스. 배경 #FFF7D6 · 테두리 #E7C25C · 번호 뱃지 #FFE9A6 — 앱의 연노랑(선택절 배경 #fff0b8 ·
+      저장 중 버튼 #FFF3C4/#FFE58C · 테두리 #E8BA3C)과 같은 계열입니다.
+      크기·여백·글씨 크기는 .is-filled 와 100% 같게 두어(레이아웃 변화 0) 색만 바뀝니다.
+      '가장 마지막에 저장한 자리'는 저장 시각(at)이 가장 큰 슬롯 — book154-js/ book41-memory-js render() 가
+      저장·덮어쓰기·해제 직후와 창을 열 때/새로고침 뒤에도 at 으로 그대로 계산합니다.
+   ② ○ 동그라미(.b92-circle) opacity 전환 제거 — 장을 새로 그리거나 돌아온 첫 프레임·가로 넘김 미리보기에서
+      첫 프레임부터 바로 보이게(120~150ms 페이드로 '늦게 생김'으로 보이던 것). 크기·색·자리는 그대로.
+   (JS build154.py — ③ __b154SelPaint: 묶음 vh-run…·마지막 선택 절 b106-last-sel 을 장을 그리는 같은 태스크·
+      미리보기·복제본·누를 때 모두에서 동기로 적용(153판 사후 MutationObserver 걷어냄)
+      ④ ipcClip152 — .vh-run 묶음은 안쪽 그림자라 좌우 2px 확장하지 않음(양쪽 흰 여백 일정 · 안쪽 보라 세로선 유지)
+      ⑤ book41-memory-js — latestSlotOf(saved) 로 is-latest · at 을 앞선 최댓값보다 크게 저장) */
+
+/* ── ① 메모리 — 가장 마지막에 저장한 자리 연노랑 박스 ───────────────────────────── */
+dialog#memoryDialog .mem-slot.is-filled.is-latest{
+  background:#FFF7D6!important;
+  border-color:#E7C25C!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(160,120,10,.12)!important;
+}
+dialog#memoryDialog .mem-slot.is-latest .mem-no{
+  background:#FFE9A6!important;
+  color:#7A5606!important;
+}
+
+/* ── ② ○ 동그라미 — 새로 그린 절·복귀·미리보기에서 첫 프레임부터 바로 ────────────── */
+html body #verses .verse[data-verse-key] .verse-actions .b92-circle,
+html #interactivePageCurlOverlay .verse[data-verse-key] .verse-actions .b92-circle,
+html #biblePageTurnOverlay .verse[data-verse-key] .verse-actions .b92-circle{
+  transition:none!important;
+}
+
+/* ── ③ 메모리 [저장/해제] 두 줄 토글 버튼 (사용자 #32599) ────────────────────────────
+   글씨: 위 '저장' · 아래 '해제' 두 줄. 빈 자리면 저장, 저장된 자리면 한 번 더 누르면 해제.
+   글자가 잘리지 않게 줄높이·안쪽 여백만 맞추고 단추 폭은 글자에 맞춥니다(390·360 둘 다). */
+dialog#memoryDialog .mem-btn.mem-save{
+  flex:0 0 auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:1px!important;
+  min-width:44px!important;
+  min-height:36px!important;
+  padding:4px 9px!important;
+  line-height:1.05!important;
+  font-size:11px!important;
+  letter-spacing:-.2px!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+dialog#memoryDialog .mem-btn.mem-save .mem-tgl-a,
+dialog#memoryDialog .mem-btn.mem-save .mem-tgl-b{
+  display:block!important;
+  line-height:1.08!important;
+  font-weight:800!important;
+}
+@media(max-width:380px){
+  dialog#memoryDialog .mem-btn.mem-save{ min-width:42px!important; padding:4px 8px!important; font-size:10.5px!important; }
+}
+
+/* ── ④ 메모리 슬롯을 꾹 눌러/끌어 자리 순서 바꾸기 (사용자 #32599) ──────────────────────
+   끌고 있는 줄(.is-dragging)은 색이 확실히 진해집니다 — 연노랑(최신)은 더 진한 노랑,
+   저장된 일반 슬롯은 더 진한 세이지, 빈 슬롯은 살짝 진한 회녹색. 손을 놓으면(.is-dragging 제거)
+   곧바로 원래 색으로 돌아갑니다. 글자 선택·길게 누르기 메뉴를 막아 끌기를 안전하게. */
+dialog#memoryDialog .mem-slot{
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+  cursor:grab;
+}
+dialog#memoryDialog .mem-slot.is-dragging{
+  cursor:grabbing;
+  background:#DDEBE2!important;
+  border-color:#8FB8A3!important;
+  box-shadow:0 6px 16px rgba(30,60,45,.20)!important;
+  position:relative;
+  z-index:2;
+}
+dialog#memoryDialog .mem-slot.is-filled.is-dragging{
+  background:#D2E6DA!important;
+  border-color:#6FA48C!important;
+}
+dialog#memoryDialog .mem-slot.is-filled.is-latest.is-dragging{
+  background:#FFE28A!important;
+  border-color:#C08F1A!important;
+  box-shadow:0 6px 16px rgba(150,105,10,.22)!important;
+}
+dialog#memoryDialog .mem-slot.is-filled.is-latest.is-dragging .mem-no{
+  background:#FFD75E!important;
+  color:#5E4204!important;
+}
+/* ── ⑤ 설정 '본문 수정' 창 [수정본 저장] — 주황 계열 입체 그라데이션 (#32625) ────────────────
+   앱의 기존 주황 3D 버튼(이동 · 오늘 줄 [이동] · 메모리 [이동])과 같은 톤·같은 그림자.
+   글씨 1줄·크기·자리·누름(:active) 효과는 그대로이고 색만 바꿉니다.
+   (153판까지의 초록 단색 #c9efad 규칙보다 명시도가 높아 이깁니다.) */
+html body #bibleEditDialog #bibleEditExport:not(#b3d-0):not(#b3d-1){
+  border:1px solid transparent!important;
+  background:linear-gradient(180deg,#FFFDF8 0%,#FFF0DC 48%,#FFDCAE 100%) padding-box,linear-gradient(135deg,#FFF1DC 0%,#F2B05A 50%,#C67A1E 100%) border-box!important;
+  color:#7E4A0E!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(170,96,24,.17),0 2px 4px rgba(150,86,24,.18)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.75)!important;
+}
+html body #bibleEditDialog #bibleEditExport:active:not(:disabled):not(#b3d-0):not(#b3d-1){
+  box-shadow:inset 0 1.5px 2px rgba(150,86,24,.22),0 1px 2px rgba(120,70,16,.18)!important;
+}
+/* ── ⑥ 본문 [복사] 단추(.v-copy-btn) — 상단 바 [메모리] 버튼과 완전히 같은 주황 3D (#32710) ──────
+   사용자(2026-12-29): "그냥 메모리 버튼과 같게 해주는게 낫겠어"
+   색·그라데이션·테두리·글자색·입체 그림자·글자 그림자를 #memoryBtn(주황 3D 역할)과 글자 하나 다르지 않게.
+   크기(26×18)·자리·모서리·글씨 크기·표시 타이밍·접힌 뒷면 숨김 규칙은 기존 그대로입니다.
+   실제 본문(#verses)의 단추와 가로 넘김 앞면 복제본(.ipc-sheet · .ipc-under · 3D 넘김 앞면) 모두 같은 색. */
+html body #verses .verse .v-copy-btn:not(#b3d-0):not(#b3d-1),
+html body #interactivePageCurlOverlay .ipc-sheet .verse .v-copy-btn:not(#b3d-0):not(#b3d-1),
+html body #interactivePageCurlOverlay .ipc-under .verse .v-copy-btn:not(#b3d-0):not(#b3d-1),
+html body #biblePageTurnOverlay .page-turn-content .verse .v-copy-btn:not(#b3d-0):not(#b3d-1){
+  border:1px solid transparent!important;
+  background:linear-gradient(180deg,#FFFDF8 0%,#FFF0DC 48%,#FFDCAE 100%) padding-box,linear-gradient(135deg,#FFF1DC 0%,#F2B05A 50%,#C67A1E 100%) border-box!important;
+  color:#7E4A0E!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1.5px 2px rgba(170,96,24,.17),0 2px 4px rgba(150,86,24,.18)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.75)!important;
+}
+/* ── ⑦ 이어 고른 묶음(.vh-run.vh-first) 윗선 — 1절 선택과 같은 자리·같은 깔끔함 (#32721/#32726) ──
+   사용자(2026-12-29): "선택박스를 1절을 했을때는 윗선이 깔끔한데 1,2절을 했을때는 위에 바탕색이 삐져나와보여"
+   까닭: 1절만 고를 때는 바깥 고리(0 0 0 2px)가 #verses 첫 절 앞 2px 여유(padding-top:2px)를 덮어
+   윗선이 흰 바탕에 바로 붙는데, 1,2절처럼 이어 고른 묶음은 윗선을 줄 '안쪽'(inset 0 2px)에 그려서
+   그 위 2px 여유에 본문 바탕색(예: 회녹색 #ECEEE9)이 한 줄 띠로 보였습니다.
+   고침: 묶음 첫 줄의 윗선을 1절 선택과 같은 '줄 바깥'으로 — 0 -2px 0 0 (줄을 2px 위로 옮긴 그림자 한 겹).
+   줄 높이·좌우 흰 여백·아래 줄과의 틈(0)·좌우 세로선(안쪽 inset)은 그대로이고, 위 2px 여유를 덮어
+   바탕색 띠가 사라집니다. 실제 본문(#verses)과 가로·세로 넘김 복제판 모두 같은 규칙. */
+html body #verses .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1),
+html #interactivePageCurlOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1),
+html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1){
+  box-shadow:inset 2px 0 0 var(--vh-edge,var(--reader-verse-highlight-border,#c7a93b)),inset -2px 0 0 var(--vh-edge,var(--reader-verse-highlight-border,#c7a93b)),0 -2px 0 0 var(--vh-edge,var(--reader-verse-highlight-border,#c7a93b))!important;
+}
+/* ── ⑧ 오디오팩 관리 목록 — 번역본 이름과 함께 (개역한글 · 시편 / 새번역 · 시편) (#32830) ────────
+   151판의 2줄 줄바꿈·삭제 단추 안 잘림 규칙은 그대로 두고, 번역본 이름이 붙은 책 이름만
+   필요할 때 줄바꿈되도록 합니다. */
+#audioPackModal .b139-pack-book.b154-withtx{
+  white-space:normal!important;
+  word-break:keep-all!important;
+  overflow-wrap:anywhere!important;
+}
+/* ══ v154 끝 ══ */
+</style>
 <script id="book149-js">
 /* ── 149판 — 본문 노란 진도 박스(#readTodayBar) [묵상기록] 단추 ↔ 오늘의 경건의 시간 상태 연동 (#30400)
    오늘 날짜 경건의 시간 묵상 기록(localStorage globalBibleQtJournalV1)이 저장되었거나(본문 있음)
@@ -66352,7 +66773,7 @@ html body #b124FontBtn:not(#b3d-0):not(#b3d-1){
  function boot(){ try{ bind(); }catch(e){} window.__b147Qt.installed=true; }
 
  window.__b147Qt={
-  installed:false, version:'153판 (v125)', fileType:QT_TYPE,
+  installed:false, version:'154판 (v126)', fileType:QT_TYPE,
   sendDate:sendDate, shareTextDate:shareTextDate, receiveFile:receiveFile, importObj:importObj,
   buildPayload:buildPayloadFor, payloadText:payloadText, fileName:fileNameOf,
   lastSend:null, lastSent:null, shared:0, sharedText:0
@@ -66363,48 +66784,22 @@ html body #b124FontBtn:not(#b3d-0):not(#b3d-1){
 })();
 </script>
 <script id="book153-js">
-/* ── 153판 — 다른 장에 갔다 돌아와도 선택한 절의 ○ 동그라미가 그대로 보이게 ─────────────
-   사용자 제보(#32360): "아 그리고 선택을 한 상태에서 다른 장으로 갔다가 다시 돌아오면 동그라미도 사라져 있어."
-   원인 — 빈 동그라미(.b92-circle:not(.has-notes))는 CSS 로 '선택된 절 가운데 마지막 절'
-   (.verse.verse-highlighted.b106-last-sel)에만 보입니다. 그런데 그 b106-last-sel 클래스는 절을 터치할 때
-   book106-js 의 markLastSel() 이 붙일 뿐, renderChapter() 가 본문을 다시 그릴 때(다른 장 → 복귀 · 책장
-   넘김 · 장 선택 · 이전/다음 장 붙임 · 페이지 새로 열기)는 highlightedVerses 에서 verse-highlighted 만
-   되살리고 b106-last-sel 은 다시 세우지 않았습니다. 그래서 돌아온 장의 선택 상자와 [복사] 단추는 남아도
-   ○ 동그라미만 사라졌습니다.
-   고침 — #verses 를 MutationObserver 로 지켜보다가, 선택된 절(.verse-highlighted) 가운데 문서 차례 마지막
-   절(= [복사] 단추가 붙는 절 · 119판 markLastSel 과 같은 기준)에 b106-last-sel 을 다시 세웁니다.
-   이미 맞으면 아무것도 바꾸지 않아 감시기가 스스로를 깨우지 않습니다. */
+/* ── 154판 — book153-js 는 153판의 '다른 장 복귀 ○ 동그라미 복원'(사후 MutationObserver + 타이머 + 클릭 지연)을
+   걷어 내고 검사용 창구 __b153 만 남깁니다. 표시(b106-last-sel · vh-run…)는 이제 book154-js 의
+   __b154SelPaint 한 함수가 장을 그리는 그 태스크 · 미리보기 · 복제본 · 누를 때 모두에서 동기로 붙입니다.
+   (원인을 없앴으므로 나중에 덧대는 감시기가 필요 없습니다.) */
 (function(){
  'use strict';
  if(window.__b153) return;
- window.__b153={installed:false, version:'153판 (v125)', synced:0, restore:'last-sel-on-render'};
+ window.__b153={installed:true, version:'154판 (v126)', synced:0, restore:'sync-render'};
  var verses=document.getElementById('verses');
  if(!verses) return;
-
- function desired(){
-  var hl=verses.querySelectorAll('.verse[data-verse-key].verse-highlighted');
-  return hl.length?hl[hl.length-1]:null;
- }
  function sync(){
   try{
-   var want=desired();
-   var cur=verses.querySelectorAll('.verse.b106-last-sel');
-   if(want){
-    if(cur.length===1&&cur[0]===want) return false;
-   }else{
-    if(!cur.length) return false;
-   }
-   for(var i=0;i<cur.length;i++) cur[i].classList.remove('b106-last-sel');
-   if(want){ want.classList.add('b106-last-sel'); window.__b153.synced++; }
-   return true;
-  }catch(e){ return false; }
+   if(window.__b154SelPaint){ var n=window.__b154SelPaint(verses); if(n)window.__b153.synced++; return n>0; }
+  }catch(e){}
+  return false;
  }
- try{
-  new MutationObserver(function(){ sync(); })
-   .observe(verses,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
- }catch(e){}
- verses.addEventListener('click',function(){ setTimeout(sync,0); },true);
- setTimeout(function(){ try{ if(window.__b40VerseRuns&&window.__b40VerseRuns.rerun)window.__b40VerseRuns.rerun(); }catch(e){} },0);
  window.__b153.sync=sync;
  window.__b153.state=function(){
   var hl=[],i;
@@ -66417,10 +66812,113 @@ html body #b124FontBtn:not(#b3d-0):not(#b3d-1){
           circleText:c?c.textContent:null,
           circleVisible:!!(cs&&cs.visibility!=='hidden'&&parseFloat(cs.opacity)>0.5&&cs.pointerEvents!=='none')};
  };
- sync();
- [0,80,300,700].forEach(function(ms){ setTimeout(function(){ sync(); },ms); });
- window.addEventListener('load', function(){ sync(); }, {once:true});
- window.__b153.installed=true;
+ if(window.__b154SelPaint){ try{ window.__b154SelPaint(verses); }catch(e){} }
+})();
+</script>
+<script id="book154-js">
+/* ── 154판 (v126 · 2026-12-29) — 선택 절 표시를 한 함수로 통합 · 장 넘김 미리보기/복제본 동기화 ─────────────
+   사용자 제보(2026-12-29 · 153판 실기기, 영상 프레임 f_05·f_07·f_10·f_11·f_12):
+     · 선택하고 앞뒤로 장을 넘겼다 돌아올 때 붙은 두 절 사이에 선이 그어졌다가 사라지고 선택박스에 틈이 보임
+     · 선택박스 있는 장으로 돌아올 때 ○ 동그라미가 늦게 생김
+     · 넘길 때 양쪽 흰 여백이 얇아졌다 돌아옴
+
+   원인(153판 헤드리스 프레임 실측 · work-bible/book154/probe153.py):
+     ① renderChapter() 는 'verse-highlighted' 만 되살리고, 이어진 묶음 표시(vh-run/vh-first/vh-last/vh-mid)는
+        book40-verse-runs 가 다음 rAF 에, b106-last-sel 은 153판 book153-js 의 사후 MutationObserver 가 붙였습니다.
+        → 장 귀환 착지 첫 프레임에는 세 절이 각각 '한 절 선택' 규칙(바깥 고리 box-shadow 0 0 0 2px + 7px 라운드 +
+          자기 border-bottom #f0f1ed)으로 그려져 절 사이에 가로선·틈이 생기고, 고리가 #verses 밖 2px 로 나와
+          양쪽 흰 여백(약 3px)까지 먹었습니다 (영상 g_020 = 1~3절이 따로따로 고리로 그려진 프레임).
+     ② 가로 넘김 미리보기(.ipc-under-verses)와 복제본에는 b106-last-sel 이 아예 없어 ○ 동그라미가 안 보였고
+        (○ 은 '.verse.verse-highlighted.b106-last-sel' 에만 보임 — f_07·f_10·f_11), 착지한 장에서도
+        .b92-circle 의 opacity 전환(120~150ms) 때문에 늦게 떠올랐습니다(f_12 반투명).
+     ③ 152판 ipcClip152 가 이어 고른 묶음(.vh-run) 절까지 넘김 판 좌우를 2px 넓혀, 넘김 판 바탕(본문 바탕색)이
+        카드의 흰 여백을 덮었습니다(f_05·f_07·f_10 · data-clip152="1|2|2").
+
+   고침 — __b154SelPaint(root) 한 함수가 .verse.verse-highlighted 만 보고
+     · 이어진 묶음(2절 이상)에 vh-run/vh-first/vh-last/vh-mid, 떨어진 절은 각자
+     · 선택 절 가운데 문서 차례 마지막 절에 b106-last-sel(○ 동그라미)
+   를 그 자리에서(동기로) 맞춥니다. 클래스가 붙는 차례도 153판 steady 상태와 똑같이
+   '… verse-highlighted b106-last-sel vh-run vh-last' 가 되게 b106-last-sel 을 먼저 붙입니다.
+   부르는 곳: renderChapter()(장을 그린 같은 태스크) · 절을 누를 때(#verses click) ·
+   가로 넘김 미리보기(renderPreview) · 복제본(clonePageInto) · book106 markLastSel.
+   153판의 사후 MutationObserver·타이머 덧대기(book153-js)는 걷어 냈습니다. */
+(function(){
+ 'use strict';
+ if(window.__b154SelPaint) return;
+ var RUN=['vh-run','vh-first','vh-last','vh-mid'];
+ function rowsOf(root){
+  var out=[], all=root.querySelectorAll('.verse[data-verse-key]');
+  for(var i=0;i<all.length;i++) out.push(all[i]);
+  return out;
+ }
+ function selPaint(root){
+  if(!root||!root.querySelectorAll) return 0;
+  var rows=rowsOf(root), n=rows.length, i, j, k, k2, changed=0;
+  /* ① 마지막 선택 절 — b106-last-sel. run 표시보다 먼저 붙여 153판 steady 와 클래스 차례가 같습니다. */
+  var last=null;
+  for(i=0;i<n;i++){ if(rows[i].classList.contains('verse-highlighted')) last=rows[i]; }
+  for(i=0;i<n;i++){
+   if(rows[i]!==last && rows[i].classList.contains('b106-last-sel')){ rows[i].classList.remove('b106-last-sel'); changed++; }
+  }
+  if(last && !last.classList.contains('b106-last-sel')){ last.classList.add('b106-last-sel'); changed++; }
+  /* ② 이어진 묶음 — 고른 절이 붙어 있는 구간마다 vh-run(+first/last/mid), 한 절만이면 아무 표시도 없음 */
+  i=0;
+  while(i<n){
+   if(!rows[i].classList.contains('verse-highlighted')){
+    for(k=0;k<RUN.length;k++){ if(rows[i].classList.contains(RUN[k])){ rows[i].classList.remove(RUN[k]); changed++; } }
+    i++; continue;
+   }
+   j=i;
+   while(j+1<n && rows[j+1].classList.contains('verse-highlighted')) j++;
+   var len=j-i+1;
+   for(k=i;k<=j;k++){
+    var r=rows[k], want=[];
+    if(len>=2){
+     want.push('vh-run');
+     if(k===i) want.push('vh-first');
+     if(k===j) want.push('vh-last');
+     if(k>i&&k<j) want.push('vh-mid');
+    }
+    if(want.length && !r.classList.contains('vh-run')){
+     /* 새 묶음 — 40판 mark() 와 같은 차례(vh-run → vh-first → vh-last → vh-mid)로 붙입니다 */
+     for(var m=0;m<want.length;m++){ if(!r.classList.contains(want[m])) r.classList.add(want[m]); }
+     changed++;
+    } else {
+     for(k2=0;k2<RUN.length;k2++){
+      var c=RUN[k2], has=r.classList.contains(c), need=want.indexOf(c)>=0;
+      if(need&&!has){ r.classList.add(c); changed++; }
+      else if(!need&&has){ r.classList.remove(c); changed++; }
+     }
+    }
+   }
+   i=j+1;
+  }
+  if(changed) window.__b154SelPaintChanged=(window.__b154SelPaintChanged||0)+1;
+  return changed;
+ }
+ window.__b154SelPaint=selPaint;
+ window.__b154SelState=function(root){
+  var out=[], rows=rowsOf(root||document.getElementById('verses'));
+  for(var i=0;i<rows.length;i++){
+   if(!rows[i].classList.contains('verse-highlighted')) continue;
+   var r=rows[i], b=r.getBoundingClientRect(), cs=getComputedStyle(r);
+   out.push({key:r.dataset.verseKey||'', className:r.className,
+             boxShadow:cs.boxShadow, borderBottomColor:cs.borderBottomColor,
+             top:Math.round(b.top*100)/100, bottom:Math.round(b.bottom*100)/100,
+             left:Math.round(b.left*100)/100, right:Math.round(b.right*100)/100});
+  }
+  return out;
+ };
+ /* ── 154판 ① 메모리 — 가장 마지막에 저장한 자리(저장 시각 at 이 가장 큰 슬롯) 연노랑 박스 검사용 ── */
+ window.__b154MemoryLatest=function(){
+  try{
+   return (window.__b40MemoryState&&typeof window.__b40MemoryState.latest!=='undefined')?window.__b40MemoryState.latest:null;
+  }catch(e){ return null; }
+ };
+ window.__b154={installed:false, version:'154판 (v126)', restore:'sync-sel-paint'};
+ /* 처음 그려 둔 #verses(본문 스크립트가 먼저 그림)도 같은 함수로 한 번 맞춥니다. */
+ try{ var vs=document.getElementById('verses'); if(vs) selPaint(vs); }catch(e){}
+ window.__b154.installed=true;
 })();
 </script>
 </html>
