@@ -9259,6 +9259,32 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
    <p class="setting-help b139-pack-hint" id="b139PackHint">저장 위치: 앱 내부 저장소 (앱을 다시 열어도 유지됨) · 오디오가 없는 장은 휴대폰 음성 듣기로 자동 이어 읽어요.</p>
   </div>
   </div>
+  <div class="b155-bgm-card" id="b155BgmCard">
+   <div class="b155-bgm-head">
+    <div class="b155-bgm-title-wrap">
+     <span class="b155-bgm-title" id="b155BgmTitle">배경음악</span>
+     <span class="b155-bgm-desc" id="b155BgmDesc">듣기와 함께 자동 재생</span>
+    </div>
+    <button type="button" class="b139-switch" id="b155BgmToggle" role="switch" aria-checked="true" aria-labelledby="b155BgmTitle"><span class="b139-switch-track" aria-hidden="true"><span class="b139-switch-knob"></span></span><span class="b139-switch-state" id="b155BgmToggleState">켜짐</span></button>
+   </div>
+   <div class="b155-bgm-vol">
+    <label class="b155-bgm-vol-label" for="b155BgmVolume">배경 음량</label>
+    <input type="range" id="b155BgmVolume" class="b155-bgm-range" min="0" max="30" step="1" value="20" aria-label="배경 음량">
+    <span class="b155-bgm-vol-val" id="b155BgmVolumeVal">20%</span>
+   </div>
+   <div class="b155-bgm-list-head">
+    <span class="b155-bgm-list-title-wrap"><span class="b155-bgm-list-title" id="b155BgmListTitle">올린 배경음악</span><span class="b155-bgm-count" id="b155BgmCount">0곡</span></span>
+    <button type="button" class="b155-bgm-add" id="b155BgmAddBtn">+ MP3 추가</button>
+    <input type="file" id="b155BgmInput" accept=".mp3,audio/*" multiple class="hidden">
+   </div>
+   <div class="b155-bgm-list" id="b155BgmList" role="list" aria-label="올린 배경음악 목록"></div>
+   <div class="b155-bgm-empty" id="b155BgmEmpty">올린 MP3가 없어요. [+ MP3 추가]로 올려 보세요.</div>
+   <div class="b155-bgm-foot" id="b155BgmFoot" hidden>
+    <p class="b155-bgm-order" id="b155BgmOrder">곡이 끝나면 1→2→3→1 순으로 자동 이어져요</p>
+    <button type="button" class="b155-bgm-clear" id="b155BgmClearBtn">전체 삭제</button>
+   </div>
+   <div class="b155-bgm-progress" id="b155BgmProgress" role="status" aria-live="polite"></div>
+  </div>
   <select id="bibleTtsVoice" hidden aria-hidden="true" tabindex="-1"><option value="">기기 기본 음성</option></select>
  </div>
 </div>
@@ -9290,7 +9316,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><div class="b144-sg-left"><h3>앱 관리</h3><p class="setting-help sg-desc">새 판·공유</p></div><button type="button" class="b144-app-share-btn" id="b144AppShareBtn" aria-haspopup="dialog" aria-controls="b144ShareDialog">앱 공유</button></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 154판 (v126)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 155판 (v127)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -12367,6 +12393,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  function finish(token){
   if(token!==runToken)return;
   running=false;paused=false;continuousMode=false;verses=[];index=0;resumeOffset=0;pendingVerseKey=null;buttons();clearHighlight();
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 장 듣기를 마치면 배경음악도 함께 */
   setStatus('이 장 듣기를 마쳤습니다.');
   if(panel)panel.hidden=true;
  }
@@ -12470,6 +12497,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  function fail(token,message){
   if(token!==runToken)return;
   running=false;paused=false;buttons();setStatus(message);clearHighlight();
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 듣기 실패로 멈추면 배경음악도 함께 */
   if(panel)panel.hidden=false;
  }
  function start(fromBeginning){
@@ -12503,6 +12531,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
     if(synth.speaking||synth.pending||synth.paused)synth.cancel();
    }catch(e){}
    verses=rows;index=0;running=true;paused=false;buttons();
+   try{ if(window.__b155Bgm) window.__b155Bgm.play(); }catch(e){}   /* 155판 — 듣기 시작과 함께 배경음악도 */
    setStatus('음성 엔진을 준비하고 있습니다…');
    // voiceschanged가 늦게 도착하는 기기에서는 최신 음성 목록을 다시 읽음
    refreshVoices();
@@ -12523,6 +12552,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    pendingVerseKey=null;
    try{synth.cancel();}catch(e){}
    buttons();setStatus('멈춘 부분부터 이어 듣는 중입니다.');
+   try{ if(window.__b155Bgm) window.__b155Bgm.play(); }catch(e){}   /* 155판 — 이어 듣기와 함께 배경음악도 */
    clearHighlight();
    if(verses[index])markSpeaking(verses[index]);
    speakNext(token);
@@ -12575,6 +12605,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(k)pendingVerseKey=k;
   resumeOffset=0;            /* 멈춘 그 절을 처음부터 이어 듣기 */
   try{if(synth)synth.cancel();}catch(e){}
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 화면 꺼짐·백그라운드에선 배경음악도 함께 멈춤 */
   keepSpeakingHighlight();
   buttons();
   setStatus('일시정지했습니다. 이어 듣기를 누르면 계속됩니다.');
@@ -12588,12 +12619,14 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
   if(!synth||!running||paused)return;
   try{synth.pause();paused=true;keepSpeakingHighlight();buttons();setStatus('일시정지했습니다. 이어 듣기를 누르면 계속됩니다.');}
   catch(e){setStatus('일시정지할 수 없습니다.');}
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 일시정지하면 배경음악도 함께 */
  });
  function stopReading(message){
   runToken++;
   if(startTimer)clearTimeout(startTimer);
   if(synth)try{synth.cancel();}catch(e){}
   running=false;paused=false;continuousMode=false;verses=[];index=0;buttons();clearHighlight();
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 정지하면 배경음악도 함께 */
   setStatus(message||'듣기를 정지했습니다.');
   if(panel)panel.hidden=true;
  }
@@ -13578,7 +13611,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    else if(hasReading)rangeHtml=(typeof window.__b108YearRangeHtml==='function')?window.__b108YearRangeHtml(it,iso,escYpHtml):'<span class="rp-seg">'+escYpHtml(it.rangeText)+'</span>';
    else rangeHtml='<span class="rp-empty">'+(label?escYpHtml(label):'—')+'</span>';
    const checked=!!ydone[iso];
-   const actInner=hasReading?'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-yp-done="'+iso+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-yp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">본문이동</button></div>':'';
+   const actInner=hasReading?'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-yp-done="'+iso+'">'+(checked?'✓ 완료':'진행중')+'</button><button type="button" class="rp-jump" data-yp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">본문이동</button></div>':'';
    const isToday=d.getFullYear()===nowForRow.getFullYear()&&d.getMonth()===nowForRow.getMonth()&&d.getDate()===nowForRow.getDate();
    const cls=(empty?'rp-holiday ':'')+(isHoliday?'rp-yp-holiday ':'')+(isToday?'rp-today':'');
    html+='<tr class="'+cls.trim()+'"><td><div class="rp-date-line"><span class="rp-date">'+(state.month+1)+'/'+day+'</span></div><span class="rp-day">'+wk+'요일</span></td><td class="rp-range"><div class="rp-range-fit">'+rangeHtml+'</div></td><td class="rp-act-cell">'+actInner+'</td></tr>';
@@ -13718,7 +13751,7 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
    const rangeText=isException?'<span class="rp-exception-label">예외일</span>':isHoliday?'<span class="rp-holiday-label">공휴일</span>':(empty?(isWeekend?'<span class="rp-weekend-label">'+(d.getDay()===6?'토요일':'일요일')+'</span>':'<span class="rp-empty">'+(label||'—')+'</span>'):fmtRefHtml(item.refs,'<span class="rp-char-count">'+item.chars.toLocaleString()+'자</span>',iso));
    const extraText=extraItem?'<span class="rp-extra-range"><span class="rp-seg rp-extra-tag">＋ 신약:</span> '+fmtRefHtml(extraItem.refs,'<span class="rp-char-count">'+extraItem.chars.toLocaleString()+'자</span>',iso,'1-extra')+'</span>':'';
    const nowForRow=new Date();const isToday=d.getFullYear()===nowForRow.getFullYear()&&d.getMonth()===nowForRow.getMonth()&&d.getDate()===nowForRow.getDate();  /* 24판: 연도까지 */
-    const actInner=empty?'':'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-rp-done="'+key+'">'+(checked?'완료✓':'진행중')+'</button><button type="button" class="rp-jump" data-rp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">본문이동</button></div>';
+    const actInner=empty?'':'<div class="rp-act-inner"><button type="button" class="rp-done '+(checked?'done':'')+'" data-rp-done="'+key+'">'+(checked?'✓ 완료':'진행중')+'</button><button type="button" class="rp-jump" data-rp-jump="'+iso+'" aria-label="이 날의 본문으로 이동">본문이동</button></div>';
     html+='<tr class="'+(empty?'rp-holiday ':'')+(isException?'rp-exception ':'')+(isToday?'rp-today':'')+'"><td><div class="rp-date-line"><span class="rp-date">'+(state.month+1)+'/'+day+'</span></div><span class="rp-day">'+wk+'요일</span></td><td class="rp-range"><div class="rp-range-fit">'+rangeText+extraText+'</div></td><td class="rp-act-cell">'+actInner+'</td></tr>';
   }
   html+='</tbody></table>';body.innerHTML=html;
@@ -17576,6 +17609,14 @@ html,body{overscroll-behavior-y:contain}
    if(vr&&er&&vr.width>0&&er.width>0&&vr.left>=er.left-0.5&&vr.right<=er.right+0.5){
     insetL=Math.max(0,vr.left-er.left);
     insetR=Math.max(0,er.right-vr.right);
+    /* 155판 (#33152) — 넘김 판 좌우 경계를 기기 픽셀 격자에 맞춰(반올림), 정지 본문 종이 가장자리의
+       안티에일리어싱 픽셀을 건드리지 않아 전환 모든 프레임에서 양쪽 흰 여백 픽셀이 1:1 같습니다. */
+    try{
+     var _d155=Math.max(1,window.devicePixelRatio||1);
+     var _l155=er.left+insetL, _r155=er.right-insetR;
+     insetL=Math.max(0, Math.round(_l155*_d155)/_d155 - er.left);
+     insetR=Math.max(0, er.right - Math.round(_r155*_d155)/_d155);
+    }catch(_snap155){}
    }
   }catch(_){top=0;insetL=0;insetR=0;}
   var clip=ipcClip152(el,top,insetL,insetR);
@@ -17591,6 +17632,10 @@ html,body{overscroll-behavior-y:contain}
       상자가 없으면 지금까지처럼 inset(...) 문자열 그대로입니다. */
  function ipcClip152(el,top,insetL,insetR){
   var base="inset("+px(top)+" "+px(insetR)+" 0px "+px(insetL)+")";
+  /* 155판 (#33152) — 좌우 clip 은 늘 #verses 경계 그대로(4px inset). 선택 절 고리용 2px 밴드 확장을
+     걷어, 선택 있는 장 ↔ 선택 없는 다음 장 전환의 모든 프레임에서 양쪽 흰 여백 폭이 변하지 않게 합니다.
+     (한 절 선택 고리는 v155 style 의 html.ipc-gesture 규칙이 실제 #verses 에 그대로 남겨, 넘기는 동안에도 보입니다.) */
+  return base;
   try{
    var er=el.getBoundingClientRect(); var W=er.width,H=er.height;
    if(!(W>0&&H>0))return base;
@@ -19231,7 +19276,7 @@ function canTurnDir(dir){
   }
   var checked = !!st.checked;
   doneBtn.classList.toggle('done', checked);
-  doneBtn.textContent = checked ? '완료✓' : '진행중';
+  doneBtn.textContent = checked ? '✓ 완료' : '진행중';   /* 155판 (#33307) — 완료 앞에 체크 표시 */
   doneBtn.setAttribute('aria-pressed', checked ? 'true' : 'false');
   doneBtn.setAttribute('aria-label', checked ? '오늘 성경 읽기 완료 — 다시 누르면 취소' : '오늘 성경 읽기 완료 표시');
  }
@@ -23963,7 +24008,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'154판 (v126)',
+  appVersion:'155판 (v127)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -25384,6 +25429,9 @@ html.b34-dragging body{
  var dialog=null,listEl=null,toastEl=null;
  var openPos=null;
  var hold=null;
+ /* 155판 (#33105) — 이번에 창을 연 뒤 그 슬롯에서 이미 저장을 눌렀는지. 창을 열 때마다 비웁니다.
+    첫 클릭은 (값이 있든 없든) 현재 본문 저장, 두 번째 클릭은 해제, 세 번째는 다시 저장. */
+ var savedThisOpen={};
 
  function read(){
   try{
@@ -25574,8 +25622,10 @@ html.b34-dragging body{
    if(isLatest154)row.setAttribute('data-latest','1');
    row.id='memorySlot'+n;
    row.dataset.slot=String(n);
-   /* 154판 — 저장 단추 글씨를 두 줄(위 저장 · 아래 해제) 토글로. 빈 자리면 저장, 저장된 자리면 한 번 더 누르면 해제. */
-   var saveLabel=s?'N번 자리 저장/해제 — 지금 누르면 해제':'N번 자리 저장';
+   /* 155판 (#33105) — [저장/해제] 안내는 이번에 창을 연 뒤 그 슬롯에서 이미 저장했는지(savedThisOpen)로 정합니다.
+      첫 클릭 = 현재 본문 저장(이미 값이 있어도 덮어쓰기) · 두 번째 클릭 = 해제. */
+   var armed155=!!savedThisOpen[String(n)];
+   var saveLabel=armed155?'N번 자리 저장/해제 — 지금 누르면 해제':'N번 자리 저장/해제 — 지금 누르면 저장';
    row.innerHTML='<div class="mem-head">'
      +'<span class="mem-no">'+n+'번</span>'
      +'<button type="button" class="mem-btn mem-save" id="memorySave'+n+'" data-slot="'+n+'" aria-label="'+saveLabel.replace('N',String(n))+'"><span class="mem-tgl-a">저장</span><span class="mem-tgl-b">해제</span></button>'
@@ -25594,6 +25644,7 @@ html.b34-dragging body{
 
  function open(){
   build();
+  savedThisOpen={};   /* 155판 (#33105) — 창을 열 때마다 초기화: 첫 클릭은 늘 현재 본문 저장 */
   render();
   /* 창이 열리면서 브라우저가 화면을 밀 수 있어, 열기 전 자리를 먼저 기억해 둡니다.
      [기억]은 '창을 열 때 보던 자리'를 적습니다(창 안에서 스크롤해도 흔들리지 않게). */
@@ -25755,9 +25806,12 @@ html.b34-dragging body{
   if(saveBtn){
    e.preventDefault();e.stopPropagation();
    var slotN=Number(saveBtn.dataset.slot);
-   /* 154판 — 저장/해제 두 줄 토글: 빈 자리면 지금 위치를 저장, 저장된 자리면 한 번 더 누르면 해제(비우기).
-      해제하면 render() 가 남은 자리 가운데 가장 마지막에 저장한 자리를 다시 연노랑 박스로 고릅니다. */
-   if(read()[String(slotN)]) clear(slotN); else save(slotN);
+   /* 155판 (#33105) — 창을 연 뒤 그 슬롯에서의 첫 클릭은 (값이 있든 없든) 현재 본문을 저장(덮어쓰기),
+      한 번 더 누르면 해제, 또 누르면 다시 저장. 해제하면 render() 가 남은 자리 가운데
+      가장 마지막에 저장한 자리를 다시 연노랑 박스로 고릅니다. */
+   if(!savedThisOpen[String(slotN)]){ save(slotN); savedThisOpen[String(slotN)]=true; }
+   else { clear(slotN); savedThisOpen[String(slotN)]=false; }
+   render();
    return;
   }
   var goBtn=t.closest('.mem-btn.mem-go');
@@ -25868,6 +25922,7 @@ html.b34-dragging body{
   filled:0,
   holding:false,
   lastSaved:null,
+  savedThisOpen:function(){ return JSON.parse(JSON.stringify(savedThisOpen)); },   /* 155판 (#33105) 검사용 */
   latest:null,   /* 154판 — 지금 연노랑 박스인(가장 최근에 저장한) 슬롯 번호 */
   lastCleared:null,
   lastMoved:null,
@@ -25902,6 +25957,8 @@ html.b34-dragging body{
     var clearEl=document.getElementById('memoryClear'+n);
     return {n:n,text:refEl?refEl.textContent.trim():null,empty:!s,
             go:goEl?!goEl.disabled:null,clear:clearEl?!clearEl.disabled:null,
+            armed:!!savedThisOpen[String(n)],
+            aria:(function(){ var b=document.getElementById('memorySave'+n); return b?b.getAttribute('aria-label'):null; })(),
             value:s, latest:(String(n)===latest154),
             latestClass:(function(){ var r=document.getElementById('memorySlot'+n); return !!(r&&r.classList.contains('is-latest')); })()};
    });
@@ -27812,8 +27869,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='154판';
- var SW_VERSION='v126';
+ var APP_VERSION='155판';
+ var SW_VERSION='v127';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -62503,6 +62560,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  }
  function startPlayback(token){
   if(token!==S.token||!S.audio||S.paused||!S.running) return;
+  try{ if(window.__b155Bgm) window.__b155Bgm.play(); }catch(e){}   /* 155판 — 오디오팩 재생 시작과 함께 배경음악도 */
   var a=S.audio;
   try{ a.playbackRate=rateNow(); }catch(e){}
   var p;
@@ -62532,6 +62590,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   S.paused=true;
   S.pausedByUser=true;   /* 149판 — 사용자가 직접 [일시정지] (자동 재개 대상 아님) */
   if(S.audio){ try{ S.audio.pause(); }catch(e){} }
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 일시정지하면 배경음악도 함께 */
   keepHighlight();
   syncButtons(); updateMediaSessionState();
   setStatus('일시정지했습니다. 이어 듣기를 누르면 계속됩니다.');
@@ -62593,6 +62652,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   S.token++;
   S.running=false; S.paused=false; S.pausedByUser=false; S.continuous=false; S.navigating=false;
   S.active=false;
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 장 듣기를 마치면 배경음악도 함께 */
   cleanupAudio();
   clearHighlight();
   syncButtons();
@@ -62605,6 +62665,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   S.token++;
   S.running=false; S.paused=false; S.pausedByUser=false; S.continuous=false; S.navigating=false;
   S.active=false;
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 정지하면 배경음악도 함께 */
   cleanupAudio();
   clearHighlight();
   syncButtons();
@@ -62618,6 +62679,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   S.token++;
   S.running=false; S.paused=false; S.pausedByUser=false; S.continuous=false; S.navigating=false;
   S.active=false;
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — 재생 실패로 멈추면 배경음악도 함께 */
   cleanupAudio();
   clearHighlight();
   syncButtons();
@@ -62693,6 +62755,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  function handoverToTTS(){
   S.token++;
   S.active=false; S.running=false; S.paused=false; S.continuous=false; S.navigating=false;
+  try{ if(window.__b155Bgm) window.__b155Bgm.pause(); }catch(e){}   /* 155판 — TTS 로 넘어가는 사이 멈춤(곧 TTS 시작이 다시 재생) */
   cleanupAudio();
   clearHighlight();
   if(headerBtn){ headerBtn.setAttribute('aria-pressed','false'); headerBtn.classList.remove('is-reading'); headerBtn.textContent='▶ 듣기'; }
@@ -62978,6 +63041,7 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
   if(!a) return false;
   S.paused=false;
   syncButtons(); updateMediaSessionState();
+  try{ if(window.__b155Bgm) window.__b155Bgm.play(); }catch(e){}   /* 155판 — 외부 사유 일시정지에서 이어 재생할 때 배경음악도 */
   setStatus('통화·알림 뒤 이어서 듣는 중입니다.');
   function backToPaused(){
    try{
@@ -63573,7 +63637,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  window.__b140={
-  installed:true, version:'154판 (v126)',
+  installed:true, version:'155판 (v127)',
   openModal:openModal, closeModal:closeModal,
   render:renderAll, filter:applyFilter,
   packsNow:packsNow
@@ -63962,7 +64026,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b143) return;
- window.__b143={installed:false,version:'154판 (v126)'};
+ window.__b143={installed:false,version:'155판 (v127)'};
 
  var RANGE_KEY='globalBibleTtsRangeV1';
  var SCOPES=['chapter','book','all'];
@@ -64489,7 +64553,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b144) return;
- window.__b144={installed:false, version:'154판 (v126)', pruned:0, shared:0};
+ window.__b144={installed:false, version:'155판 (v127)', pruned:0, shared:0};
 
  function $(id){ return document.getElementById(id); }
  var APP_URL='https://duknil.github.io/global-bible/';
@@ -66486,6 +66550,583 @@ html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):
 }
 /* ══ v154 끝 ══ */
 </style>
+<style id="book155-style">
+
+/* ══ v155 — 설정 > 듣기 방식 > 배경음악(MP3 여러 곡 무한 반복) — 시작 ══
+   155판 (v127 · 2026-12-29)
+   사용자 확정(2026-12-29): 낭독 오디오팩 박스 바로 아래 · 내장 음원 없이 내 MP3 여러 곡만
+     · 배경음악 제목 + '듣기와 함께 자동 재생' 1줄 + 켜기/끄기 토글(.b139-switch 그대로 — 위 두 토글과 같은 결)
+     · 배경 음량 슬라이더(0~30%, 기본 20%) + 오른쪽 20% 값 (작은 쪽 미세 조절 · 곡별 normGain 균일화)
+     · [+ MP3 추가] 펄 연두 3D 버튼(여러 파일 선택) · 올린 곡 목록(순번 원형 배지 · 파일명 · 길이 · 용량 ·
+       지금 차례 연노랑 강조 · [삭제] 소프트 코랄-레드 3D) · 하단 안내 1줄 + [전체 삭제] 붉은 3D
+     · 곡이 없으면 안내·하단 줄을 숨겨 카드가 짧게(컴팩트) 유지됩니다.
+   색·입체 그라데이션은 앱의 기존 역할별 3D(연두 #b136AddBtn · 붉은 삭제 .b139-pack-del · 연노랑 .is-latest)
+   와 같은 값을 그대로 씁니다. 애니메이션·키프레임 없음(CLS 0 유지). */
+
+/* ── 카드 ─────────────────────────────────────────────────────────────────── */
+html #settings .b155-bgm-card{
+  margin: 9px 0 0 !important;
+  padding: 10px 11px 10px !important;
+  box-sizing: border-box !important;
+  border: 1.5px solid #D5E2DA !important;
+  border-radius: 13px !important;
+  background: #FFFDF9 !important;
+}
+
+/* ── 제목 줄 — 배경음악 · 듣기와 함께 자동 재생 · 켜기/끄기 토글 ─────────────── */
+html #settings .b155-bgm-head{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+html #settings .b155-bgm-title-wrap{
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+html #settings .b155-bgm-title{
+  flex: 0 0 auto !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.3px !important;
+  color: #1F3B32 !important;
+}
+html #settings .b155-bgm-desc{
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.15px !important;
+  color: #7D8B84 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html #settings .b155-bgm-head .b139-switch{
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+
+/* ── 배경 음량 ─────────────────────────────────────────────────────────────── */
+html #settings .b155-bgm-vol{
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) 42px !important;
+  align-items: center !important;
+  gap: 9px !important;
+  margin: 8px 0 0 !important;
+  min-width: 0 !important;
+}
+html #settings .b155-bgm-vol-label{
+  white-space: nowrap !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.2px !important;
+  color: #20312d !important;
+  cursor: pointer !important;
+}
+html #settings #b155BgmVolume.b155-bgm-range{
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  touch-action: pan-y !important;
+}
+html #settings #b155BgmVolume.b155-bgm-range::-webkit-slider-runnable-track{
+  height: 7px !important;
+  border-radius: 999px !important;
+  border: 1px solid #D8D3C6 !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(90deg,#1C666C 0%,#2E8B84 var(--b155-vol,67%),#E4E0D6 var(--b155-vol,67%),#E4E0D6 100%) !important;
+}
+html #settings #b155BgmVolume.b155-bgm-range::-webkit-slider-thumb{
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: -6.5px !important;
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  border: 2.5px solid #1C666C !important;
+  box-shadow: 0 1px 3px rgba(10,40,40,.25), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  box-sizing: border-box !important;
+}
+html #settings #b155BgmVolume.b155-bgm-range::-moz-range-track{
+  height: 7px !important;
+  border-radius: 999px !important;
+  border: 1px solid #D8D3C6 !important;
+  box-sizing: border-box !important;
+  background: #E4E0D6 !important;
+}
+html #settings #b155BgmVolume.b155-bgm-range::-moz-range-progress{
+  height: 7px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg,#1C666C 0%,#2E8B84 100%) !important;
+}
+html #settings #b155BgmVolume.b155-bgm-range::-moz-range-thumb{
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  background: #FFFFFF !important;
+  border: 2.5px solid #1C666C !important;
+  box-shadow: 0 1px 3px rgba(10,40,40,.25) !important;
+  box-sizing: border-box !important;
+}
+html #settings .b155-bgm-vol-val{
+  text-align: right !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  color: #165668 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* ── 목록 머리 — 올린 배경음악 · N곡 · [+ MP3 추가] 연두 3D ─────────────────── */
+html #settings .b155-bgm-list-head{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 9px 0 0 !important;
+  padding-top: 9px !important;
+  border-top: 1px solid #E9E5D9 !important;
+  min-width: 0 !important;
+}
+html #settings .b155-bgm-list-title-wrap{
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+html #settings .b155-bgm-list-title{
+  flex: 0 0 auto !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.2px !important;
+  color: #20312d !important;
+  white-space: nowrap !important;
+}
+html #settings .b155-bgm-count{
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  background: #FFF6DC !important;
+  border: 1px solid #DCBA5E !important;
+  color: #7A520C !important;
+  padding: 1px 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html #settings .b155-bgm-add{
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 13px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg,#FBFFFA 0%,#E9F8E4 48%,#CFEFC6 100%) padding-box, linear-gradient(135deg,#F0FFE9 0%,#8FD07F 50%,#4E9A42 100%) border-box !important;
+  color: #2A6624 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1.5px 2px rgba(58,124,44,.17), 0 2px 4px rgba(46,102,34,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  letter-spacing: -.2px !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+html #settings .b155-bgm-add:active{
+  box-shadow: inset 0 1.5px 2px rgba(58,124,44,.22), 0 1px 2px rgba(46,102,34,.16) !important;
+}
+html #settings .b155-bgm-add:focus-visible{
+  outline: 2px solid #2E7D54 !important;
+  outline-offset: 1px;
+}
+
+/* ── 올린 곡 목록 ──────────────────────────────────────────────────────────── */
+html #settings .b155-bgm-list{
+  display: grid !important;
+  gap: 6px !important;
+  margin: 8px 0 0 !important;
+  min-width: 0 !important;
+}
+html #settings .b155-bgm-list:empty{ display: none !important; }
+html #settings .b155-bgm-row{
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 7px 7px 7px 7px !important;
+  border-radius: 11px !important;
+  background: #F9F8F4 !important;
+  border: 1px solid #E4E1D8 !important;
+}
+/* #33055 — 반복할 곡 체크박스 (간결한 네이티브 체크 · 진틸) */
+html #settings .b155-bgm-chk{
+  flex: 0 0 auto !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  accent-color: #1C666C !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+}
+html #settings .b155-bgm-chk:focus-visible{
+  outline: 2px solid #1C666C !important;
+  outline-offset: 2px;
+}
+html #settings .b155-bgm-row.is-current{
+  background: #FFF9E0 !important;
+  border-color: #E7C25C !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.82), 0 1px 2px rgba(160,120,10,.10) !important;
+}
+html #settings .b155-bgm-no{
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  background: #E5E8E4 !important;
+  color: #4E625A !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+  box-sizing: border-box !important;
+}
+/* 체크 해제된 곡 — 반복에서 빠짐을 흐린 글씨로 */
+html #settings .b155-bgm-row.is-off .b155-bgm-name{ color: #7E8C86 !important; font-weight: 500 !important; }
+html #settings .b155-bgm-row.is-off .b155-bgm-no{ background: #ECEEEA !important; color: #8A9691 !important; }
+html #settings .b155-bgm-row.is-off .b155-bgm-meta{ color: #98A39E !important; }
+html #settings .b155-bgm-row.is-current .b155-bgm-no{
+  background: #1C666C !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 2px rgba(10,50,55,.25) !important;
+}
+html #settings .b155-bgm-main{
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+}
+html #settings .b155-bgm-name{
+  display: block !important;
+  min-width: 0 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.2px !important;
+  color: #20312d !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html #settings .b155-bgm-meta{
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.1px !important;
+  color: #7D8B84 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html #settings .b155-bgm-now{
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 1px 6px !important;
+  border-radius: 999px !important;
+  background: #FFE9A6 !important;
+  border: 1px solid #E3BC55 !important;
+  color: #7A520C !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+html #settings .b155-bgm-del{
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 0 9px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg,#FFF5F5 0%,#FFE0E0 50%,#F8BCBC 100%) padding-box, linear-gradient(135deg,#FFD6D6 0%,#E07878 50%,#B44040 100%) border-box !important;
+  color: #9A1E1E !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1.5px 2px rgba(168,38,38,.18), 0 2px 4px rgba(140,30,30,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+html #settings .b155-bgm-del:active,
+html #settings .b155-bgm-clear:active{
+  box-shadow: inset 0 1.5px 2px rgba(168,38,38,.24), 0 1px 2px rgba(140,30,30,.16) !important;
+}
+html #settings .b155-bgm-del:focus-visible,
+html #settings .b155-bgm-clear:focus-visible{
+  outline: 2px solid #9A2E2E !important;
+  outline-offset: 1px;
+}
+
+/* ── 빈 목록 안내 ──────────────────────────────────────────────────────────── */
+html #settings .b155-bgm-empty{
+  margin: 8px 0 0 !important;
+  padding: 8px 10px !important;
+  border: 1px dashed #D6DFD8 !important;
+  border-radius: 10px !important;
+  background: #F7FAF8 !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  letter-spacing: -.15px !important;
+  color: #7D8B84 !important;
+  word-break: keep-all !important;
+}
+html #settings .b155-bgm-empty[hidden]{ display: none !important; }
+
+/* ── 하단 — 이어짐 안내 1줄 + [전체 삭제] 붉은 3D ─────────────────────────────── */
+html #settings .b155-bgm-foot{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 9px 0 0 !important;
+  min-width: 0 !important;
+}
+html #settings .b155-bgm-foot[hidden]{ display: none !important; }
+html #settings .b155-bgm-order{
+  margin: 0 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.42 !important;
+  letter-spacing: -.15px !important;
+  color: #7D8B84 !important;
+  word-break: keep-all !important;
+}
+html #settings .b155-bgm-clear{
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 0 11px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg,#FFF5F5 0%,#FFE0E0 50%,#F8BCBC 100%) padding-box, linear-gradient(135deg,#FFD6D6 0%,#E07878 50%,#B44040 100%) border-box !important;
+  color: #9A1E1E !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1.5px 2px rgba(168,38,38,.18), 0 2px 4px rgba(140,30,30,.18) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.8) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+/* ── 진행 상태 1줄 ─────────────────────────────────────────────────────────── */
+html #settings .b155-bgm-progress{
+  margin: 6px 0 0 !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.42 !important;
+  letter-spacing: -.15px !important;
+  color: #3E6A57 !important;
+  word-break: keep-all !important;
+}
+html #settings .b155-bgm-progress:empty{ display: none !important; }
+
+@media (max-width:370px){
+  html #settings .b155-bgm-card{ padding: 9px 9px 9px !important; }
+  html #settings .b155-bgm-vol{ gap: 7px !important; grid-template-columns: auto minmax(0, 1fr) 38px !important; }
+  html #settings .b155-bgm-add{ padding: 0 10px !important; font-size: 12px !important; }
+  html #settings .b155-bgm-row{ gap: 4px !important; padding: 6px 6px 6px 6px !important; }
+  html #settings .b155-bgm-name{ font-size: 11.5px !important; }
+  html #settings .b155-bgm-del{ padding: 0 8px !important; }
+}
+/* ══════════════════════════════════════════════════════════════════════════════
+   #33139 — 이어 고른 묶음(.vh-run) 좌우 세로선 끊김 제거 (서브픽셀 틈)
+   증상: 연속 2절을 고르면 두 줄 사이(줄 높이가 83.0/59.0px 처럼 정수가 아닌 DPR 에서
+         줄 경계가 기기 픽셀로 반올림) 좌우 2px 세로선이 1px 가량 끊겨 보였습니다.
+         (154판 각 줄의 inset box-shadow 세로선은 줄 사각형 안에서만 그려져, 줄 끝
+          안티에일리어싱 경계에서 색이 옅어지며 다음 줄 첫 픽셀과 이어지지 않았습니다.)
+   고침: 세로선을 줄(::before)에 그리되 이웃 줄 쪽으로 1px 겹칩니다.
+         · 첫 줄(vh-first)  top:0   bottom:-1px   (아래 줄 위로 1px)
+         · 가운데(vh-mid)   top:-1px bottom:-1px
+         · 마지막(vh-last)  top:-1px bottom:0
+         위·아래 모서리 둥글기(7px)는 ::before 의 border-radius:inherit 가 따라가고,
+         가로선은 154판 그대로(첫 줄 윗선은 줄 바깥 0 -2px, 마지막 줄 아래선은 inset 0 -2px).
+         줄 배경 위·글씨 아래에 그리도록 isolation:isolate + ::before z-index:-1.
+   지킴: 154판의 양쪽 흰 여백 4px · 붙은 두 절 사이 가로선 0 · 윗선 위 바탕색 삐져나옴 0
+         · 본문(#verses) · 미리보기(.ipc-under) · 앞면 종이(.ipc-sheet) · 가로 넘김 복제판 모두 같은 규칙. */
+html body #verses .verse.verse-highlighted.vh-run:not(#b3d-0):not(#b3d-1),
+html #interactivePageCurlOverlay .verse.verse-highlighted.vh-run:not(#b3d-0):not(#b3d-1),
+html #biblePageTurnOverlay .verse.verse-highlighted.vh-run:not(#b3d-0):not(#b3d-1){
+  --vh-edge: var(--reader-verse-highlight-border,#c7a93b);
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: visible !important;
+  box-shadow: none !important;
+}
+html body #verses .verse.verse-highlighted.vh-run:not(#b3d-0):not(#b3d-1)::before,
+html #interactivePageCurlOverlay .verse.verse-highlighted.vh-run:not(#b3d-0):not(#b3d-1)::before,
+html #biblePageTurnOverlay .verse.verse-highlighted.vh-run:not(#b3d-0):not(#b3d-1)::before{
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+  background: transparent !important;
+  box-shadow: inset 2px 0 0 var(--vh-edge,var(--reader-verse-highlight-border,#c7a93b)), inset -2px 0 0 var(--vh-edge,var(--reader-verse-highlight-border,#c7a93b)) !important;
+}
+html body #verses .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1)::before,
+html #interactivePageCurlOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1)::before,
+html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1)::before{
+  top: 0 !important;
+  bottom: -1px !important;
+}
+html body #verses .verse.verse-highlighted.vh-run.vh-mid:not(#b3d-0):not(#b3d-1)::before,
+html #interactivePageCurlOverlay .verse.verse-highlighted.vh-run.vh-mid:not(#b3d-0):not(#b3d-1)::before,
+html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-mid:not(#b3d-0):not(#b3d-1)::before{
+  top: -1px !important;
+  bottom: -1px !important;
+}
+html body #verses .verse.verse-highlighted.vh-run.vh-last:not(#b3d-0):not(#b3d-1)::before,
+html #interactivePageCurlOverlay .verse.verse-highlighted.vh-run.vh-last:not(#b3d-0):not(#b3d-1)::before,
+html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-last:not(#b3d-0):not(#b3d-1)::before{
+  top: -1px !important;
+  bottom: 0 !important;
+}
+/* 첫 줄 — 위선은 154판 그대로 줄 바깥(0 -2px) · 위 모서리만 7px 둥글게 */
+html body #verses .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1),
+html #interactivePageCurlOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1),
+html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):not(#b3d-1){
+  border-top-left-radius: 7px !important;
+  border-top-right-radius: 7px !important;
+  box-shadow: 0 -2px 0 0 var(--vh-edge,var(--reader-verse-highlight-border,#c7a93b)) !important;
+}
+/* 마지막 줄 — 아래선은 줄 안쪽(inset 0 -2px) · 아래 모서리만 7px 둥글게 */
+html body #verses .verse.verse-highlighted.vh-run.vh-last:not(#b3d-0):not(#b3d-1),
+html #interactivePageCurlOverlay .verse.verse-highlighted.vh-run.vh-last:not(#b3d-0):not(#b3d-1),
+html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-last:not(#b3d-0):not(#b3d-1){
+  border-bottom-left-radius: 7px !important;
+  border-bottom-right-radius: 7px !important;
+  box-shadow: inset 0 -2px 0 var(--vh-edge,var(--reader-verse-highlight-border,#c7a93b)) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   #33152 — 선택 있는 장 → 다음 장 넘김에서 양쪽 흰 여백 흔들림 제거
+   · 155 JS 훅이 ipcClip152 를 늘 #verses 경계(inset 4px)로만 자르게 해(좌우 밴드 확장 0),
+     넘김 판이 흰 여백을 2px 덮었다 걷히는 일이 없습니다.
+   · 한 절 선택 고리(0 0 0 2px, 줄 바깥 2px)는 흰 여백 위에 실제 #verses 가 그대로 그립니다 —
+     손짓 동안(html.ipc-gesture) 고리 숨김을 한 절 선택 고리에만 풀어, 넘김 판이 덮지 않는
+     흰 여백에서 고리 세로선이 그 자리에 그대로 남습니다(사라졌다 나타나지 않음).
+     154판의 양쪽 흰 여백 4px · 고리 0픽셀 누수 0 규칙과 함께 성립합니다. */
+html.ipc-gesture body #verses .verse.verse-highlighted:not(.vh-run):not(.tts-speaking):not(#b3d-0):not(#b3d-1){
+  box-shadow: 0 0 0 2px var(--vh-edge,var(--reader-verse-highlight-border,#c7a93b)) !important;
+  outline: 0 !important;
+  z-index: 2 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   #33218 · #33238 · #33284 — 진한 녹색 완료 단추 통일 (진녹색 입체 3D 그라데이션)
+   대상: 노란 진도 박스 [기록완료](.rtb-journal.is-done) · [넣기완료](.rtb-addverse.is-done)
+         · 성경읽기 [완료](.rtb-done.done) · 읽기표 완료 단추(.rp-done.done)
+   · 141판 3D 버튼 공통 규칙이 연두 버튼에 밝은 글자 그림자(0 1px 0 rgba(255,255,255,.8))를,
+     딥틸 그룹이 .rtb-addverse.is-done 에 어두운 그림자(0 1px 1px rgba(4,16,30,.55))를 걸어 두어
+     완료 상태에서 글자 뒤 그림자가 겹쳐 번져 보였습니다 → text-shadow: none !important.
+   · 완료 상태는 평면 단색 대신 앱 전체 입체 3D 와 같은 진녹색 그라데이션(#2F8E59→#1B6B3F→#13502F)
+     · 테두리 #104227 · 흰 글씨 · 안쪽 하이라이트. 진행중(미완료)은 154판 연두 3D 그대로. */
+html body #readTodayBar .rtb-journal.is-done:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-journal.is-done:hover:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-journal.is-done:active:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-addverse.is-done:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-addverse.is-done:hover:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-addverse.is-done:active:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-done.done:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-done.done:hover:not(#b3d-0):not(#b3d-1),
+html body #readTodayBar .rtb-done.done:active:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog .rp-done.done:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog .rp-done.done:hover:not(#b3d-0):not(#b3d-1),
+html body #readingPlanDialog .rp-done.done:active:not(#b3d-0):not(#b3d-1),
+html body #rpBody .rp-table .rp-done.done:not(#b3d-0):not(#b3d-1),
+html body #rpBody .rp-table .rp-done.done:hover:not(#b3d-0):not(#b3d-1),
+html body #rpBody .rp-table .rp-done.done:active:not(#b3d-0):not(#b3d-1){
+  background: linear-gradient(180deg, #2F8E59 0%, #1B6B3F 55%, #13502F 100%) !important;
+  border: 1px solid #104227 !important;
+  border-color: #104227 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 1px 2px rgba(0,0,0,0.18) !important;
+  color: #FFFFFF !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  filter: none !important;
+  white-space: nowrap !important;   /* #33307 — '✓ 완료' 가 줄바꿈되지 않게 */
+}
+
+/* ══ v155 끝 ══ */
+</style>
 <script id="book149-js">
 /* ── 149판 — 본문 노란 진도 박스(#readTodayBar) [묵상기록] 단추 ↔ 오늘의 경건의 시간 상태 연동 (#30400)
    오늘 날짜 경건의 시간 묵상 기록(localStorage globalBibleQtJournalV1)이 저장되었거나(본문 있음)
@@ -66773,7 +67414,7 @@ html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):
  function boot(){ try{ bind(); }catch(e){} window.__b147Qt.installed=true; }
 
  window.__b147Qt={
-  installed:false, version:'154판 (v126)', fileType:QT_TYPE,
+  installed:false, version:'155판 (v127)', fileType:QT_TYPE,
   sendDate:sendDate, shareTextDate:shareTextDate, receiveFile:receiveFile, importObj:importObj,
   buildPayload:buildPayloadFor, payloadText:payloadText, fileName:fileNameOf,
   lastSend:null, lastSent:null, shared:0, sharedText:0
@@ -66791,7 +67432,7 @@ html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):
 (function(){
  'use strict';
  if(window.__b153) return;
- window.__b153={installed:true, version:'154판 (v126)', synced:0, restore:'sync-render'};
+ window.__b153={installed:true, version:'155판 (v127)', synced:0, restore:'sync-render'};
  var verses=document.getElementById('verses');
  if(!verses) return;
  function sync(){
@@ -66915,10 +67556,759 @@ html #biblePageTurnOverlay .verse.verse-highlighted.vh-run.vh-first:not(#b3d-0):
    return (window.__b40MemoryState&&typeof window.__b40MemoryState.latest!=='undefined')?window.__b40MemoryState.latest:null;
   }catch(e){ return null; }
  };
- window.__b154={installed:false, version:'154판 (v126)', restore:'sync-sel-paint'};
+ window.__b154={installed:false, version:'155판 (v127)', restore:'sync-sel-paint'};
  /* 처음 그려 둔 #verses(본문 스크립트가 먼저 그림)도 같은 함수로 한 번 맞춥니다. */
  try{ var vs=document.getElementById('verses'); if(vs) selPaint(vs); }catch(e){}
  window.__b154.installed=true;
+})();
+</script>
+<script id="book155-js">
+/* ── 155판 (v127 · 2026-12-29) — 설정 > 듣기 방식 > 배경음악 (MP3 여러 곡 무한 반복) ─────────────
+   사용자 확정(2026-12-29): 낭독 오디오팩 박스 바로 아래 · 내장 음원 없이 내 MP3 여러 곡만.
+     + #33012 배경 음량은 작은 쪽을 더 미세하게
+     + #33033 배경 음량 범위 0~30% · 기본 20% (작은 쪽 미세 조절 · 실제 volume 은 지수 곡선)
+     + #33044 곡이 바뀔 때 갑자기 바뀌지 않게 — 끝나기 전 페이드 아웃 · 다음 곡 페이드 인
+     + #33055 반복될 곡을 체크박스로 고르기 (체크된 곡들만 순서대로 무한 반복)
+     + #33067 올린 곡들의 음량을 자동으로 균일하게 — AudioContext.decodeAudioData 로 RMS 1회 측정 → normGain 저장
+
+   구성
+     · 저장: IndexedDB 'globalBibleBgmV1' (store 'tracks' · 키 id autoIncrement) — 오프라인·새로고침 유지.
+       레코드 {id, name, size, type, duration, addedAt, blob}. 기존 오디오팩 DB(globalBibleAudioV1)와 분리.
+     · 설정: localStorage globalBibleBgmEnabledV1 ('1'/'0' · 기본 켜짐) · globalBibleBgmVolumeV1 (0~30 · 기본 20)
+       · globalBibleBgmSelectedV1 ({id:true|false} — 없는 곡은 기본 체크).
+     · 음량 곡선: 화면 % 는 0~30 이고 실제 <audio>.volume = Math.pow(pct/100, 1.4)
+       (20% → 0.105 · 30% → 0.185 · 0% → 0). 작은 구간이 확 커지지 않습니다.
+     · 재생: 전용 <audio> 엘리먼트 1개를 페이지당 한 번만 만들어 모든 곡에 재사용합니다.
+       곡이 바뀌면 새 Audio() 를 만들지 않고 src 교체 → load() → play(), 이전 blob URL 해제.
+       곡이 끝나면(ended) 체크된 곡들만 1→2→3→1 순으로 다음 곡 — 무한 반복.
+     · 페이드: 곡 끝나기 2.5초 전부터 0으로 페이드 아웃(timeupdate) · 다음 곡은 0에서 시작해 2.0초 페이드 인
+       · 재생 시작(처음·일시정지 뒤)은 1.0초 페이드 인 · 일시정지 때는 0.16초 짧은 페이드 아웃 뒤 정지.
+     · 연동: 성경 듣기(TTS) · 오디오팩 재생이 시작/이어 듣기 될 때 window.__b155Bgm.play(),
+       일시정지·정지·완청·백그라운드 전환 때 window.__b155Bgm.pause() 를 부릅니다
+       (bible-tts-engine · book139-js 안에 155판 훅을 심었습니다 — build155.py).
+     · 검사용 창구: window.__b155Bgm · window.__b155 */
+(function(){
+ 'use strict';
+ if(window.__b155Bgm) return;
+
+ var DB_NAME='globalBibleBgmV1', STORE='tracks';
+ var ENABLE_KEY='globalBibleBgmEnabledV1', VOLUME_KEY='globalBibleBgmVolumeV1', SEL_KEY='globalBibleBgmSelectedV1';
+ var DEFAULT_VOLUME=20, MAX_VOLUME=30;      /* 155판 (#33033) — 0~30% · 기본 20% */
+ var CURVE_EXP=1.4;                         /* 20% → 0.105 · 30% → 0.185 · 0% → 0 */
+ var NORM_TARGET_RMS=0.14, NORM_MIN=0.35, NORM_MAX=2.0, NORM_MIN_RMS=0.002;   /* #33067 곡별 음량 균일화 */
+ var FADE_IN_START=1000, FADE_IN_TRACK=2000, FADE_OUT_LEAD=2.5, PAUSE_FADE=160, SELECT_FADE=200;
+
+ var state={enabled:true, volume:DEFAULT_VOLUME, sel:{}, tracks:[], cur:0, loadedId:null, url:'', lastError:'', wantPlay:false};
+ var el=null;                    /* 재생용 전용 <audio> 1개 — 곡 전환에도 이 객체 그대로 */
+ var probeEl=null, probeChain=Promise.resolve();
+ var gainNow=0;                  /* 지금 <audio>.volume (페이드 중에는 그 사이 값) */
+ var fade={timer:0, from:0, to:0, start:0, dur:0, done:null, active:false, pausePending:false};
+ var fadeOutArmed=false;
+ var audioCreated=0, switches=0, endedCount=0, playCalls=0, pauseCalls=0, blockPlay=0;
+ var urlStats={created:0, revoked:0, probeCreated:0, probeRevoked:0};
+ var progressTimer=0;
+
+ function $(id){ return document.getElementById(id); }
+ function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+ function clampVol(v){ v=Math.round(Number(v)); if(!isFinite(v)) v=DEFAULT_VOLUME; return Math.max(0,Math.min(MAX_VOLUME,v)); }
+ function volToGain(v){ var p=clampVol(v); return p<=0?0:Math.min(1,Math.pow(p/100,CURVE_EXP)); }
+ /* #33067 — 곡별 음량 균일화: 저장된 normGain(없으면 1.0)을 곱해 곡마다 같은 크기로 들리게 */
+ function normGainOfTrack(t){ var g=Number(t&&t.normGain); return (isFinite(g)&&g>0)?Math.max(NORM_MIN,Math.min(NORM_MAX,g)):1.0; }
+ function targetGain(){
+  var base=volToGain(state.volume);
+  if(base<=0) return 0;
+  var t=state.tracks[state.cur];
+  return Math.min(1, base*normGainOfTrack(t));
+ }
+ function fmtDur(sec){
+  var s=Number(sec); if(!isFinite(s)||s<=0) return '0:00';
+  var tot=Math.max(1,Math.round(s));
+  var m=Math.floor(tot/60), r=tot%60;
+  return m+':'+(r<10?'0':'')+r;
+ }
+ function fmtSize(bytes){
+  var b=Number(bytes)||0;
+  if(b>=1048576) return (Math.max(1,b)/1048576).toFixed(1)+'MB';
+  if(b>=1024) return Math.max(1,Math.round(b/1024))+'KB';
+  return b+'B';
+ }
+ function isAudioFile(f){
+  var t=String(f&&f.type||'').toLowerCase();
+  if(t.indexOf('audio/')===0) return true;
+  var nm=String(f&&f.name||'');
+  return /\.(mp3|m4a|aac|ogg|oga|wav|flac|opus|weba|webm)$/i.test(nm);
+ }
+
+ /* ── localStorage 설정 ────────────────────────────────────────────────────── */
+ function readEnabled(){
+  try{ var v=localStorage.getItem(ENABLE_KEY); if(v==='0') return false; if(v==='1') return true; }catch(e){}
+  return true;
+ }
+ function readVolume(){
+  try{
+   var v=localStorage.getItem(VOLUME_KEY);
+   if(v!=null&&v!==''){ var n=Number(v); if(isFinite(n)) return clampVol(n); }
+  }catch(e){}
+  return DEFAULT_VOLUME;
+ }
+ function readSel(){
+  try{
+   var raw=localStorage.getItem(SEL_KEY); if(!raw) return {};
+   var o=JSON.parse(raw);
+   return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};
+  }catch(e){ return {}; }
+ }
+ function saveSel(){ try{ localStorage.setItem(SEL_KEY, JSON.stringify(state.sel)); }catch(e){} }
+ function saveEnabled(){ try{ localStorage.setItem(ENABLE_KEY, state.enabled?'1':'0'); }catch(e){} }
+ function saveVolume(){ try{ localStorage.setItem(VOLUME_KEY, String(state.volume)); }catch(e){} }
+ function isSelected(t){ return !!(t && state.sel[String(t.id)]!==false); }
+ function selectedIndexes(){
+  var out=[]; for(var i=0;i<state.tracks.length;i++){ if(isSelected(state.tracks[i])) out.push(i); }
+  return out;
+ }
+ function nextSelectedIndex(fromIdx){
+  var n=state.tracks.length; if(!n) return -1;
+  for(var k=1;k<=n;k++){ var i=(fromIdx+k)%n; if(isSelected(state.tracks[i])) return i; }
+  return -1;
+ }
+ function curSelected(){ return !!(state.tracks[state.cur] && isSelected(state.tracks[state.cur])); }
+ function normalizeCur(){
+  var n=state.tracks.length;
+  if(!n){ state.cur=0; return; }
+  if(state.cur<0||state.cur>=n) state.cur=0;
+  var sel=selectedIndexes();
+  if(sel.length && sel.indexOf(state.cur)<0) state.cur=sel[0];
+ }
+
+ /* ── IndexedDB 'globalBibleBgmV1' ─────────────────────────────────────────── */
+ var dbPromise=null;
+ function openDb(){
+  if(dbPromise) return dbPromise;
+  dbPromise=new Promise(function(resolve,reject){
+   try{
+    if(!window.indexedDB) throw new Error('IndexedDB를 쓸 수 없습니다.');
+    var rq=indexedDB.open(DB_NAME,1);
+    rq.onupgradeneeded=function(){
+     var db=rq.result;
+     if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});
+    };
+    rq.onsuccess=function(){ resolve(rq.result); };
+    rq.onerror=function(){ reject(rq.error||new Error('IndexedDB를 열지 못했습니다.')); };
+   }catch(e){ reject(e); }
+  });
+  dbPromise.catch(function(){ dbPromise=null; });
+  return dbPromise;
+ }
+ function dbAll(){
+  return openDb().then(function(db){
+   return new Promise(function(res,rej){
+    var tx=db.transaction(STORE,'readonly');
+    var rq=tx.objectStore(STORE).getAll();
+    rq.onsuccess=function(){ res((rq.result||[]).slice().sort(function(a,b){ return (a.id||0)-(b.id||0); })); };
+    rq.onerror=function(){ rej(rq.error); };
+   });
+  });
+ }
+ function dbAdd(rec){
+  return openDb().then(function(db){
+   return new Promise(function(res,rej){
+    var tx=db.transaction(STORE,'readwrite');
+    var rq=tx.objectStore(STORE).add(rec);
+    rq.onsuccess=function(){ res(rq.result); };
+    rq.onerror=function(){ rej(rq.error); };
+    tx.onerror=function(){ rej(tx.error); };
+   });
+  });
+ }
+ function dbDelete(id){
+  return openDb().then(function(db){
+   return new Promise(function(res,rej){
+    var tx=db.transaction(STORE,'readwrite');
+    var rq=tx.objectStore(STORE).delete(id);
+    rq.onsuccess=function(){ res(true); };
+    rq.onerror=function(){ rej(rq.error); };
+    tx.onerror=function(){ rej(tx.error); };
+   });
+  });
+ }
+ function dbClear(){
+  return openDb().then(function(db){
+   return new Promise(function(res,rej){
+    var tx=db.transaction(STORE,'readwrite');
+    var rq=tx.objectStore(STORE).clear();
+    rq.onsuccess=function(){ res(true); };
+    rq.onerror=function(){ rej(rq.error); };
+    tx.onerror=function(){ rej(tx.error); };
+   });
+  });
+ }
+
+ /* ── 음량 균일화용 RMS 측정 (#33067) — 곡을 올릴 때 1회만, 실패하면 조용히 1.0 ────── */
+ function measureRms(blob){
+  return new Promise(function(resolve){
+   var done=false;
+   function fin(v){ if(done) return; done=true; resolve(isFinite(v)&&v>0?v:0); }
+   try{
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(typeof AC!=='function'||!blob||typeof blob.arrayBuffer!=='function'){ fin(0); return; }
+    var ac=null, timer=setTimeout(function(){ fin(0); try{ if(ac&&ac.close) ac.close(); }catch(e){} }, 10000);
+    blob.arrayBuffer().then(function(ab){
+     try{
+      ac=new AC();
+      ac.decodeAudioData(ab).then(function(buf){
+       clearTimeout(timer);
+       try{ if(ac&&ac.close) ac.close(); }catch(e){}
+       try{
+        var ch=Math.min(buf.numberOfChannels||1,2), sum=0;
+        for(var c=0;c<ch;c++){
+         var d=buf.getChannelData(c), n=Math.min(d.length, 44100*90), s=0;
+         for(var i=0;i<n;i++){ var v=d[i]; s+=v*v; }
+         sum+=n?s/n:0;
+        }
+        fin(Math.sqrt(sum/ch));
+       }catch(e){ fin(0); }
+      }, function(){ clearTimeout(timer); try{ if(ac&&ac.close) ac.close(); }catch(e){} fin(0); });
+     }catch(e){ clearTimeout(timer); fin(0); }
+    }, function(){ clearTimeout(timer); fin(0); });
+   }catch(e){ fin(0); }
+  });
+ }
+ function normGainForRms(rms){
+  if(!(rms>=NORM_MIN_RMS)) return 1.0;    /* 매우 조용하거나 잴 수 없으면 보정 없음 */
+  var raw=NORM_TARGET_RMS/rms;
+  return Math.round(Math.max(NORM_MIN,Math.min(NORM_MAX,raw))*1000)/1000;
+ }
+
+ /* ── 길이 재기 — 전용 probe <audio> 1개를 차례로 재사용(곡 추가 때만) ───────── */
+ function probeDuration(blob){
+  function one(){
+   return new Promise(function(resolve){
+    var done=false, url='';
+    function onMeta(){ fin(Number(probeEl&&probeEl.duration)||0); }
+    function onErr(){ fin(0); }
+    function fin(d){
+     if(done) return; done=true;
+     try{ if(probeEl){ probeEl.removeEventListener('loadedmetadata', onMeta); probeEl.removeEventListener('error', onErr); probeEl.removeAttribute('src'); probeEl.load(); } }catch(e){}
+     try{ if(url){ URL.revokeObjectURL(url); urlStats.probeRevoked++; } }catch(e){}
+     resolve(isFinite(d)&&d>0?Math.round(d*100)/100:0);
+    }
+    try{
+     if(!probeEl){ probeEl=document.createElement('audio'); probeEl.preload='metadata'; }
+     url=URL.createObjectURL(blob); urlStats.probeCreated++;
+     probeEl.addEventListener('loadedmetadata', onMeta);
+     probeEl.addEventListener('error', onErr);
+     setTimeout(function(){ fin(probeEl&&isFinite(probeEl.duration)?Number(probeEl.duration):0); }, 5000);
+     probeEl.src=url;
+     try{ probeEl.load(); }catch(e){}
+    }catch(e){ fin(0); }
+   });
+  }
+  probeChain=probeChain.then(one, one);
+  return probeChain;
+ }
+
+ /* ── 음량 페이드 (#33044) ─────────────────────────────────────────────────── */
+ function cancelFade(){
+  if(fade.timer){ try{ clearInterval(fade.timer); }catch(e){} fade.timer=0; }
+  fade.active=false; fade.done=null; fade.pausePending=false;
+ }
+ function applyGain(g){
+  gainNow=Math.max(0,Math.min(1,g));
+  if(el){ try{ el.volume=gainNow; }catch(e){} }
+ }
+ function startFade(to, ms, done){
+  cancelFade();
+  to=Math.max(0,Math.min(1,to));
+  if(!el){ gainNow=to; if(done){ try{ done(); }catch(e){} } return; }
+  if(!(ms>0)){ applyGain(to); if(done){ try{ done(); }catch(e){} } return; }
+  fade.from=gainNow; fade.to=to; fade.start=Date.now(); fade.dur=ms; fade.done=done||null; fade.active=true;
+  fade.timer=setInterval(function(){
+   if(!fade.active||!el){ return; }
+   var t=Math.min(1,(Date.now()-fade.start)/fade.dur);
+   applyGain(fade.from+(fade.to-fade.from)*t);
+   if(t>=1){
+    var d=fade.done;
+    if(fade.timer){ try{ clearInterval(fade.timer); }catch(e){} fade.timer=0; }
+    fade.active=false; fade.done=null;
+    if(d){ try{ d(); }catch(e){} }
+   }
+  }, 30);
+ }
+
+ /* ── 재생 — 전용 <audio> 1개 재사용 ────────────────────────────────────────── */
+ function ensureEl(){
+  if(el) return el;
+  el=document.createElement('audio');
+  el.preload='auto';
+  el.volume=0;
+  el.addEventListener('ended', onEnded);
+  el.addEventListener('error', onErr);
+  el.addEventListener('timeupdate', onTimeUpdate);
+  audioCreated++;
+  return el;
+ }
+ function tryPlay(fadeMs){
+  if(!state.enabled){ blockPlay++; return Promise.resolve(false); }
+  if(!state.tracks.length) return Promise.resolve(false);
+  var sel=selectedIndexes();
+  if(!sel.length){ return Promise.resolve(false); }   /* 체크된 곡 없음 — 조용히 건너뜀 */
+  if(sel.indexOf(state.cur)<0) state.cur=sel[0];
+  var a=ensureEl();
+  if(!state.url || state.loadedId==null) return loadTrack(state.cur, true, fadeMs==null?FADE_IN_START:fadeMs);
+  state.wantPlay=true;
+  if(!a.paused){
+   /* 이미 재생 중 — 일시정지 직전(페이드 아웃 중)이었으면 목표 음량으로 되돌린다 */
+   if(fade.active && fade.pausePending){ startFade(targetGain(), 220, null); }
+   return Promise.resolve(true);
+  }
+  var ms=(fadeMs==null?FADE_IN_START:fadeMs);
+  var target=targetGain();
+  applyGain(0);
+  fadeOutArmed=false;
+  var p;
+  try{ p=a.play(); }
+  catch(e){ state.lastError=String(e&&e.message||e); startFade(target, 180, null); return Promise.resolve(false); }
+  function onStarted(){ if(state.wantPlay&&state.enabled&&el&&!el.paused){ startFade(targetGain(), ms, null); } }
+  if(p&&p.then){
+   return p.then(function(){ onStarted(); return true; }).catch(function(err){ state.lastError=String(err&&err.name||err||''); return false; });
+  }
+  onStarted();
+  return Promise.resolve(true);
+ }
+ function loadTrack(idx, autoplay, fadeMs){
+  var n=state.tracks.length;
+  if(!n) return Promise.resolve(false);
+  idx=((Number(idx)||0)%n+n)%n;
+  var tr=state.tracks[idx];
+  if(!isSelected(tr)) return Promise.resolve(false);
+  state.cur=idx;
+  var a=ensureEl();
+  cancelFade();
+  fadeOutArmed=false;
+  state.wantPlay=!!(autoplay&&state.enabled);
+  if(state.loadedId===tr.id && state.url){
+   paintCurrent();
+   if(state.wantPlay){
+    if(a.paused){ return tryPlay(fadeMs==null?FADE_IN_START:fadeMs); }
+    if(!fade.active) applyGain(targetGain());
+    return Promise.resolve(true);
+   }
+   applyGain(targetGain());
+   return Promise.resolve(true);
+  }
+  var newUrl='';
+  try{ newUrl=URL.createObjectURL(tr.blob); urlStats.created++; }
+  catch(e){ state.lastError=String(e&&e.message||e); return Promise.resolve(false); }
+  var prevUrl=state.url;
+  state.url=newUrl; state.loadedId=tr.id;
+  a.src=newUrl;
+  /* 새 곡은 0에서 시작 — 다음 곡이 시작될 때 약 2초 동안 목표 음량까지 페이드 인 */
+  applyGain(state.wantPlay?0:targetGain());
+  try{ a.load(); }catch(e){}
+  /* 155판 — 새 src 를 붙인 뒤에야 옛 blob URL 을 해제합니다(153판 오디오팩과 같은 방식). */
+  if(prevUrl&&prevUrl!==newUrl){ try{ URL.revokeObjectURL(prevUrl); urlStats.revoked++; }catch(e){} }
+  switches++;                    /* 곡 전환(src 교체) 횟수 — 새 Audio() 생성은 없음 */
+  paintCurrent();
+  if(state.wantPlay) return tryPlay(fadeMs==null?FADE_IN_START:fadeMs);
+  return Promise.resolve(true);
+ }
+ function onTimeUpdate(e){
+  if(!el||e.target!==el||el.paused) return;
+  if(!state.enabled||!state.tracks.length||!state.wantPlay) return;
+  if(fadeOutArmed||fade.active) return;
+  var d=el.duration;
+  if(!isFinite(d)||d<=3.0) return;      /* 아주 짧은 파일은 끝 전 페이드 대상에서 뺀다 */
+  var rem=d-(el.currentTime||0);
+  if(rem<=FADE_OUT_LEAD && rem>0){
+   /* 곡 끝나기 약 2.5초 전부터 0으로 부드럽게 페이드 아웃 */
+   fadeOutArmed=true;
+   startFade(0, Math.max(120, rem*1000), null);
+  }
+ }
+ function onEnded(e){
+  if(!el||e.target!==el) return;
+  if(!state.enabled||!state.tracks.length) return;
+  endedCount++;
+  /* 체크된 곡들만 1 → 2 → 3 → 1 : 마지막 체크 곡이 끝나면 첫 체크 곡으로 돌아가 끝없이 이어집니다. */
+  var next=nextSelectedIndex(state.cur);
+  if(next<0){ pause(); return; }
+  loadTrack(next, true, FADE_IN_TRACK);
+ }
+ function onErr(e){
+  if(!el||e.target!==el) return;
+  state.lastError='audio-error'+(el.error?(':'+el.error.code):'');
+ }
+
+ /* ── 공개 재생 제어 — TTS·오디오팩 엔진 훅이 부릅니다 ─────────────────────── */
+ function play(){
+  playCalls++;
+  if(!state.enabled || !state.tracks.length) return Promise.resolve(false);
+  var sel=selectedIndexes();
+  if(!sel.length) return Promise.resolve(false);       /* 모두 해제 — 재생하지 않고 조용히 건너뜀 */
+  if(sel.indexOf(state.cur)<0) state.cur=sel[0];
+  if(state.loadedId!=null && state.url && state.tracks[state.cur] && state.tracks[state.cur].id===state.loadedId && isSelected(state.tracks[state.cur])) return tryPlay(FADE_IN_START);
+  return loadTrack(state.cur, true, FADE_IN_START);
+ }
+ function pause(){
+  pauseCalls++;
+  state.wantPlay=false;
+  if(!el) return;
+  if(el.paused){ cancelFade(); return; }
+  if(fade.active && fade.pausePending) return;
+  /* 짧게(0.16초) 페이드 아웃한 뒤 정지 — 반응은 바로 */
+  startFade(0, PAUSE_FADE, function(){ if(!state.wantPlay){ try{ el.pause(); }catch(e){} } });
+  fade.pausePending=true;
+ }
+
+ /* ── 듣기 상태 (TTS · 오디오팩) ───────────────────────────────────────────── */
+ function isListeningPlaying(){
+  try{ if(typeof window.__b144Playing==='function') return !!window.__b144Playing(); }catch(e){}
+  try{
+   var t=window.__b144TtsState?window.__b144TtsState():null;
+   if(t&&t.running&&!t.paused) return true;
+  }catch(e){}
+  try{
+   var s=window.__b139&&window.__b139.state?window.__b139.state():null;
+   if(s&&s.active&&s.running&&!s.paused) return true;
+  }catch(e){}
+  return false;
+ }
+ function isListeningActive(){
+  try{ if(typeof window.__b144Listening==='function') return !!window.__b144Listening(); }catch(e){}
+  return isListeningPlaying();
+ }
+
+ /* ── 화면 ──────────────────────────────────────────────────────────────────── */
+ function setProgress(msg, autoClear){
+  var p=$('b155BgmProgress'); if(!p) return;
+  p.textContent=msg||'';
+  if(progressTimer){ clearTimeout(progressTimer); progressTimer=0; }
+  if(msg&&autoClear!==false){
+   progressTimer=setTimeout(function(){ var q=$('b155BgmProgress'); if(q) q.textContent=''; progressTimer=0; }, 3500);
+  }
+ }
+ function chainText(){
+  var n=state.tracks.length;
+  if(!n) return '';
+  var sel=selectedIndexes();
+  if(!sel.length) return '반복할 곡을 모두 해제했어요. 곡을 체크하면 다시 재생돼요.';
+  if(sel.length===1) return '곡이 끝나면 '+(sel[0]+1)+'번 곡을 다시 반복해요';
+  if(sel.length<=5){
+   var arr=sel.map(function(i){ return String(i+1); }); arr.push(String(sel[0]+1));
+   return '곡이 끝나면 '+arr.join('→')+' 순으로 자동 이어져요';
+  }
+  return '곡이 끝나면 '+(sel[0]+1)+'→…→'+(sel[sel.length-1]+1)+'→'+(sel[0]+1)+' 순으로 자동 이어져요';
+ }
+ function rowHTML(t, i, isCur, selected){
+  return '<div class="b155-bgm-row'+(isCur?' is-current':'')+(selected?'':' is-off')+'" role="listitem" data-id="'+esc(String(t.id))+'" data-idx="'+i+'"'+(isCur?' aria-current="true"':'')+'>'
+   +'<input type="checkbox" class="b155-bgm-chk" data-chk-id="'+esc(String(t.id))+'"'+(selected?' checked':'')+' aria-label="'+esc(t.name)+' 반복 선택">'
+   +'<span class="b155-bgm-no" aria-hidden="true">'+(i+1)+'</span>'
+   +'<span class="b155-bgm-main">'
+   +'<span class="b155-bgm-name" title="'+esc(t.name)+'">'+esc(t.name)+'</span>'
+   +'<span class="b155-bgm-meta"><span class="b155-bgm-len">'+esc(fmtDur(t.duration))+' · '+esc(fmtSize(t.size))+'</span>'+(isCur?'<span class="b155-bgm-now">지금 차례</span>':'')+'</span>'
+   +'</span>'
+   +'<button type="button" class="b155-bgm-del" data-del-id="'+esc(String(t.id))+'" aria-label="'+esc(t.name)+' 삭제">삭제</button>'
+   +'</div>';
+ }
+ function paintList(){
+  var listEl=$('b155BgmList'), empty=$('b155BgmEmpty'), foot=$('b155BgmFoot'), cnt=$('b155BgmCount'), ord=$('b155BgmOrder');
+  var n=state.tracks.length;
+  if(cnt) cnt.textContent=n+'곡';
+  if(listEl){
+   if(!n){ listEl.innerHTML=''; }
+   else{
+    var html='', sel=selectedIndexes();
+    for(var i=0;i<n;i++){ html+=rowHTML(state.tracks[i], i, sel.indexOf(i)>=0&&i===state.cur, sel.indexOf(i)>=0); }
+    listEl.innerHTML=html;
+   }
+  }
+  if(empty) empty.hidden=!!n;
+  if(foot) foot.hidden=!n;
+  if(ord) ord.textContent=chainText();
+ }
+ function paintCurrent(){
+  var listEl=$('b155BgmList'); if(!listEl) return;
+  var rows=listEl.querySelectorAll('.b155-bgm-row');
+  for(var i=0;i<rows.length;i++){
+   var r=rows[i], on=(i===state.cur && isSelected(state.tracks[i]));
+   r.classList.toggle('is-current', on);
+   if(on) r.setAttribute('aria-current','true'); else r.removeAttribute('aria-current');
+   var meta=r.querySelector('.b155-bgm-meta'); if(!meta) continue;
+   var now=meta.querySelector('.b155-bgm-now');
+   if(on&&!now){
+    now=document.createElement('span'); now.className='b155-bgm-now'; now.textContent='지금 차례'; meta.appendChild(now);
+   } else if(!on&&now){ now.parentNode.removeChild(now); }
+  }
+ }
+ function paintToggle(){
+  var b=$('b155BgmToggle'); if(!b) return;
+  b.setAttribute('aria-checked', state.enabled?'true':'false');
+  var s=$('b155BgmToggleState'); if(s) s.textContent=state.enabled?'켜짐':'꺼짐';
+ }
+ function paintVolume(){
+  var inp=$('b155BgmVolume'), val=$('b155BgmVolumeVal');
+  if(inp){
+   try{ inp.value=String(state.volume); }catch(e){}
+   try{ inp.style.setProperty('--b155-vol', Math.round(state.volume/MAX_VOLUME*100)+'%'); }catch(e){}
+   inp.setAttribute('aria-valuetext', state.volume+'%');
+  }
+  if(val) val.textContent=state.volume+'%';
+ }
+
+ /* ── 설정 바꾸기 ───────────────────────────────────────────────────────────── */
+ function setEnabled(v){
+  state.enabled=!!v;
+  saveEnabled(); paintToggle();
+  if(!state.enabled){ pause(); }
+  else if(state.tracks.length && isListeningPlaying()){ play(); }
+  return state.enabled;
+ }
+ function setVolume(v){
+  state.volume=clampVol(v);
+  saveVolume();
+  if(el){
+   if(!el.paused && state.wantPlay){ cancelFade(); fadeOutArmed=false; applyGain(targetGain()); }
+   else { gainNow=targetGain(); try{ el.volume=gainNow; }catch(e){} }
+  }
+  paintVolume();
+  return state.volume;
+ }
+ function toggle(){ return setEnabled(!state.enabled); }
+
+ /* ── 반복할 곡 선택 (#33055) ───────────────────────────────────────────────── */
+ function setSelected(id, on){
+  id=Number(id);
+  var idx=-1;
+  for(var i=0;i<state.tracks.length;i++){ if(Number(state.tracks[i].id)===id){ idx=i; break; } }
+  if(idx<0) return false;
+  on=!!on;
+  state.sel[String(id)]=on;
+  saveSel();
+  var sel=selectedIndexes();
+  var playing=!!(el&&!el.paused&&state.wantPlay);
+  if(on){
+   if(sel.indexOf(state.cur)<0) state.cur=idx;
+   paintList();
+   if(state.enabled && sel.length && !playing && isListeningPlaying()) play();
+   return true;
+  }
+  /* 해제 */
+  if(sel.indexOf(state.cur)<0){
+   if(!sel.length){
+    /* 모두 해제 — 재생 중이면 멈추고, 다음 재생은 조용히 건너뜁니다 */
+    if(playing) pause();
+    state.cur=Math.min(Math.max(0,idx),Math.max(0,state.tracks.length-1));
+    paintList();
+    return true;
+   }
+   var nx=nextSelectedIndex(idx); if(nx<0) nx=sel[0];
+   var wasLoaded=(state.loadedId===id);
+   state.cur=nx;
+   if(wasLoaded && playing){
+    /* 지금 재생 중인 곡을 해제 → 짧게 페이드 아웃 뒤 다음 체크 곡으로 자연스럽게 넘어감 */
+    state.wantPlay=true;
+    var to=nx;
+    startFade(0, SELECT_FADE, function(){
+     if(!state.enabled||!isListeningPlaying()) return;
+     var nowSel=selectedIndexes();
+     if(!nowSel.length) return;
+     if(nowSel.indexOf(to)<0) to=nowSel[0];
+     loadTrack(to, true, FADE_IN_TRACK);
+    });
+    fade.pausePending=false;
+   } else if(wasLoaded){
+    clearSrc();
+   }
+  }
+  paintList();
+  return true;
+ }
+
+ /* ── 곡 넣기 · 지우기 ──────────────────────────────────────────────────────── */
+ function reloadTracks(){
+  return dbAll().then(function(arr){
+   state.tracks=arr;
+   if(state.loadedId!=null && !arr.some(function(t){ return t.id===state.loadedId; })) clearSrc();
+   normalizeCur();
+   paintList();
+   return arr;
+  });
+ }
+ function clearSrc(){
+  cancelFade();
+  if(el){ try{ el.pause(); }catch(e){} try{ el.removeAttribute('src'); el.load(); }catch(e){} }
+  if(state.url){ try{ URL.revokeObjectURL(state.url); urlStats.revoked++; }catch(e){} }
+  state.url=''; state.loadedId=null; gainNow=0; fadeOutArmed=false; state.wantPlay=false;
+ }
+ function addFiles(fileList){
+  var files=Array.prototype.slice.call(fileList||[]);
+  if(!files.length) return Promise.resolve({added:0,skipped:0,failed:0});
+  var okFiles=[], skipped=0;
+  for(var i=0;i<files.length;i++){
+   if(isAudioFile(files[i])) okFiles.push(files[i]); else skipped++;
+  }
+  if(!okFiles.length){
+   setProgress('오디오 파일(.mp3 등)만 추가할 수 있어요.');
+   return Promise.resolve({added:0,skipped:skipped,failed:0});
+  }
+  setProgress(okFiles.length+'곡을 추가하는 중…', false);
+  var added=0, failed=0, k=0;
+  function step(){
+   if(k>=okFiles.length) return Promise.resolve();
+   var f=okFiles[k++];
+   var dur=0, rms=0, ng=1.0;
+   return probeDuration(f).then(function(d){ dur=d||0; })
+    .then(function(){ return measureRms(f); })
+    .then(function(r){ rms=r||0; ng=normGainForRms(rms); }, function(){ rms=0; ng=1.0; })
+    .then(function(){
+     return dbAdd({name:String(f.name||('배경음악_'+k+'.mp3')), size:Number(f.size)||0, type:String(f.type||''),
+                   duration:dur, rms:Math.round(rms*100000)/100000, normGain:ng, addedAt:Date.now(), blob:f});
+    }).then(function(){ added++; }, function(e){ failed++; state.lastError=String(e&&e.message||e); }).then(step);
+  }
+  return step().then(function(){
+   return dbAll();
+  }).then(function(arr){
+   state.tracks=arr;
+   normalizeCur();
+   paintList();
+   var msg=added+'곡을 추가했습니다.'+(skipped?(' (오디오 파일 아님 '+skipped+'개 건너뜀)'):'')+(failed?(' · '+failed+'개 실패'):'');
+   setProgress(msg);
+   if(added && state.enabled && isListeningPlaying() && !state.url) play();
+   return {added:added, skipped:skipped, failed:failed};
+  });
+ }
+ function deleteTrack(id){
+  id=Number(id);
+  var idx=-1;
+  for(var i=0;i<state.tracks.length;i++){ if(Number(state.tracks[i].id)===id){ idx=i; break; } }
+  if(idx<0) return Promise.resolve(false);
+  var wasLoaded=(state.loadedId===id);
+  var wasPlaying=!!(el&&!el.paused&&state.wantPlay);
+  return dbDelete(id).then(function(){
+   return dbAll();
+  }).then(function(arr){
+   if(state.sel[String(id)]!==undefined){ delete state.sel[String(id)]; saveSel(); }
+   state.tracks=arr;
+   var n=arr.length;
+   if(!n){ state.cur=0; clearSrc(); paintList(); setProgress('1곡을 삭제했습니다.'); return true; }
+   var sel=selectedIndexes();
+   if(!sel.length) state.cur=Math.min(idx,n-1);
+   else if(sel.indexOf(state.cur)<0) state.cur=sel[0];
+   if(wasLoaded){
+    clearSrc();
+    var next=nextSelectedIndex(Math.min(idx,n-1));
+    if(next<0) next=selectedIndexes().length?selectedIndexes()[0]:-1;
+    if(wasPlaying && state.enabled && next>=0){
+     state.cur=next;
+     if(isListeningPlaying()) loadTrack(next, true, FADE_IN_TRACK);
+    }
+   }
+   normalizeCur();
+   paintList();
+   setProgress('1곡을 삭제했습니다.');
+   return true;
+  }, function(e){ state.lastError=String(e&&e.message||e); return false; });
+ }
+ function clearAll(){
+  return dbClear().then(function(){
+   state.tracks=[]; state.cur=0; state.sel={};
+   try{ localStorage.removeItem(SEL_KEY); }catch(e){}
+   clearSrc();
+   paintList();
+   setProgress('배경음악을 모두 삭제했습니다.');
+   return true;
+  }, function(e){ state.lastError=String(e&&e.message||e); return false; });
+ }
+
+ /* ── 연결 ──────────────────────────────────────────────────────────────────── */
+ function bindUI(){
+  var tg=$('b155BgmToggle');
+  if(tg) tg.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} toggle(); });
+  var vol=$('b155BgmVolume');
+  if(vol){
+   vol.addEventListener('input', function(){ setVolume(vol.value); });
+   vol.addEventListener('change', function(){ setVolume(vol.value); });
+  }
+  var addBtn=$('b155BgmAddBtn'), input=$('b155BgmInput');
+  if(addBtn&&input){
+   addBtn.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} try{ input.value=''; }catch(_){} input.click(); });
+   input.addEventListener('change', function(){
+    var fs=input.files;
+    addFiles(fs).then(function(){ try{ input.value=''; }catch(e){} });
+   });
+  }
+  var listEl=$('b155BgmList');
+  if(listEl){
+   listEl.addEventListener('click', function(ev){
+    var t=ev.target; if(!t||!t.closest) return;
+    var b=t.closest('.b155-bgm-del'); if(!b) return;
+    ev.preventDefault();
+    deleteTrack(b.getAttribute('data-del-id'));
+   });
+   listEl.addEventListener('change', function(ev){
+    var t=ev.target; if(!t||!t.closest) return;
+    var c=t.closest('.b155-bgm-chk'); if(!c) return;
+    setSelected(c.getAttribute('data-chk-id'), c.checked);
+   });
+  }
+  var clr=$('b155BgmClearBtn');
+  if(clr) clr.addEventListener('click', function(e){ try{ e.preventDefault(); }catch(_){} clearAll(); });
+ }
+
+ function boot(){
+  state.enabled=readEnabled();
+  state.volume=readVolume();
+  state.sel=readSel();
+  bindUI();
+  paintToggle(); paintVolume();
+  window.__b155Bgm.ready=reloadTracks().catch(function(e){ state.lastError=String(e&&e.message||e); return []; });
+ }
+
+ /* ── 검사용 창구 ───────────────────────────────────────────────────────────── */
+ window.__b155Bgm={
+  installed:false, version:'155판 (v127)',
+  DB_NAME:DB_NAME, STORE:STORE,
+  KEYS:{enabled:ENABLE_KEY, volume:VOLUME_KEY, selected:SEL_KEY},
+  DEFAULT_VOLUME:DEFAULT_VOLUME, MAX_VOLUME:MAX_VOLUME, CURVE_EXP:CURVE_EXP,
+  volToGain:volToGain,
+  ready:null,
+  play:play, pause:pause, toggle:toggle,
+  playIndex:function(idx, fadeMs){ return loadTrack(idx, true, fadeMs==null?FADE_IN_START:fadeMs); },
+  measureRms:measureRms, normGainForRms:normGainForRms,
+  NORM:{targetRms:NORM_TARGET_RMS,min:NORM_MIN,max:NORM_MAX,minRms:NORM_MIN_RMS},
+  setEnabled:setEnabled, toggleEnabled:setEnabled,
+  getEnabled:function(){ return state.enabled; },
+  setVolume:setVolume, getVolume:function(){ return state.volume; },
+  setSelected:setSelected,
+  isSelected:function(id){ var t=null; for(var i=0;i<state.tracks.length;i++){ if(Number(state.tracks[i].id)===Number(id)) t=state.tracks[i]; } return t?isSelected(t):null; },
+  selectedIndexes:selectedIndexes,
+  selMap:function(){ return JSON.parse(JSON.stringify(state.sel)); },
+  addFiles:addFiles, deleteTrack:deleteTrack, clearAll:clearAll, reload:reloadTracks,
+  tracks:function(){ return state.tracks.map(function(t){ return {id:t.id,name:t.name,size:t.size,type:t.type,duration:t.duration,addedAt:t.addedAt,blobSize:t.blob&&t.blob.size?t.blob.size:0,selected:isSelected(t),
+    rms:(typeof t.rms==='number'?t.rms:null), normGain:normGainOfTrack(t), storedNormGain:(typeof t.normGain==='number'?t.normGain:null)}; }); },
+  current:function(){
+   return {index:state.cur, id:state.loadedId, hasSrc:!!(el&&el.getAttribute('src')), src:state.url?state.url.slice(0,5):'',
+           paused:el?el.paused:null, ended:el?el.ended:null, time:el?el.currentTime:null,
+           duration:el&&isFinite(el.duration)?el.duration:null, volume:el?el.volume:null, gain:gainNow,
+           targetGain:targetGain(), baseGain:volToGain(state.volume), normGain:normGainOfTrack(state.tracks[state.cur]),
+           fading:!!fade.active, fadeTo:fade.active?fade.to:null,
+           playbackRate:el?el.playbackRate:null, enabled:state.enabled, vol:state.volume, wantPlay:state.wantPlay,
+           count:state.tracks.length, selected:selectedIndexes(), listening:isListeningPlaying()};
+  },
+  audio:function(){ return el; },
+  stats:function(){
+   return {audioCreated:audioCreated, switches:switches, ended:endedCount, playCalls:playCalls, pauseCalls:pauseCalls,
+           blockPlay:blockPlay, urlCreated:urlStats.created, urlRevoked:urlStats.revoked,
+           probeCreated:urlStats.probeCreated, probeRevoked:urlStats.probeRevoked, lastError:state.lastError};
+  },
+  chainText:chainText,
+  isListeningPlaying:isListeningPlaying
+ };
+
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
+ else boot();
+ window.__b155={installed:true, version:'155판 (v127)'};
+ window.__b155Bgm.installed=true;
 })();
 </script>
 </html>

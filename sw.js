@@ -787,9 +787,13 @@
  * 양쪽 흰 여백 일정)에서
  * v125 → v126 로 올렸습니다 — 154판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   오디오팩은 앱 안 IndexedDB(globalBibleAudioV1)에 들어가 판이 올라가도 그대로 유지됩니다.
+ * 155판(설정 > 듣기 방식 > 낭독 오디오팩 바로 아래 배경음악 — 내 MP3 여러 곡 무한 반복 · 배경 음량 ·
+ * 전용 <audio> 1개 재사용 · 성경 듣기/오디오팩 재생·일시정지·정지와 자동 연동 · IndexedDB globalBibleBgmV1)에서
+ * v126 → v127 로 올렸습니다 — 155판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   배경음악 MP3 는 앱 안 IndexedDB(globalBibleBgmV1)에 들어가 판이 올라가도 그대로 유지됩니다.
 */
 
-const CACHE = 'global-bible-pwa-v126';
+const CACHE = 'global-bible-pwa-v127';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
