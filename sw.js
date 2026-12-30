@@ -794,10 +794,13 @@
  * 156판(선택박스·책장 넘김·흰 여백 단일 좌표계 전체 재정렬 — 모든 선택 고리 ::before inset 0px 바깥 돌출 · 손짓 중 실제 #verses 숨김 · ipcClip152 밴드 확장 제거 ·
  * 뒤로 가기·닫기로 듣기 닫은 뒤 재실행 시 하단 듣기 바 잔존 수정)에서
  * v127 → v128 로 올렸습니다 — 156판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * 157판(메모리 슬롯 — 보던 정밀 스크롤 위치(offsetPx) + 듣기 상태(일시정지로 복원 · 하단 듣기 바 · 배속 · 반복 범위) 저장·복원 ·
+ * 슬롯 🎧 배지 · 경건의 시간 묵상 기록 초안 유지 globalBibleQtDraftV1)에서
+ * v128 → v129 로 올렸습니다 — 157판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  */
 
 
-const CACHE = 'global-bible-pwa-v128';
+const CACHE = 'global-bible-pwa-v129';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다

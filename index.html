@@ -9316,7 +9316,7 @@ html.b111-read #read > .controls.b115-exiting:not(#b112-a):not(#b112-b){
 <div class="setting-group b51-version-group" id="b51VersionGroup">
  <div class="sg-head"><div class="b144-sg-left"><h3>앱 관리</h3><p class="setting-help sg-desc">새 판·공유</p></div><button type="button" class="b144-app-share-btn" id="b144AppShareBtn" aria-haspopup="dialog" aria-controls="b144ShareDialog">앱 공유</button></div>
  <div class="b51-version-row">
-  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 156판 (v128)</span>
+  <span class="b51-version" id="b51VersionLabel" aria-live="polite">앱 버전: 157판 (v129)</span>
   <button class="btn" id="b51UpdateCheckBtn" type="button">업데이트 확인</button>
  </div>
  <p class="setting-help b51-update-status" id="b51UpdateStatus" aria-live="polite"></p>
@@ -12637,6 +12637,33 @@ window.addEventListener('appinstalled',()=>{btn.style.display='none';installProm
  }
  stop.addEventListener('click',()=>stopReading());
  window.__b156TtsStop=function(){ try{ stopReading('듣기를 정지했습니다.'); }catch(e){} };   /* 156판 — 뒤로 가기 강제 정지 창구 */
+ /* 157판 (#33741) — 메모리 [이동] 의 TTS 일시정지 복원: 저장한 책·장·절에서 '일시정지 대기'(자동 재생 없음).
+    ▶(이어 듣기)를 누르면 pendingVerseKey 그 절부터 start(false) 로 이어 읽습니다. */
+ window.__b157TtsRestore=function(o){
+  try{
+   if(!o) return false;
+   if(!document.querySelector('#verses .verse')&&typeof window.renderChapter==='function') window.renderChapter();   /* 본문이 없을 때만 — 있는 본문을 다시 그려 스크롤을 흔들지 않음 */
+   var _rows157=Array.from(document.querySelectorAll('#verses .verse'));
+   if(!_rows157.length) return false;
+   var _key157=o.b+':'+o.c+':'+o.v, _idx157=-1;
+   for(var _i157=0;_i157<_rows157.length;_i157++){ if(_rows157[_i157].dataset&&_rows157[_i157].dataset.verseKey===_key157){ _idx157=_i157; break; } }
+   if(_idx157<0) return false;
+   runToken++;
+   if(startTimer) clearTimeout(startTimer);
+   try{ if(synth) synth.cancel(); }catch(e){}
+   verses=_rows157; index=_idx157; running=true; paused=true; bgPaused=false;
+   resumeOffset=0; pendingVerseKey=_key157;
+   if(o.rate){ var _rv157=Number(o.rate); if(isFinite(_rv157)&&_rv157>0){ try{ if(String(rateSelect.value)!==String(_rv157)) rateSelect.value=String(_rv157); saveRate(); }catch(e){} } }
+   try{ window.__b156ListeningClosed=false; }catch(e){}
+   if(panel) panel.hidden=false;
+   buttons();
+   setStatus('일시정지했습니다. 이어 듣기를 누르면 계속됩니다.');
+   clearHighlight();
+   markSpeaking(_rows157[_idx157]);
+   window.__b157TtsRestored=_key157;
+   return true;
+  }catch(e){ return false; }
+ };
  if(headerRead)headerRead.addEventListener('click',()=>{
   if(running){stopReading();return;}
   if(panel)panel.hidden=false;
@@ -23976,7 +24003,7 @@ dialog.b32-exit-dialog .b32-exit-btn:focus-visible{outline:2px solid #a8c6b6!imp
 
  window.__b38BdbSaveState={
   version:function(){return 38;},
-  appVersion:'156판 (v128)',
+  appVersion:'157판 (v129)',
   isAndroidOrMobile:isAndroidOrMobile,
   saveWhereText:saveWhereText,
   applySaveWhereHint:applySaveWhereHint,
@@ -25537,6 +25564,19 @@ html.b34-dragging body{
    }
   }
   out.name=bookName(out.b);
+  /* 157판 (#33724) — 보던 정밀 세로 위치: 맨 위 절 행이 기준선(붙박이 줄 아래끝 + GAP)보다 얼마나 위/아래에 있는지 px.
+     절 맨 위에 놓였으면 0 · 긴 절 중간까지 내려 보다 저장하면 양수 · 옛 슬롯(값 없음)은 0 으로 읽습니다. */
+  out.offsetPx=0;
+  try{
+   var _orow157=picked||document.querySelector('#verses .verse[data-verse-key="'+out.b+':'+out.c+':'+out.v+'"]');
+   if(_orow157){
+    var _orect157=_orow157.getBoundingClientRect();
+    if(_orect157.height>0){
+     var _ooff157=Math.round(stuckBottom()+GAP-_orect157.top);
+     if(isFinite(_ooff157))out.offsetPx=_ooff157;
+    }
+   }
+  }catch(_e157o){}
   /* 58판 — 지금 고른 번역본도 함께 적습니다. */
   var tr=currentTranslation();
   out.translation=tr.id;
@@ -25598,6 +25638,7 @@ html.b34-dragging body{
      +'<span class="mem-no">'+n+'번</span>'
      +'<button type="button" class="mem-btn mem-save" id="memorySave'+n+'" data-slot="'+n+'" aria-label="'+saveLabel.replace('N',String(n))+'"><span class="mem-tgl-a">저장</span><span class="mem-tgl-b">해제</span></button>'
      +'<span class="mem-ref" id="memoryRef'+n+'">'+refHTML(s)+'</span>'
+     +((s&&s.listen&&s.listen.active)?'<span class="mem-listen" id="memoryListen'+n+'" title="듣기 상태 포함" aria-label="듣기 포함"><span aria-hidden="true">🎧</span></span>':'')
      +'</div>'
      +'<div class="mem-actions">'
      +'<button type="button" class="mem-btn mem-go" id="memoryGo'+n+'" data-slot="'+n+'"'
@@ -25645,8 +25686,14 @@ html.b34-dragging body{
   /* 154판 — 같은 밀리초에 두 번 저장해도 마지막 저장이 늘 가장 최신이 되게, 앞선 저장 시각의 최댓값+1 이상으로 찍습니다. */
   var prevAt154=0;
   SLOTS.forEach(function(k){ var q=saved[String(k)]; var qa=q?(Number(q.at)||0):0; if(qa>prevAt154)prevAt154=qa; });
+  /* 157판 (#33724·#33741) — 정밀 세로 위치(offsetPx)와 듣기 상태(듣고 있거나 일시정지 중일 때만)를 함께 저장.
+     듣기가 꺼져 있으면 listen:null → [이동] 은 본문 위치만 옮기고 하단 듣기 바는 건드리지 않습니다. */
+  var _listen157=null;
+  try{ if(typeof window.__b157ListenSnapshot==='function') _listen157=window.__b157ListenSnapshot(); }catch(_e157l){}
   saved[String(slot)]={b:pos.b,c:pos.c,v:pos.v,name:pos.name,at:Math.max(Date.now(),prevAt154+1),
-                       translation:pos.translation,translationName:pos.translationName};
+                       translation:pos.translation,translationName:pos.translationName,
+                       offsetPx:(isFinite(pos.offsetPx)?Math.round(pos.offsetPx):0),
+                       listen:_listen157};
   write(saved);
   render();
   toast(slot+'번에 저장했습니다 · '+labelOf(saved[String(slot)]));
@@ -25688,7 +25735,9 @@ html.b34-dragging body{
   if(!row)return false;
   var key=s.b+':'+s.c+':'+s.v;
   var docTop=window.scrollY+row.getBoundingClientRect().top;
-  var target=Math.round(docTop-stuckBottom()-GAP);
+  /* 157판 (#33724) — offsetPx 가 있으면 보던 높이 그대로(절 맨 위 기준에서 offsetPx 만큼 내려간 자리). 옛 슬롯은 0. */
+  var _off157=(isFinite(s.offsetPx)?Number(s.offsetPx):0);
+  var target=Math.round(docTop-stuckBottom()-GAP+_off157);
   if(!isFinite(target)||target<0)target=0;
   try{window.scrollTo(0,target);}catch(e){}
   window.__b40MemoryState.alignedTo=key;
@@ -25697,7 +25746,8 @@ html.b34-dragging body{
  function drift(s){
   var row=rowFor(s);
   if(!row)return null;
-  return row.getBoundingClientRect().top-stuckBottom()-GAP;
+  var _off157=(isFinite(s.offsetPx)?Number(s.offsetPx):0);
+  return row.getBoundingClientRect().top-stuckBottom()-GAP+_off157;
  }
  function holdTo(s){
   stopHold();
@@ -25756,6 +25806,8 @@ html.b34-dragging body{
    if(typeof window.__b45MeasurePinned==='function'){try{window.__b45MeasurePinned();}catch(_){}}
   }
   holdTo(s);                   /* 자리가 자리 잡을 때까지 0.8초 붙잡기 */
+  /* 157판 (#33741) — 듣기 상태가 저장된 슬롯: 하단 듣기 바를 저장된 모드·절·초·배속·반복으로 '일시정지' 준비(자동 재생 없음). */
+  try{ if(typeof window.__b157RestoreListen==='function') window.__b157RestoreListen(s.listen,s); }catch(_e157r){}
   window.__b40MemoryState.lastMoved=s;
   window.__b40MemoryState.lastMovedTranslation=currentTranslation().id;
   return true;
@@ -25928,6 +25980,9 @@ html.b34-dragging body{
             armed:!!savedThisOpen[String(n)],
             aria:(function(){ var b=document.getElementById('memorySave'+n); return b?b.getAttribute('aria-label'):null; })(),
             value:s, latest:(String(n)===latest154),
+            listen:s?(s.listen||null):null,
+            listenBadge:!!document.getElementById('memoryListen'+n),
+            offsetPx:s?(isFinite(s.offsetPx)?Number(s.offsetPx):0):null,
             latestClass:(function(){ var r=document.getElementById('memorySlot'+n); return !!(r&&r.classList.contains('is-latest')); })()};
    });
   },
@@ -25943,6 +25998,9 @@ html.b34-dragging body{
   dragState:function(){ return drag?{slot:drag.slot,active:!!drag.active}:null; },
   alignTo:alignTo,
   stuckBottom:stuckBottom,
+  offsetOf:function(s){ return (s&&isFinite(s.offsetPx))?Number(s.offsetPx):0; },
+  gap:GAP,
+  holdTo:holdTo,
   drift:drift,
   stopHold:stopHold,
   landing:function(s){
@@ -27840,8 +27898,8 @@ dialog#memoryDialog .mem-close{order:2}
  if(window.__b82Update)return;
  window.__b82Update=1;
 
- var APP_VERSION='156판';
- var SW_VERSION='v128';
+ var APP_VERSION='157판';
+ var SW_VERSION='v129';
  var CHECK_GAP=15000;              /* 자동 확인은 15초에 한 번 */
  var STATE_KEY='globalBibleAutoUpdateStateV1';   /* 전환 직전 상태 — 꺼내는 즉시 삭제(1회성) */
  var GUARD_KEY='globalBibleAutoUpdateGuardV1';   /* 60초 안 자동 새로 고침 횟수(무한 루프 방지) */
@@ -36294,10 +36352,9 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
 
 <!-- 67판 — 이전 묵상 보기 창 -->
 <dialog id="qtHistoryDialog" aria-labelledby="qtHistTitle">
- <div class="qt-hist-head"><strong id="qtHistTitle">이전 묵상 보기</strong><div class="b147-hist-head-tools"><button type="button" class="qt-btn qt-addverse b147-qt-recv" id="b147QtRecvBtn">기록 받기</button><button type="button" class="qt-hist-close" id="qtHistClose" aria-label="이전 묵상 창 닫기">닫기</button></div></div>
+ <div class="qt-hist-head"><strong id="qtHistTitle">이전 묵상 보기</strong><div class="b147-hist-head-tools"><button type="button" class="qt-hist-close" id="qtHistClose" aria-label="이전 묵상 창 닫기">닫기</button></div></div>
  <div class="qt-hist-body" id="qtHistBody"></div>
- <input type="file" id="b147QtRecvFile" accept=".json,.txt,application/json,text/plain" class="hidden b147-qt-file" aria-label="경건의 시간 기록 파일 고르기">
- <p class="b147-hist-hint" id="b147HistHint">상단 [기록 받기]는 .txt · .json 둘 다 받아 날짜별로 합쳐져요.</p>
+ <!-- 157판 (#33874) — 이전 묵상 보기에서 [기록 받기] · [이 기록만 보내기] 제거(날짜 카드 [공유]는 유지). 설정 백업/복원은 그대로. -->
 </dialog>
 <style id="book67-custom-style">
 /* ── 67판 — 고정 진도 막대 · 묵상기록 탭/카드 · 이전 묵상 창 ─────────────────────────
@@ -36608,6 +36665,7 @@ dialog#b60ConfirmDialog .b60-dlg-wrap{padding:20px 18px 16px;text-align:center}
  window.__b67JournalInstalled = true;
 
  var KEY = 'globalBibleQtJournalV1';
+ var DRAFT_KEY = 'globalBibleQtDraftV1';   /* 157판 (#33786) — 입력 중인 경건의 시간 묵상 초안(본문에 갔다 오거나 앱을 다시 열어도 이어 쓰기) */
  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
  function el(id) { return document.getElementById(id); }
@@ -36747,10 +36805,50 @@ var jumpBtn = el('qtJumpBtn');
   subEl.textContent = fmtKo(iso) + (ref ? ' · ' + ref : '');
  }
 
+ /* 157판 (#33786) — 사용자: "경건의 시간 기록하다가 본문 갔다가 다시 와도 이어서 기록할 수 있게 해줘"
+    · 입력할 때마다(input·change) 미저장 초안을 localStorage globalBibleQtDraftV1 에 적어 둡니다.
+    · 다시 열 때(탭 전환 · 본문 이동 뒤 · 앱 다시 열기 · 새로고침) 저장된 초안이 있으면 입력 칸에 그대로 복원합니다.
+    · 초안은 저장이 끝났을 때(저장 완료 · 명시적 삭제)만 지웁니다 — 닫기 · 본문 이동 · 탭 전환으로는 절대 지우지 않습니다. */
+ var DRAFT_TTL_MS = 24 * 60 * 60 * 1000;   /* 157판 (#33829) — 임시 초안은 하루(24시간) 지나면 사라집니다 */
+ function readDraft() {
+  try {
+   var raw = localStorage.getItem(DRAFT_KEY);
+   if (!raw) return null;
+   var d = JSON.parse(raw);
+   if (!d || typeof d !== 'object' || typeof d.text !== 'string') { clearDraft(); return null; }
+   var at = Number(d.savedAt || d.updatedAt || 0);
+   if (!(at > 0) || (Date.now() - at) >= DRAFT_TTL_MS) { clearDraft(); window.__b157DraftExpired = (window.__b157DraftExpired || 0) + 1; return null; }
+   return d;
+  } catch (e) { return null; }
+ }
+ function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+ function savedTextToday() {
+  var map = readAll(), e = map[todayIso()];
+  return (e && typeof e.text === 'string') ? e.text : '';
+ }
+ function writeDraft() {
+  if (!inputEl) return;
+  var text = String(inputEl.value || '').replace(/\r\n/g, '\n');
+  if (!text.trim() || text === savedTextToday()) { clearDraft(); return; }
+  var now = Date.now();
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ date: todayIso(), text: text, savedAt: now, updatedAt: now })); } catch (e) {}
+  window.__b157DraftWrites = (window.__b157DraftWrites || 0) + 1;
+ }
+ function applyDraft() {
+  if (!inputEl) return false;
+  var d = readDraft();
+  if (!d || d.date !== todayIso()) return false;
+  var text = String(d.text || '').replace(/\r\n/g, '\n');
+  if (!text.trim()) return false;
+  if (text === savedTextToday()) { clearDraft(); return false; }
+  if (inputEl.value !== text) { inputEl.value = text; window.__b157DraftApplied = (window.__b157DraftApplied || 0) + 1; return true; }
+  return false;
+ }
  function loadTodayIntoInput() {
   if (!inputEl) return;
   var map = readAll(), e = map[todayIso()];
   inputEl.value = e ? e.text : '';
+  applyDraft();
  }
 
  function saveTodayToStorage(notify) {
@@ -36762,6 +36860,7 @@ var jumpBtn = el('qtJumpBtn');
    if (notify && map[iso]) {
     delete map[iso];
     writeAll(map);
+    clearDraft();   /* 157판 (#33786) — 명시적 삭제(빈 내용 저장) → 초안도 비움 */
     toast('묵상 기록을 지웠습니다');
     return true;
    }
@@ -36794,6 +36893,7 @@ var jumpBtn = el('qtJumpBtn');
   if (Number(prev.sharedAt) > 0) entry.sharedAt = Number(prev.sharedAt);
   map[iso] = entry;
   writeAll(map);
+  clearDraft();   /* 157판 (#33786) — 저장 완료 → 초안 삭제(이제 저장된 글이 입력 칸을 이끕니다) */
   if (notify) toast('묵상 기록을 저장했습니다');
   return true;
  }
@@ -36930,8 +37030,7 @@ var jumpBtn = el('qtJumpBtn');
     + (e.ref ? '<span class="qt-hist-ref">' + esc(e.ref) + '</span>' : '')
     + '</span><span class="qt-hist-prev">' + esc(prev) + '</span></button>'
     + '<div class="b147-hist-acts">'
-    + '<button type="button" class="qt-btn b147-hist-share" data-b147-qt-text="' + esc(e.date) + '">공유</button>'
-    + '<button type="button" class="qt-btn qt-share b147-hist-send" data-b147-qt-send="' + esc(e.date) + '">이 기록만 보내기</button>'
+    + '<button type="button" class="qt-btn b147-hist-share" data-b147-qt-text="' + esc(e.date) + '">공유</button>'   /* 157판 (#33874) — 이 기록만 보내기 제거 */
     + '</div></div>';
   });
   html += '</div>';
@@ -37002,7 +37101,7 @@ var jumpBtn = el('qtJumpBtn');
     delete map[detailDate];
     writeAll(map);
     toast('묵상 기록을 삭제했습니다');
-    if (detailDate === todayIso() && inputEl) inputEl.value = '';
+    if (detailDate === todayIso() && inputEl) { inputEl.value = ''; clearDraft(); }
     renderList();
    }
    return null;
@@ -37055,7 +37154,7 @@ var jumpBtn = el('qtJumpBtn');
  function init() {
   renderTodayMeta();
   loadTodayIntoInput();
-  if (inputEl) inputEl.addEventListener('input', function () { renderTodayMeta(); });
+  if (inputEl) { inputEl.addEventListener('input', function () { renderTodayMeta(); writeDraft(); }); inputEl.addEventListener('change', writeDraft); }
   if (saveBtn) saveBtn.addEventListener('click', function (e) { e.preventDefault(); saveToday(); });
   if (shareBtn) shareBtn.addEventListener('click', function (e) { e.preventDefault(); shareToday(); });
   if (histBtn) histBtn.addEventListener('click', function (e) { e.preventDefault(); openHistory(); });
@@ -37106,6 +37205,7 @@ var jumpBtn = el('qtJumpBtn');
     var y = Math.round((window.scrollY || window.pageYOffset || 0) + c.getBoundingClientRect().top - _pt67 - 8);
     window.scrollTo(0, Math.max(0, y));
    } catch (e) {}
+   try { applyDraft(); } catch (e) {}
    if (inputEl) focusJournalInput();
    else { try { c.focus({ preventScroll: true }); } catch (e) { try { c.focus(); } catch (er) {} } }
   };
@@ -37114,6 +37214,8 @@ var jumpBtn = el('qtJumpBtn');
   setTimeout(go, 60);
   return true;
  };
+
+ window.__b67JournalClearDraft = clearDraft;   /* 157판 (#33786) — 말씀 넣기/빼기처럼 프로그램이 입력 칸과 저장소를 함께 바꾼 뒤 초안 정리 */
 
  window.__b67Journal = {
   KEY: KEY,
@@ -37135,6 +37237,12 @@ var jumpBtn = el('qtJumpBtn');
   cursorPos: journalCursorPos,
   focusInput: focusJournalInput,
   loadToday: loadTodayIntoInput,
+  draftKey: DRAFT_KEY,
+  readDraft: readDraft,
+  writeDraft: writeDraft,
+  clearDraft: clearDraft,
+  applyDraft: applyDraft,
+  draft: function () { return readDraft(); },
   saveTodaySilent: function () { return saveTodayToStorage(false); },
   input: function () { return inputEl; },
   refresh: renderTodayMeta
@@ -39474,7 +39582,7 @@ dialog.b33-color-dialog .b33c-apply{
   map[iso] = b143entry;
   if (!writeMap(map)) return false;
   var inp = el('qtJournalInput');
-  if (inp) inp.value = out;
+  if (inp) inp.value = out; try{ if(window.__b67JournalClearDraft) window.__b67JournalClearDraft(); }catch(e){}
   refreshQtMeta();   /* 145판 — 카드 참조 라벨 갱신 */
   return true;
  }
@@ -39647,7 +39755,7 @@ dialog.b33-color-dialog .b33c-apply{
   else map[iso] = { date: iso, ref: todayRefText(prev), text: out, updatedAt: Date.now() };
   if (!writeMap(map)) return false;
   var inp = el('qtJournalInput');
-  if (inp) inp.value = out;
+  if (inp) inp.value = out; try{ if(window.__b67JournalClearDraft) window.__b67JournalClearDraft(); }catch(e){}
   state = 'idle'; doneSig = ''; lastInsertedKeys = [];
   syncBarButton();
   refreshQtMeta();   /* 145판 — 카드 참조 라벨 갱신 */
@@ -39821,7 +39929,7 @@ dialog.b33-color-dialog .b33c-apply{
   if (prev && Number(prev.sharedAt) > 0) entry.sharedAt = Number(prev.sharedAt);
   map[iso] = entry;
   if (!writeMap(map)) return false;
-  var inp = el('qtJournalInput'); if (inp) inp.value = out;
+  var inp = el('qtJournalInput'); if (inp) inp.value = out; try{ if(window.__b67JournalClearDraft) window.__b67JournalClearDraft(); }catch(e){}
   return 'ok';
  }
  function confirmVersePopAdd(){
@@ -56666,8 +56774,7 @@ dialog#qtHistoryDialog.b117-hist-detail #b117HistPop{
       (e.ref?'<span class="qt-hist-ref">'+esc(e.ref)+'</span>':'')+
      '</span><span class="qt-hist-prev">'+esc(prev)+'</span></button>'+
      '<div class="b147-hist-acts">'+
-     '<button type="button" class="qt-btn b147-hist-share" data-b147-qt-text="'+esc(e.date)+'">공유</button>'+
-     '<button type="button" class="qt-btn qt-share b147-hist-send" data-b147-qt-send="'+esc(e.date)+'">이 기록만 보내기</button>'+
+     '<button type="button" class="qt-btn b147-hist-share" data-b147-qt-text="'+esc(e.date)+'">공유</button>'+   /* 157판 (#33874) — 이 기록만 보내기 제거 */
      '</div></div>';
    });
    html+="</div></div>";
@@ -63033,6 +63140,34 @@ dialog#b139DeleteDialog::backdrop{background:rgba(20,37,31,.62)!important}
  window.__b139={
   installed:true, version:VERSION,
   stopNow:function(reason){ try{ stopAudioSession('듣기를 정지했습니다.', {timer:true, clear:true, why:reason||'back'}); }catch(e){} },   /* 156판 (#33481) — 뒤로 가기·닫기 강제 정지 */
+  /* 157판 (#33741) — 메모리 [이동] 의 오디오팩 일시정지 복원: 그 장을 sec 초 자리에 불러와 '일시정지 대기'(자동 재생 없음).
+     ▶ 를 누르면 resumeAudio → startPlayback 이 그 초(seekOnLoad)부터 이어 재생합니다. */
+  restorePaused:function(o){
+   try{
+    o=o||{};
+    var b=Number(o.b)||currentBook(), c=Number(o.c)||currentChapter();
+    var sec=Math.max(0,Number(o.sec)||0);
+    if(!audioAvailable(b,c)) return Promise.resolve(false);
+    if(S.active||S.running) stopAudioSession('듣기를 정지했습니다.', {timer:false, clear:false});
+    return beginChapter(b, c, sec, {keepPaused:true, render:false, continuous:false}).then(function(ok){
+     if(!ok) return false;
+     try{
+      var idx=verseIndexAt(sec);
+      S.index=idx; S.pendingVerse=0;
+      clearHighlight();
+      var row=null;
+      if(idx>=0&&S.meta&&S.meta.verses[idx]) row=rowForVerse(S.meta.verses[idx].verse);
+      if(!row){ var vv=Number(o.v)||0; if(vv>0) row=rowForVerse(vv); }
+      if(row) markSpeaking(row);
+      if(S.audio&&S.audio.readyState>=1){ try{ S.audio.playbackRate=rateNow(); }catch(e){} }
+      S.paused=true; syncButtons(); updateBadge(); updateMediaSessionState();
+      setStatus('일시정지했습니다. 이어 듣기를 누르면 계속됩니다.');
+      window.__b139.lastRestore={b:b,c:c,sec:sec,index:idx,at:Date.now()};
+     }catch(e){}
+     return true;
+    });
+   }catch(e){ return Promise.resolve(false); }
+  },
   dbName:DB_NAME, stores:['packs','files'],
   ready:null,
   unzipAll:unzipAll,
@@ -63610,7 +63745,7 @@ dialog#audioPackModal:focus{outline:none!important}
  }
 
  window.__b140={
-  installed:true, version:'156판 (v128)',
+  installed:true, version:'157판 (v129)',
   openModal:openModal, closeModal:closeModal,
   render:renderAll, filter:applyFilter,
   packsNow:packsNow
@@ -63999,7 +64134,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b143) return;
- window.__b143={installed:false,version:'156판 (v128)'};
+ window.__b143={installed:false,version:'157판 (v129)'};
 
  var RANGE_KEY='globalBibleTtsRangeV1';
  var SCOPES=['chapter','book','all'];
@@ -64528,7 +64663,7 @@ dialog#audioPackModal:focus{outline:none!important}
 (function(){
  'use strict';
  if(window.__b144) return;
- window.__b144={installed:false, version:'156판 (v128)', pruned:0, shared:0};
+ window.__b144={installed:false, version:'157판 (v129)', pruned:0, shared:0};
 
  function $(id){ return document.getElementById(id); }
  var APP_URL='https://duknil.github.io/global-bible/';
@@ -67205,6 +67340,41 @@ html.ipc-gesture #verses *{ visibility: hidden !important; opacity: 0 !important
 /* ③ 넘김 판 clip 은 늘 #verses 경계 inset 하나 — 밴드 확장 없음(JS ipcClip156) */
 /* ══ v156 끝 ══ */
 </style>
+<style id="book157-style">
+/* ── 157판 (v129 · 2026-12-30) — 메모리 듣기 표시 배지 + (경건의 시간 초안은 코드만) ──
+   사용자 #33724 · #33741: 메모리 슬롯에 보던 정밀 스크롤 위치와 듣기 상태(일시정지로 복원)를 함께 저장.
+   저장된 듣기 상태가 있는 슬롯에는 작은 🎧 배지를 제목 줄 오른쪽, [이동] 단추 왼쪽에 붙입니다.
+   크기·여백은 151판 메모리 한 줄 압축 규칙(.mem-ref 말줄임·.mem-btn 30px)을 그대로 따릅니다. */
+
+/* ══ ① 메모리 슬롯 — 듣기 상태 포함 배지 ══ */
+#memoryDialog .mem-listen{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  height:20px!important;
+  min-height:20px!important;
+  max-height:20px!important;
+  padding:0 5px!important;
+  margin:0!important;
+  border-radius:7px!important;
+  border:1px solid #C9DDD1!important;
+  background:#E4EFE8!important;
+  color:#2E5B4A!important;
+  font-size:11px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+  box-sizing:border-box!important;
+  letter-spacing:-.2px!important;
+  text-decoration:none!important;
+}
+#memoryDialog .mem-slot.is-latest .mem-listen{
+  background:#FFE9A6!important;
+  border-color:#E7C25C!important;
+  color:#6B4A05!important;
+}
+/* ══ v157 끝 ══ */
+</style>
 <script id="book149-js">
 /* ── 149판 — 본문 노란 진도 박스(#readTodayBar) [묵상기록] 단추 ↔ 오늘의 경건의 시간 상태 연동 (#30400)
    오늘 날짜 경건의 시간 묵상 기록(localStorage globalBibleQtJournalV1)이 저장되었거나(본문 있음)
@@ -67492,7 +67662,7 @@ html.ipc-gesture #verses *{ visibility: hidden !important; opacity: 0 !important
  function boot(){ try{ bind(); }catch(e){} window.__b147Qt.installed=true; }
 
  window.__b147Qt={
-  installed:false, version:'156판 (v128)', fileType:QT_TYPE,
+  installed:false, version:'157판 (v129)', fileType:QT_TYPE,
   sendDate:sendDate, shareTextDate:shareTextDate, receiveFile:receiveFile, importObj:importObj,
   buildPayload:buildPayloadFor, payloadText:payloadText, fileName:fileNameOf,
   lastSend:null, lastSent:null, shared:0, sharedText:0
@@ -67510,7 +67680,7 @@ html.ipc-gesture #verses *{ visibility: hidden !important; opacity: 0 !important
 (function(){
  'use strict';
  if(window.__b153) return;
- window.__b153={installed:true, version:'156판 (v128)', synced:0, restore:'sync-render'};
+ window.__b153={installed:true, version:'157판 (v129)', synced:0, restore:'sync-render'};
  var verses=document.getElementById('verses');
  if(!verses) return;
  function sync(){
@@ -67634,7 +67804,7 @@ html.ipc-gesture #verses *{ visibility: hidden !important; opacity: 0 !important
    return (window.__b40MemoryState&&typeof window.__b40MemoryState.latest!=='undefined')?window.__b40MemoryState.latest:null;
   }catch(e){ return null; }
  };
- window.__b154={installed:false, version:'156판 (v128)', restore:'sync-sel-paint'};
+ window.__b154={installed:false, version:'157판 (v129)', restore:'sync-sel-paint'};
  /* 처음 그려 둔 #verses(본문 스크립트가 먼저 그림)도 같은 함수로 한 번 맞춥니다. */
  try{ var vs=document.getElementById('verses'); if(vs) selPaint(vs); }catch(e){}
  window.__b154.installed=true;
@@ -68344,7 +68514,7 @@ html.ipc-gesture #verses *{ visibility: hidden !important; opacity: 0 !important
 
  /* ── 검사용 창구 ───────────────────────────────────────────────────────────── */
  window.__b155Bgm={
-  installed:false, version:'156판 (v128)',
+  installed:false, version:'157판 (v129)',
   DB_NAME:DB_NAME, STORE:STORE,
   KEYS:{enabled:ENABLE_KEY, volume:VOLUME_KEY, selected:SEL_KEY},
   DEFAULT_VOLUME:DEFAULT_VOLUME, MAX_VOLUME:MAX_VOLUME, CURVE_EXP:CURVE_EXP,
@@ -68385,7 +68555,7 @@ html.ipc-gesture #verses *{ visibility: hidden !important; opacity: 0 !important
 
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
  else boot();
- window.__b155={installed:true, version:'156판 (v128)'};
+ window.__b155={installed:true, version:'157판 (v129)'};
  window.__b155Bgm.installed=true;
 })();
 </script>
@@ -68453,7 +68623,7 @@ html.ipc-gesture #verses *{ visibility: hidden !important; opacity: 0 !important
 
  window.__b156StopEngines=stopEngines;
  window.__b156CloseListening=closeListening;
- window.__b156={installed:true, version:'156판 (v128)',
+ window.__b156={installed:true, version:'157판 (v129)',
   listeningClosed:function(){ return !!window.__b156ListeningClosed; },
   listeningActive:listeningActive,
   resumeKey:function(){ try{ return localStorage.getItem('globalBibleTtsResumeV1'); }catch(e){ return null; } },
@@ -68461,6 +68631,232 @@ html.ipc-gesture #verses *{ visibility: hidden !important; opacity: 0 !important
   lastClose:null,
   /* 선택박스 단일 좌표계 검사용 — 지금 선택 절의 ::before 고리 */
   ringOf:function(row){ try{ var c=getComputedStyle(row,'::before'); return {content:c.content, top:c.top, bottom:c.bottom, sh:c.boxShadow}; }catch(e){ return null; } }
+ };
+})();
+</script>
+<script id="book157-js">/* ── 157판 (v129 · 2026-12-30) — 156판 기능 그대로 +
+   ① 메모리 슬롯: 보던 정밀 스크롤 위치(offsetPx) + 듣기 상태(일시정지로 복원) 저장·복원 (#33724 · #33741)
+      · 저장(save): currentPosition() 의 offsetPx · 지금 듣고(재생/일시정지) 있으면 listen 객체
+        {active:true, mode:'audio'|'tts', b, c, v, sec, rate, scope, loop, repeatMode, translation,
+         translationName, audioPackKey, paused, at} — 듣기가 꺼져 있으면 listen:null.
+      · [이동](goTo): offsetPx 로 보던 높이 그대로 맞춘 뒤, listen.active 이면 하단 듣기 바를
+        저장한 모드(오디오팩/TTS) · 절 · 초(sec) · 배속 · 반복 범위 그대로 '일시정지' 준비(자동 재생 없음).
+        ▶ 를 누르면 그 절(그 초)부터 이어 재생합니다.
+      · 156판 뒤로 가기 듣기 닫기(__b156ListeningClosed)와 맞물림 — 복원 직후 다시 시작하지 않고,
+        뒤로 가기로 닫으면 기존과 똑같이 깨끗이 정지 + 이어듣기 저장 삭제.
+   ② 경건의 시간 묵상 기록 초안 유지 (#33786) — journal 스크립트의 globalBibleQtDraftV1 를
+      묵상노트 탭을 열 때·앱을 다시 열 때 자동으로 되살립니다(저장/명시적 삭제 때만 비움).
+   ③ 검사용: window.__b157 · __b157ListenSnapshot · __b157RestoreListen · __b157TtsRestore · __b139.restorePaused */
+(function(){
+ 'use strict';
+ if(window.__b157) return;
+
+ function $(id){ return document.getElementById(id); }
+
+ function num(x, d){ x=Number(x); return isFinite(x)?x:d; }
+ function round2(x){ return Math.round(Number(x)*100)/100; }
+
+ function currentTranslationSafe(){
+  try{ if(window.__b40MemoryState&&typeof window.__b40MemoryState.translation==='function') return window.__b40MemoryState.translation(); }catch(e){}
+  try{
+   var sel=$('translation'), id='KRV', name='';
+   if(sel&&sel.value) id=sel.value;
+   if(typeof getTranslationName==='function') name=getTranslationName(id)||'';
+   if(!name&&sel&&sel.options){ for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===id){ name=String(sel.options[i].textContent||'').trim(); break; } } }
+   if(!name) name=(id==='KRV_OLD'?'개역한글':'개역개정');
+   return {id:id,name:name};
+  }catch(e){ return {id:'KRV',name:''}; }
+ }
+
+ function currentRateSafe(){
+  try{ if(window.__b143Speed&&typeof window.__b143Speed.get==='function'){ var v=Number(window.__b143Speed.get()); if(isFinite(v)&&v>0) return v; } }catch(e){}
+  try{ var inp=$('bibleTtsRate'); var w=inp?parseFloat(inp.value):1; if(isFinite(w)&&w>0) return w; }catch(e){}
+  return 1;
+ }
+
+ function currentRangeSafe(){
+  try{ if(window.__b143Listen&&typeof window.__b143Listen.get==='function'){ var g=window.__b143Listen.get(); if(g&&g.scope) return {scope:g.scope, loop:!!g.loop}; } }catch(e){}
+  return {scope:'chapter', loop:false};
+ }
+
+ /* 4단계 예전 이름(한번듣기 · 장반복 · 성경반복 · 연속듣기)을 현재 키(scope+loop)와 함께 적습니다. */
+ function repeatModeOf(r){
+  var sc=r.scope, lo=!!r.loop;
+  if(sc==='chapter') return lo?'chapter':'once';
+  if(sc==='book') return lo?'bible':'book_once';
+  if(sc==='all') return lo?'all_loop':'continuous';
+  return 'once';
+ }
+
+ /* ── ① 저장할 듣기 상태 한 벌 (듣고 있거나 일시정지 중일 때만) ─────────────────── */
+ window.__b157ListenSnapshot=function(){
+  try{
+   var tr=currentTranslationSafe();
+   var rate=round2(currentRateSafe());
+   var rg=currentRangeSafe();
+   var ps=null;
+   try{ ps=(window.__b139&&typeof window.__b139.state==='function')?window.__b139.state():null; }catch(e){}
+   if(ps&&ps.active&&ps.running){
+    var pk=null;
+    try{ var ai=window.__b139.availInfo(ps.bookIndex,ps.chapter); if(ai&&ai.packKey) pk=ai.packKey; }catch(e){}
+    if(!pk){ try{ pk=(window.__b139.packs&&window.__b139.packs()&&window.__b139.packFor)?window.__b139.packKeyOf(window.__b139.packFor(ps.bookIndex)):null; }catch(e){} }
+    var sec=Number(ps.currentTime);
+    if(!isFinite(sec)||sec<0) sec=0;
+    var pv=Number(ps.verse);
+    if(!(pv>0)) pv=1;
+    return {active:true, mode:'audio', b:Number(ps.bookIndex)||1, c:Number(ps.chapter)||1, v:pv,
+            sec:round2(sec), rate:rate, scope:rg.scope, loop:!!rg.loop, repeatMode:repeatModeOf(rg),
+            translation:tr.id, translationName:tr.name, audioPackKey:pk, paused:!!ps.paused, at:Date.now()};
+   }
+   var ts=null;
+   try{ ts=(typeof window.__b144TtsState==='function')?window.__b144TtsState():null; }catch(e){}
+   if(ts&&ts.running){
+    var b=1, c=1, v=1, key=null;
+    try{ var row=document.querySelector('#verses .verse.tts-speaking'); if(row&&row.dataset&&row.dataset.verseKey) key=row.dataset.verseKey; }catch(e){}
+    if(key){
+     var p=String(key).split(':');
+     b=Number(p[0])||1; c=Number(p[1])||1; v=Number(p[2])||1;
+    }else{
+     var bk=$('book'), ch=$('chapter');
+     b=Number(bk&&bk.value)||1; c=Number(ch&&ch.value)||1; v=1;
+    }
+    return {active:true, mode:'tts', b:b, c:c, v:v, sec:0, rate:rate, scope:rg.scope, loop:!!rg.loop,
+            repeatMode:repeatModeOf(rg), translation:tr.id, translationName:tr.name, paused:!!ts.paused, at:Date.now()};
+   }
+  }catch(e){}
+  return null;
+ };
+
+ /* ── ② [이동] 뒤 듣기 상태 복원 (항상 '일시정지'로 — 자동 재생 절대 없음) ─────────── */
+ function restoreTts(L, out){
+  try{
+   if(window.__b139&&typeof window.__b139.setMode==='function') window.__b139.setMode('phone');
+   if(window.__b142&&typeof window.__b142.selectAudioMode==='function') window.__b142.selectAudioMode('phone');
+  }catch(e){}
+  var ok=false;
+  try{ ok=!!(typeof window.__b157TtsRestore==='function'&&window.__b157TtsRestore({b:L.b,c:L.c,v:L.v,rate:L.rate})); }catch(e){ ok=false; }
+  if(ok){ out.engine='tts'; out.done=true; }
+  return ok;
+ }
+
+ function restoreAudio(L, out){
+  try{
+   if(window.__b139&&typeof window.__b139.setMode==='function') window.__b139.setMode('pack');
+   if(window.__b142&&typeof window.__b142.selectAudioMode==='function') window.__b142.selectAudioMode('pack');
+  }catch(e){}
+  var p=null;
+  try{ p=(window.__b139&&typeof window.__b139.restorePaused==='function')?window.__b139.restorePaused({b:L.b,c:L.c,v:L.v,sec:L.sec}):null; }catch(e){ p=null; }
+  if(!p||typeof p.then!=='function'){
+   /* 오디오팩을 쓸 수 없음(팩 삭제 등) → 저장해 둔 절로 휴대폰 음성(TTS) 일시정지 복원 */
+   out.fallback='tts';
+   var r=restoreTts(L, out);
+   if(r) out.restoredBy='tts-fallback';
+   return Promise.resolve(!!r);
+  }
+  return p.then(function(ok){
+   if(ok){ out.engine='pack'; out.done=true; return true; }
+   out.fallback='tts';
+   var r=restoreTts(L, out);
+   if(r) out.restoredBy='tts-fallback';
+   return !!r;
+  }, function(){
+   out.fallback='tts';
+   var r=restoreTts(L, out);
+   if(r) out.restoredBy='tts-fallback';
+   return !!r;
+  });
+ }
+
+ window.__b157RestoreListen=function(L, slot){
+  var out={called:true, mode:(L&&L.mode)||null, done:false, skipped:null, fallback:null, at:Date.now()};
+  window.__b157.lastRestore=out;
+  try{
+   if(!L||!L.active){ out.skipped='inactive'; return Promise.resolve(false); }
+   /* 듣던 책·장은 슬롯 본문과 같은 장일 때만 복원합니다(다른 장이면 저장된 본문 자리를 지키고 듣기는 건드리지 않음). */
+   if(!slot||Number(slot.b)!==Number(L.b)||Number(slot.c)!==Number(L.c)){ out.skipped='chapter-mismatch'; return Promise.resolve(false); }
+   /* 지금 듣고 있던 세션이 있으면 닫기와 똑같이 정리(엔진 정지 · 이어듣기 저장 삭제)한 뒤 다시 준비 */
+   var ts=null, ps=null;
+   try{ ts=(typeof window.__b144TtsState==='function')?window.__b144TtsState():null; }catch(e){}
+   try{ ps=(window.__b139&&typeof window.__b139.state==='function')?window.__b139.state():null; }catch(e){}
+   if((ts&&ts.running)||(ps&&ps.active&&ps.running)){
+    try{ if(typeof window.__b156CloseListening==='function') window.__b156CloseListening('memory-restore'); }catch(e){}
+   }
+   /* b41 이어듣기 준비 바(다시 열었을 때 뜨는 준비 상태)는 메모리 복원이 앞섭니다 — 비웁니다. */
+   try{ if(window.__b41ResumeState&&typeof window.__b41ResumeState.clear==='function') window.__b41ResumeState.clear('memory-restore'); }catch(e){}
+   try{ localStorage.removeItem('globalBibleTtsResumeV1'); }catch(e){}
+   try{ sessionStorage.removeItem('globalBibleTtsResumeV1'); }catch(e){}
+   /* 반복 범위(현재장/현재성경/전체) × 반복(켜짐/꺼짐) */
+   try{
+    var sc=L.scope, lo=!!L.loop;
+    if(sc!=='chapter'&&sc!=='book'&&sc!=='all'){
+     var m=String(L.repeatMode||'once');
+     if(m==='chapter'||m==='chap'){ sc='chapter'; lo=true; }
+     else if(m==='bible'||m==='book'){ sc='book'; lo=true; }
+     else if(m==='continuous'||m==='cont'){ sc='all'; lo=false; }
+     else if(m==='book_once'){ sc='book'; lo=false; }
+     else if(m==='all_loop'){ sc='all'; lo=true; }
+     else { sc='chapter'; lo=false; }
+    }
+    if(window.__b143Listen&&typeof window.__b143Listen.setScope==='function'){
+     window.__b143Listen.setScope(sc, true);
+     window.__b143Listen.setLoop(lo, true);
+    }
+   }catch(e){}
+   /* 배속 */
+   try{
+    var rv=Number(L.rate);
+    if(isFinite(rv)&&rv>0){
+     if(window.__b143Speed&&typeof window.__b143Speed.set==='function') window.__b143Speed.set(rv);
+     else{ var ri=$('bibleTtsRate'); if(ri){ ri.value=String(rv); ri.dispatchEvent(new Event('input',{bubbles:true})); ri.dispatchEvent(new Event('change',{bubbles:true})); } }
+    }
+   }catch(e){}
+   out.rate=round2(currentRateSafe());
+   out.range=currentRangeSafe();
+   if(L.mode==='audio') return restoreAudio(L, out);
+   var ok=restoreTts(L, out);
+   return Promise.resolve(!!ok);
+  }catch(e){ out.error=String((e&&e.message)||e); return Promise.resolve(false); }
+ };
+
+ /* ── ③ 경건의 시간 묵상 기록 초안 — 묵상노트 탭을 열 때마다 되살림(안전망) ────────── */
+ function qtRestore(){
+  try{ var j=window.__b67Journal; if(j&&typeof j.applyDraft==='function') return j.applyDraft(); }catch(e){}
+  return false;
+ }
+ window.__b157QtRestore=qtRestore;
+ (function(){
+  if(window.__b157QtWatch) return;
+  window.__b157QtWatch=true;
+  var savedEl=$('saved');
+  if(savedEl&&window.MutationObserver){
+   try{
+    new MutationObserver(function(){
+     if(!savedEl.classList.contains('hidden')){ qtRestore(); }
+    }).observe(savedEl,{attributes:true,attributeFilter:['class']});
+   }catch(e){}
+  }
+  try{
+   document.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    if(t.closest('.tab[data-tab="saved"], #readTodayBar .rtb-journal, #fpJournalBtn, #qtJournalCard, #b35SavedClose')){
+     setTimeout(qtRestore,0); setTimeout(qtRestore,90);
+    }
+   }, true);
+  }catch(e){}
+  try{ window.addEventListener('pageshow', function(){ setTimeout(qtRestore,0); }); }catch(e){}
+  try{ document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(qtRestore,0); }); }catch(e){}
+  try{ window.addEventListener('load', function(){ setTimeout(qtRestore,0); setTimeout(qtRestore,320); }); }catch(e){}
+ })();
+
+ window.__b157={
+  installed:true, version:'157판 (v129)',
+  listenSnapshot:window.__b157ListenSnapshot,
+  restoreListen:window.__b157RestoreListen,
+  restoreTts:function(L){ var out={mode:'tts'}; return restoreTts(L||{},out); },
+  restoreAudio:restoreAudio,
+  qtRestore:qtRestore,
+  draftKey:'globalBibleQtDraftV1',
+  lastRestore:null
  };
 })();
 </script>
