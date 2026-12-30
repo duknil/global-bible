@@ -815,10 +815,15 @@
  * v131 → v132 로 올렸습니다 — 160판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 161판(경건의 시간 확인 창 [연도][월] 고르기 · 표의 요일(1(금)~31(일))로 (연도, 월) 자동 맞춤 ·
+ * 요일이 어긋나면 안내 · [적용] 저장 확인 창 "YYYY년 M월로 저장하겠습니다.")에서
+ * v132 → v133 로 올렸습니다 — 161판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v132';
+const CACHE = 'global-bible-pwa-v133';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
