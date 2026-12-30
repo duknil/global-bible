@@ -805,10 +805,15 @@
  *     다음 판부터는 index.html · sw.js 두 파일만 올려도 data/ 를 다시 받지 않습니다.
  *   · install 에서 data/ 파일을 미리 받아 두어(이미 받은 파일은 건너뜀) 설치 뒤에는 망이 없어도 그대로 열립니다.
  *   · 화면이 나중에 필요할 때 부르는 data/ 요청(사전·엑셀·축하·다른 본문)도 이 캐시에서 먼저 내줍니다.
+ * 159판(2.5초 하얀 화면 제거 — b127-fontwait·b131-bootwait 의 body opacity:0 규칙 삭제 · 글씨체는
+ * font-display:swap 으로 기다리지 않고 뒤에서 받기 · book131 문은 글씨체를 기다리지 않음)에서
+ * v130 → v131 로 올렸습니다 — 159판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v130';
+const CACHE = 'global-bible-pwa-v131';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
