@@ -810,10 +810,15 @@
  * v130 → v131 로 올렸습니다 — 159판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 160판(경건의 시간 엑셀(.xlsx/.xls)·작은 표 사진 OCR 개선 · [복사]→주황 '묵상' 알약 · 묵상 창 [복사] ·
+ * 업로드·설정 초기화 빨간 3D · 파일 추가 주황 3D · 배경 음량 ◀▶ · 설정 초기화 확인 창)에서
+ * v131 → v132 로 올렸습니다 — 160판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v131';
+const CACHE = 'global-bible-pwa-v132';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
