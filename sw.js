@@ -820,10 +820,15 @@
  * v132 → v133 로 올렸습니다 — 161판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 162판(묵상노트 통일 개편 — 첫화면 [묵상노트] 탭 연두색 3D + 두 줄(경건의 시간) · 선택절 [묵상] 창 제목
+ * '성경읽기 묵상기록' · 날짜 서브 · 성경읽기 묵상기록 카드 말씀 박스 제거 + [+ 말씀 넣기])에서
+ * v133 → v134 로 올렸습니다 — 162판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v133';
+const CACHE = 'global-bible-pwa-v134';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
