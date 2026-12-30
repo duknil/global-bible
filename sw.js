@@ -797,12 +797,46 @@
  * 157판(메모리 슬롯 — 보던 정밀 스크롤 위치(offsetPx) + 듣기 상태(일시정지로 복원 · 하단 듣기 바 · 배속 · 반복 범위) 저장·복원 ·
  * 슬롯 🎧 배지 · 경건의 시간 묵상 기록 초안 유지 globalBibleQtDraftV1)에서
  * v128 → v129 로 올렸습니다 — 157판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ * 158판(2번 큰 다이어트 — index.html 16.2MB → 2.1MB)에서 v129 → v130 으로 올렸습니다.
+ *   · 큰 정적 데이터를 data/ 로 나눴습니다 — data/bible-krv.js · data/bible-krv-old.js(성경 본문 두 벌) ·
+ *     data/book-intros.js(66권 소개) · data/people.js(인물) · data/dict.json(단어 사전) · data/xlsx.js(엑셀) ·
+ *     data/celebration-video.txt · data/celebration-assets.css(축하 영상).
+ *   · data/ 는 '영구 데이터 캐시(global-bible-data-v1)' 에 담습니다 — 판이 올라가도 지우지 않아,
+ *     다음 판부터는 index.html · sw.js 두 파일만 올려도 data/ 를 다시 받지 않습니다.
+ *   · install 에서 data/ 파일을 미리 받아 두어(이미 받은 파일은 건너뜀) 설치 뒤에는 망이 없어도 그대로 열립니다.
+ *   · 화면이 나중에 필요할 때 부르는 data/ 요청(사전·엑셀·축하·다른 본문)도 이 캐시에서 먼저 내줍니다.
  */
 
 
-const CACHE = 'global-bible-pwa-v129';
+const CACHE = 'global-bible-pwa-v130';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
+/* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
+   성경 본문 두 벌·66권 소개·인물·단어 사전·엑셀 라이브러리·축하 영상처럼 '내용이 거의 안 바뀌는'
+   큰 파일은 이 캐시에 담고, 판이 올라가도(activate) 지우지 않습니다.
+   → 다음 판부터는 index.html · sw.js 두 파일만 올리면 됩니다(데이터는 기기에 그대로).
+   데이터 내용 자체를 새로 낼 때만 DATA_CACHE 이름을 올리세요(v1 → v2). */
+const DATA_CACHE = 'global-bible-data-v1';
+/* install 에서 미리 받아 둘 data/ — 첫 부팅에 바로 쓰는 소개·인물과, 버튼을 눌렀을 때 쓰는 사전·엑셀·축하.
+   성경 본문 두 벌(data/bible-krv*.js)은 여기 넣지 않습니다 — 화면이 부팅하며 현재 번역본 한 벌만 받고
+   나머지 한 벌은 첫 본문이 뜬 뒤 조용히 받아 두므로(fetch 에서 이 캐시에 담김), 설치 때 또 받으면
+   같은 파일을 두 번 받게 됩니다. */
+const DATA_FILES = [
+  './data/book-intros.js',
+  './data/people.js',
+  './data/dict.json',
+  './data/xlsx.js',
+  './data/celebration-video.txt',
+  './data/celebration-assets.css'
+];
+
+/* data/ 요청인지 — 이 앱 폴더의 ./data/ 아래 파일만 */
+function isDataFile(url) {
+  if (url.origin !== self.location.origin) return false;
+  const base = new URL('./data/', self.location).pathname;
+  if (url.pathname.indexOf(base) !== 0) return false;
+  return /\.(?:js|json|txt|css|woff2?|png|webp|mp3|mp4|wasm)$/i.test(url.pathname);
+}
 const CACHE_PREFIX = 'global-bible-';          // 이 앱이 만든 캐시만 골라 지웁니다
 const SHELL = './index.html';                  // 오프라인 성경 본문(이 한 파일에 다 들어 있음)
 
@@ -898,6 +932,20 @@ self.addEventListener('install', (event) => {
       }
     }));
 
+    /* 158판 — data/ 는 영구 데이터 캐시에 미리 받아 둡니다.
+       이미 받아 둔 파일은 건너뛰므로, 다음 판(껍데기만 바뀐 판)에서는 새로 받지 않습니다. */
+    try {
+      const dataCache = await caches.open(DATA_CACHE);
+      await Promise.all(DATA_FILES.map(async (path) => {
+        try {
+          const have = await dataCache.match(new URL(path, self.location).href, { ignoreSearch: true });
+          if (have) return;
+          const res = await fetch(new Request(path, { cache: 'reload' }));
+          if (res && res.ok && res.type === 'basic') await dataCache.put(new URL(path, self.location).href, res);
+        } catch (err) { /* 한 파일이 빠져도 설치는 끝까지 */ }
+      }));
+    } catch (err) { /* 데이터 캐시 실패도 설치를 막지 않음 */ }
+
     /* 51판 — 새 판 알림 창이 물어본 뒤에 바꿉니다.
        · 이미 활성 워커가 있는 기기(설치해 쓰던 앱) — 여기서 skipWaiting 하지 않고
          waiting 에 서서, 화면이 보낸 'SKIP_WAITING' 메시지를 기다립니다.
@@ -913,7 +961,7 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE && key !== FONT_CACHE && key !== SQL_CACHE)
+        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE && key !== FONT_CACHE && key !== SQL_CACHE && key !== DATA_CACHE)
         .map(async (key) => {
           /* 130판 — 옛 껍데기 캐시에 들어 있던 CDN 글씨체는 지우기 전에 영구 글씨체 캐시로 옮깁니다 */
           try {
@@ -1032,6 +1080,25 @@ self.addEventListener('fetch', (event) => {
   }
   if (req.headers.has('Range')) return;                    // 미디어 부분 요청은 그대로
 
+  /* 158판 — data/ 는 영구 데이터 캐시에서 먼저 내줍니다(망이 없어도, 판이 올라가도 그대로). */
+  if (isDataFile(url)) {
+    event.respondWith((async () => {
+      try {
+        const dataCache = await caches.open(DATA_CACHE);
+        const hit = await dataCache.match(url.href, { ignoreSearch: true });
+        if (hit) return hit;
+        const res = await fetch(req);
+        if (res && res.ok && res.type === 'basic') {
+          try { await dataCache.put(url.href, res.clone()); } catch (err) { /* 저장 실패는 무시 */ }
+        }
+        return res;
+      } catch (err) {
+        return new Response('', { status: 504, statusText: 'Offline' });
+      }
+    })());
+    return;
+  }
+
   const isNavigation = req.mode === 'navigate';
   const key = isNavigation ? SHELL : req;                  // 화면 이동은 늘 이 한 파일
   const target = isNavigation ? SHELL : req.url;
@@ -1099,7 +1166,7 @@ self.addEventListener('message', (event) => {
   const data = event.data;
   if (data === 'SKIP_WAITING' || (data && data.type === 'SKIP_WAITING')) self.skipWaiting();
   if (data === 'VERSION' || (data && data.type === 'VERSION')) {
-    const reply = { type: 'VERSION', cache: CACHE, fontCache: FONT_CACHE };
+    const reply = { type: 'VERSION', cache: CACHE, fontCache: FONT_CACHE, dataCache: DATA_CACHE };
     if (event.source) event.source.postMessage(reply);
     if (event.ports && event.ports[0]) event.ports[0].postMessage(reply);
   }
