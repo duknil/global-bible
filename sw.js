@@ -829,10 +829,15 @@
  * v134 → v135 로 올렸습니다 — 163판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 164판(2독 진도율 순차 활성 — 1독이 끝나기 전에는 2독 박스를 회색 대기로 잠금 · 진도율 100%·완료 체크면
+ * 진도율 박스 전체 빨간 계열 3D · 완료 체크면 `완료` 글자 · 설정 > 휴대폰 음성 듣기 기본 목소리 박스+미리 듣기 한 줄)에서
+ * v135 → v136 으로 올렸습니다 — 164판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v135';
+const CACHE = 'global-bible-pwa-v136';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
