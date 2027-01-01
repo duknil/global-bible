@@ -866,10 +866,14 @@
  * v141 → v142 로 올렸습니다 — 170판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 171판(축하영상 한지 테두리 1겹 뚫린 종이로 수정 · OAT 약속·강조·개인 메타 글씨 딥다크)에서
+ * v142 → v143 로 올렸습니다 — 171판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v142';
+const CACHE = 'global-bible-pwa-v143';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
