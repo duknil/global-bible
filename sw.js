@@ -886,10 +886,14 @@
  * v146 → v147 로 올렸습니다 — 175판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 176판(중앙 사방 뚫림·벌어짐 축하영상 — #39366 · #39385 · 번역본 전환 맨 위 절 유지 #39408 · 하단 고정 바 압축과 가운데 [듣기] #39439 · 머리말 듣기 상태 동기화 #39451 · 경건의 시간 기록완료는 저장·공유 때만 #39473 · #39483 · 경건의 시간 범위 보존 #39504)에서
+ * v147 → v148 로 올렸습니다 — 176판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v147';
+const CACHE = 'global-bible-pwa-v148';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
