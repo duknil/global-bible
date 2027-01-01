@@ -855,10 +855,16 @@
  * v139 → v140 로 올렸습니다 — 168판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 169판(OAT [이전 OAT 보기] → 연도별 저장/열람 — localStorage gb_personal_oat_by_year_v1 연도당 1개 ·
+ * 약속 말씀 5개 칩 제거 → 구절 텍스트 나열 + 맨 끝 [보기] 버튼 1개(390·360 1줄) ·
+ * ★ Ministry `2. F. Power`)에서
+ * v140 → v141 로 올렸습니다 — 169판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v140';
+const CACHE = 'global-bible-pwa-v141';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
