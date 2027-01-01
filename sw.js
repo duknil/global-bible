@@ -849,10 +849,16 @@
  * v138 → v139 로 올렸습니다 — 167판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 168판(시안 2안 — OAT 저장 후 압축 보기: 제목 열 80px 로 당김(그리드 80px + 8px 간격) ·
+ * 개인 약속의 말씀과 모든 항목의 엔터(\n) 줄바꿈 그대로 유지(pre-wrap · ' · ' 치환 제거) ·
+ * 글을 입력·기록하는 작은 창(textarea · input · contenteditable) 내부 스크롤에는 사이드 바를 띄우지 않음)에서
+ * v139 → v140 로 올렸습니다 — 168판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v139';
+const CACHE = 'global-bible-pwa-v140';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
