@@ -839,10 +839,15 @@
  * v136 → v137 로 올렸습니다 — 165판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 166판(모든 창 공용 플로팅 사이드 스크롤 손잡이 — 연세이지 색 + 1안 모양(슬림 알약 캡슐 18×48 · 위아래 꺾쇠 · 얇은 세로 레일) ·
+ * `밑줄 자유` 중 숨김 · 삼성 브라우저 키보드 스크롤 막힘 근본 수정(interactive-widget=resizes-content + visualViewport 높이 보정))에서
+ * v137 → v138 로 올렸습니다 — 166판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v137';
+const CACHE = 'global-bible-pwa-v138';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
