@@ -902,10 +902,16 @@
  * v150 → v151 로 올렸습니다 — 179판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 180판(읽기표 창 단순 정리 — 확정 3차 시안 · 2차 연도·월 선택 팝업: 머리 '읽기표' · ◀ [ 2027년 1월 ▾ ] ▶ 한 줄 통합 바 ·
+ *   '연도 · 월 선택' 작은 팝업(◀ 2027년 ▶ + 1~12월 4×3) · 주황선 2개 · '성경 읽기' 제목 + [업로드 완료|해제]·1독·2독·신약추가·예외일 한 줄 ·
+ *   1독·2독 다시 누르면 해제 #40022 · #40074 · #40089 · #40100)에서
+ * v151 → v152 로 올렸습니다 — 180판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v151';
+const CACHE = 'global-bible-pwa-v152';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
