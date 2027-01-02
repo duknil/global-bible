@@ -908,10 +908,15 @@
  * v151 → v152 로 올렸습니다 — 180판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
  *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
  *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
+ * 181판(읽기표 머리줄 글씨 11.5px 복원 · [이전본문] 진한 보라 2px 3D 테두리 · 듣기 자동 스크롤 중에는 사이드 스크롤 바를
+ *   띄우지 않고 사용자 직접 터치·휠·드래그로 만진 뒤 1.5초 안의 scroll 에서만 보임 #40163 · #40202 · #40214)에서
+ * v152 → v153 로 올렸습니다 — 181판 껍데기(index.html)가 바뀌었으니(옛 껍데기 캐시는 activate 에서 지웁니다).
+ *   · data/ 영구 캐시(global-bible-data-v1)는 그대로 — data/ 8개는 158판과 바이트까지 같습니다.
+ *   · 글씨체 영구 캐시(global-bible-fonts-v1)도 그대로.
  */
 
 
-const CACHE = 'global-bible-pwa-v152';
+const CACHE = 'global-bible-pwa-v153';
 const FONT_CACHE = 'global-bible-fonts-v1';    // 130판 — 글씨체 전용 영구 캐시(판이 올라가도 유지)
 const SQL_CACHE = 'global-bible-sql-v1';       // 133판 — sql.js(SQLite) 엔진 영구 캐시(판이 올라가도 유지)
 /* ── 158판 — data/ 영구 데이터 캐시 ──────────────────────────────────────────
